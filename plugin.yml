@@ -1,0 +1,10 @@
+main: com.noah.smg.Hub
+name: StrucksMinigames
+version: 1.0
+api-version: 1.13
+author: Struck713
+
+commands:
+  maze:
+    usage: /maze
+    description: Make a maze

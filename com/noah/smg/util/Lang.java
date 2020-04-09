@@ -1,0 +1,22 @@
+package com.noah.smg.util;
+
+import org.bukkit.ChatColor;
+
+public class Lang {
+    public static String get(final String module, final String message) {
+        return ChatColor.YELLOW + module + ChatColor.DARK_GRAY + " — " + ChatColor.GRAY + message;
+    }
+
+    public static String regMenu(final String module, final String info, final String... list) {
+        final StringBuilder sb = new StringBuilder();
+        sb.append(ChatColor.YELLOW + module + ChatColor.DARK_GRAY + " — " + ChatColor.GRAY + info + "\n");
+        for (final String item : list) {
+            sb.append(ChatColor.GRAY + " - " + item + "\n");
+        }
+        return sb.toString();
+    }
+
+    public static String helpMenu(final String module, final String... list) {
+        return regMenu(module, "Listing help:", list);
+    }
+}

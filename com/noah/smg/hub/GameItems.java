@@ -1,0 +1,92 @@
+package com.noah.smg.hub;
+
+import com.noah.smg.game.Game;
+import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameLobby;
+import com.noah.smg.game.GameState;
+import com.noah.smg.util.ItemBuilder;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+
+public enum GameItems {
+    TNTTAG("TNTTag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
+    MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.SUGAR);
+
+    private String name;
+    private String category;
+    private String description;
+    private Material material;
+
+    private GameItems(final String name, final String category, final String description, final Material material) {
+        this.name = name;
+        this.category = category;
+        this.description = description;
+        this.material = material;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public String getCategory() {
+        return this.category;
+    }
+
+    public String getDescription() {
+        return this.description;
+    }
+
+    public Material getMaterial() {
+        return this.material;
+    }
+
+    public ItemStack getItem(final GameHandler handler) {
+        final ArrayList<GameLobby> lobbies = handler.search(this.name);
+        final ItemBuilder ib = new ItemBuilder(this.material);
+        ib.name(ChatColor.YELLOW + this.name);
+        ib.lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.description + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ChatColor.YELLOW + "Click to select a lobby.");
+        lobbies.clear();
+        return ib.build();
+    }
+
+    public ItemStack getLobbyItem(final GameHandler handler, final int lobbySerial) {
+        final ArrayList<GameLobby> lobbies = handler.search(this.name);
+        if (lobbySerial >= lobbies.size()) {
+            return null;
+        }
+        final GameLobby gameLobby = lobbies.get(lobbySerial);
+        final int playersAmount = gameLobby.getGame().getPlayers().size();
+        final ItemBuilder ib = new ItemBuilder(this.material);
+        ib.name(ChatColor.YELLOW + this.name + ChatColor.GRAY + " (#" + lobbySerial + ")");
+        ib.lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.getInfo(gameLobby) + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + playersAmount + " players" + ChatColor.GRAY + " in this lobby.\n" + ChatColor.YELLOW + "Click to select this lobby.");
+        lobbies.clear();
+        return ib.build();
+    }
+
+    public String getInfo(final GameLobby gameLobby) {
+        final Game game = gameLobby.getGame();
+        final GameState state = game.getGameState();
+        switch (state) {
+            case STARTED:
+            case PRESTARTED: {
+                return "This game has already " + ChatColor.YELLOW + "started" + ChatColor.GRAY + ".";
+            }
+            case LOBBY: {
+                final int players = game.getPlayers().size();
+                if (players < game.getMinPlayers()) {
+                    return "Waiting for players...";
+                }
+                return "Starting in " + ChatColor.YELLOW + game.getLobbyTime() + ChatColor.GRAY + " seconds.";
+            }
+            case ENDED: {
+                return "This game is " + ChatColor.YELLOW + "ending" + ChatColor.GRAY + ".";
+            }
+            default: {
+                return "This lobby is " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".";
+            }
+        }
+    }
+}
