@@ -37,9 +37,9 @@ public class RankCommand extends Command {
         if (!args[0].equalsIgnoreCase("set")) {
             return CommandReturn.HELP;
         }
-        final ConnectedPlayer selected = this.playerManager.getByName(args[1]);
-        final Rank rank = Rank.getByName(args[2]);
-        final Player bukkitPlayer = player.getPlayer();
+        ConnectedPlayer selected = this.playerManager.getByName(args[1]);
+        Rank rank = Rank.getByName(args[2]);
+        Player bukkitPlayer = player.getPlayer();
         if (rank == null) {
             bukkitPlayer.sendMessage(Lang.get("Rank", "Unknown rank."));
             return CommandReturn.EXIT;

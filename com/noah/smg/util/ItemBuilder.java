@@ -1,18 +1,20 @@
 package com.noah.smg.util;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.material.MaterialData;
 import org.bukkit.potion.PotionEffect;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.lang.reflect.Field;
+import java.util.*;
 
 public class ItemBuilder {
     private static final HashMap<String, PotionEffect> effects;
@@ -105,6 +107,40 @@ public class ItemBuilder {
             return this;
         }
         throw new IllegalArgumentException("color() only applicable for leather armor!");
+    }
+
+    public ItemBuilder headOptions(String displayName, String owner) {
+        SkullMeta im = (SkullMeta)this.is.getItemMeta();
+        im.setOwner(owner);
+        im.setDisplayName(ChatColor.translateAlternateColorCodes('&', displayName));
+        this.is.setItemMeta(im);
+        return this;
+    }
+
+    public ItemBuilder headValue(String skullTexture) {
+
+        if (is.getType() != Material.PLAYER_HEAD) {
+            is.setType(Material.PLAYER_HEAD);
+        }
+
+        if (!skullTexture.contains("http://textures.minecraft.net/texture/")) {
+            skullTexture = "http://textures.minecraft.net/texture/" + skullTexture;
+        }
+
+        ItemMeta im = this.is.getItemMeta();
+        GameProfile profile = new GameProfile(UUID.randomUUID(), null);
+        byte[] encodedData = Base64.getEncoder().encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", skullTexture).getBytes());
+        profile.getProperties().put("textures", new Property("textures", new String(encodedData)));
+        Field profileField = null;
+        try {
+            profileField = im.getClass().getDeclaredField("profile");
+            profileField.setAccessible(true);
+            profileField.set(im, profile);
+        } catch (NoSuchFieldException | IllegalArgumentException | IllegalAccessException e1) {
+            e1.printStackTrace();
+        }
+        this.is.setItemMeta(im);
+        return this;
     }
 
     public ItemStack build() {

@@ -5,15 +5,19 @@ import com.noah.smg.game.payout.Payout;
 import com.noah.smg.game.payout.PayoutItem;
 import com.noah.smg.game.payout.PayoutType;
 import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.TitleUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 public abstract class Game {
+
     private String name;
     private String shortName;
     private GameState gameState;
@@ -26,25 +30,28 @@ public abstract class Game {
     private int lobbyTime;
     private Map selectedMap;
 
+    private UUID winner;
+    private ScoreboardWrapper gameScoreboard;
+
+    //base methods
     public abstract void load();
-
     public abstract void start();
-
     public abstract void update();
-
     public abstract void stop();
 
-    public boolean playerHitPlayer(final Player player, final Player attacked) {
+    //events
+    public boolean playerHitPlayer(ConnectedPlayer player, ConnectedPlayer attacker) {
         return false;
     }
-
     public boolean playerMove(final Player player) {
         return false;
     }
+    public boolean playerInteractAtBlock(Player player, Block block) { return false; }
 
     public void kill(final ConnectedPlayer player, final String reason) {
         final Player bukkitPlayer = player.getPlayer();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
+        bukkitPlayer.getInventory().clear();
         this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
         this.alive.remove(player);
         this.dead.add(player);
@@ -162,5 +169,21 @@ public abstract class Game {
 
     public void setSelectedMap(final Map selectedMap) {
         this.selectedMap = selectedMap;
+    }
+
+    public ScoreboardWrapper getGameScoreboard() {
+        return gameScoreboard;
+    }
+
+    public void setGameScoreboard(ScoreboardWrapper gameScoreboard) {
+        this.gameScoreboard = gameScoreboard;
+    }
+
+    public UUID getWinner() {
+        return winner;
+    }
+
+    public void setWinner(UUID winner) {
+        this.winner = winner;
     }
 }

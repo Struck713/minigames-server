@@ -1,6 +1,7 @@
 package com.noah.smg.player;
 
 import com.noah.smg.scoreboard.ScoreboardWrapper;
+import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -17,7 +18,7 @@ public class ConnectedPlayer {
     private boolean game;
     private ScoreboardWrapper wrapper;
 
-    public ConnectedPlayer(final UUID uuid, final Rank rank, final int coins) {
+    public ConnectedPlayer(UUID uuid, Rank rank, int coins) {
         this.uuid = uuid;
         this.rank = rank;
         this.coins = coins;
@@ -25,8 +26,8 @@ public class ConnectedPlayer {
         this.game = false;
         this.heal = true;
         this.feed = true;
-        (this.wrapper = new ScoreboardWrapper("lobby")).setTitle(ChatColor.YELLOW + ChatColor.BOLD.toString() + "Struck's Minigames");
-        this.wrapper.initLobby();
+
+        this.wrapper = new LobbyScoreboard();
         final Player player = this.getPlayer();
         this.wrapper.load(player);
     }

@@ -6,8 +6,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerListPingEvent;
 
-import java.util.Random;
-
 public class ListPingListener implements Listener {
 
     private String header = ChatColor.YELLOW + ChatColor.BOLD.toString() + "Struck's Minigames\n";

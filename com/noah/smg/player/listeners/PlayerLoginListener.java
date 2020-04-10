@@ -34,11 +34,14 @@ public class PlayerLoginListener implements Listener {
         final Player player = event.getPlayer();
         final UUID uuid = player.getUniqueId();
         final Location spawn = ServerConstants.getSpawnLocation();
+
         player.teleport(spawn);
+
         this.playerManager.load(uuid);
         PlayerUtil.resetHealth(player);
         PlayerUtil.giveJoinItems(player);
         PlayerUtil.setTablist(player);
+
         this.playerManager.sendStaffMessage(Rank.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
     }
 

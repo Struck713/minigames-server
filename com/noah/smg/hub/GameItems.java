@@ -13,7 +13,8 @@ import java.util.ArrayList;
 
 public enum GameItems {
     TNTTAG("TNTTag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
-    MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.SUGAR);
+    MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.SUGAR),
+    EGGHUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG);
 
     private String name;
     private String category;

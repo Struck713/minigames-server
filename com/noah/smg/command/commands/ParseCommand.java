@@ -5,6 +5,7 @@ import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.Rank;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.PlayerUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -22,7 +23,7 @@ public class ParseCommand extends Command {
                 stringBuilder.append(args[i] + " ");
             }
             final String parse = stringBuilder.toString().trim();
-            bukkitPlayer.sendMessage(ChatColor.translateAlternateColorCodes('&', parse));
+            PlayerUtil.broadcast(ChatColor.translateAlternateColorCodes('&', parse));
         }
         return CommandReturn.EXIT;
     }

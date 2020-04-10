@@ -1,8 +1,8 @@
 package com.noah.smg.game;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.games.TNTTag;
-import com.noah.smg.game.games.maze.MazeRunner;
+import com.noah.smg.game.games.egghunt.EggHunt;
+import com.noah.smg.game.games.tnttag.TNTTag;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.portal.GameLeavePortal;
@@ -15,33 +15,31 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 import java.util.ArrayList;
 
 public class GameHandler {
+
     private Hub hub;
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
 
     public GameHandler(final Hub hub, final PlayerManager playerManager) {
         this.hub = hub;
-        this.lobbies = new ArrayList<GameLobby>();
-        this.spawnedEntities = new ArrayList<LivingEntity>();
-        hub.registerEvents((Listener) new GameListener(playerManager, this));
+        this.lobbies = new ArrayList<>();
+        this.spawnedEntities = new ArrayList<>();
+        hub.registerEvents(new GameListener(playerManager, this));
         for (int i = 0; i < 3; ++i) {
             this.lobbies.add(new GameLobby(hub, i, new TNTTag(playerManager)));
         }
         for (int i = 0; i < 3; ++i) {
-            this.lobbies.add(new GameLobby(hub, i, new MazeRunner(playerManager)));
+            this.lobbies.add(new GameLobby(hub, i, new EggHunt(playerManager)));
         }
         for (final GameLobby lobby : this.lobbies) {
             lobby.loop();
         }
         new GamePortal("TNTTag", new Location(ServerConstants.getHubWorld(), 7.5, 66.0, 0.5, 90.0f, 0.0f), this, playerManager).loop(hub);
-        final GamePortal mazeRunner = new GamePortal("Maze Runner", new Location(ServerConstants.getHubWorld(), 0.5, 66.0, 7.5, 180.0f, 0.0f), this, playerManager);
-        mazeRunner.loop(hub);
-        mazeRunner.setActive(false);
+        new GamePortal("Egg Hunt", new Location(ServerConstants.getHubWorld(), 0.5, 66.0, 7.5, 180.0f, 0.0f), this, playerManager).loop(hub);
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this, playerManager).loop(hub);
     }
 

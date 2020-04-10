@@ -32,6 +32,23 @@ public class Hub extends JavaPlugin {
         this.gameHandler = new GameHandler(this, this.playerManager);
         this.commandListener = new CommandListener(this.playerManager);
         this.worldManager = new WorldManager();
+        new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
+
+        this.registerCommands();
+        this.registerListeners();
+
+        for (final Player player : Bukkit.getOnlinePlayers()) {
+            this.pluginManager.callEvent(new PlayerJoinEvent(player, ""));
+        }
+    }
+
+    public void onDisable() {
+        this.gameHandler.cleanMaps();
+        this.gameHandler.cleanEntities();
+        this.worldManager.saveWorlds();
+    }
+
+    public void registerCommands() {
         this.commandListener.register(new EditCommand());
         this.commandListener.register(new GameCommand(this.gameHandler));
         this.commandListener.register(new CoinCommand(this.playerManager));
@@ -45,22 +62,14 @@ public class Hub extends JavaPlugin {
         this.commandListener.register(new GameModeCommands("gmsp"));
         this.commandListener.register(new TestCommand(this));
         this.commandListener.register(new ParseCommand());
-        new ScoreboardUpdater(this.playerManager).runTaskTimer(this, 0L, 20L);
-        this.registerListeners();
-        for (final Player player : Bukkit.getOnlinePlayers()) {
-            this.pluginManager.callEvent(new PlayerJoinEvent(player, ""));
-        }
-    }
 
-    public void onDisable() {
-        this.gameHandler.cleanMaps();
-        this.gameHandler.cleanEntities();
-        this.worldManager.saveWorlds();
+        this.commandListener.register(new GameJoinCommand(this.gameHandler, "tnt"));
+
     }
 
     public void registerListeners() {
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.gameHandler));
-        this.registerEvents(new PlayerChatListener(this.playerManager));
+        this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager));
         this.registerEvents(new PlayerHealListener(this.playerManager));
         this.registerEvents(new PlayerEditListener(this.playerManager));
         final GameInventory gameInventory = new GameInventory(this, this.gameHandler, this.playerManager);

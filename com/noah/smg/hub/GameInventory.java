@@ -13,9 +13,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -36,7 +34,7 @@ public class GameInventory implements Listener {
         this.gameItemInventories = new ArrayList<GameItemInventory>() {
             {
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameItems.TNTTAG));
-                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameItems.MAZE_RUNNER));
+                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameItems.EGGHUNT));
             }
         };
         this.task = new BukkitRunnable() {
@@ -44,12 +42,12 @@ public class GameInventory implements Listener {
 
             public void run() {
                 final ItemStack tntTag = GameItems.TNTTAG.getItem(gameHandler);
-                final ItemStack mazeRunner = GameItems.MAZE_RUNNER.getItem(gameHandler);
+                final ItemStack egghuntItem = GameItems.EGGHUNT.getItem(gameHandler);
                 for (int i = 0; i < 27; ++i) {
                     GameInventory.this.mainInventory.setItem(i, this.ib.type(RandomUtil.getRandomPane()).build());
                 }
                 GameInventory.this.mainInventory.setItem(12, tntTag);
-                GameInventory.this.mainInventory.setItem(14, mazeRunner);
+                GameInventory.this.mainInventory.setItem(14, egghuntItem);
             }
         }.runTaskTimer(hub, 0L, 5L);
         hub.registerEvents( this);

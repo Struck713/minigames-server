@@ -1,23 +1,29 @@
 package com.noah.smg.command;
 
 import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.util.Lang;
+import org.bukkit.ChatColor;
 
 public abstract class Command {
     private String command;
     private int permissionLevel;
     private String helpMenu;
 
-    public Command(final String command, final int permissionLevel, final String helpMenu) {
+    public Command(String command, int permissionLevel, String helpMenu) {
         this.command = command;
         this.permissionLevel = permissionLevel;
         this.helpMenu = helpMenu;
     }
 
-    public Command(final String command, final String helpMenu) {
+    public Command(String command, String helpMenu) {
         this(command, 0, helpMenu);
     }
 
-    public abstract CommandReturn execute(final ConnectedPlayer p0, final String p1, final String[] p2);
+    public Command(String command) {
+        this(command, Lang.get("Help", "Sorry. It appears that " + ChatColor.WHITE + "/" + command + ChatColor.GRAY + " has no help menu."));
+    }
+
+    public abstract CommandReturn execute(ConnectedPlayer p0, String p1, String[] p2);
 
     public String getCommand() {
         return this.command;

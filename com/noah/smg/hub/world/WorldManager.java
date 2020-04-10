@@ -3,12 +3,14 @@ package com.noah.smg.hub.world;
 import com.noah.smg.util.Lang;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
-import org.bukkit.entity.Entity;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.generator.ChunkGenerator;
 
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 public class WorldManager {
@@ -17,30 +19,21 @@ public class WorldManager {
     private ArrayList<UUID> loadedWorlds;
 
     public WorldManager() {
-        this.file = new File("world.txt");
+        this.file = new File("world.yml");
         this.BACKUPS = new File("plugins/Hub/backup/worlds/");
-        this.loadedWorlds = new ArrayList<UUID>();
+        this.loadedWorlds = new ArrayList<>();
+
         this.loadWorlds();
     }
 
     public void loadWorlds() {
         if (!this.file.exists()) {
-            try {
-                this.file.createNewFile();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
             return;
         }
-        try {
-            final BufferedReader reader = new BufferedReader(new FileReader(this.file));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                this.createWorld(line, false);
-            }
-            reader.close();
-        } catch (Exception e) {
-            e.printStackTrace();
+        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+        List<String> worldList = configuration.getStringList("worlds");
+        for (String name : worldList) {
+            this.createWorld(name, false);
         }
         for (final World world : Bukkit.getWorlds()) {
             final UUID uuid = world.getUID();
@@ -52,33 +45,46 @@ public class WorldManager {
     }
 
     public void saveWorlds() {
-        if (!this.file.exists()) {
-            try {
-                this.file.createNewFile();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return;
+        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+        List<String> worldNames = new ArrayList<>();
+        for (final UUID uid : this.loadedWorlds) {
+            final World world = Bukkit.getWorld(uid);
+            worldNames.add(world.getName());
+            Bukkit.unloadWorld(world, true);
         }
+        configuration.set("worlds", worldNames);
         try {
-            final BufferedWriter writer = new BufferedWriter(new FileWriter(this.file));
-            for (final UUID uid : this.loadedWorlds) {
-                final World world = Bukkit.getWorld(uid);
-                writer.write(world.getName());
-                writer.newLine();
-                Bukkit.unloadWorld(world, true);
-            }
-            writer.flush();
-            writer.close();
-        } catch (Exception e) {
+            configuration.save(file);
+        } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public void export(World world) {
+        for (Player player : world.getPlayers()) {
+            //teleport away to default world
+            teleportToWorld(player, Bukkit.getWorlds().get(0));
+        }
+        File file = new File(world.getWorldFolder(), "config.yml");
+        if (!file.exists()) {
+            YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+            configuration.set("name", "Name");
+            configuration.set("author", Arrays.asList("Author1", "Author2"));
+            configuration.set("description", "Description");
+            configuration.set("points", "[]");
+            try {
+                configuration.save(file);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        Bukkit.unloadWorld(world, true);
     }
 
     public World createWorld(final String name, final boolean save) {
         final WorldCreator creator = new WorldCreator(name);
         creator.generateStructures(false);
-        creator.generator((ChunkGenerator) new VoidWorldGenerator());
+        creator.generator(new VoidWorldGenerator());
         final World world = creator.createWorld();
         world.getBlockAt(0, 65, 0).setType(Material.STONE);
         this.loadedWorlds.add(world.getUID());
@@ -95,7 +101,7 @@ public class WorldManager {
             player.setFlying(true);
             return;
         }
-        player.teleport((Entity) player);
+        player.teleport( player);
     }
 
     public void deleteWorld(final World world) {

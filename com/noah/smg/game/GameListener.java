@@ -3,12 +3,15 @@ package com.noah.smg.game;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.PlayerManager;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 public class GameListener implements Listener {
@@ -42,7 +45,7 @@ public class GameListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onPlayerHit(final EntityDamageByEntityEvent event) {
         final Entity e1 = event.getEntity();
         final Entity d1 = event.getDamager();
@@ -52,13 +55,19 @@ public class GameListener implements Listener {
         final Player player = (Player) e1;
         final Player damager = (Player) d1;
         final ConnectedPlayer connectedPlayer = this.manager.getByPlayer(player);
-        final ConnectedPlayer connectedPlayer2 = this.manager.getByPlayer(player);
-        if (connectedPlayer.isGame() && connectedPlayer2.isGame()) {
-            final GameLobby lobby = this.handler.getLobby(connectedPlayer);
+        final ConnectedPlayer connectedPlayer2 = this.manager.getByPlayer(damager);
+        final GameLobby lobby = this.handler.getLobby(connectedPlayer);
+        if (lobby == null) {
+            return;
+        }
+        final GameLobby lobby2 = this.handler.getLobby(connectedPlayer2);
+        if (lobby2 == null) {
+            return;
+        }
+        if (lobby.equals(lobby2)) {
             final GameState gameState = lobby.getGame().getGameState();
             if (gameState == GameState.STARTED) {
-                event.setCancelled(false);
-                final boolean cancelled = lobby.getGame().playerHitPlayer(player, damager);
+                final boolean cancelled = lobby.getGame().playerHitPlayer(connectedPlayer, connectedPlayer2);
                 event.setCancelled(cancelled);
                 return;
             }
@@ -78,4 +87,32 @@ public class GameListener implements Listener {
             }
         }
     }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        ConnectedPlayer connectedPlayer = this.manager.getByPlayer(player);
+        if (connectedPlayer.isGame()) {
+            GameLobby lobby = handler.getLobby(connectedPlayer);
+            if (lobby == null) {
+                return;
+            }
+            GameState gameState = lobby.getGame().getGameState();
+            if (gameState == GameState.STARTED) {
+                Action action = event.getAction();
+                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK) {
+                    Block block = event.getClickedBlock();
+                    if (block == null) {
+                        return;
+                    }
+                    boolean cancelled = lobby.getGame().playerInteractAtBlock(player, block);
+                    event.setCancelled(cancelled);
+                }
+                return;
+            }
+            event.setCancelled(true);
+        }
+    }
+
+
 }

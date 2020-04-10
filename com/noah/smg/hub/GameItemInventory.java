@@ -80,7 +80,7 @@ public class GameItemInventory implements Listener {
         if (name.equalsIgnoreCase(this.inventoryName)) {
             event.setCancelled(true);
             final int clickedSlot = event.getSlot();
-            if (clickedSlot <= 0) {
+            if (clickedSlot < 0) {
                 return;
             }
             final ArrayList<GameLobby> lobbies = this.gameHandler.search(this.gameItem.getName());

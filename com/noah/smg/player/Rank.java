@@ -13,7 +13,7 @@ public enum Rank {
     private String prefix;
     private int power;
 
-    private Rank(final String name, final String prefix, final int power) {
+    private Rank(String name, String prefix, int power) {
         this.name = name;
         this.prefix = prefix;
         this.power = power;

@@ -1,2 +1,5 @@
 # Project exclude paths
 /out/
+Struck's Minigames.iml
+.idea
+.flooignore

@@ -1,6 +1,7 @@
 package com.noah.smg.util;
 
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
 
 public class Lang {
     public static String get(final String module, final String message) {
@@ -19,4 +20,9 @@ public class Lang {
     public static String helpMenu(final String module, final String... list) {
         return regMenu(module, "Listing help:", list);
     }
+
+    public static String location(Location location) {
+        return location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ();
+    }
+
 }

@@ -3,6 +3,7 @@ package com.noah.smg.util;
 import net.minecraft.server.v1_13_R2.IChatBaseComponent;
 import net.minecraft.server.v1_13_R2.Packet;
 import net.minecraft.server.v1_13_R2.PacketPlayOutPlayerListHeaderFooter;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_13_R2.entity.CraftPlayer;
@@ -11,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 public class PlayerUtil {
+
     public static void resetHealth(final Player player) {
         player.setFoodLevel(20);
         player.setHealth(20.0);
@@ -35,4 +37,12 @@ public class PlayerUtil {
         packet.footer = IChatBaseComponent.ChatSerializer.a("{\"text\":\"" + footerString + "\"}");
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket((Packet) packet);
     }
+
+    public static void broadcast(String message) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendMessage(message);
+        }
+    }
+
+
 }
