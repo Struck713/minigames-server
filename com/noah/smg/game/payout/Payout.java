@@ -1,6 +1,7 @@
 package com.noah.smg.game.payout;
 
 import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.manager.LevelManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -12,9 +13,9 @@ public class Payout {
     private ConnectedPlayer player;
     private ArrayList<PayoutItem> items;
 
-    public Payout(final ConnectedPlayer player) {
-        this.DIVIDER = ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD.toString() + "==============================";
-        this.items = new ArrayList<PayoutItem>();
+    public Payout(final ConnectedPlayer player) { //------------------------------
+        this.DIVIDER = ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD.toString() + "------------------------------";
+        this.items = new ArrayList<>();
         this.player = player;
     }
 
@@ -32,12 +33,18 @@ public class Payout {
             switch (item.getType()) {
                 case COIN: {
                     this.player.setCoins(this.player.getCoins() + item.getValue());
-                }
-                case CRATE: {
-                }
-                case EXPERIENCE: {
                     continue;
                 }
+                case CRATE: {
+                    break;
+                }
+                case EXPERIENCE: {
+                    LevelManager levelManager = player.getLevelManager();
+                    levelManager.setExp(levelManager.getExp() + item.getValue());
+                    break;
+                }
+                default:
+                    break;
             }
         }
         bukkitPlayer.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD + "------");
@@ -49,6 +56,7 @@ public class Payout {
         }
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins " + ChatColor.GRAY + ".");
+        bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevelManager().getExp() + " exp " + ChatColor.GRAY + ".");
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(this.DIVIDER);
     }

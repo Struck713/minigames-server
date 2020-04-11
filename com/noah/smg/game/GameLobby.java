@@ -35,8 +35,11 @@ public class GameLobby {
     private int gameTime;
     private int preclock;
     private int endclock;
+
     private boolean mapVoting;
     private int votingTime;
+
+    private boolean forced = false;
 
     public GameLobby(final Hub hub, final int id, final Game game) {
         this.preclock = 10;
@@ -152,6 +155,7 @@ public class GameLobby {
                     gameTime = game.getGameTime();
                     votingTime = game.getLobbyTime() - 10;
                     mapVoting = false;
+                    forced = false;
                     preclock = 10;
                     endclock = 10;
 
@@ -222,11 +226,16 @@ public class GameLobby {
         PlayerUtil.giveJoinItems(bukkitPlayer);
     }
 
-    public void force(int time) {
+    public boolean force(int time) {
+        if (forced) {
+            return true;
+        }
+        this.forced = true;
         this.lobbyTime = time;
 
         //force map voting
         forceMap(mapManager.highestVoted());
+        return false;
     }
 
     public void forceMap(Map map) {

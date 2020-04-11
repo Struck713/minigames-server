@@ -5,10 +5,7 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.PlayerManager;
-import com.noah.smg.util.Lang;
-import com.noah.smg.util.RandomUtil;
-import com.noah.smg.util.SoundUtil;
-import com.noah.smg.util.TitleUtil;
+import com.noah.smg.util.*;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -34,12 +31,21 @@ public class EggHunt extends Game {
 
     }
 
+    private Cuboid region;
     private java.util.Map<UUID, Integer> foundEggs;
     private int prespawn;
     private int randomize;
 
     @Override
     public void start() {
+        Map map = this.getSelectedMap();
+        World world = map.getWorld();
+        ArrayList<MapPoint> filePoints = map.getPoints();
+        MapPoint a = filePoints.get(0);
+        MapPoint b = filePoints.get(1);
+
+        this.region = new Cuboid(a.toLocation(world), b.toLocation(world));
+
         for (ConnectedPlayer player : this.getAlive()) {
             Location location = randomMapLocation();
             player.getPlayer().teleport(location);
@@ -48,6 +54,7 @@ public class EggHunt extends Game {
         this.randomize = 20;
         this.eggs = new ArrayList<>();
         this.foundEggs = new HashMap<>();
+        this.highestScorers = new UUID[3];
         this.sendGameMessage("The eggs will spawn in " + ChatColor.WHITE + "10 seconds" + ChatColor.GRAY + ".");
     }
 
@@ -78,6 +85,7 @@ public class EggHunt extends Game {
 
     @Override
     public void stop() {
+        highestScorers = new UUID[4];
         eggs.clear();
         foundEggs.clear();
     }
@@ -159,42 +167,38 @@ public class EggHunt extends Game {
     }
 
     public Location randomMapLocation() {
-        Map map = this.getSelectedMap();
-
-        ArrayList<MapPoint> filePoints = map.getPoints();
-        MapPoint a = filePoints.get(0);
-        MapPoint b = filePoints.get(1);
-
-        MapPoint rand = RandomUtil.randomPoint(a, b);
-        World world = map.getWorld();
-
-        Location location = rand.toLocation(world);
-        location.setY(a.getY());
-
+        Location location = RandomUtil.randomLocation(region.getLowerLocation(), region.getUpperLocation());
+        location.setY(region.getHighestY(location));
         return location;
     }
 
-    private UUID highestScorer;
+    private UUID[] highestScorers;
 
     public void updateHighestScore() {
         TreeMap<UUID, Integer> sorted = new TreeMap<>(foundEggs);
         if (sorted.isEmpty() || sorted.size() <= 0) {
-            this.highestScorer = null;
+            this.highestScorers = new UUID[3];
             return;
         }
         List<java.util.Map.Entry<UUID, Integer>> sortedList = new ArrayList<>(sorted.entrySet());
         Collections.sort(sortedList, Comparator.comparing(java.util.Map.Entry::getValue));
+        Collections.reverse(sortedList);
 
-        this.highestScorer = sortedList.get(sortedList.size() - 1).getKey();
+        for (int i = 0; i<3; i++) {
+            if (i >= sortedList.size()) {
+                break;
+            }
+            this.highestScorers[i] = sortedList.get(i).getKey();
+        }
     }
 
     @Override
     public UUID getWinner() {
-        return highestScorer;
+        return highestScorers[0];
     }
 
-    public UUID getHighestScorer() {
-        return highestScorer;
+    public UUID[] getHighestScorers() {
+        return highestScorers;
     }
 
     public java.util.Map<UUID, Integer> getFoundEggs() {

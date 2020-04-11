@@ -1,6 +1,7 @@
 package com.noah.smg.util;
 
 import com.noah.smg.game.map.MapPoint;
+import org.bukkit.Location;
 import org.bukkit.Material;
 
 import java.util.Random;
@@ -35,6 +36,37 @@ public class RandomUtil {
             z = random(aZ, bZ);
         }
         return new MapPoint(x, y, z);
+    }
+
+    public static Location randomLocation(Location a, Location b) {
+        final double aX = a.getX();
+        final double aY = a.getY();
+        final double aZ = a.getZ();
+        final double bX = b.getX();
+        final double bY = b.getY();
+        final double bZ = b.getZ();
+        int x = 0;
+        int y = 0;
+        int z = 0;
+        if (aX > bX) {
+            x = random(bX, aX);
+        }
+        if (bX > aX) {
+            x = random(aX, bX);
+        }
+        if (aY > bY) {
+            y = random(bY, aY);
+        }
+        if (bY > aY) {
+            y = random(aY, bY);
+        }
+        if (aZ > bZ) {
+            z = random(bZ, aZ);
+        }
+        if (bZ > aZ) {
+            z = random(aZ, bZ);
+        }
+        return new Location(a.getWorld(), x, y, z);
     }
 
     public static int random(final int min, final int max) {

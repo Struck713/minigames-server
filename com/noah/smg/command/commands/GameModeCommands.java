@@ -11,8 +11,9 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
 public class GameModeCommands extends Command {
-    public GameModeCommands(final String command) {
-        super(command, Rank.ADMIN.getPower(), Lang.get("GameMode", "/" + command));
+    public GameModeCommands() {
+        super("gamemode", Rank.ADMIN.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
+        this.setAliases("gmc", "gms", "gmsp", "gma");
     }
 
     @Override

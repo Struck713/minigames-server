@@ -35,7 +35,8 @@ public class CommandListener implements Listener {
             args = string.substring(index + 1).split(" ");
         }
         for (final Command value : this.commands) {
-            if (value.getCommand().equalsIgnoreCase(command)) {
+            String currentCommand = value.getCommand();
+            if (currentCommand.equalsIgnoreCase(command) || checkAliases(value, command)) {
                 if (value.getPermissionLevel() > cp.getRank().getPower()) {
                     event.setCancelled(false);
                     return;
@@ -54,4 +55,15 @@ public class CommandListener implements Listener {
             }
         }
     }
+
+    public boolean checkAliases(Command command, String value) {
+        for (String alias : command.getAliases()) {
+            if (alias.equalsIgnoreCase(value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 }

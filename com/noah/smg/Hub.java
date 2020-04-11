@@ -2,6 +2,8 @@ package com.noah.smg;
 
 import com.noah.smg.command.CommandListener;
 import com.noah.smg.command.commands.*;
+import com.noah.smg.command.commands.overwrites.ReloadCommand;
+import com.noah.smg.command.commands.overwrites.StopCommand;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.listeners.ListPingListener;
@@ -54,12 +56,11 @@ public class Hub extends JavaPlugin {
         this.commandListener.register(new CoinCommand(this.playerManager));
         this.commandListener.register(new WorldCommand(this.worldManager));
         this.commandListener.register(new RankCommand(this.playerManager));
+
         this.commandListener.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager));
-        this.commandListener.register(new GameModeCommands("gamemode"));
-        this.commandListener.register(new GameModeCommands("gmc"));
-        this.commandListener.register(new GameModeCommands("gma"));
-        this.commandListener.register(new GameModeCommands("gms"));
-        this.commandListener.register(new GameModeCommands("gmsp"));
+        this.commandListener.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager));
+
+        this.commandListener.register(new GameModeCommands());
         this.commandListener.register(new TestCommand(this));
         this.commandListener.register(new ParseCommand());
 
@@ -68,12 +69,16 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerListeners() {
+
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.gameHandler));
         this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager));
         this.registerEvents(new PlayerHealListener(this.playerManager));
         this.registerEvents(new PlayerEditListener(this.playerManager));
+        this.registerEvents(new PlayerFallOffListener(this.playerManager));
+
         final GameInventory gameInventory = new GameInventory(this, this.gameHandler, this.playerManager);
         this.registerEvents(new PlayerItemListener(this.playerManager, gameInventory));
+
         this.registerEvents(this.commandListener);
         this.registerEvents(new ListPingListener());
     }

@@ -1,5 +1,6 @@
 package com.noah.smg.player;
 
+import com.noah.smg.player.manager.LevelManager;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import org.bukkit.Bukkit;
@@ -9,6 +10,7 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 
 public class ConnectedPlayer {
+
     private UUID uuid;
     private Rank rank;
     private int coins;
@@ -16,16 +18,24 @@ public class ConnectedPlayer {
     private boolean heal;
     private boolean feed;
     private boolean game;
+
+    private LevelManager levelManager;
     private ScoreboardWrapper wrapper;
 
-    public ConnectedPlayer(UUID uuid, Rank rank, int coins) {
+    public ConnectedPlayer(UUID uuid,
+                           Rank rank,
+                           int coins,
+                           LevelManager levelManager) {
         this.uuid = uuid;
         this.rank = rank;
         this.coins = coins;
+
         this.edit = false;
         this.game = false;
         this.heal = true;
         this.feed = true;
+
+        this.levelManager = levelManager;
 
         this.wrapper = new LobbyScoreboard();
         final Player player = this.getPlayer();
@@ -40,9 +50,7 @@ public class ConnectedPlayer {
         return this.rank;
     }
 
-    public void setRank(final Rank rank) {
-        this.rank = rank;
-    }
+    public void setRank(final Rank rank) { this.rank = rank; }
 
     public int getCoins() {
         return this.coins;
@@ -50,6 +58,18 @@ public class ConnectedPlayer {
 
     public void setCoins(final int coins) {
         this.coins = coins;
+    }
+
+    public LevelManager getLevelManager() {
+        return levelManager;
+    }
+
+    public ScoreboardWrapper getScoreboardWrapper() {
+        return this.wrapper;
+    }
+
+    public void setScoreboardWrapper(final ScoreboardWrapper wrapper) {
+        this.wrapper = wrapper;
     }
 
     public boolean isEdit() {
@@ -82,14 +102,6 @@ public class ConnectedPlayer {
 
     public void setGame(final boolean game) {
         this.game = game;
-    }
-
-    public ScoreboardWrapper getScoreboardWrapper() {
-        return this.wrapper;
-    }
-
-    public void setScoreboardWrapper(final ScoreboardWrapper wrapper) {
-        this.wrapper = wrapper;
     }
 
     public Player getPlayer() {

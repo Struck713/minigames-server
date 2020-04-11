@@ -32,7 +32,10 @@ public class GameCommand extends Command {
                         bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
                         return CommandReturn.EXIT;
                     }
-                    lobby.force(10);
+                    if (lobby.force(10)) {
+                        bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "The game has already been forced."));
+                        return CommandReturn.EXIT;
+                    }
                     lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force started the game.");
                     return CommandReturn.EXIT;
                 }

@@ -18,10 +18,12 @@ public class WorldCommand extends Command {
         super("world", Rank.ADMIN.getPower(), Lang.helpMenu("WorldManager",
                 "/world list",
                 "/world create <name>",
+                "/world load <name>",
                 "/world delete <name>",
                 "/world tp <name>",
                 "/world backup <name>",
-                "/world export <name>"));
+                "/world export <name>",
+                "/world edit <name>"));
         this.worldManager = worldManager;
     }
 
@@ -51,8 +53,17 @@ public class WorldCommand extends Command {
         if (args.length == 2) {
             final String name = args[1];
             if (args[0].equalsIgnoreCase("create")) {
-                this.worldManager.createWorld(args[1], false);
+                this.worldManager.create(args[1], false);
                 bukkitPlayer.sendMessage(Lang.get("WorldManager", "Created world with name, " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
+                return CommandReturn.EXIT;
+            }
+            if (args[0].equalsIgnoreCase("load")) {
+                World world = this.worldManager.load(args[1], false);
+                if (world == null) {
+                    bukkitPlayer.sendMessage(Lang.get("WorldManager", ChatColor.RED + "World does not exist."));
+                    return CommandReturn.EXIT;
+                }
+                bukkitPlayer.sendMessage(Lang.get("WorldManager", "Loaded the world, " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("delete")) {
@@ -61,7 +72,7 @@ public class WorldCommand extends Command {
                     bukkitPlayer.sendMessage(Lang.get("WorldManager", ChatColor.RED + "World does not exist."));
                     return CommandReturn.EXIT;
                 }
-                this.worldManager.deleteWorld(world);
+                this.worldManager.delete(world);
                 bukkitPlayer.sendMessage(Lang.get("WorldManager", "Removed the world, " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
@@ -71,7 +82,7 @@ public class WorldCommand extends Command {
                     bukkitPlayer.sendMessage(Lang.get("WorldManager", ChatColor.RED + "World does not exist."));
                     return CommandReturn.EXIT;
                 }
-                this.worldManager.teleportToWorld(bukkitPlayer, world);
+                this.worldManager.teleport(bukkitPlayer, world);
                 bukkitPlayer.sendMessage(Lang.get("WorldManager", "Teleported to: " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
@@ -93,6 +104,15 @@ public class WorldCommand extends Command {
                 bukkitPlayer.sendMessage(Lang.get("WorldManager", "Exporting world.."));
                 worldManager.export(world);
                 bukkitPlayer.sendMessage("Exported the world, " + ChatColor.WHITE + world.getName() + ChatColor.GRAY + " and generated a " + ChatColor.WHITE + "config.yml" + ChatColor.GRAY + ".");
+                return CommandReturn.EXIT;
+            }
+            if (args[0].equalsIgnoreCase("edit")) {
+                bukkitPlayer.sendMessage(Lang.get("WorldManager", "Loading map.."));
+                if (worldManager.edit(args[1])) {
+                    bukkitPlayer.sendMessage(Lang.get("WorldManager", ChatColor.RED + "That map doesn't exist."));
+                    return CommandReturn.EXIT;
+                }
+                bukkitPlayer.sendMessage("Imported the world, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " for editing.");
                 return CommandReturn.EXIT;
             }
         }

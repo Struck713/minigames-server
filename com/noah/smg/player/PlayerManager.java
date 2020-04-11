@@ -1,6 +1,7 @@
 package com.noah.smg.player;
 
 import com.noah.smg.data.PlayerData;
+import com.noah.smg.player.manager.LevelManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -38,24 +39,37 @@ public class PlayerManager {
         return null;
     }
 
-    public ConnectedPlayer load(final UUID uuid) {
-        final PlayerData data = new PlayerData(uuid);
+    public ConnectedPlayer load(UUID uuid) {
+        PlayerData data = new PlayerData(uuid);
         data.load();
-        final int coins = data.getInt("player.coins", 0);
-        final int power = data.getInt("player.rank", 0);
-        final Rank rank = Rank.getByPower(power);
+
+        int coins = data.getInt("player.coins", 0);
+        int power = data.getInt("player.rank", 0);
+
+        Rank rank = Rank.getByPower(power);
+
+        int level = data.getInt("player.level.level", 0);
+        int exp = data.getInt("player.level.exp", 0);
+        LevelManager levelManager = new LevelManager(uuid, exp, level);
+
         data.save();
         data.unload();
-        final ConnectedPlayer connectedPlayer = new ConnectedPlayer(uuid, rank, coins);
+        ConnectedPlayer connectedPlayer = new ConnectedPlayer(uuid, rank, coins, levelManager);
         this.connectedPlayers.add(connectedPlayer);
         return connectedPlayer;
     }
 
     public void save(final ConnectedPlayer player) {
-        final UUID uuid = player.getUUID();
-        final PlayerData data = new PlayerData(uuid);
+        UUID uuid = player.getUUID();
+
+        PlayerData data = new PlayerData(uuid);
         data.set("player.coins", player.getCoins());
         data.set("player.rank", player.getRank().getPower());
+
+        LevelManager levelManager = player.getLevelManager();
+        data.set("player.level.level", levelManager.getLevel());
+        data.set("player.level.exp", levelManager.getExp());
+
         data.save();
         data.unload();
         this.connectedPlayers.remove(player);

@@ -6,10 +6,7 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.PlayerManager;
-import com.noah.smg.util.ItemBuilder;
-import com.noah.smg.util.Lang;
-import com.noah.smg.util.RandomUtil;
-import com.noah.smg.util.SoundUtil;
+import com.noah.smg.util.*;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -94,8 +91,19 @@ public class TNTTag extends Game {
     public void load() {
     }
 
+    private Cuboid region;
+
     @Override
     public void start() {
+
+        Map map = this.getSelectedMap();
+        World world = map.getWorld();
+        ArrayList<MapPoint> filePoints = map.getPoints();
+        MapPoint a = filePoints.get(0);
+        MapPoint b = filePoints.get(1);
+
+        this.region = new Cuboid(a.toLocation(world), b.toLocation(world));
+
         for (ConnectedPlayer player : this.getAlive()) {
             Location location = randomMapLocation();
             player.getPlayer().teleport(location);
@@ -237,16 +245,9 @@ public class TNTTag extends Game {
     }
 
     public Location randomMapLocation() {
-        Map map = this.getSelectedMap();
-
-        ArrayList<MapPoint> filePoints = map.getPoints();
-        MapPoint a = filePoints.get(0);
-        MapPoint b = filePoints.get(1);
-
-        MapPoint rand = RandomUtil.randomPoint(a, b);
-        World world = map.getWorld();
-
-        return rand.toLocation(world, true);
+        Location location = RandomUtil.randomLocation(region.getLowerLocation(), region.getUpperLocation());
+        location.setY(region.getHighestY(location));
+        return location;
     }
 
     public ConnectedPlayer getTagged() {
