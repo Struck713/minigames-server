@@ -4,7 +4,7 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;

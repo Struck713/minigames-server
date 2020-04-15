@@ -1,4 +1,4 @@
-package com.noah.smg.player.chat;
+package com.noah.smg.player.manager.chat;
 
 import java.util.UUID;
 

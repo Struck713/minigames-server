@@ -5,6 +5,8 @@ import org.bukkit.Location;
 
 public class Lang {
 
+    public static final String DIVIDER = ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD.toString() + "------------------------------";
+
     public static String get(final String module, final String message) {
         return ChatColor.YELLOW + module + ChatColor.DARK_GRAY + " — " + ChatColor.GRAY + message;
     }

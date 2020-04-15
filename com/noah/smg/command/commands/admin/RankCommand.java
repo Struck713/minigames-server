@@ -1,10 +1,10 @@
-package com.noah.smg.command.commands;
+package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.Rank;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -21,15 +21,6 @@ public class RankCommand extends Command {
     public CommandReturn execute(final ConnectedPlayer player, final String command, final String[] args) {
         if (!command.equalsIgnoreCase("rank")) {
             return CommandReturn.EXIT;
-        }
-        if (args.length == 0) {
-            return CommandReturn.HELP;
-        }
-        if (args.length == 1) {
-            return CommandReturn.HELP;
-        }
-        if (args.length == 2) {
-            return CommandReturn.HELP;
         }
         if (args.length != 3) {
             return CommandReturn.EXIT;
@@ -61,7 +52,7 @@ public class RankCommand extends Command {
         final Player selectedBukkit = selected.getPlayer();
         bukkitPlayer.sendMessage(Lang.get("Rank", ChatColor.WHITE + selectedBukkit.getName() + ChatColor.GRAY + " is now " + ChatColor.WHITE + rank.getName() + ChatColor.WHITE + "."));
         selectedBukkit.sendMessage(Lang.get("Rank", "Your rank is now " + ChatColor.WHITE + rank.getName() + ChatColor.WHITE + "."));
-        selected.setRank(selectedRank);
+        selected.setRank(rank);
         return CommandReturn.EXIT;
     }
 }

@@ -1,4 +1,4 @@
-package com.noah.smg.util;
+package com.noah.smg.util.world;
 
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;

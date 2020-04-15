@@ -1,7 +1,7 @@
 package com.noah.smg.player.listeners;
 
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;

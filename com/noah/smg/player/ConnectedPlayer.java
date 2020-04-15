@@ -1,6 +1,6 @@
 package com.noah.smg.player;
 
-import com.noah.smg.player.manager.LevelManager;
+import com.noah.smg.player.manager.level.LevelManager;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import org.bukkit.Bukkit;
@@ -50,7 +50,9 @@ public class ConnectedPlayer {
         return this.rank;
     }
 
-    public void setRank(final Rank rank) { this.rank = rank; }
+    public void setRank(final Rank rank) {
+        this.rank = rank;
+    }
 
     public int getCoins() {
         return this.coins;

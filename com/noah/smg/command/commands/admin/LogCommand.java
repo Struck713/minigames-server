@@ -1,11 +1,12 @@
-package com.noah.smg.command.commands;
+package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.Rank;
-import com.noah.smg.player.chat.ChatData;
-import com.noah.smg.player.chat.ChatManager;
+import com.noah.smg.player.manager.UUIDManager;
+import com.noah.smg.player.manager.chat.ChatData;
+import com.noah.smg.player.manager.chat.ChatManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.entity.Player;
 
@@ -21,8 +22,9 @@ public class LogCommand extends Command {
     private static final Pattern UUID_PATTERN = Pattern.compile("[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}");
 
     private ChatManager chatManager;
+    private UUIDManager uuidManager;
 
-    public LogCommand(ChatManager chatManager) {
+    public LogCommand(ChatManager chatManager, UUIDManager uuidManager) {
         super("log", Rank.ADMIN.getPower(),
                 Lang.helpMenu("Log",
                         "/log name <name>",
@@ -30,6 +32,7 @@ public class LogCommand extends Command {
                               "/log date <day> <month> <year>",
                               "/log date <date>"));
         this.chatManager = chatManager;
+        this.uuidManager = uuidManager;
     }
 
     @Override
@@ -42,24 +45,37 @@ public class LogCommand extends Command {
             if (args.length == 2) {
                 String params = args[1];
                 if (args[0].equalsIgnoreCase("date")) {
-                    if (DATE_PATTERN.matcher(params).matches()) {
-                        String[] date = params.split("-");
-                        int parsedMonth = Integer.parseInt(date[0]) - 1;
-                        int parsedDay = Integer.parseInt(date[1]) - 1;
-                        int parsedYear = Integer.parseInt(date[2]) - 1;
-
-                        bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for date.."));
-                        try {
-                            List<ChatData> datas = chatManager.getByDate(parsedDay, parsedMonth, parsedYear);
-                            bukkitPlayer.sendMessage(Lang.important("Log", "Closing thread.."));
-                            display(bukkitPlayer, datas);
-                        } catch (SQLException e) {}
+                    if (!DATE_PATTERN.matcher(params).matches()) {
+                        bukkitPlayer.sendMessage(Lang.important("Log", "That is not a date."));
                         return CommandReturn.EXIT;
                     }
-                    bukkitPlayer.sendMessage(Lang.important("Log", "That is not a date."));
+                    String[] date = params.split("-");
+                    int parsedMonth = Integer.parseInt(date[0]) - 1;
+                    int parsedDay = Integer.parseInt(date[1]);
+                    int parsedYear = Integer.parseInt(date[2]);
+
+                    bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + params + ".."));
+                    try {
+                        List<ChatData> datas = chatManager.getByDate(parsedDay, parsedMonth, parsedYear);
+                        display(bukkitPlayer, datas);
+                    } catch (SQLException e) {
+                        bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
+                    }
                     return CommandReturn.EXIT;
                 }
                 if (args[0].equalsIgnoreCase("name")) {
+                    UUID uuid = uuidManager.getUUID(params);
+                    if (uuid == null) {
+                        bukkitPlayer.sendMessage(Lang.important("Log", "That player does not exist."));
+                        return CommandReturn.EXIT;
+                    }
+                    bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid.toString() + ".."));
+                    try {
+                        List<ChatData> datas = chatManager.getByUUID(uuid);
+                        display(bukkitPlayer, datas);
+                    } catch (SQLException e) {
+                        bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
+                    }
                     return CommandReturn.EXIT;
                 }
                 if (args[0].equalsIgnoreCase("uuid")) {
@@ -69,13 +85,13 @@ public class LogCommand extends Command {
                     }
 
                     UUID uuid = UUID.fromString(params);
-                    bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for uuid.."));
+                    bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid.toString() + ".."));
                     try {
                         List<ChatData> datas = chatManager.getByUUID(uuid);
-                        bukkitPlayer.sendMessage(Lang.important("Log", "Listing logging.."));
                         display(bukkitPlayer, datas);
-                    } catch (SQLException e) {}
-
+                    } catch (SQLException e) {
+                        bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
+                    }
                     return CommandReturn.EXIT;
                 }
                 return CommandReturn.EXIT;
@@ -91,6 +107,7 @@ public class LogCommand extends Command {
             bukkitPlayer.sendMessage(Lang.important("Log", "No messages were found."));
             return;
         }
+        bukkitPlayer.sendMessage(Lang.important("Log", "Listing logging:"));
         Calendar calendar = Calendar.getInstance();
         for (ChatData data : datas) {
             calendar.setTimeInMillis(data.getTimestamp());
@@ -103,9 +120,11 @@ public class LogCommand extends Command {
             int minute = calendar.get(Calendar.MINUTE);
             int second = calendar.get(Calendar.SECOND);
 
+            String name = uuidManager.getName(data.getUUID());
             bukkitPlayer.sendMessage(Lang.important("Log",
-                    "[" + month + "/" + day + "/" + year + " " + hour + ":" + minute + ":" + second + "] " + data.getUUID() + ": " + data.getMessage()));
+                    ":: [" + month + "/" + day + "/" + year + " " + hour + ":" + minute + ":" + second + "] " + name + ": " + data.getMessage()));
         }
+        bukkitPlayer.sendMessage(Lang.important("Log", "Done."));
     }
 
 }

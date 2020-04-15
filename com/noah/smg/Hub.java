@@ -1,17 +1,22 @@
 package com.noah.smg;
 
 import com.noah.smg.command.CommandListener;
-import com.noah.smg.command.commands.*;
-import com.noah.smg.command.commands.overwrites.ReloadCommand;
-import com.noah.smg.command.commands.overwrites.StopCommand;
+import com.noah.smg.command.commands.GameJoinCommand;
+import com.noah.smg.command.commands.HelpCommand;
+import com.noah.smg.command.commands.HubCommand;
+import com.noah.smg.command.commands.admin.*;
+import com.noah.smg.command.commands.test.ParseCommand;
+import com.noah.smg.command.commands.test.TestCommand;
 import com.noah.smg.database.Database;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.listeners.ListPingListener;
 import com.noah.smg.hub.world.WorldManager;
-import com.noah.smg.player.PlayerManager;
-import com.noah.smg.player.chat.ChatManager;
 import com.noah.smg.player.listeners.*;
+import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.manager.UUIDManager;
+import com.noah.smg.player.manager.chat.ChatManager;
+import com.noah.smg.player.manager.level.LevelUpdater;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -24,22 +29,29 @@ public class Hub extends JavaPlugin {
 
     private PlayerManager playerManager;
     private GameHandler gameHandler;
+
     private CommandListener commandListener;
     private WorldManager worldManager;
     private ChatManager chatManager;
+    private UUIDManager uuidManager;
+
     private Database database;
 
+    @Override
     public void onEnable() {
 
         this.database = new Database(this, "database");
 
         this.playerManager = new PlayerManager(this.database);
-        this.gameHandler = new GameHandler(this, this.playerManager);
         this.commandListener = new CommandListener(this.playerManager);
         this.worldManager = new WorldManager();
-        this.chatManager = new ChatManager(database);
+        this.chatManager = new ChatManager(this.database);
+        this.uuidManager = new UUIDManager(this.database);
+
+        this.gameHandler = new GameHandler(this, this.playerManager);
 
         new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
+        new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
 
         this.registerCommands();
         this.registerListeners();
@@ -50,6 +62,7 @@ public class Hub extends JavaPlugin {
         }
     }
 
+    @Override
     public void onDisable() {
         this.gameHandler.cleanMaps();
         this.gameHandler.cleanEntities();
@@ -58,22 +71,26 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerCommands() {
+
+        //admin
         this.commandListener.register(new EditCommand());
         this.commandListener.register(new GameCommand(this.gameHandler));
         this.commandListener.register(new CoinCommand(this.playerManager));
         this.commandListener.register(new WorldCommand(this.worldManager));
         this.commandListener.register(new RankCommand(this.playerManager));
-
         this.commandListener.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         this.commandListener.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
-
+        this.commandListener.register(new LogCommand(this.chatManager, this.uuidManager));
         this.commandListener.register(new GameModeCommands());
+
+        //player
+        this.commandListener.register(new GameJoinCommand(this.gameHandler, "tnt"));
+        this.commandListener.register(new HelpCommand());
+        this.commandListener.register(new HubCommand(this.gameHandler));
+
+        //test
         this.commandListener.register(new TestCommand(this));
         this.commandListener.register(new ParseCommand());
-
-        this.commandListener.register(new LogCommand(this.chatManager));
-
-        this.commandListener.register(new GameJoinCommand(this.gameHandler, "tnt"));
 
     }
 

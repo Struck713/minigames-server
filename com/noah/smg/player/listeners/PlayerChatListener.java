@@ -3,8 +3,9 @@ package com.noah.smg.player.listeners;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
-import com.noah.smg.player.chat.ChatManager;
+import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.manager.chat.ChatManager;
+import com.noah.smg.player.manager.level.LevelManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,17 +25,20 @@ public class PlayerChatListener implements Listener {
     }
 
     @EventHandler
-    public void onChat(final AsyncPlayerChatEvent event) {
+    public void onChat(AsyncPlayerChatEvent event) {
         event.setCancelled(true);
 
-        final Player player = event.getPlayer();
-        final String message = event.getMessage();
-        final ConnectedPlayer sender = this.playerManager.getByPlayer(player);
+        Player player = event.getPlayer();
+        String message = event.getMessage();
+        ConnectedPlayer sender = this.playerManager.getByPlayer(player);
+        LevelManager levelManager = sender.getLevelManager();
 
-        String format = sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;;
+        String level = ChatColor.GOLD.toString() + levelManager.getLevel();
+        String format = 
+                level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;;
 
         if (!sender.isGame()) {
-            for (final ConnectedPlayer recievers : this.playerManager.getConnectedPlayers()) {
+            for (ConnectedPlayer recievers : this.playerManager.getConnectedPlayers()) {
                 Player bukkitPlayer = recievers.getPlayer();
                 if (recievers.isGame()) {
                     continue;

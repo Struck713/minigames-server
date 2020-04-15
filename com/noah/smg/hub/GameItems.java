@@ -7,6 +7,7 @@ import com.noah.smg.game.GameState;
 import com.noah.smg.util.ItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -14,14 +15,15 @@ import java.util.ArrayList;
 public enum GameItems {
     TNTTAG("TNTTag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
     MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.SUGAR),
-    EGGHUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG);
+    EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG),
+    GULAG("Gulag", "Combat", "Comrade! We must kill the others\n" + ChatColor.GRAY + "to escape the gulag!", Material.IRON_SWORD);
 
     private String name;
     private String category;
     private String description;
     private Material material;
 
-    private GameItems(final String name, final String category, final String description, final Material material) {
+    GameItems(final String name, final String category, final String description, final Material material) {
         this.name = name;
         this.category = category;
         this.description = description;
@@ -46,9 +48,10 @@ public enum GameItems {
 
     public ItemStack getItem(final GameHandler handler) {
         final ArrayList<GameLobby> lobbies = handler.search(this.name);
-        final ItemBuilder ib = new ItemBuilder(this.material);
-        ib.name(ChatColor.YELLOW + this.name);
-        ib.lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.description + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ChatColor.YELLOW + "Click to select a lobby.");
+        final ItemBuilder ib = new ItemBuilder(this.material)
+                .name(ChatColor.YELLOW + this.name)
+                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.description + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ChatColor.YELLOW + "Click to select a lobby.")
+                .flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
         return ib.build();
     }
@@ -60,10 +63,12 @@ public enum GameItems {
         }
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final int playersAmount = gameLobby.getGame().getPlayers().size();
-        final ItemBuilder ib = new ItemBuilder(this.material);
-        ib.name(ChatColor.YELLOW + this.name + ChatColor.GRAY + " (#" + lobbySerial + ")");
-        ib.lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.getInfo(gameLobby) + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + playersAmount + " players" + ChatColor.GRAY + " in this lobby.\n" + ChatColor.YELLOW + "Click to select this lobby.");
+        final ItemBuilder ib = new ItemBuilder(this.material)
+                .name(ChatColor.YELLOW + this.name + ChatColor.GRAY + " (#" + lobbySerial + ")")
+                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.getInfo(gameLobby) + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + playersAmount + " players" + ChatColor.GRAY + " in this lobby.\n" + ChatColor.YELLOW + "Click to select this lobby.")
+                .flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
+
         return ib.build();
     }
 

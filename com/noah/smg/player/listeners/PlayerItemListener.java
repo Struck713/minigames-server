@@ -2,7 +2,7 @@ package com.noah.smg.player.listeners;
 
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

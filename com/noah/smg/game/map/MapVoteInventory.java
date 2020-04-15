@@ -3,7 +3,7 @@ package com.noah.smg.game.map;
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.ItemBuilder;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;

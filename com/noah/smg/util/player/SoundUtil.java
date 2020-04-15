@@ -1,4 +1,4 @@
-package com.noah.smg.util;
+package com.noah.smg.util.player;
 
 import com.noah.smg.player.ConnectedPlayer;
 import org.bukkit.Location;

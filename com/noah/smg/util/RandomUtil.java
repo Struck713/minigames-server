@@ -2,12 +2,13 @@ package com.noah.smg.util;
 
 import com.noah.smg.game.map.MapPoint;
 import org.bukkit.Location;
-import org.bukkit.Material;
 
+import java.util.List;
 import java.util.Random;
 
 public class RandomUtil {
-    public static MapPoint randomPoint(final MapPoint a, final MapPoint b) {
+
+    public static MapPoint random(final MapPoint a, final MapPoint b) {
         final double aX = a.getX();
         final double aY = a.getY();
         final double aZ = a.getZ();
@@ -74,40 +75,16 @@ public class RandomUtil {
         return ran.ints(min, max).findFirst().getAsInt();
     }
 
+    public static boolean random() {
+        return new Random().nextBoolean();
+    }
+
     public static int random(final double min, final double max) {
         return random((int) min, (int) max);
     }
 
-    public static Material getRandomPane() {
-        final int random = random(0, 8);
-        switch (random) {
-            case 0: {
-                return Material.RED_STAINED_GLASS_PANE;
-            }
-            case 1: {
-                return Material.ORANGE_STAINED_GLASS_PANE;
-            }
-            case 2: {
-                return Material.YELLOW_STAINED_GLASS_PANE;
-            }
-            case 3: {
-                return Material.GREEN_STAINED_GLASS_PANE;
-            }
-            case 4: {
-                return Material.BLUE_STAINED_GLASS_PANE;
-            }
-            case 5: {
-                return Material.PURPLE_STAINED_GLASS_PANE;
-            }
-            case 6: {
-                return Material.PINK_STAINED_GLASS_PANE;
-            }
-            case 7: {
-                return Material.MAGENTA_STAINED_GLASS_PANE;
-            }
-            default: {
-                return Material.WHITE_STAINED_GLASS_PANE;
-            }
-        }
+    public static <T> T random(List<T> list) {
+        return list.get(random(0, list.size()));
     }
+
 }

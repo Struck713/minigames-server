@@ -7,7 +7,7 @@ import com.noah.smg.game.payout.PayoutType;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.TitleUtil;
+import com.noah.smg.util.player.TitleUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
@@ -47,6 +47,7 @@ public abstract class Game {
         return false;
     }
     public boolean playerInteractAtBlock(Player player, Block block) { return false; }
+    public boolean playerDeath(ConnectedPlayer player, ConnectedPlayer killer) { return false; }
 
     public void kill(final ConnectedPlayer player, final String reason) {
         final Player bukkitPlayer = player.getPlayer();

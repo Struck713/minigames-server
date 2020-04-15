@@ -5,11 +5,16 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
-import com.noah.smg.util.*;
+import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.Lang;
+import com.noah.smg.util.ServerConstants;
+import com.noah.smg.util.player.PlayerUtil;
+import com.noah.smg.util.player.SoundUtil;
+import com.noah.smg.util.player.TitleUtil;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
@@ -22,7 +27,7 @@ import java.util.logging.Logger;
 
 public class GameLobby {
 
-    public static final ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ChatColor.YELLOW + "Vote");
+    public static ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ChatColor.YELLOW + "Vote");
 
     private Hub hub;
     private int id;
@@ -49,7 +54,7 @@ public class GameLobby {
         this.hub = hub;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
-        final Logger logger = hub.getLogger();
+        Logger logger = hub.getLogger();
 
         this.mapManager = new MapManager(hub, gameHandler, playerManager, this);
     }
@@ -69,7 +74,7 @@ public class GameLobby {
 
         this.loop = new BukkitRunnable() {
             public void run() {
-                final GameState gameState = game.getGameState();
+                GameState gameState = game.getGameState();
                 if (game.getPlayers().size() < game.getMinPlayers()) {
                     if (lobbyTime != game.getLobbyTime()) {
                         lobbyTime = game.getLobbyTime();
@@ -121,7 +126,7 @@ public class GameLobby {
                 }
                 if (gameState == GameState.ENDED) {
                     if (endclock == 10) {
-                        for (final ConnectedPlayer player : game.getPlayers()) {
+                        for (ConnectedPlayer player : game.getPlayers()) {
                             ConnectedPlayer winner = null;
                             if (game.getWinner() == null) {
                                 if (game.getAlive().size() != 0) {
@@ -130,7 +135,7 @@ public class GameLobby {
                             } else {
                                 winner = getConnectedPlayer(game.getWinner());
                             }
-                            final Player bukkitPlayer = player.getPlayer();
+                            Player bukkitPlayer = player.getPlayer();
                             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
                             TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", ChatColor.GRAY + ((winner != null) ? (ChatColor.WHITE + winner.getPlayer().getName() + ChatColor.GRAY + " won") : "No winner"), 1, 3, 1);
                         }
@@ -154,13 +159,14 @@ public class GameLobby {
                     preclock = 10;
                     endclock = 10;
 
-                    for (final ConnectedPlayer player : game.getPlayers()) {
+                    for (ConnectedPlayer player : game.getPlayers()) {
                         Player bukkitPlayer = player.getPlayer();
                         bukkitPlayer.setGameMode(GameMode.SURVIVAL);
 
+                        PlayerUtil.clear(bukkitPlayer);
                         PlayerInventory inventory = bukkitPlayer.getInventory();
-                        inventory.clear();
                         inventory.setItem(0, GameLobby.VOTING_ITEM.build());
+
                         bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
 
                         Payout payout = game.getPayout(player);
@@ -202,11 +208,11 @@ public class GameLobby {
 
         player.setGame(true);
 
-        final Location lobby = ServerConstants.getGameLobbyLocation();
+        Location lobby = ServerConstants.getGameLobbyLocation();
         bukkitPlayer.teleport(lobby);
 
-        final PlayerInventory inventory = bukkitPlayer.getInventory();
-        inventory.clear();
+        PlayerUtil.clear(bukkitPlayer);
+        PlayerInventory inventory = bukkitPlayer.getInventory();
         if (this.game.getGameState() != GameState.STARTED) {
             inventory.setItem(0, GameLobby.VOTING_ITEM.build());
         }
@@ -214,19 +220,20 @@ public class GameLobby {
 
     public void leave(ConnectedPlayer player) {
         this.game.getPlayers().remove(player);
-        final String name = player.getPlayer().getName();
+        String name = player.getPlayer().getName();
         this.broadcast(ChatColor.WHITE + name + ChatColor.GRAY + " left the lobby.");
 
-        final ScoreboardWrapper wrapper = new LobbyScoreboard();
+        ScoreboardWrapper wrapper = new LobbyScoreboard();
         player.setScoreboardWrapper(wrapper);
 
-        final Player bukkitPlayer = player.getPlayer();
+        Player bukkitPlayer = player.getPlayer();
         wrapper.load(bukkitPlayer);
 
         player.setGame(false);
 
-        final Location hub = ServerConstants.getSpawnLocation();
+        Location hub = ServerConstants.getSpawnLocation();
         bukkitPlayer.teleport(hub);
+        PlayerUtil.clear(bukkitPlayer);
         PlayerUtil.giveJoinItems(bukkitPlayer);
     }
 
@@ -243,7 +250,7 @@ public class GameLobby {
     }
 
     public void forceMap(Map map) {
-        final String mapName = map.getName();
+        String mapName = map.getName();
         game.setSelectedMap(map);
 
         broadcast("Selected the map: " + ChatColor.WHITE + mapName + ChatColor.GRAY + " by " + ChatColor.WHITE + map.authors());
@@ -258,8 +265,8 @@ public class GameLobby {
         ScoreboardWrapper gameScoreboard = this.getGame().getGameScoreboard();
 
         this.game.getAlive().addAll(this.game.getPlayers());
-        for (final ConnectedPlayer connectedPlayer : this.game.getAlive()) {
-            final Player player = connectedPlayer.getPlayer();
+        for (ConnectedPlayer connectedPlayer : this.game.getAlive()) {
+            Player player = connectedPlayer.getPlayer();
             player.setGameMode(GameMode.ADVENTURE);
             player.setHealth(20.0);
             player.setFoodLevel(20);
@@ -289,26 +296,26 @@ public class GameLobby {
     }
 
     public void broadcast(String module, String message) {
-        for (final ConnectedPlayer player : this.game.getPlayers()) {
-            final Player bukkitPlayer = player.getPlayer();
+        for (ConnectedPlayer player : this.game.getPlayers()) {
+            Player bukkitPlayer = player.getPlayer();
             bukkitPlayer.sendMessage(Lang.get(module, message));
         }
     }
 
 
-    public void broadcastSound(final Sound sound, final float pitch) {
+    public void broadcastSound(Sound sound, float pitch) {
         SoundUtil.sendAll(this.game.getPlayers(), sound, pitch, 1.0f);
     }
 
-    public void actionbar(final String message) {
-        for (final ConnectedPlayer player : this.game.getPlayers()) {
+    public void actionbar(String message) {
+        for (ConnectedPlayer player : this.game.getPlayers()) {
             TitleUtil.sendActionBar(player.getPlayer(), message);
         }
     }
 
-    public void updateScoreboardLine(final int line, final String newLine) {
-        for (final ConnectedPlayer player : this.game.getPlayers()) {
-            final ScoreboardWrapper wrapper = player.getScoreboardWrapper();
+    public void updateScoreboardLine(int line, String newLine) {
+        for (ConnectedPlayer player : this.game.getPlayers()) {
+            ScoreboardWrapper wrapper = player.getScoreboardWrapper();
             wrapper.setLine(line, newLine);
         }
     }

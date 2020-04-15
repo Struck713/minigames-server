@@ -4,6 +4,7 @@ import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
+import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
@@ -88,7 +89,11 @@ public class WorldManager {
         creator.generateStructures(false);
         creator.generator(new VoidWorldGenerator());
         final World world = creator.createWorld();
-        world.getBlockAt(0, 65, 0).setType(Material.STONE);
+        Block block = world.getBlockAt(0, 65, 0);
+        if (block == null || block.getType() == Material.AIR) {
+            block.setType(Material.STONE);
+            block.getState().update(true);
+        }
         this.loadedWorlds.add(world.getUID());
         if (save) {
             this.saveWorlds();

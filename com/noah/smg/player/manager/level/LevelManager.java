@@ -1,6 +1,7 @@
-package com.noah.smg.player.manager;
+package com.noah.smg.player.manager.level;
 
-import com.noah.smg.util.SoundUtil;
+import com.noah.smg.util.Lang;
+import com.noah.smg.util.player.SoundUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Sound;
@@ -11,7 +12,15 @@ import java.util.UUID;
 public class LevelManager {
 
     public static double getExp(int level) {
-        return level + 300.0D * Math.pow(6.0D, level / 30) / 4.0D - 25.0D;
+        return ((level + 300.0D * Math.pow(6.0D, level / 30)) / 4.0D) - 25.0D;
+    }
+
+    public static int getTotalExp(int level) {
+        int total = 0;
+        for (int i = 0; i<level; i++) {
+            total += getExp(i);
+        }
+        return total;
     }
 
     private UUID uuid;
@@ -24,38 +33,35 @@ public class LevelManager {
         this.exp = exp;
     }
 
-    public boolean canLevelUp() {
-        return true;
-    }
-
     public void levelUp() {
 
-        Player bukkitPlayer = Bukkit.getPlayer(uuid);
+        if (getLevel() <= -1) {
+            return;
+        }
 
+        Player bukkitPlayer = Bukkit.getPlayer(uuid);
         int exp = this.exp;
-        int level = 0;
+        int level = getLevel();
 
         while (exp >= getExp(level)) {
             exp = (int) (exp - getExp(level));
             level++;
         }
-        if (exp < 0) {
-            level = -1;
-        }
         if (level > 100) {
             level = 100;
         }
         if (level > this.level && level != 0) {
-            String divider = ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + "-------------------------------------------";
-            bukkitPlayer.sendMessage(divider);
+            bukkitPlayer.sendMessage(Lang.DIVIDER);
             bukkitPlayer.sendMessage(" ");
             bukkitPlayer.sendMessage(ChatColor.GREEN + ChatColor.BOLD.toString() + "Level up!");
             bukkitPlayer.sendMessage(" ");
             bukkitPlayer.sendMessage(ChatColor.GRAY + "You are now " + ChatColor.WHITE + "Level " + level + ChatColor.GRAY + "!");
             bukkitPlayer.sendMessage(ChatColor.GRAY + "You need " + ChatColor.WHITE + getExp(level) + " exp" + ChatColor.GRAY + " to get to the next level.");
             bukkitPlayer.sendMessage(" ");
-            bukkitPlayer.sendMessage(divider);
+            bukkitPlayer.sendMessage(Lang.DIVIDER);
             SoundUtil.send(bukkitPlayer, Sound.ENTITY_PLAYER_LEVELUP);
+
+            this.exp = 0;
         }
         this.level = level;
 
@@ -78,6 +84,25 @@ public class LevelManager {
 
     public int getLevel() {
         return level;
+    }
+
+    public ChatColor getLevelColor() {
+        if (level > 20 && level <= 40) {
+            return ChatColor.GOLD;
+        }
+        if (level > 40 && level <= 60) {
+            return ChatColor.LIGHT_PURPLE;
+        }
+        if (level > 60 && level <= 80) {
+            return ChatColor.AQUA;
+        }
+        if (level > 80 && level <= 100) {
+            return ChatColor.DARK_AQUA;
+        }
+        if (level > 100) {
+            return ChatColor.DARK_RED;
+        }
+        return ChatColor.YELLOW;
     }
 
     public void setLevel(int level) {

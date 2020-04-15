@@ -1,4 +1,4 @@
-package com.noah.smg.player.chat;
+package com.noah.smg.player.manager.chat;
 
 import com.noah.smg.database.Database;
 import com.noah.smg.database.builder.QueryBuilder;
@@ -38,7 +38,7 @@ public class ChatManager {
             .dataTypes(Selectors.ALL)
             .table("Chat")
             .wheres(
-                    new SelectorPair("Date")
+                    new SelectorPair("ExactTime")
             );
 
     private final QueryBuilder SELECT_MESSAGE = new QueryBuilder(QueryType.SELECT)
@@ -124,6 +124,8 @@ public class ChatManager {
         calendar.set(Calendar.MONTH, month);
         calendar.set(Calendar.YEAR, year);
 
+        System.out.println(calendar.getTime().toString());
+
         return getByDate(calendar.getTimeInMillis());
     }
 
@@ -141,11 +143,14 @@ public class ChatManager {
         PreparedStatement statement = SELECT_DATE.makePreparedStatement(database.getConnection());
         statement.setLong(1, searchDate);
 
+        System.out.println(searchDate);
+
         try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
             while (rs.next()) {
                 UUID uuid = UUID.fromString(rs.getString("UUID"));
                 long date = rs.getLong("ExactTime");
                 long ts = rs.getLong("Timestamp");
+                System.out.println(date + " -> " + searchDate);
                 String message = rs.getString("Message");
 
                 ret.add(new ChatData(uuid, date, ts, message));

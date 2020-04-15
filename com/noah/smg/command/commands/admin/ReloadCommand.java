@@ -1,4 +1,4 @@
-package com.noah.smg.command.commands.overwrites;
+package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
@@ -6,8 +6,8 @@ import com.noah.smg.database.Database;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.Rank;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;

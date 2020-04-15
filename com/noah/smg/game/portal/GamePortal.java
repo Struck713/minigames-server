@@ -4,10 +4,10 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
-import com.noah.smg.util.EntityUtil;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.particle.ValuedParticle;
+import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -26,6 +26,7 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
 
 public class GamePortal implements Listener {
+
     private boolean active;
     private Location location;
     private String gameName;
@@ -62,9 +63,9 @@ public class GamePortal implements Listener {
         lobbies.clear();
         (this.entity = EntityUtil.spawnEntityWithNoAI(location, EntityType.VILLAGER)).setRemoveWhenFarAway(false);
         final ArrayList<LivingEntity> ent = gameHandler.getSpawnedEntities();
-        ent.add((LivingEntity) this.hopIn);
-        ent.add((LivingEntity) this.rightClick);
-        ent.add((LivingEntity) this.header);
+        ent.add(this.hopIn);
+        ent.add(this.rightClick);
+        ent.add(this.header);
         ent.add(this.entity);
         this.particles = new ArrayList<ValuedParticle>();
     }

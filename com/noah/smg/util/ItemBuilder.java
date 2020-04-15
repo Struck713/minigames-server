@@ -6,6 +6,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -142,6 +143,14 @@ public class ItemBuilder {
         this.is.setItemMeta(im);
         return this;
     }
+
+    public ItemBuilder flags(ItemFlag... flags) {
+        ItemMeta itemMeta = this.is.getItemMeta();
+        itemMeta.addItemFlags(flags);
+        this.is.setItemMeta(itemMeta);
+        return this;
+    }
+
 
     public ItemStack build() {
         return this.is;

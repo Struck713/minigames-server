@@ -2,13 +2,14 @@ package com.noah.smg.game;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.games.egghunt.EggHunt;
+import com.noah.smg.game.games.gulag.Gulag;
 import com.noah.smg.game.games.tnttag.TNTTag;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.portal.GameLeavePortal;
 import com.noah.smg.game.portal.GamePortal;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
@@ -29,17 +30,25 @@ public class GameHandler {
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
         hub.registerEvents(new GameListener(playerManager, this));
-        for (int i = 0; i < 3; ++i) {
+
+        for (int i = 0; i < 2; ++i) {
             this.lobbies.add(new GameLobby(hub, this, playerManager, i, new TNTTag(playerManager)));
         }
-        for (int i = 0; i < 3; ++i) {
+
+        for (int i = 0; i < 2; ++i) {
             this.lobbies.add(new GameLobby(hub, this, playerManager, i, new EggHunt(playerManager)));
         }
+
+        for (int i = 0; i < 2; ++i) {
+            this.lobbies.add(new GameLobby(hub, this, playerManager, i, new Gulag(playerManager)));
+        }
+
         for (final GameLobby lobby : this.lobbies) {
             lobby.loop();
         }
         new GamePortal("TNTTag", new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this, playerManager).loop(hub);
-        new GamePortal("Egg Hunt", new Location(ServerConstants.getHubWorld(), 0.5, 66, 24.5, 180.0f, 0.0f), this, playerManager).loop(hub);
+        new GamePortal("Egg Hunt", new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90, 0), this, playerManager).loop(hub);
+        new GamePortal("Gulag", new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90, 0), this, playerManager).loop(hub);
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this, playerManager).loop(hub);
     }
 
@@ -111,7 +120,7 @@ public class GameHandler {
         final ArrayList<GameLobby> ret = new ArrayList<GameLobby>();
         for (final GameLobby lobby : this.getLobbies()) {
             final String name = lobby.getGame().getName();
-            if (name.equalsIgnoreCase(gameName) || name.equalsIgnoreCase(gameName)) {
+            if (name.equalsIgnoreCase(gameName) || name.toLowerCase().startsWith(gameName.toLowerCase())) {
                 ret.add(lobby);
             }
         }

@@ -5,10 +5,11 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameState;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.Rank;
-import com.noah.smg.util.PlayerUtil;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.ServerConstants;
+import com.noah.smg.util.player.PlayerUtil;
+import com.noah.smg.util.player.TitleUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -38,8 +39,9 @@ public class PlayerLoginListener implements Listener {
 
         player.teleport(spawn);
 
+        ConnectedPlayer connectedPlayer = null;
         try {
-            this.playerManager.load(uuid, player.getName());
+            connectedPlayer = this.playerManager.load(uuid, player.getName());
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -49,6 +51,11 @@ public class PlayerLoginListener implements Listener {
         PlayerUtil.setTablist(player);
 
         this.playerManager.sendStaffMessage(Rank.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
+
+        TitleUtil.sendTitle(player,
+                ChatColor.YELLOW + ChatColor.BOLD.toString() + "Struck's Minigames",
+                ChatColor.WHITE + "Welcome back, " + connectedPlayer.getDisplayName(ChatColor.WHITE) + "!");
+
     }
 
     @EventHandler

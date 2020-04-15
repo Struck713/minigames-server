@@ -1,7 +1,7 @@
 package com.noah.smg.player.listeners;
 
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

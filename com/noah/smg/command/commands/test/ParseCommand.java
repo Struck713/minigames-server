@@ -1,11 +1,11 @@
-package com.noah.smg.command.commands;
+package com.noah.smg.command.commands.test;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.Rank;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.PlayerUtil;
+import com.noah.smg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 

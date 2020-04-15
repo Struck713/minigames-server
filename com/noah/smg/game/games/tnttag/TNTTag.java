@@ -5,8 +5,12 @@ import com.noah.smg.game.GameState;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
-import com.noah.smg.util.*;
+import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.Lang;
+import com.noah.smg.util.RandomUtil;
+import com.noah.smg.util.player.SoundUtil;
+import com.noah.smg.util.world.Cuboid;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -108,6 +112,7 @@ public class TNTTag extends Game {
             Location location = randomMapLocation();
             player.getPlayer().teleport(location);
         }
+
         this.tagTime = 10;
         this.cutoff = 1;
         this.explodeTime = 60;

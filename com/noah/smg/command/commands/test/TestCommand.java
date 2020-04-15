@@ -1,4 +1,4 @@
-package com.noah.smg.command.commands;
+package com.noah.smg.command.commands.test;
 
 import com.noah.smg.Hub;
 import com.noah.smg.command.Command;

@@ -1,4 +1,4 @@
-package com.noah.smg.command.commands;
+package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;

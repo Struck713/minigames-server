@@ -1,4 +1,4 @@
-package com.noah.smg.player;
+package com.noah.smg.player.manager;
 
 import com.noah.smg.database.Database;
 import com.noah.smg.database.builder.QueryBuilder;
@@ -6,7 +6,9 @@ import com.noah.smg.database.builder.QueryType;
 import com.noah.smg.database.builder.selector.Selector;
 import com.noah.smg.database.builder.selector.SelectorPair;
 import com.noah.smg.database.builder.selector.Selectors;
-import com.noah.smg.player.manager.LevelManager;
+import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.Rank;
+import com.noah.smg.player.manager.level.LevelManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -137,6 +139,8 @@ public class PlayerManager {
     public void save(final ConnectedPlayer player) {
         UUID uuid = player.getUUID();
 
+        System.out.println(UPDATE.makeString());
+
         try (PreparedStatement statement = UPDATE.makePreparedStatement(database.getConnection())) {
             statement.setString(1, uuid.toString());
             statement.setString(2, player.getPlayer().getName());
@@ -146,6 +150,10 @@ public class PlayerManager {
             LevelManager levelManager = player.getLevelManager();
             statement.setInt(5, levelManager.getLevel());
             statement.setInt(6, levelManager.getExp());
+
+            statement.setString(7, uuid.toString());
+
+            database.execute(QueryType.UPDATE, statement);
         } catch (SQLException e) {
             e.printStackTrace();
         }

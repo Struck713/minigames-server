@@ -2,7 +2,7 @@ package com.noah.smg.game;
 
 import com.noah.smg.game.map.MapVoteInventory;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -71,6 +71,12 @@ public class GameListener implements Listener {
         if (lobby.equals(lobby2)) {
             final GameState gameState = lobby.getGame().getGameState();
             if (gameState == GameState.STARTED) {
+                if (damager.getHealth() - event.getDamage() <= 0) {
+                    lobby.getGame().playerDeath(connectedPlayer, connectedPlayer2);
+                    lobby.getGame().kill(connectedPlayer, "died by the hand of " + ChatColor.WHITE + damager.getHealth() + ChatColor.GRAY + ".");
+                    event.setCancelled(true);
+                    return;
+                }
                 final boolean cancelled = lobby.getGame().playerHitPlayer(connectedPlayer, connectedPlayer2);
                 event.setCancelled(cancelled);
                 return;

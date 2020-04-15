@@ -1,8 +1,7 @@
-package com.noah.smg.player.updater;
+package com.noah.smg.player.manager.level;
 
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
-import com.noah.smg.player.manager.LevelManager;
+import com.noah.smg.player.manager.PlayerManager;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class LevelUpdater extends BukkitRunnable {
@@ -17,7 +16,7 @@ public class LevelUpdater extends BukkitRunnable {
     public void run() {
         for (ConnectedPlayer player : playerManager.getConnectedPlayers()) {
             LevelManager levelManager = player.getLevelManager();
-            levelManager.canLevelUp();
+            levelManager.levelUp();
         }
     }
 }

@@ -2,7 +2,7 @@ package com.noah.smg.game.games.egghunt;
 
 import com.noah.smg.game.GameState;
 import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;

@@ -3,10 +3,12 @@ package com.noah.smg.player;
 import org.bukkit.ChatColor;
 
 public enum Rank {
+
     MEMBER("Member", "", 0),
     HELPER("Helper", ChatColor.DARK_AQUA + "Helper", 50),
     MOD("Mod", ChatColor.LIGHT_PURPLE + "Mod", 65),
     ADMIN("Admin", ChatColor.RED + "Admin", 80),
+    CO_OWNER("Co-Owner", ChatColor.RED + "Co-Owner", 99),
     OWNER("Owner", ChatColor.RED + "Owner", 100);
 
     private String name;
