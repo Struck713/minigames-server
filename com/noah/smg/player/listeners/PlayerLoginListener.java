@@ -17,6 +17,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.sql.SQLException;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
@@ -30,14 +31,19 @@ public class PlayerLoginListener implements Listener {
 
     @EventHandler
     public void onJoin(final PlayerJoinEvent event) {
-        event.setJoinMessage((String) null);
+        event.setJoinMessage(null);
         final Player player = event.getPlayer();
         final UUID uuid = player.getUniqueId();
         final Location spawn = ServerConstants.getSpawnLocation();
 
         player.teleport(spawn);
 
-        this.playerManager.load(uuid);
+        try {
+            this.playerManager.load(uuid, player.getName());
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
         PlayerUtil.resetHealth(player);
         PlayerUtil.giveJoinItems(player);
         PlayerUtil.setTablist(player);

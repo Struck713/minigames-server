@@ -111,7 +111,7 @@ public class TNTTag extends Game {
         this.tagTime = 10;
         this.cutoff = 1;
         this.explodeTime = 60;
-        this.powerup = 30;
+        this.powerup = 15;
         this.sendGameMessage("Someone will be tagged in " + ChatColor.WHITE + "10 seconds" + ChatColor.GRAY + ".");
     }
 
@@ -147,7 +147,7 @@ public class TNTTag extends Game {
 
             sendGameMessage("A power up has spawned at " + ChatColor.WHITE + Lang.location(rand) + ChatColor.GRAY + "!");
             SoundUtil.sendAll(getPlayers(), Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 1f);
-            this.powerup = 30;
+            this.powerup = 15;
         }
 
         final String timeLeft = StringUtils.repeat("|", this.explodeTime / this.cutoff);

@@ -1,7 +1,10 @@
 package com.noah.smg.game.map;
 
+import com.noah.smg.Hub;
+import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -13,10 +16,12 @@ import java.util.List;
 import java.util.UUID;
 
 public class MapManager {
+
+    private MapVoteInventory mapVoteInventory;
     private HashMap<UUID, String> votes;
     private ArrayList<Map> maps;
 
-    public MapManager(final GameLobby gameLobby) {
+    public MapManager(Hub hub, GameHandler gameHandler, PlayerManager playerManager, GameLobby gameLobby) {
         this.votes = new HashMap<>();
         this.maps = new ArrayList<>();
         File directory = ServerConstants.MAP_LOCATION;
@@ -30,6 +35,9 @@ public class MapManager {
         for (final File file : directory.listFiles()) {
             this.load(file);
         }
+
+        this.mapVoteInventory = new MapVoteInventory(hub, gameHandler, playerManager, this);
+
     }
 
     public void load(final File directory) {
@@ -78,6 +86,10 @@ public class MapManager {
         return top;
     }
 
+    public void reset() {
+        this.votes.clear();
+    }
+
     public int getVotes(final Map map) {
         int vote = 0;
         for (final String name : this.votes.values()) {
@@ -105,4 +117,9 @@ public class MapManager {
     public ArrayList<Map> getMaps() {
         return this.maps;
     }
+
+    public MapVoteInventory getMapVoteInventory() {
+        return mapVoteInventory;
+    }
+
 }

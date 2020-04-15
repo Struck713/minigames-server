@@ -5,6 +5,7 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
@@ -20,16 +21,15 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 public class GameLobby {
-    public static final ItemBuilder VOTING_ITEM;
 
-    static {
-        VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ChatColor.YELLOW + "Vote");
-    }
+    public static final ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ChatColor.YELLOW + "Vote");
 
     private Hub hub;
     private int id;
     private Game game;
     private MapManager mapManager;
+    private PlayerManager playerManager;
+    private GameHandler gameHandler;
     private BukkitTask loop;
     private int lobbyTime;
     private int gameTime;
@@ -41,22 +41,17 @@ public class GameLobby {
 
     private boolean forced = false;
 
-    public GameLobby(final Hub hub, final int id, final Game game) {
+    public GameLobby(Hub hub, GameHandler gameHandler, PlayerManager playerManager, int id, Game game) {
         this.preclock = 10;
         this.endclock = 10;
         this.id = id;
         this.game = game;
         this.hub = hub;
+        this.gameHandler = gameHandler;
+        this.playerManager = playerManager;
         final Logger logger = hub.getLogger();
 
-        this.mapManager = new MapManager(this);
-        for (final Map map : this.mapManager.getMaps()) {
-            final String tag = "[" + game.getName() + " #" + id + "] ";
-            logger.info(tag + "Loaded the map: " + map.getName());
-            logger.info(tag + "|: " + map.getDescription());
-            logger.info(tag + "|: " + map.getAuthors());
-            logger.info(tag + "|: " + map.getPoints().size());
-        }
+        this.mapManager = new MapManager(hub, gameHandler, playerManager, this);
     }
 
     public void loop() {
@@ -79,7 +74,7 @@ public class GameLobby {
                     if (lobbyTime != game.getLobbyTime()) {
                         lobbyTime = game.getLobbyTime();
                     }
-                    updateScoreboardLine(13, ChatColor.GRAY + "Waiting for players...");
+                    updateScoreboardLine(13, ChatColor.WHITE + "Waiting for players...");
                     return;
                 }
                 if (gameState == GameState.LOBBY) {
@@ -181,19 +176,28 @@ public class GameLobby {
                     Map map = game.getSelectedMap();
                     map.unload(GameLobby.this);
 
+                    mapManager.reset();
+
                 }
             }
         }.runTaskTimer(this.hub, 20L, 20L);
     }
 
     public void join(ConnectedPlayer player) {
+        Player bukkitPlayer = player.getPlayer();
+
+        if (game.getGameState() != GameState.LOBBY) {
+            bukkitPlayer.setGameMode(GameMode.SPECTATOR);
+            bukkitPlayer.getInventory().clear();
+            this.broadcast("");
+        }
+
         game.getPlayers().add(player);
         String name = player.getPlayer().getName();
-        this.broadcast(ChatColor.YELLOW + name + ChatColor.GRAY + " joined the lobby.");
+        this.broadcast(ChatColor.WHITE + name + ChatColor.GRAY + " joined the lobby.");
 
         GameLobbyScoreboard scoreboard = new GameLobbyScoreboard(game.getName(), id);
         player.setScoreboardWrapper(scoreboard);
-        Player bukkitPlayer = player.getPlayer();
         scoreboard.load(bukkitPlayer);
 
         player.setGame(true);
@@ -211,7 +215,7 @@ public class GameLobby {
     public void leave(ConnectedPlayer player) {
         this.game.getPlayers().remove(player);
         final String name = player.getPlayer().getName();
-        this.broadcast(ChatColor.YELLOW + name + ChatColor.GRAY + " left the lobby.");
+        this.broadcast(ChatColor.WHITE + name + ChatColor.GRAY + " left the lobby.");
 
         final ScoreboardWrapper wrapper = new LobbyScoreboard();
         player.setScoreboardWrapper(wrapper);

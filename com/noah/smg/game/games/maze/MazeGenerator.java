@@ -1,7 +1,6 @@
 package com.noah.smg.game.games.maze;
 
 import com.noah.smg.Hub;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
@@ -29,7 +28,7 @@ public class MazeGenerator extends BukkitRunnable {
             }
         };
         (this.current = this.getCell(0, 0)).setVisited(true);
-        this.runTaskAsynchronously((Plugin) plugin);
+        this.runTaskAsynchronously( plugin);
     }
 
     public void run() {
@@ -99,7 +98,7 @@ public class MazeGenerator extends BukkitRunnable {
         location2 = last.getX() + this.width * last.getY();
         this.mazeCells.set(location2, last);
         if (this.after != null) {
-            this.after.runTask((Plugin) this.plugin);
+            this.after.runTask(this.plugin);
         }
     }
 
@@ -131,6 +130,10 @@ public class MazeGenerator extends BukkitRunnable {
 
     public ArrayList<MazeCell> getMazeCells() {
         return this.mazeCells;
+    }
+
+    public ArrayList<MazeCell> getStack() {
+        return stack;
     }
 
     public int getWidth() {

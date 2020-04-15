@@ -2,12 +2,14 @@ package com.noah.smg.player.listeners;
 
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.PlayerManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
@@ -48,4 +50,14 @@ public class PlayerEditListener implements Listener {
             event.setCancelled(!cp.isEdit());
         }
     }
+
+    //color signs
+    @EventHandler
+    public void onSignEdit(SignChangeEvent event) {
+        String[] lines = event.getLines();
+        for (int i = 0; i<lines.length; i++) {
+            event.setLine(i, ChatColor.translateAlternateColorCodes('&', lines[i]));
+        }
+    }
+
 }

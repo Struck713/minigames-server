@@ -30,16 +30,16 @@ public class GameHandler {
         this.spawnedEntities = new ArrayList<>();
         hub.registerEvents(new GameListener(playerManager, this));
         for (int i = 0; i < 3; ++i) {
-            this.lobbies.add(new GameLobby(hub, i, new TNTTag(playerManager)));
+            this.lobbies.add(new GameLobby(hub, this, playerManager, i, new TNTTag(playerManager)));
         }
         for (int i = 0; i < 3; ++i) {
-            this.lobbies.add(new GameLobby(hub, i, new EggHunt(playerManager)));
+            this.lobbies.add(new GameLobby(hub, this, playerManager, i, new EggHunt(playerManager)));
         }
         for (final GameLobby lobby : this.lobbies) {
             lobby.loop();
         }
-        new GamePortal("TNTTag", new Location(ServerConstants.getHubWorld(), 7.5, 66.0, 0.5, 90.0f, 0.0f), this, playerManager).loop(hub);
-        new GamePortal("Egg Hunt", new Location(ServerConstants.getHubWorld(), 0.5, 66.0, 7.5, 180.0f, 0.0f), this, playerManager).loop(hub);
+        new GamePortal("TNTTag", new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this, playerManager).loop(hub);
+        new GamePortal("Egg Hunt", new Location(ServerConstants.getHubWorld(), 0.5, 66, 24.5, 180.0f, 0.0f), this, playerManager).loop(hub);
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this, playerManager).loop(hub);
     }
 

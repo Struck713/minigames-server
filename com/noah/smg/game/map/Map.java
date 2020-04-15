@@ -60,12 +60,22 @@ public class Map {
     }
 
     public String authors() {
-        final StringBuilder sb = new StringBuilder();
-        for (final String s : this.authors) {
-            sb.append(s + ", ");
+        int authorSize = authors.size();
+        if (authorSize <= 0) {
+            return "Nobody";
+        }
+        StringBuilder sb = new StringBuilder(authors.get(0));
+        if (authorSize == 1) {
+            return sb.toString();
+        }
+        for (int i = 0; i<authorSize; i++) {
+            if (i == authorSize - 1) {
+                sb.append(" and " + authors.get(i));
+                continue;
+            }
+            sb.append(", " + authors.get(i));
         }
         String ret = sb.toString().trim();
-        ret = ret.substring(0, ret.length() - 1);
         return ret;
     }
 

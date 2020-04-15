@@ -1,7 +1,9 @@
 package com.noah.smg.game;
 
+import com.noah.smg.game.map.MapVoteInventory;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.PlayerManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -13,8 +15,10 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.inventory.ItemStack;
 
 public class GameListener implements Listener {
+
     private PlayerManager manager;
     private GameHandler handler;
 
@@ -98,6 +102,26 @@ public class GameListener implements Listener {
                 return;
             }
             GameState gameState = lobby.getGame().getGameState();
+            if (gameState == GameState.LOBBY) {
+                event.setCancelled(true);
+                ItemStack clicked = player.getInventory().getItemInMainHand();
+                if (clicked == null) {
+                    return;
+                }
+                if (clicked == null) {
+                    return;
+                }
+                if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) {
+                    return;
+                }
+                String name = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
+                if (name.equalsIgnoreCase("Vote")) {
+                    MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
+                    inventory.openInventory(player);
+                    return;
+                }
+                return;
+            }
             if (gameState == GameState.STARTED) {
                 Action action = event.getAction();
                 if (action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK) {

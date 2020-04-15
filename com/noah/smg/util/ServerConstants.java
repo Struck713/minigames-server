@@ -15,7 +15,7 @@ public class ServerConstants {
     public static final MapPoint GAME_LOBBY_POINT;
 
     static {
-        PLAYER_DATA_LOCATION = new File("plugins/Hub/players/");
+        PLAYER_DATA_LOCATION = new File("plugins/Hub/");
         MAP_LOCATION = new File("plugins/Hub/maps/");
         SPAWN_POINT = new MapPoint(0.5, 66.0, 0.5);
         GAME_LOBBY_POINT = new MapPoint(0.5, 66.0, 0.5);

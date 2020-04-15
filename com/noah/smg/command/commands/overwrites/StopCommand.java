@@ -2,6 +2,7 @@ package com.noah.smg.command.commands.overwrites;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
+import com.noah.smg.database.Database;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.ConnectedPlayer;
@@ -12,15 +13,18 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 
 public class StopCommand extends Command {
+
     private PlayerManager playerManager;
     private GameHandler gameHandler;
     private WorldManager worldManager;
+    private Database database;
 
-    public StopCommand(final GameHandler gameHandler, final WorldManager worldManager, final PlayerManager playerManager) {
+    public StopCommand(GameHandler gameHandler, WorldManager worldManager, PlayerManager playerManager, Database database) {
         super("stop", Rank.ADMIN.getPower(), Lang.get("Server", "/stop"));
         this.gameHandler = gameHandler;
         this.worldManager = worldManager;
         this.playerManager = playerManager;
+        this.database = database;
     }
 
     @Override
@@ -36,6 +40,7 @@ public class StopCommand extends Command {
             this.gameHandler.cleanMaps();
             this.gameHandler.cleanEntities();
             this.worldManager.saveWorlds();
+            this.database.close();
             Bukkit.shutdown();
             return CommandReturn.EXIT;
         }

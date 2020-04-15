@@ -4,8 +4,13 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 
 public class Lang {
+
     public static String get(final String module, final String message) {
         return ChatColor.YELLOW + module + ChatColor.DARK_GRAY + " — " + ChatColor.GRAY + message;
+    }
+
+    public static String important(String module, String message) {
+        return ChatColor.RED + module + ChatColor.DARK_GRAY + " - " + ChatColor.GRAY + message;
     }
 
     public static String regMenu(final String module, final String info, final String... list) {

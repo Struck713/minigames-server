@@ -1,18 +1,63 @@
 package com.noah.smg.player;
 
-import com.noah.smg.data.PlayerData;
+import com.noah.smg.database.Database;
+import com.noah.smg.database.builder.QueryBuilder;
+import com.noah.smg.database.builder.QueryType;
+import com.noah.smg.database.builder.selector.Selector;
+import com.noah.smg.database.builder.selector.SelectorPair;
+import com.noah.smg.database.builder.selector.Selectors;
 import com.noah.smg.player.manager.LevelManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.UUID;
 
 public class PlayerManager {
+
+    private final QueryBuilder SELECT = new QueryBuilder(QueryType.SELECT)
+            .dataTypes(Selectors.ALL)
+            .table("Players")
+            .wheres(
+                    new SelectorPair("UUID")
+            );
+
+    private final QueryBuilder INSERT = new QueryBuilder(QueryType.INSERT)
+            .table("Players")
+            .values(
+                    new Selector("?"),
+                    new Selector("?"),
+                    new Selector("?"),
+                    new Selector("?"),
+                    new Selector("?"),
+                    new Selector("?")
+            );
+
+    private final QueryBuilder UPDATE = new QueryBuilder(QueryType.UPDATE)
+            .table("Players")
+            .set(
+                    new SelectorPair("UUID"),
+                    new SelectorPair("Name"),
+                    new SelectorPair("Rank"),
+                    new SelectorPair("Coins"),
+                    new SelectorPair("Level"),
+                    new SelectorPair("Exp")
+            )
+            .wheres(
+                    new SelectorPair("UUID")
+            );
+
+
+    private Database database;
     private ArrayList<ConnectedPlayer> connectedPlayers;
 
-    public PlayerManager() {
+    public PlayerManager(Database database) {
+        this.database = database;
         this.connectedPlayers = new ArrayList<ConnectedPlayer>();
     }
 
@@ -39,40 +84,72 @@ public class PlayerManager {
         return null;
     }
 
-    public ConnectedPlayer load(UUID uuid) {
-        PlayerData data = new PlayerData(uuid);
-        data.load();
+    public ConnectedPlayer load(UUID uuid, String name) throws SQLException {
+        final Connection connection = database.getConnection();
+        PreparedStatement statement = SELECT.makePreparedStatement(connection);
+        statement.setString(1, uuid.toString());
 
-        int coins = data.getInt("player.coins", 0);
-        int power = data.getInt("player.rank", 0);
+        try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
+            if (!rs.next()) {
+                try (PreparedStatement insert = INSERT.makePreparedStatement(connection)) {
+                    insert.setString(1, uuid.toString());
+                    insert.setString(2, name);
+                    insert.setInt(3, Rank.MEMBER.getPower());
+                    insert.setInt(4, 0);
+                    insert.setInt(5, 0);
+                    insert.setInt(6, 0);
 
-        Rank rank = Rank.getByPower(power);
+                    database.execute(QueryType.INSERT, insert);
+                }
 
-        int level = data.getInt("player.level.level", 0);
-        int exp = data.getInt("player.level.exp", 0);
-        LevelManager levelManager = new LevelManager(uuid, exp, level);
+                ConnectedPlayer connectedPlayer = new ConnectedPlayer(
+                        uuid,
+                        Rank.MEMBER,
+                        0,
+                        new LevelManager(
+                                uuid,
+                                0,
+                                0)
+                );
+                connectedPlayers.add(connectedPlayer);
 
-        data.save();
-        data.unload();
-        ConnectedPlayer connectedPlayer = new ConnectedPlayer(uuid, rank, coins, levelManager);
-        this.connectedPlayers.add(connectedPlayer);
-        return connectedPlayer;
+                return connectedPlayer;
+            }
+
+            int rankPower = rs.getInt("Rank");
+            Rank rank = Rank.getByPower(rankPower);
+
+            ConnectedPlayer connectedPlayer = new ConnectedPlayer(
+                    uuid,
+                    rank,
+                    rs.getInt("Coins"),
+                    new LevelManager(
+                            uuid,
+                            rs.getInt("Level"),
+                            rs.getInt("Exp"))
+            );
+            connectedPlayers.add(connectedPlayer);
+
+            return connectedPlayer;
+        }
     }
 
     public void save(final ConnectedPlayer player) {
         UUID uuid = player.getUUID();
 
-        PlayerData data = new PlayerData(uuid);
-        data.set("player.coins", player.getCoins());
-        data.set("player.rank", player.getRank().getPower());
+        try (PreparedStatement statement = UPDATE.makePreparedStatement(database.getConnection())) {
+            statement.setString(1, uuid.toString());
+            statement.setString(2, player.getPlayer().getName());
+            statement.setInt(3, player.getRank().getPower());
+            statement.setInt(4, player.getCoins());
 
-        LevelManager levelManager = player.getLevelManager();
-        data.set("player.level.level", levelManager.getLevel());
-        data.set("player.level.exp", levelManager.getExp());
-
-        data.save();
-        data.unload();
-        this.connectedPlayers.remove(player);
+            LevelManager levelManager = player.getLevelManager();
+            statement.setInt(5, levelManager.getLevel());
+            statement.setInt(6, levelManager.getExp());
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        connectedPlayers.remove(player);
     }
 
     public void sendStaffMessage(final Rank lowest, final String module, final String message) {

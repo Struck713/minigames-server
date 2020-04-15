@@ -4,6 +4,7 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.chat.ChatManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -14,10 +15,12 @@ public class PlayerChatListener implements Listener {
 
     private GameHandler gameHandler;
     private PlayerManager playerManager;
+    private ChatManager chatManager;
 
-    public PlayerChatListener(GameHandler gameHandler, PlayerManager playerManager) {
+    public PlayerChatListener(GameHandler gameHandler, PlayerManager playerManager, ChatManager chatManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
+        this.chatManager = chatManager;
     }
 
     @EventHandler
@@ -38,8 +41,8 @@ public class PlayerChatListener implements Listener {
                 }
 
                 bukkitPlayer.sendMessage(format);
-
             }
+            chatManager.log(player.getUniqueId(), System.currentTimeMillis(), message);
             return;
         }
 
@@ -50,6 +53,7 @@ public class PlayerChatListener implements Listener {
         for (ConnectedPlayer recievers : lobby.getGame().getPlayers()) {
             recievers.getPlayer().sendMessage(format);
         }
+        chatManager.log(player.getUniqueId(), System.currentTimeMillis(), message);
     }
 
 
