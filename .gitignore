@@ -1,5 +1,5 @@
-# Project exclude paths
-/out/
-Struck's Minigames.iml
-.idea
-.flooignore
+# Ignore Gradle project-specific cache directory
+.gradle
+
+# Ignore Gradle build output directory
+build
