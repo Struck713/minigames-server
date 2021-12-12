@@ -60,7 +60,7 @@ public class PlayerLoginListener implements Listener {
 
     @EventHandler
     public void onQuit(final PlayerQuitEvent event) {
-        event.setQuitMessage((String) null);
+        event.setQuitMessage(null);
         final Player player = event.getPlayer();
         final ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
         if (connectedPlayer == null) {

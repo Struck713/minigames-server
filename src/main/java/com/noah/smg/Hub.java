@@ -1,5 +1,7 @@
 package com.noah.smg;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.noah.smg.command.CommandListener;
 import com.noah.smg.command.commands.GameJoinCommand;
 import com.noah.smg.command.commands.HelpCommand;
@@ -27,6 +29,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class Hub extends JavaPlugin {
 
+    public static final Gson GSON = new GsonBuilder().create();
+
     private PlayerManager playerManager;
     private GameHandler gameHandler;
 
@@ -43,10 +47,10 @@ public class Hub extends JavaPlugin {
         this.database = new Database(this, "database");
 
         this.playerManager = new PlayerManager(this.database);
-        this.commandListener = new CommandListener(this.playerManager);
-        this.worldManager = new WorldManager();
         this.chatManager = new ChatManager(this.database);
+        this.worldManager = new WorldManager();
         this.uuidManager = new UUIDManager(this.database);
+        this.commandListener = new CommandListener(this.playerManager, this.chatManager);
 
         this.gameHandler = new GameHandler(this, this.playerManager);
 

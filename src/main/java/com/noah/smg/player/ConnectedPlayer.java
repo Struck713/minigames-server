@@ -20,7 +20,7 @@ public class ConnectedPlayer {
     private boolean game;
 
     private LevelManager levelManager;
-    private ScoreboardWrapper wrapper;
+    private transient ScoreboardWrapper wrapper;
 
     public ConnectedPlayer(UUID uuid,
                            Rank rank,

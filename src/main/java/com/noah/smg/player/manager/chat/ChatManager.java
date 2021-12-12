@@ -84,8 +84,8 @@ public class ChatManager {
 
         try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
             while (rs.next()) {
-                long date = rs.getLong("ExactTime");
-                long ts = rs.getLong("Timestamp");
+                long date = rs.getLong("ExactDate");
+                long ts = rs.getLong("ExactTime");
                 String message = rs.getString("Message");
 
                 ret.add(new ChatData(uuid, date, ts, message));
@@ -106,8 +106,8 @@ public class ChatManager {
         try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
             while (rs.next()) {
                 UUID uuid = UUID.fromString(rs.getString("UUID"));
-                long date = rs.getLong("ExactTime");
-                long ts = rs.getLong("Timestamp");
+                long date = rs.getLong("ExactDate");
+                long ts = rs.getLong("ExactTime");
                 String message = rs.getString("Message");
 
                 ret.add(new ChatData(uuid, date, ts, message));
@@ -148,8 +148,8 @@ public class ChatManager {
         try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
             while (rs.next()) {
                 UUID uuid = UUID.fromString(rs.getString("UUID"));
-                long date = rs.getLong("ExactTime");
-                long ts = rs.getLong("Timestamp");
+                long date = rs.getLong("ExactDate");
+                long ts = rs.getLong("ExactTime");
                 System.out.println(date + " -> " + searchDate);
                 String message = rs.getString("Message");
 
