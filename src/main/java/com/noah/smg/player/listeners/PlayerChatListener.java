@@ -4,7 +4,7 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.manager.PlayerManager;
-import com.noah.smg.player.manager.chat.LogManager;
+import com.noah.smg.player.manager.log.LogManager;
 import com.noah.smg.player.manager.level.LevelManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;

@@ -17,7 +17,7 @@ import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.listeners.*;
 import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.player.manager.UUIDManager;
-import com.noah.smg.player.manager.chat.LogManager;
+import com.noah.smg.player.manager.log.LogManager;
 import com.noah.smg.player.manager.level.LevelUpdater;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import org.bukkit.Bukkit;

@@ -3,19 +3,20 @@ package com.noah.smg.game.portal;
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
@@ -26,7 +27,7 @@ public class GamePortal implements Listener {
 
     private boolean active;
     private Location location;
-    private String gameName;
+    private GameItems gameItem;
     private GameHandler gameHandler;
     private PlayerManager playerManager;
     private BukkitTask task;
@@ -36,27 +37,38 @@ public class GamePortal implements Listener {
     private ArmorStand hopIn;
     private ArrayList<ValuedParticle> particles;
 
-    public GamePortal(final String gameName, final Location location, final GameHandler gameHandler, final PlayerManager playerManager) {
+    public GamePortal(GameItems gameItem,
+                      Location location,
+                      GameHandler gameHandler,
+                      PlayerManager playerManager) {
         this.active = true;
+        this.gameItem = gameItem;
         this.location = location;
-        this.gameName = gameName;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
-        final ArrayList<GameLobby> lobbies = gameHandler.search(gameName);
+
+        final ArrayList<GameLobby> lobbies = gameHandler.search(gameItem.getName());
         final World world = location.getWorld();
         final Location stands = location.clone().add(0.0, 0.5, 0.0);
-        (this.header = (ArmorStand) world.spawn(stands, (Class) ArmorStand.class)).setVisible(false);
+
+        this.header = world.spawn(stands, ArmorStand.class);
+        this.header.setVisible(false);
         this.header.setGravity(false);
         this.header.setCustomNameVisible(true);
-        this.header.setCustomName(ChatColor.YELLOW + ChatColor.BOLD.toString() + gameName);
-        (this.rightClick = (ArmorStand) world.spawn(stands.subtract(0.0, 0.21, 0.0), (Class) ArmorStand.class)).setVisible(false);
+        this.header.setCustomName(ChatColor.YELLOW + ChatColor.BOLD.toString() + gameItem.getName());
+
+        this.rightClick = world.spawn(stands.subtract(0.0, 0.21, 0.0), ArmorStand.class);
+        this.rightClick.setVisible(false);
         this.rightClick.setGravity(false);
         this.rightClick.setCustomNameVisible(true);
         this.rightClick.setCustomName(ChatColor.GRAY + "Right-click to open server menu");
-        (this.hopIn = (ArmorStand) world.spawn(stands.subtract(0.0, 0.21, 0.0), (Class) ArmorStand.class)).setVisible(false);
+
+        this.hopIn = world.spawn(stands.subtract(0.0, 0.21, 0.0), ArmorStand.class);
+        this.hopIn.setVisible(false);
         this.hopIn.setGravity(false);
         this.hopIn.setCustomNameVisible(true);
         this.hopIn.setCustomName(ChatColor.GRAY + "Hop in to join a game");
+
         lobbies.clear();
 
         this.entity = EntityUtil.spawnEntityWithNoAI(location, EntityType.SKELETON);
@@ -64,17 +76,20 @@ public class GamePortal implements Listener {
         skeleton.setRemoveWhenFarAway(false);
         skeleton.setInvulnerable(true);
 
+        EntityEquipment entityEquipment = skeleton.getEquipment();
+        entityEquipment.setItemInMainHand(this.gameItem.getItem(this.gameHandler));
+
         final ArrayList<LivingEntity> ent = gameHandler.getSpawnedEntities();
         ent.add(this.hopIn);
         ent.add(this.rightClick);
         ent.add(this.header);
         ent.add(this.entity);
 
-        this.particles = new ArrayList<ValuedParticle>();
+        this.particles = new ArrayList<>();
     }
 
     public void loop(final Hub hub) {
-        hub.registerEvents((Listener) this);
+        hub.registerEvents(this);
         final Particle effect = Particle.FIREWORKS_SPARK;
         final int radius = 1;
         for (int i = 0; i < 72; ++i) {
@@ -95,18 +110,18 @@ public class GamePortal implements Listener {
                     this.value = 0;
                 }
             }
-        }.runTaskTimer((Plugin) hub, 0L, 1L);
+        }.runTaskTimer(hub, 0L, 1L);
     }
 
     public void setActive(final boolean active) {
         this.active = active;
         if (active) {
-            this.header.setCustomName(ChatColor.YELLOW + ChatColor.BOLD.toString() + this.gameName);
+            this.header.setCustomName(ChatColor.YELLOW + ChatColor.BOLD.toString() + this.gameItem.getName());
             this.hopIn.setCustomName(ChatColor.GRAY + "Hop in to join a game");
             this.rightClick.setCustomName(ChatColor.GRAY + "Right-click to open server menu");
             return;
         }
-        this.header.setCustomName(ChatColor.RED + ChatColor.BOLD.toString() + this.gameName);
+        this.header.setCustomName(ChatColor.RED + ChatColor.BOLD.toString() + this.gameItem.getName());
         this.hopIn.setCustomName(ChatColor.GRAY + "This game is currently " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".");
         this.rightClick.setCustomName(ChatColor.GRAY + "Want to play inactive games? Buy a " + ChatColor.LIGHT_PURPLE + ChatColor.BOLD + "BETA" + ChatColor.GRAY + " pass.");
     }
@@ -124,7 +139,15 @@ public class GamePortal implements Listener {
                 return;
             }
             final ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
-            this.gameHandler.join(connectedPlayer, this.gameName);
+            this.gameHandler.join(connectedPlayer, this.gameItem.getName());
         }
     }
+
+    @EventHandler
+    public void onBurn(EntityCombustEvent event) {
+        Entity entity = event.getEntity();
+        if (!this.entity.equals(entity)) return;
+        event.setCancelled(true);
+    }
+
 }

@@ -5,8 +5,8 @@ import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.Rank;
 import com.noah.smg.player.manager.UUIDManager;
-import com.noah.smg.player.manager.chat.LogData;
-import com.noah.smg.player.manager.chat.LogManager;
+import com.noah.smg.player.manager.log.LogData;
+import com.noah.smg.player.manager.log.LogManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.entity.Player;
 

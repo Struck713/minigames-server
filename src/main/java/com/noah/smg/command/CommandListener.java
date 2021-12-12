@@ -2,7 +2,7 @@ package com.noah.smg.command;
 
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.manager.PlayerManager;
-import com.noah.smg.player.manager.chat.LogManager;
+import com.noah.smg.player.manager.log.LogManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
