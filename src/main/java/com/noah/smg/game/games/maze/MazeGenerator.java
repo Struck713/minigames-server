@@ -1,139 +1,129 @@
 package com.noah.smg.game.games.maze;
 
 import com.noah.smg.Hub;
+import com.noah.smg.util.RandomUtil;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.ArrayList;
-import java.util.Random;
+import java.util.*;
 
 public class MazeGenerator extends BukkitRunnable {
+
     private Hub plugin;
     private int width;
     private int height;
-    private ArrayList<MazeCell> mazeCells;
-    private ArrayList<MazeCell> stack;
+    private List<MazeCell> mazeCells;
+    private Stack<MazeCell> stack;
     private MazeCell current;
     private BukkitRunnable after;
 
-    public MazeGenerator(final Hub plugin, final int width, final int height) {
+    public MazeGenerator(Hub plugin, int width, int height) {
         this.plugin = plugin;
         this.width = width;
         this.height = height;
-        this.stack = new ArrayList<MazeCell>();
+        this.stack = new Stack<>();
         this.mazeCells = new ArrayList<MazeCell>() {
             {
-                for (int i = 0; i < width * height; ++i) {
-                    this.add(new MazeCell(i % width, i / width));
+                for (int i = 0; i < width; i++) {
+                    for (int j = 0; j< height; j++) {
+                        this.add(new MazeCell(i, j));
+                        //System.out.println("x: " + i + ", y: " + j + " - " + (this.size() - 1));
+                    }
                 }
             }
         };
-        (this.current = this.getCell(0, 0)).setVisited(true);
-        this.runTaskAsynchronously( plugin);
+
+        this.current = this.getCell(0, 0);
+        this.current.setVisited(true);
+        this.runTaskAsynchronously(plugin);
     }
 
     public void run() {
-        while (!this.done()) {
-            final int currentX = this.current.getX();
-            final int currentY = this.current.getY();
-            final MazeCell up = this.getCell(currentX, currentY + 1);
-            final MazeCell down = this.getCell(currentX, currentY - 1);
-            final MazeCell left = this.getCell(currentX - 1, currentY);
-            final MazeCell right = this.getCell(currentX + 1, currentY);
-            final ArrayList<MazeCell> unvisited = new ArrayList<MazeCell>();
-            if (this.check(up)) {
-                unvisited.add(up);
-            }
-            if (this.check(down)) {
-                unvisited.add(down);
-            }
-            if (this.check(left)) {
-                unvisited.add(left);
-            }
-            if (this.check(right)) {
-                unvisited.add(right);
-            }
-            if (unvisited.isEmpty() || unvisited.size() == 0) {
-                if (this.stack.isEmpty() && this.stack.size() == 0) {
-                    continue;
-                }
-                final MazeCell pop = this.stack.get(0);
-                this.current = pop;
-                this.stack.remove(pop);
-            } else {
-                final Random ran = new Random();
-                final MazeCell random = unvisited.get(ran.nextInt(unvisited.size()));
-                this.stack.add(this.current);
-                if (random == up) {
-                    this.current.setTopWall(0);
-                    random.setBottomWall(0);
-                }
-                if (random == down) {
-                    random.setTopWall(0);
-                    this.current.setBottomWall(0);
-                }
-                if (random == left) {
-                    random.setRightWall(0);
-                    this.current.setLeftWall(0);
-                }
-                if (random == right) {
-                    this.current.setRightWall(0);
-                    random.setLeftWall(0);
-                }
-                this.current.setVisited(true);
-                int location = currentX + this.width * currentY;
-                this.mazeCells.set(location, this.current);
-                System.out.println("Updated cell at (" + this.current.getX() + ", " + this.current.getY() + ")");
-                (this.current = random).setVisited(true);
-                location = this.current.getX() + this.width * this.current.getY();
-                this.mazeCells.set(location, this.current);
-                System.out.println("Updated cell at (" + this.current.getX() + ", " + this.current.getY() + ")");
-            }
-        }
-        final MazeCell initial = this.getCell(0, 0);
-        initial.setBottomWall(0);
-        int location2 = initial.getX() + this.width * initial.getY();
-        this.mazeCells.set(location2, initial);
-        final MazeCell last = this.getCell(this.width - 1, this.height - 1);
-        last.setTopWall(0);
-        location2 = last.getX() + this.width * last.getY();
-        this.mazeCells.set(location2, last);
-        if (this.after != null) {
-            this.after.runTask(this.plugin);
-        }
-    }
+        while(!this.mazeCells.stream().allMatch(MazeCell::isVisited)) {
+            MazeCell cell = this.checkNeighbors(this.current);
+            if (cell != null) {
+                this.removeWalls(this.current, cell);
 
-    public boolean check(final MazeCell cell) {
-        return cell != null && !cell.isVisited();
-    }
-
-    public boolean done() {
-        for (final MazeCell cell : this.mazeCells) {
-            if (cell.isVisited()) {
-                continue;
+                cell.setVisited(true);
+                this.stack.push(cell);
+                this.current = cell;
+            } else if (!this.stack.isEmpty()) {
+                MazeCell last = this.stack.pop();
+                this.current = last;
             }
-            return false;
         }
-        return true;
+
+        this.cancel();
+        this.after.runTask(this.plugin);
     }
 
     public void after(final BukkitRunnable after) {
         this.after = after;
     }
 
-    public MazeCell getCell(final int x, final int y) {
-        final int d = x + this.width * y;
-        if (d >= this.width * this.height || x < 0 || y < 0) {
+    public MazeCell checkNeighbors(MazeCell cell) {
+        ArrayList<MazeCell> neighbors = new ArrayList<>();
+
+        int x = cell.getX();
+        int y = cell.getY();
+        MazeCell top = getCell(x + 1, y);
+        MazeCell right = getCell(x, y + 1);
+        MazeCell bottom = getCell(x - 1, y);
+        MazeCell left = getCell(x, y - 1);
+
+        if (top != null && !top.isVisited()) {
+            neighbors.add(top);
+        }
+
+        if (right != null && !right.isVisited()) {
+            neighbors.add(right);
+        }
+
+        if (bottom != null && !bottom.isVisited()) {
+            neighbors.add(bottom);
+        }
+
+        if (left != null && !left.isVisited()) {
+            neighbors.add(left);
+        }
+
+        if (neighbors.isEmpty()) return null;
+        return RandomUtil.random(neighbors);
+    }
+
+    public void removeWalls(MazeCell a, MazeCell b) {
+        //System.out.println("a: " + a.getX() + ", " + a.getY());
+        //System.out.println("b: " + b.getX() + ", " + b.getY());
+
+        int x = a.getX() - b.getX();
+        //System.out.println("Diff X: " + x);
+        if (x == 1) {
+            a.remove(MazeCell.BOTTOM);
+            b.remove(MazeCell.TOP);
+        } else if (x == -1) {
+            a.remove(MazeCell.TOP);
+            b.remove(MazeCell.BOTTOM);
+        }
+
+        int y = a.getY() - b.getY();
+        //System.out.println("Diff Y: " + y);
+        if (y == 1) {
+            a.remove(MazeCell.LEFT);
+            b.remove(MazeCell.RIGHT);
+        } else if (y == -1) {
+            a.remove(MazeCell.RIGHT);
+            b.remove(MazeCell.LEFT);
+        }
+
+    }
+    public MazeCell getCell(int x, int y) {
+
+        int d = y + (x * this.width);
+        if (x > this.width - 1 || x < 0 || y > this.height - 1 || y < 0) {
             return null;
         }
-        return this.mazeCells.get(d);
-    }
-
-    public ArrayList<MazeCell> getMazeCells() {
-        return this.mazeCells;
-    }
-
-    public ArrayList<MazeCell> getStack() {
-        return stack;
+        MazeCell cell = this.mazeCells.get(d);
+        //System.out.println("got cell " + x + ", " + y + " @ " + d + ": " + cell.getX() + ", " + cell.getY());
+        return cell;
     }
 
     public int getWidth() {

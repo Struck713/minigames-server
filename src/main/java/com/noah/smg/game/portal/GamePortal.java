@@ -12,10 +12,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -61,12 +58,18 @@ public class GamePortal implements Listener {
         this.hopIn.setCustomNameVisible(true);
         this.hopIn.setCustomName(ChatColor.GRAY + "Hop in to join a game");
         lobbies.clear();
-        (this.entity = EntityUtil.spawnEntityWithNoAI(location, EntityType.VILLAGER)).setRemoveWhenFarAway(false);
+
+        this.entity = EntityUtil.spawnEntityWithNoAI(location, EntityType.SKELETON);
+        Skeleton skeleton = (Skeleton) this.entity;
+        skeleton.setRemoveWhenFarAway(false);
+        skeleton.setInvulnerable(true);
+
         final ArrayList<LivingEntity> ent = gameHandler.getSpawnedEntities();
         ent.add(this.hopIn);
         ent.add(this.rightClick);
         ent.add(this.header);
         ent.add(this.entity);
+
         this.particles = new ArrayList<ValuedParticle>();
     }
 

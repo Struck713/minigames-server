@@ -35,6 +35,8 @@ dependencies {
 }
 
 shadowJar {
+    destinationDir = file("C:/Users/Noah/Desktop/Servers/Struck's Minigames/plugins/")
+
     exclude "META-INF/*.SF"
     exclude "META-INF/*.DSA"
     exclude "META-INF/*.RSA"
@@ -44,4 +46,5 @@ shadowJar {
     manifest {
         attributes 'Main-Class': 'com.noah.smg.Hub'
     }
+
 }
