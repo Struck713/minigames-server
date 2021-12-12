@@ -17,7 +17,7 @@ import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.listeners.*;
 import com.noah.smg.player.manager.PlayerManager;
 import com.noah.smg.player.manager.UUIDManager;
-import com.noah.smg.player.manager.chat.ChatManager;
+import com.noah.smg.player.manager.chat.LogManager;
 import com.noah.smg.player.manager.level.LevelUpdater;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import org.bukkit.Bukkit;
@@ -36,7 +36,7 @@ public class Hub extends JavaPlugin {
 
     private CommandListener commandListener;
     private WorldManager worldManager;
-    private ChatManager chatManager;
+    private LogManager logManager;
     private UUIDManager uuidManager;
 
     private Database database;
@@ -47,10 +47,10 @@ public class Hub extends JavaPlugin {
         this.database = new Database(this, "database");
 
         this.playerManager = new PlayerManager(this.database);
-        this.chatManager = new ChatManager(this.database);
+        this.logManager = new LogManager(this.database);
         this.worldManager = new WorldManager();
         this.uuidManager = new UUIDManager(this.database);
-        this.commandListener = new CommandListener(this.playerManager, this.chatManager);
+        this.commandListener = new CommandListener(this.playerManager, this.logManager);
 
         this.gameHandler = new GameHandler(this, this.playerManager);
 
@@ -84,7 +84,7 @@ public class Hub extends JavaPlugin {
         this.commandListener.register(new RankCommand(this.playerManager));
         this.commandListener.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         this.commandListener.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
-        this.commandListener.register(new LogCommand(this.chatManager, this.uuidManager));
+        this.commandListener.register(new LogCommand(this.logManager, this.uuidManager));
         this.commandListener.register(new GameModeCommands());
 
         //player
@@ -101,7 +101,7 @@ public class Hub extends JavaPlugin {
     public void registerListeners() {
 
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.gameHandler));
-        this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.chatManager));
+        this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.logManager));
         this.registerEvents(new PlayerHealListener(this.playerManager));
         this.registerEvents(new PlayerEditListener(this.playerManager));
         this.registerEvents(new PlayerFallOffListener(this.playerManager));

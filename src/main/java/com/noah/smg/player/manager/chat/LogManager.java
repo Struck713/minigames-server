@@ -16,10 +16,10 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.UUID;
 
-public class ChatManager {
+public class LogManager {
 
     private final QueryBuilder INSERT = new QueryBuilder(QueryType.INSERT)
-            .table("Chat")
+            .table("Log")
             .values(
                     new Selector("?"),
                     new Selector("?"),
@@ -29,28 +29,28 @@ public class ChatManager {
 
     private final QueryBuilder SELECT_UUID = new QueryBuilder(QueryType.SELECT)
             .dataTypes(Selectors.ALL)
-            .table("Chat")
+            .table("Log")
             .wheres(
                     new SelectorPair("UUID")
             );
 
     private final QueryBuilder SELECT_DATE = new QueryBuilder(QueryType.SELECT)
             .dataTypes(Selectors.ALL)
-            .table("Chat")
+            .table("Log")
             .wheres(
                     new SelectorPair("ExactTime")
             );
 
     private final QueryBuilder SELECT_MESSAGE = new QueryBuilder(QueryType.SELECT)
             .dataTypes(Selectors.ALL)
-            .table("Chat")
+            .table("Log")
             .wheres(
                     new LinkSelectorPair("Message")
             );
 
     private Database database;
 
-    public ChatManager(Database database) {
+    public LogManager(Database database) {
         this.database = database;
     }
 
@@ -76,8 +76,8 @@ public class ChatManager {
         }
     }
 
-    public List<ChatData> getByUUID(UUID uuid) throws SQLException {
-        List<ChatData> ret = new ArrayList<>();
+    public List<LogData> getByUUID(UUID uuid) throws SQLException {
+        List<LogData> ret = new ArrayList<>();
 
         PreparedStatement statement = SELECT_UUID.makePreparedStatement(database.getConnection());
         statement.setString(1, uuid.toString());
@@ -88,7 +88,7 @@ public class ChatManager {
                 long ts = rs.getLong("ExactTime");
                 String message = rs.getString("Message");
 
-                ret.add(new ChatData(uuid, date, ts, message));
+                ret.add(new LogData(uuid, date, ts, message));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -97,8 +97,8 @@ public class ChatManager {
     }
 
 
-    public List<ChatData> getByMessage(String messages) throws SQLException {
-        List<ChatData> ret = new ArrayList<>();
+    public List<LogData> getByMessage(String messages) throws SQLException {
+        List<LogData> ret = new ArrayList<>();
 
         PreparedStatement statement = SELECT_MESSAGE.makePreparedStatement(database.getConnection());
         statement.setString(1, messages);
@@ -110,7 +110,7 @@ public class ChatManager {
                 long ts = rs.getLong("ExactTime");
                 String message = rs.getString("Message");
 
-                ret.add(new ChatData(uuid, date, ts, message));
+                ret.add(new LogData(uuid, date, ts, message));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -118,7 +118,7 @@ public class ChatManager {
         return ret;
     }
 
-    public List<ChatData> getByDate(int day, int month, int year) throws SQLException {
+    public List<LogData> getByDate(int day, int month, int year) throws SQLException {
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.DAY_OF_MONTH, day);
         calendar.set(Calendar.MONTH, month);
@@ -129,8 +129,8 @@ public class ChatManager {
         return getByDate(calendar.getTimeInMillis());
     }
 
-    public List<ChatData> getByDate(long timestamp) throws SQLException {
-        List<ChatData> ret = new ArrayList<>();
+    public List<LogData> getByDate(long timestamp) throws SQLException {
+        List<LogData> ret = new ArrayList<>();
 
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(timestamp);
@@ -153,7 +153,7 @@ public class ChatManager {
                 System.out.println(date + " -> " + searchDate);
                 String message = rs.getString("Message");
 
-                ret.add(new ChatData(uuid, date, ts, message));
+                ret.add(new LogData(uuid, date, ts, message));
             }
         } catch (SQLException e) {
             e.printStackTrace();

@@ -5,8 +5,8 @@ import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.Rank;
 import com.noah.smg.player.manager.UUIDManager;
-import com.noah.smg.player.manager.chat.ChatData;
-import com.noah.smg.player.manager.chat.ChatManager;
+import com.noah.smg.player.manager.chat.LogData;
+import com.noah.smg.player.manager.chat.LogManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.entity.Player;
 
@@ -21,17 +21,17 @@ public class LogCommand extends Command {
     private static final Pattern DATE_PATTERN = Pattern.compile("^\\d{2}-\\d{2}-\\d{4}$");
     private static final Pattern UUID_PATTERN = Pattern.compile("[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}");
 
-    private ChatManager chatManager;
+    private LogManager logManager;
     private UUIDManager uuidManager;
 
-    public LogCommand(ChatManager chatManager, UUIDManager uuidManager) {
+    public LogCommand(LogManager logManager, UUIDManager uuidManager) {
         super("log", Rank.ADMIN.getPower(),
                 Lang.helpMenu("Log",
                         "/log name <name>",
                               "/log uuid <uuid>",
                               "/log date <day> <month> <year>",
                               "/log date <date>"));
-        this.chatManager = chatManager;
+        this.logManager = logManager;
         this.uuidManager = uuidManager;
     }
 
@@ -56,7 +56,7 @@ public class LogCommand extends Command {
 
                     bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + params + ".."));
                     try {
-                        List<ChatData> datas = chatManager.getByDate(parsedDay, parsedMonth, parsedYear);
+                        List<LogData> datas = logManager.getByDate(parsedDay, parsedMonth, parsedYear);
                         display(bukkitPlayer, datas);
                     } catch (SQLException e) {
                         bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
@@ -71,7 +71,7 @@ public class LogCommand extends Command {
                     }
                     bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid.toString() + ".."));
                     try {
-                        List<ChatData> datas = chatManager.getByUUID(uuid);
+                        List<LogData> datas = logManager.getByUUID(uuid);
                         display(bukkitPlayer, datas);
                     } catch (SQLException e) {
                         bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
@@ -87,7 +87,7 @@ public class LogCommand extends Command {
                     UUID uuid = UUID.fromString(params);
                     bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid.toString() + ".."));
                     try {
-                        List<ChatData> datas = chatManager.getByUUID(uuid);
+                        List<LogData> datas = logManager.getByUUID(uuid);
                         display(bukkitPlayer, datas);
                     } catch (SQLException e) {
                         bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
@@ -101,7 +101,7 @@ public class LogCommand extends Command {
         return CommandReturn.EXIT;
     }
 
-    public void display(Player bukkitPlayer, List<ChatData> datas) {
+    public void display(Player bukkitPlayer, List<LogData> datas) {
         bukkitPlayer.sendMessage(Lang.important("Log", "Closing thread.."));
         if (datas.isEmpty() || datas.size() <= 0) {
             bukkitPlayer.sendMessage(Lang.important("Log", "No messages were found."));
@@ -109,7 +109,7 @@ public class LogCommand extends Command {
         }
         bukkitPlayer.sendMessage(Lang.important("Log", "Listing logging:"));
         Calendar calendar = Calendar.getInstance();
-        for (ChatData data : datas) {
+        for (LogData data : datas) {
             calendar.setTimeInMillis(data.getTimestamp());
 
             int month = calendar.get(Calendar.MONTH);

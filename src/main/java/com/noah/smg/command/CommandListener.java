@@ -2,7 +2,7 @@ package com.noah.smg.command;
 
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.manager.PlayerManager;
-import com.noah.smg.player.manager.chat.ChatManager;
+import com.noah.smg.player.manager.chat.LogManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -15,12 +15,12 @@ public class CommandListener implements Listener {
 
     private List<Command> commands;
     private PlayerManager playerManager;
-    private ChatManager chatManager;
+    private LogManager logManager;
 
-    public CommandListener(final PlayerManager playerManager, ChatManager chatManager) {
+    public CommandListener(final PlayerManager playerManager, LogManager logManager) {
         this.commands = new ArrayList<>();
         this.playerManager = playerManager;
-        this.chatManager = chatManager;
+        this.logManager = logManager;
     }
 
     public void register(final Command command) {
@@ -34,7 +34,7 @@ public class CommandListener implements Listener {
         final ConnectedPlayer cp = this.playerManager.getByPlayer(player);
 
         final String string = event.getMessage();
-        chatManager.log(cp.getUUID(), System.currentTimeMillis(), string); // log command
+        logManager.log(cp.getUUID(), System.currentTimeMillis(), string); // log command
 
         final int index = string.indexOf(32);
         String command = string.substring(1);
