@@ -3,12 +3,17 @@ package com.noah.smg.game.games.maze;
 import com.noah.smg.Hub;
 import com.noah.smg.game.Game;
 import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.util.Lang;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class MazeRunner extends Game {
+
+    private static final Material MAZE_MATERIAL = Material.OAK_PLANKS;
+
     private PlayerManager playerManager;
 
     public MazeRunner(final PlayerManager playerManager) {
@@ -21,54 +26,83 @@ public class MazeRunner extends Game {
         this.setGameTime(360);
     }
 
-    public static void displayMaze(Location location1, Hub plugin) {
-//        final MazeGenerator generator = new MazeGenerator(plugin, 10, 10);
-//        generator.after(new BukkitRunnable() {
-//            public void run() {
-//                int yOffset = 0;
-//                int xOffset = 0;
-//                for (int y = 0; y < generator.getHeight(); ++y) {
-//                    for (int x = 0; x < generator.getWidth(); ++x) {
-//                        MazeCell cell = generator.getCell(x, y);
-//                        Location location2 = location1.clone().add((double) (x + xOffset * 2), 0.0, (double) (y + yOffset * 2));
-//                        if (cell.getLeftWall() == 1) {
-//                            Location left = location2.clone().subtract(1.0, 0.0, 0.0);
-//                            MazeRunner.changeBlock(left, Material.OAK_PLANKS);
-//                        }
-//                        if (cell.getRightWall() == 1) {
-//                            Location right = location2.clone().add(1.0, 0.0, 0.0);
-//                            MazeRunner.changeBlock(right, Material.OAK_PLANKS);
-//                        }
-//                        if (cell.getBottomWall() == 1) {
-//                            Location down = location2.clone().subtract(0.0, 0.0, 1.0);
-//                            MazeRunner.changeBlock(down, Material.OAK_PLANKS);
-//                        }
-//                        if (cell.getTopWall() == 1) {
-//                            Location up = location2.clone().add(0.0, 0.0, 1.0);
-//                            MazeRunner.changeBlock(up, Material.OAK_PLANKS);
-//                        }
-//                        Location corner = location2.clone().subtract(1.0, 0.0, 1.0);
-//                        MazeRunner.changeBlock(corner, Material.OAK_PLANKS);
-//                        corner = location2.clone().add(1.0, 0.0, 1.0);
-//                        MazeRunner.changeBlock(corner, Material.OAK_PLANKS);
-//                        corner = location2.clone().subtract(1.0, 0.0, -1.0);
-//                        MazeRunner.changeBlock(corner, Material.OAK_PLANKS);
-//                        corner = location2.clone().add(1.0, 0.0, -1.0);
-//                        MazeRunner.changeBlock(corner, Material.OAK_PLANKS);
-//                        ++xOffset;
-//                    }
-//                    ++yOffset;
-//                    xOffset = 0;
-//                }
-//            }
-//        });
+    public void generateMaze(Location location, Hub plugin) {
+        MazeGenerator mazeGenerator = new MazeGenerator(plugin, 30, 30);
+        mazeGenerator.after(new BukkitRunnable() {
+
+            int offsetX = 0;
+            int offsetZ = 0;
+
+            @Override
+            public void run() {
+                World world = location.getWorld();
+                for (int x = 0; x < mazeGenerator.getWidth(); x++) {
+                    for (int z = 0; z < mazeGenerator.getHeight(); z++) {
+                        MazeCell cell = mazeGenerator.getCell(x, z);
+                        Location cellLocation = new Location(
+                                world,
+                                x + this.offsetX,
+                                location.getY(),
+                                z + this.offsetZ);
+                        setOuterEdge(cellLocation);
+
+//                                    ArmorStand stand = cellLocation.getWorld().spawn(cellLocation.clone().add(0, 1, 0), ArmorStand.class);
+//                                    stand.setGravity(false);
+//                                    stand.setVisible(false);
+//                                    stand.setCustomNameVisible(true);
+//                                    stand.setCustomName("x: " + x + ", y: " + z);
+
+                        Location current;
+                        if (cell.has(MazeCell.TOP)) {
+                            current = cellLocation.clone().add(1, 0, 0);
+                            build(current, MAZE_MATERIAL);
+                        }
+
+                        if (cell.has(MazeCell.RIGHT)) {
+                            current = cellLocation.clone().add(0, 0, 1);
+                            build(current, MAZE_MATERIAL);
+                        }
+
+                        if (cell.has(MazeCell.BOTTOM)) {
+                            current = cellLocation.clone().add(-1, 0, 0);
+                            build(current, MAZE_MATERIAL);
+                        }
+
+                        if (cell.has(MazeCell.LEFT)) {
+                            current = cellLocation.clone().add(0, 0, -1);
+                            build(current, MAZE_MATERIAL);
+                        }
+
+                        this.offsetZ += 2;
+                    }
+                    this.offsetX += 2;
+                    this.offsetZ = 0;
+                }
+            }
+
+        });
+
     }
 
-    public static void changeBlock(Location location, Material newType) {
+    public void build(Location location, Material newType) {
         for (int i = 0; i < 3; ++i) {
-            final Block block = location.clone().add(0.0, i, 0.0).getBlock();
+            Block block = location.add(0.0, i, 0.0).getBlock();
             block.setType(newType, true);
         }
+    }
+
+    public void setOuterEdge(Location center) {
+        Location current = center.clone().add(1, 0, 1);
+        build(current, MAZE_MATERIAL);
+
+        current = center.clone().add(-1, 0, 1);
+        build(current, MAZE_MATERIAL);
+
+        current = center.clone().add(1, 0, -1);
+        build(current, MAZE_MATERIAL);
+
+        current = center.clone().add(-1, 0, -1);
+        build(current, MAZE_MATERIAL);
     }
 
     @Override
