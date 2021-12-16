@@ -2,6 +2,8 @@ package com.noah.smg.game.games.tnttag;
 
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameState;
+import com.noah.smg.game.games.tnttag.kit.DefaultKit;
+import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.ConnectedPlayer;
@@ -82,13 +84,21 @@ public class TNTTag extends Game {
 
     public TNTTag(PlayerManager playerManager) {
         this.playerManager = playerManager;
+
         this.setName("TNTTag");
         this.setShortName("TNT");
+
         this.setMinPlayers(2);
         this.setMaxPlayers(16);
         this.setLobbyTime(60);
         this.setGameTime(360);
+
         this.setGameScoreboard(new TNTTagScoreboard(this));
+
+        this.setKitManager(new KitManager(
+                this,
+                new DefaultKit()
+        ));
     }
 
     @Override

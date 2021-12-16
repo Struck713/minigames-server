@@ -1,8 +1,12 @@
 package com.noah.smg.game.kit;
 
 import com.noah.smg.player.ConnectedPlayer;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import org.bukkit.Material;
 
+@Getter
+@AllArgsConstructor
 public abstract class Kit {
 
     private String name;

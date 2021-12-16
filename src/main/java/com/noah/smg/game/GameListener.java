@@ -1,8 +1,12 @@
 package com.noah.smg.game;
 
+import com.noah.smg.Hub;
+import com.noah.smg.game.kit.KitManager;
+import com.noah.smg.game.kit.KitSelectInventory;
 import com.noah.smg.game.map.MapVoteInventory;
 import com.noah.smg.player.ConnectedPlayer;
 import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -19,12 +23,15 @@ import org.bukkit.inventory.ItemStack;
 
 public class GameListener implements Listener {
 
+    private Hub hub;
     private PlayerManager manager;
     private GameHandler handler;
 
-    public GameListener(final PlayerManager manager, final GameHandler handler) {
+    public GameListener(Hub hub, final PlayerManager manager, final GameHandler handler) {
+        this.hub = hub;
         this.manager = manager;
         this.handler = handler;
+        hub.registerEvents(this);
     }
 
     @EventHandler
@@ -124,6 +131,15 @@ public class GameListener implements Listener {
                 if (name.equalsIgnoreCase("Vote")) {
                     MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
                     inventory.openInventory(player);
+                    return;
+                }
+                if (name.equalsIgnoreCase("Kits")) {
+                    KitManager kitManager = lobby.getGame().getKitManager();
+                    if (kitManager == null) {
+                        player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
+                        return;
+                    }
+                    new KitSelectInventory(hub, kitManager, connectedPlayer);
                     return;
                 }
                 return;

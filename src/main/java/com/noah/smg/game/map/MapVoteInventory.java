@@ -54,10 +54,6 @@ public class MapVoteInventory implements Listener {
         if (inventory == null) {
             return;
         }
-        final String name = inventory.getName();
-        if (name == null) {
-            return;
-        }
         final ItemStack clicked = event.getCurrentItem();
         if (clicked == null) {
             return;

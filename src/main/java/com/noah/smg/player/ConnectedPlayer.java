@@ -123,4 +123,8 @@ public class ConnectedPlayer {
         return this.rank.getPrefix() + seperator.toString() + " " + name;
     }
 
+//    public void sendMessage(String message) {
+//        this.getPlayer().sendMessage(message);
+//    }
+
 }

@@ -102,12 +102,10 @@ public class MapManager {
     }
 
     public Map getByName(final String name) {
-        for (final Map map : this.maps) {
-            if (map.getName().equalsIgnoreCase(name)) {
-                return map;
-            }
-        }
-        return null;
+        return this.maps.stream()
+                .filter(map -> map.getName().equals(name))
+                .findFirst()
+                .orElse(null);
     }
 
     public HashMap<UUID, String> getVotes() {

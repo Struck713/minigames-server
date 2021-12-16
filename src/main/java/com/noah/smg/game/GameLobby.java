@@ -1,6 +1,7 @@
 package com.noah.smg.game;
 
 import com.noah.smg.Hub;
+import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.payout.Payout;
@@ -15,6 +16,7 @@ import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
+import lombok.Getter;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
@@ -28,11 +30,12 @@ import java.util.logging.Logger;
 public class GameLobby {
 
     public static ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ChatColor.YELLOW + "Vote");
+    public static ItemBuilder KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ChatColor.YELLOW + "Kits");
 
     private Hub hub;
-    private int id;
-    private Game game;
-    private MapManager mapManager;
+    @Getter private int id;
+    @Getter private Game game;
+    @Getter private MapManager mapManager;
     private PlayerManager playerManager;
     private GameHandler gameHandler;
     private BukkitTask loop;
@@ -180,7 +183,7 @@ public class GameLobby {
                     game.setGameState(GameState.LOBBY);
 
                     Map map = game.getSelectedMap();
-                    map.unload(GameLobby.this);
+                    map.unload();
 
                     mapManager.reset();
 
@@ -199,7 +202,7 @@ public class GameLobby {
         }
 
         game.getPlayers().add(player);
-        String name = player.getPlayer().getName();
+        String name = player.getDisplayName();
         this.broadcast(ChatColor.WHITE + name + ChatColor.GRAY + " joined the lobby.");
 
         GameLobbyScoreboard scoreboard = new GameLobbyScoreboard(game.getName(), id);
@@ -215,12 +218,15 @@ public class GameLobby {
         PlayerInventory inventory = bukkitPlayer.getInventory();
         if (this.game.getGameState() != GameState.STARTED) {
             inventory.setItem(0, GameLobby.VOTING_ITEM.build());
+            inventory.setItem(1, GameLobby.KIT_ITEM.build());
         }
     }
 
     public void leave(ConnectedPlayer player) {
         this.game.getPlayers().remove(player);
-        String name = player.getPlayer().getName();
+        if (this.game.hasKitManager()) this.game.getKitManager().clear(player); //clear active kit
+
+        String name = player.getDisplayName();
         this.broadcast(ChatColor.WHITE + name + ChatColor.GRAY + " left the lobby.");
 
         ScoreboardWrapper wrapper = new LobbyScoreboard();
@@ -324,15 +330,4 @@ public class GameLobby {
         return this.game.getPlayers().size() >= this.game.getMaxPlayers();
     }
 
-    public int getID() {
-        return this.id;
-    }
-
-    public Game getGame() {
-        return this.game;
-    }
-
-    public MapManager getMapManager() {
-        return this.mapManager;
-    }
 }

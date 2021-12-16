@@ -83,7 +83,7 @@ public class Map {
         if (this.loaded || this.worldID != null) {
             return null;
         }
-        final String worldName = lobby.getGame().getName() + "-" + lobby.getID();
+        final String worldName = lobby.getGame().getName() + "-" + lobby.getId();
         try {
             FileUtils.copyDirectory(this.file, new File(worldName + "/"));
         } catch (Exception e) {
@@ -95,7 +95,7 @@ public class Map {
         return world;
     }
 
-    public void unload(final GameLobby lobby) {
+    public void unload() {
         if (!this.loaded || this.worldID == null) {
             return;
         }

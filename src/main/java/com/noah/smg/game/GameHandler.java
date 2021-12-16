@@ -30,7 +30,7 @@ public class GameHandler {
         this.hub = hub;
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
-        hub.registerEvents(new GameListener(playerManager, this));
+        new GameListener(hub, playerManager, this);
 
         for (int i = 0; i < 2; ++i) {
             this.lobbies.add(new GameLobby(hub, this, playerManager, i, new TNTTag(playerManager)));
@@ -110,7 +110,7 @@ public class GameHandler {
     public GameLobby findExact(final String gameName, final int id) {
         final ArrayList<GameLobby> lobbies = this.search(gameName);
         for (final GameLobby lobby : lobbies) {
-            if (lobby.getID() == id) {
+            if (lobby.getId() == id) {
                 return lobby;
             }
         }
@@ -132,9 +132,7 @@ public class GameHandler {
         for (final GameLobby lobby : this.getLobbies()) {
             final MapManager mapManager = lobby.getMapManager();
             for (final Map map : mapManager.getMaps()) {
-                if (map.isLoaded()) {
-                    map.unload(lobby);
-                }
+                if (map.isLoaded()) map.unload();
             }
         }
     }
