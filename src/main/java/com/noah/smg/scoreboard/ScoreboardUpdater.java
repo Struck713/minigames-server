@@ -1,8 +1,8 @@
 package com.noah.smg.scoreboard;
 
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import org.bukkit.ChatColor;
 import org.bukkit.scheduler.BukkitRunnable;
 

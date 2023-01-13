@@ -4,7 +4,9 @@ import com.noah.smg.Hub;
 import com.noah.smg.util.RandomUtil;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Stack;
 
 public class MazeGenerator extends BukkitRunnable {
 

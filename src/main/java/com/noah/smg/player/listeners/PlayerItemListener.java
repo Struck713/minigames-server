@@ -1,8 +1,8 @@
 package com.noah.smg.player.listeners;
 
 import com.noah.smg.hub.GameInventory;
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -29,20 +29,21 @@ public class PlayerItemListener implements Listener {
         ItemStack hand = event.getItem();
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
-        if (hand != null) {
-            ItemMeta meta = hand.getItemMeta();
-            if (meta != null && meta.hasDisplayName()) {
-                String stripColor;
-                String name = stripColor = ChatColor.stripColor(meta.getDisplayName());
-                switch (stripColor) {
-                    case "Game Selector": {
-                        this.gameInventory.openInventory(player);
-                        break;
-                    }
-                }
-                event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+        if (hand == null) return;
+
+        ItemMeta meta = hand.getItemMeta();
+        if (meta == null || !meta.hasDisplayName()) return;
+
+        String name = ChatColor.stripColor(meta.getDisplayName());
+        switch (name) {
+            case "Game Selector": {
+                this.gameInventory.openInventory(player);
+                break;
             }
         }
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+
     }
 
     @EventHandler
@@ -57,12 +58,10 @@ public class PlayerItemListener implements Listener {
         final Player player = (Player) event.getWhoClicked();
         PlayerData playerData = playerManager.getByPlayer(player);
         final Inventory inventory = event.getClickedInventory();
-        if (inventory == null) {
-            return;
-        }
-        if (inventory != player.getInventory()) {
-            return;
-        }
+
+        if (inventory == null) return;
+        if (inventory != player.getInventory()) return;
+
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 

@@ -1,14 +1,16 @@
 package com.noah.smg.command;
 
-import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class CommandListener implements Listener {
@@ -34,7 +36,7 @@ public class CommandListener implements Listener {
         final PlayerData cp = this.playerManager.getByPlayer(player);
 
         final String string = event.getMessage();
-        logManager.log(cp.getUUID(), System.currentTimeMillis(), string); // log command
+        logManager.log(new LogData(cp.getUUID(), new Date(), string)); // log command
 
         final int index = string.indexOf(32);
         String command = string.substring(1);

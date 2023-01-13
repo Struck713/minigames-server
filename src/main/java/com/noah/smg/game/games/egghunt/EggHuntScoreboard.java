@@ -1,8 +1,8 @@
 package com.noah.smg.game.games.egghunt;
 
 import com.noah.smg.game.GameState;
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;

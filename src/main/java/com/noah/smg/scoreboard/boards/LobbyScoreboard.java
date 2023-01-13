@@ -1,7 +1,7 @@
 package com.noah.smg.scoreboard.boards;
 
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.LevelData;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;

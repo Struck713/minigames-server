@@ -1,24 +1,21 @@
 package com.noah.smg.player.data;
 
-import com.noah.smg.Hub;
+import com.noah.smg.database.Serializable;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
-import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.units.qual.A;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
-public class PlayerData {
+public class PlayerData implements Serializable {
 
     @AllArgsConstructor
     public enum Flags {
@@ -28,16 +25,13 @@ public class PlayerData {
         private String name;
         private boolean defaultValue;
 
-        public String getName() {
-            return this.name;
-        }
+        public String getName() { return this.name; }
+        public boolean getDefault() { return this.defaultValue; }
 
-        public boolean getDefault() {
-            return this.defaultValue;
-        }
-
-        public static void apply(Map<String, Boolean> flags) {
-            for (Flags flag : values()) flags.put(flag.getName(), flag.getDefault());
+        public static List<Flags> defaults() {
+            List<Flags> flags = new ArrayList<>();
+            for (Flags flag : values()) if (flag.getDefault()) flags.add(flag);
+            return flags;
         }
 
     }
@@ -48,32 +42,25 @@ public class PlayerData {
 
     private LevelData levels;
 
-    @Setter private transient Map<String, Boolean> flags;
+    @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
-    public PlayerData(UUID uuid,
-                      RankData rank,
-                      int coins,
-                      LevelData levels) {
+    public PlayerData(UUID uuid, RankData rank, int coins, LevelData levels) {
         this.uuid = uuid;
         this.rank = rank;
         this.coins = coins;
-
-        this.flags = new HashMap<>();
-        Flags.apply(this.flags);
-
         this.levels = levels;
-
-        this.scoreboardWrapper = new LobbyScoreboard();
-        final Player player = this.getPlayer();
-        this.scoreboardWrapper.load(player);
     }
 
     public UUID getUUID() { return this.uuid; }
     public LevelData getLevels() { return this.levels; }
 
-    public void setFlag(Flags flag, boolean value) { this.flags.put(flag.getName(), value); }
-    public boolean getFlag(Flags flag) { return this.flags.getOrDefault(flag.getName(), false); }
+    public void setFlag(Flags flag, boolean value) {
+        if (value) this.flags.add(flag);
+        else this.flags.remove(flag);
+    }
+
+    public boolean getFlag(Flags flag) { return this.flags.contains(flag); }
 
     public Player getPlayer() {
         return Bukkit.getPlayer(this.uuid);
@@ -91,9 +78,9 @@ public class PlayerData {
         return this.rank.getPrefix() + seperator.toString() + " " + name;
     }
 
-    public Document serialize() {
-        String rawJson = Hub.GSON.toJson(this);
-        return Document.parse(rawJson);
+    public void loadScoreboard(ScoreboardWrapper wrapper) {
+        this.scoreboardWrapper = wrapper;
+        this.scoreboardWrapper.load(this.getPlayer());
     }
 
 }

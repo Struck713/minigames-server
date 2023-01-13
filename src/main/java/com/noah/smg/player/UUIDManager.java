@@ -1,4 +1,4 @@
-package com.noah.smg.player.manager;
+package com.noah.smg.player;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -6,9 +6,6 @@ import com.mongodb.client.MongoCollection;
 import com.noah.smg.database.Database;
 import org.bson.Document;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;

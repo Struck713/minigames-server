@@ -2,8 +2,8 @@ package com.noah.smg.game.map;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.ItemBuilder;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;

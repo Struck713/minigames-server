@@ -2,8 +2,8 @@ package com.noah.smg.game.portal;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;

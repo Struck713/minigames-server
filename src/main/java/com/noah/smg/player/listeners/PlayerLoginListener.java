@@ -5,9 +5,10 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameState;
 import com.noah.smg.hub.GameItems;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
@@ -19,7 +20,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.sql.SQLException;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
@@ -40,20 +40,16 @@ public class PlayerLoginListener implements Listener {
 
         player.teleport(spawn);
 
-        PlayerData connectedPlayer = null;
-        try {
-            connectedPlayer = this.playerManager.load(uuid, player.getName());
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        PlayerData connectedPlayer = this.playerManager.load(uuid, player.getName());
+        connectedPlayer.loadScoreboard(new LobbyScoreboard());
 
         PlayerUtil.resetHealth(player);
         PlayerUtil.giveJoinItems(player);
 
         // set tablist
-        String header = "\n" + ChatColor.YELLOW + ChatColor.BOLD + "Struck's Minigames\n";
-        String footer = "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.getStringList();
-        player.setPlayerListHeaderFooter(header, footer);
+        player.setPlayerListHeaderFooter(
+                "\n" + ChatColor.YELLOW + ChatColor.BOLD + "Struck's Minigames\n",
+                "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.getStringList());
 
         this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
 
@@ -67,19 +63,19 @@ public class PlayerLoginListener implements Listener {
     public void onQuit(final PlayerQuitEvent event) {
         event.setQuitMessage(null);
         final Player player = event.getPlayer();
-        final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
-        if (connectedPlayer == null) {
-            return;
-        }
-        final GameLobby gameLobby = this.gameHandler.getLobby(connectedPlayer);
+        final PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData == null) return;
+
+        final GameLobby gameLobby = this.gameHandler.getLobby(playerData);
         if (gameLobby != null) {
             final Game game = gameLobby.getGame();
             if (game.getGameState() == GameState.STARTED) {
-                game.kill(connectedPlayer, "died");
+                game.kill(playerData, "died");
             }
-            gameLobby.leave(connectedPlayer);
+            gameLobby.leave(playerData);
         }
-        this.playerManager.save(connectedPlayer);
+
+        this.playerManager.save(playerData);
         this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
     }
 }

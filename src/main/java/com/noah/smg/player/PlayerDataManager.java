@@ -1,16 +1,16 @@
 package com.noah.smg.player;
 
 import com.mongodb.client.MongoCollection;
+import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
+import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
-import com.noah.smg.player.data.LevelData;
 import com.noah.smg.util.Lang;
 import org.bson.Document;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -47,40 +47,29 @@ public class PlayerDataManager {
         return null;
     }
 
-    public PlayerData load(UUID uuid, String name) throws SQLException {
+    public PlayerData load(UUID uuid, String name) {
         final MongoCollection<Document> collection = this.database.get("players");
         Document document = collection.find(new Document("uuid", uuid.toString())).first();
 
-        PlayerData connectedPlayer;
+        PlayerData playerData;
         if (document == null) {
-            connectedPlayer = new PlayerData(uuid, RankData.MEMBER, 0, new LevelData(uuid, 0, 0));
-            collection.insertOne(connectedPlayer.serialize());
+            playerData = new PlayerData(uuid, RankData.MEMBER, 0, new LevelData(uuid, 0, 0));
+            collection.insertOne(playerData.serialize());
         } else {
-            Document levels = document.get("levels", Document.class);
-            int level = levels.getInteger("level", 0);
-            int exp = levels.getInteger("exp", 0);
-
-            int rankPower = document.getInteger("rank", RankData.MEMBER.getPower());
-            int coins = document.getInteger("coins", 0);
-            RankData rank = RankData.getByPower(rankPower);
-
-            connectedPlayer = new PlayerData(
-                    uuid,
-                    rank,
-                    coins,
-                    new LevelData(uuid, level, exp)
-            );
+            String rawJson = document.toJson();
+            playerData = Hub.GSON.fromJson(rawJson, PlayerData.class);
         }
 
-        this.connectedPlayers.add(connectedPlayer);
-        return connectedPlayer;
+        playerData.setFlags(PlayerData.Flags.defaults());
+
+        this.connectedPlayers.add(playerData);
+        return playerData;
     }
 
-    public void save(final PlayerData player) {
-        UUID uuid = player.getUUID();
+    public void save(final PlayerData playerData) {
         final MongoCollection<Document> collection = this.database.get("players");
-        collection.updateOne(Database.elementMatch("uuid", uuid.toString()), Database.set(player.serialize()));
-        this.connectedPlayers.remove(player);
+        collection.updateOne(Database.elementMatch("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));
+        this.connectedPlayers.remove(playerData);
     }
 
     public void sendStaffMessage(final RankData lowest, final String module, final String message) {

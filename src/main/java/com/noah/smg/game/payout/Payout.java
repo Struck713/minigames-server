@@ -1,7 +1,7 @@
 package com.noah.smg.game.payout;
 
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.LevelData;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;

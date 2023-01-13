@@ -1,8 +1,8 @@
 package com.noah.smg.util.inventory;
 
 import com.noah.smg.Hub;
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.inventory.button.Button;
 import com.noah.smg.util.inventory.button.ButtonClickEvent;
 import org.bukkit.Bukkit;

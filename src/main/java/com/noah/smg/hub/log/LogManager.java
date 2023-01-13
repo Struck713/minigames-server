@@ -1,10 +1,13 @@
 package com.noah.smg.hub.log;
 
 import com.mongodb.client.MongoCollection;
+import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
 import org.bson.Document;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 public class LogManager {
 
@@ -14,32 +17,17 @@ public class LogManager {
         this.database = database;
     }
 
-    public void log(UUID uuid, long timestamp, String message) {
-
+    public void log(LogData logData) {
         MongoCollection<Document> collection = this.database.get("logs");
-        collection.insertOne(new Document()
-                .append("uuid", uuid.toString())
-                .append("timestamp", new Date())
-                .append("message", message));
+        collection.insertOne(logData.serialize());
     }
 
     public List<LogData> getByUUID(UUID uuid) {
         List<LogData> ret = new ArrayList<>();
-//
-//        PreparedStatement statement = SELECT_UUID.makePreparedStatement(database.getConnection());
-//        statement.setString(1, uuid.toString());
-//
-//        try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
-//            while (rs.next()) {
-//                long date = rs.getLong("ExactDate");
-//                long ts = rs.getLong("ExactTime");
-//                String message = rs.getString("Message");
-//
-//                ret.add(new LogData(uuid, date, ts, message));
-//            }
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
+        MongoCollection<Document> collection = this.database.get("logs");
+        collection.find(new Document("uuid", uuid.toString()))
+                .map(x -> Hub.GSON.fromJson(x.toJson(), LogData.class))
+                .into(ret);
         return ret;
     }
 

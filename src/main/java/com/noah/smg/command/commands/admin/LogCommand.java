@@ -2,11 +2,11 @@ package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
-import com.noah.smg.player.manager.UUIDManager;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.UUIDManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.entity.Player;
 
@@ -97,7 +97,7 @@ public class LogCommand extends Command {
         bukkitPlayer.sendMessage(Lang.important("Log", "Listing logging:"));
         Calendar calendar = Calendar.getInstance();
         for (LogData data : datas) {
-            calendar.setTimeInMillis(data.getTimestamp());
+            calendar.setTime(data.getDate());
 
             int month = calendar.get(Calendar.MONTH);
             int day = calendar.get(Calendar.DAY_OF_MONTH);

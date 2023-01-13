@@ -1,7 +1,7 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.data.PlayerData;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -37,27 +37,24 @@ public class PlayerEditListener implements Listener {
 
     @EventHandler
     public void onTrample(final EntityChangeBlockEvent event) {
-        if (event.getBlock().getType() == Material.FARMLAND) {
-            event.setCancelled(true);
-        }
+        if (event.getBlock().getType() != Material.FARMLAND) return;
+        event.setCancelled(true);
     }
 
     @EventHandler
     public void onVillagerOpen(final InventoryOpenEvent event) {
         final Player player = (Player) event.getPlayer();
         final PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (event.getInventory().getType() == InventoryType.MERCHANT) {
-            event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
-        }
+        if (event.getInventory().getType() != InventoryType.MERCHANT) return;
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
     //color signs
     @EventHandler
     public void onSignEdit(SignChangeEvent event) {
         String[] lines = event.getLines();
-        for (int i = 0; i<lines.length; i++) {
-            event.setLine(i, ChatColor.translateAlternateColorCodes('&', lines[i]));
-        }
+        for (int i = 0; i<lines.length; i++) event.setLine(i, ChatColor.translateAlternateColorCodes('&', lines[i]));
     }
 
 }
