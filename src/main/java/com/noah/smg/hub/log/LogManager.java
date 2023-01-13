@@ -6,9 +6,7 @@ import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
 import org.bson.Document;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class LogManager {
 
@@ -44,6 +42,18 @@ public class LogManager {
 
     public List<LogData> getByDate(int day, int month, int year) {
         List<LogData> ret = new ArrayList<>();
+        MongoCollection<Document> collection = this.database.get("logs");
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(year, month, day, 0, 0, 0);
+        Date lower = calendar.getTime();
+
+        calendar.set(year, month, day, 23, 59, 59);
+        Date upper = calendar.getTime();
+
+        collection.find(Filters.and(Filters.gte("date", lower), Filters.lt("date", upper)))
+                .map(LogData::from)
+                .into(ret);
         return ret;
     }
 
