@@ -3,14 +3,21 @@ package com.noah.smg.player;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
 import com.noah.smg.database.Database;
 import org.bson.Document;
 
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 public class UUIDManager {
+
+    private static Document create(UUID uuid, String name) {
+        return new Document()
+                .append("uuid", uuid.toString())
+                .append("name", name)
+                .append("previous", Collections.emptyList());
+    }
 
     private Cache<UUID, String> uuidCache;
     private Database database;
@@ -24,6 +31,22 @@ public class UUIDManager {
                 .build();
     }
 
+    public void record(UUID uuid, String name) {
+        MongoCollection<Document> collection = this.database.get("names");
+        String storedName = this.getName(uuid);
+        if (storedName == null) {
+            collection.insertOne(UUIDManager.create(uuid, name));
+            return;
+        }
+
+        if (storedName.equals(name)) return;
+
+        Document update = new Document();
+        update.put("$push", new Document("previous", storedName));
+        update.put("$set", new Document("name", name));
+        collection.updateOne(Filters.eq("uuid", uuid.toString()), update);
+    }
+
     public String getName(UUID uuid) {
 
         Map<UUID, String> uuidMap = uuidCache.asMap();
@@ -31,7 +54,7 @@ public class UUIDManager {
             return uuidMap.get(uuid);
         }
 
-        final MongoCollection<Document> collection = this.database.get("players");
+        final MongoCollection<Document> collection = this.database.get("names");
         Document document = collection.find(new Document("uuid", uuid.toString())).first();
         if (document == null) return null;
         return document.getString("name");
@@ -50,7 +73,7 @@ public class UUIDManager {
                     .getKey();
         }
 
-        final MongoCollection<Document> collection = this.database.get("players");
+        final MongoCollection<Document> collection = this.database.get("names");
         Document document = collection.find(new Document("name", name)).first();
         if (document == null) return null;
         return UUID.fromString(document.getString("uuid"));

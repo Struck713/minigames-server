@@ -1,6 +1,7 @@
 package com.noah.smg.hub.log;
 
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
 import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
 import org.bson.Document;
@@ -26,30 +27,18 @@ public class LogManager {
         List<LogData> ret = new ArrayList<>();
         MongoCollection<Document> collection = this.database.get("logs");
         collection.find(new Document("uuid", uuid.toString()))
-                .map(x -> Hub.GSON.fromJson(x.toJson(), LogData.class))
+                .map(LogData::from)
                 .into(ret);
         return ret;
     }
 
 
-    public List<LogData> getByMessage(String messages) {
+    public List<LogData> getByMessage(String message) {
         List<LogData> ret = new ArrayList<>();
-//
-//        PreparedStatement statement = SELECT_MESSAGE.makePreparedStatement(database.getConnection());
-//        statement.setString(1, messages);
-//
-//        try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
-//            while (rs.next()) {
-//                UUID uuid = UUID.fromString(rs.getString("UUID"));
-//                long date = rs.getLong("ExactDate");
-//                long ts = rs.getLong("ExactTime");
-//                String message = rs.getString("Message");
-//
-//                ret.add(new LogData(uuid, date, ts, message));
-//            }
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
+        MongoCollection<Document> collection = this.database.get("logs");
+        collection.find(Filters.regex("message", "/" + message + "/i"))
+                .map(LogData::from)
+                .into(ret);
         return ret;
     }
 

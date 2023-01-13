@@ -6,6 +6,7 @@ import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameState;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
@@ -23,11 +24,14 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
+
     private PlayerDataManager playerManager;
+    private UUIDManager uuidManager;
     private GameHandler gameHandler;
 
-    public PlayerLoginListener(final PlayerDataManager playerManager, final GameHandler gameHandler) {
+    public PlayerLoginListener(PlayerDataManager playerManager, UUIDManager uuidManager, GameHandler gameHandler) {
         this.playerManager = playerManager;
+        this.uuidManager = uuidManager;
         this.gameHandler = gameHandler;
     }
 
@@ -42,6 +46,8 @@ public class PlayerLoginListener implements Listener {
 
         PlayerData connectedPlayer = this.playerManager.load(uuid, player.getName());
         connectedPlayer.loadScoreboard(new LobbyScoreboard());
+
+        this.uuidManager.record(uuid, player.getName());
 
         PlayerUtil.resetHealth(player);
         PlayerUtil.giveJoinItems(player);

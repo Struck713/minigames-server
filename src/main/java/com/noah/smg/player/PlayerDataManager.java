@@ -1,6 +1,7 @@
 package com.noah.smg.player;
 
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
 import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
 import com.noah.smg.player.data.LevelData;
@@ -68,7 +69,7 @@ public class PlayerDataManager {
 
     public void save(final PlayerData playerData) {
         final MongoCollection<Document> collection = this.database.get("players");
-        collection.updateOne(Database.elementMatch("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));
+        collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));
         this.connectedPlayers.remove(playerData);
     }
 

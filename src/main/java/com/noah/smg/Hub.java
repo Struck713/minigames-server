@@ -27,6 +27,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.text.DateFormat;
+
 public class Hub extends JavaPlugin {
 
     public static final Gson GSON = new GsonBuilder().create();
@@ -100,7 +102,7 @@ public class Hub extends JavaPlugin {
 
     public void registerListeners() {
 
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.gameHandler));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler));
         this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.logManager));
         this.registerEvents(new PlayerHealListener(this.playerManager));
         this.registerEvents(new PlayerEditListener(this.playerManager));
