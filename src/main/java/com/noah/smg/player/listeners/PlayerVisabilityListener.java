@@ -1,7 +1,7 @@
 package com.noah.smg.player.listeners;
 
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -15,9 +15,9 @@ public class PlayerVisabilityListener implements Listener {
 
     private JavaPlugin plugin;
     private GameHandler gameHandler;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public PlayerVisabilityListener(JavaPlugin plugin, GameHandler gameHandler, PlayerManager playerManager) {
+    public PlayerVisabilityListener(JavaPlugin plugin, GameHandler gameHandler, PlayerDataManager playerManager) {
         this.plugin = plugin;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;

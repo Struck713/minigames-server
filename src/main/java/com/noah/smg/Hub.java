@@ -15,10 +15,10 @@ import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.listeners.ListPingListener;
 import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.listeners.*;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.manager.UUIDManager;
-import com.noah.smg.player.manager.log.LogManager;
-import com.noah.smg.player.manager.level.LevelUpdater;
+import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.level.LevelUpdater;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -31,7 +31,7 @@ public class Hub extends JavaPlugin {
 
     public static final Gson GSON = new GsonBuilder().create();
 
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private GameHandler gameHandler;
 
     private CommandListener commandListener;
@@ -44,9 +44,9 @@ public class Hub extends JavaPlugin {
     @Override
     public void onEnable() {
 
-        this.database = new Database(this, "database");
+        this.database = new Database(this, "database", "06Kzgl3qLFbcVCXS");
 
-        this.playerManager = new PlayerManager(this.database);
+        this.playerManager = new PlayerDataManager(this.database);
         this.logManager = new LogManager(this.database);
         this.worldManager = new WorldManager();
         this.uuidManager = new UUIDManager(this.database);

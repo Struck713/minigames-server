@@ -2,8 +2,8 @@ package com.noah.smg.game.map;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.ItemBuilder;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
@@ -20,10 +20,10 @@ public class MapVoteInventory implements Listener {
 
     private MapManager mapManager;
     private GameHandler gameHandler;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private Inventory mainInventory;
 
-    public MapVoteInventory(Hub hub, GameHandler gameHandler, PlayerManager playerManager, MapManager mapManager) {
+    public MapVoteInventory(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager, MapManager mapManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
         this.mapManager = mapManager;
@@ -64,7 +64,7 @@ public class MapVoteInventory implements Listener {
         final String itemName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
         if (inventory.equals(this.mainInventory)) {
             event.setCancelled(true);
-            ConnectedPlayer connectedPlayer = playerManager.getByPlayer(player);
+            PlayerData connectedPlayer = playerManager.getByPlayer(player);
             Map map = mapManager.getByName(itemName);
             if (map == null) {
                 return;

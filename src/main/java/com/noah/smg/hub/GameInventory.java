@@ -2,7 +2,7 @@ package com.noah.smg.hub;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
@@ -19,12 +20,12 @@ import java.util.List;
 
 public class GameInventory implements Listener {
     private GameHandler gameHandler;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private Inventory mainInventory;
     private List<GameItemInventory> gameItemInventories;
     private BukkitTask task;
 
-    public GameInventory(Hub hub, GameHandler gameHandler, PlayerManager playerManager) {
+    public GameInventory(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
         this.mainInventory = Bukkit.createInventory(null, 27, "Game Selector");
@@ -58,30 +59,25 @@ public class GameInventory implements Listener {
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        Inventory inventory = event.getClickedInventory();
-        if (inventory == null) {
-            return;
-        }
-        String name = inventory.getName();
-        if (name == null) {
-            return;
-        }
+        InventoryView view = event.getView();
+        if (view == null) return;
+        Inventory inventory = view.getTopInventory();
+        if (inventory == null) return;
+
+        String name = view.getTitle();
         ItemStack clicked = event.getCurrentItem();
-        if (clicked == null) {
-            return;
-        }
-        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) {
-            return;
-        }
+        if (clicked == null) return;
+        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return;
+
         String itemName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
-        if (name.equalsIgnoreCase("Game Selector")) {
-            for (GameItemInventory gameItemInventory : this.gameItemInventories) {
-                if (gameItemInventory.getGameItem().getName().equalsIgnoreCase(itemName)) {
-                    gameItemInventory.openInventory(player);
-                    break;
-                }
-            }
-            event.setCancelled(true);
-        }
+        if (!name.equalsIgnoreCase("Game Selector")) return;
+
+        GameItemInventory gameInventory = this.gameItemInventories.stream()
+                .filter(inv -> inv.getGameItem().getName().equalsIgnoreCase(itemName))
+                .findFirst()
+                .orElse(null);
+        if (gameInventory == null) return;
+        gameInventory.openInventory(player);
+        event.setCancelled(true);
     }
 }

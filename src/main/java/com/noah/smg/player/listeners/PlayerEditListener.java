@@ -1,7 +1,7 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -15,24 +15,24 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 
 public class PlayerEditListener implements Listener {
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public PlayerEditListener(final PlayerManager playerManager) {
+    public PlayerEditListener(final PlayerDataManager playerManager) {
         this.playerManager = playerManager;
     }
 
     @EventHandler
     public void onBreak(final BlockBreakEvent event) {
         final Player player = event.getPlayer();
-        final ConnectedPlayer cp = this.playerManager.getByPlayer(player);
-        event.setCancelled(!cp.isEdit());
+        final PlayerData playerData = this.playerManager.getByPlayer(player);
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
     @EventHandler
     public void onPlace(final BlockPlaceEvent event) {
         final Player player = event.getPlayer();
-        final ConnectedPlayer cp = this.playerManager.getByPlayer(player);
-        event.setCancelled(!cp.isEdit());
+        final PlayerData playerData = this.playerManager.getByPlayer(player);
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
     @EventHandler
@@ -45,9 +45,9 @@ public class PlayerEditListener implements Listener {
     @EventHandler
     public void onVillagerOpen(final InventoryOpenEvent event) {
         final Player player = (Player) event.getPlayer();
-        final ConnectedPlayer cp = this.playerManager.getByPlayer(player);
+        final PlayerData playerData = this.playerManager.getByPlayer(player);
         if (event.getInventory().getType() == InventoryType.MERCHANT) {
-            event.setCancelled(!cp.isEdit());
+            event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
         }
     }
 

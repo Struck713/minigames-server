@@ -1,8 +1,8 @@
 package com.noah.smg.game.games.egghunt;
 
 import com.noah.smg.game.GameState;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -12,9 +12,9 @@ import java.util.UUID;
 public class EggHuntScoreboard extends GameScoreboard {
 
     private EggHunt eggHunt;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public EggHuntScoreboard(EggHunt eggHunt, PlayerManager playerManager) {
+    public EggHuntScoreboard(EggHunt eggHunt, PlayerDataManager playerManager) {
         super(eggHunt);
         this.eggHunt = eggHunt;
         this.playerManager = playerManager;
@@ -34,7 +34,7 @@ public class EggHuntScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ConnectedPlayer player) {
+    public void update(PlayerData player) {
         if (eggHunt.getGameState() == GameState.ENDED) {
             this.setLine(5, ChatColor.BLUE + ChatColor.BOLD.toString() + " ");
             this.setLine(6, ChatColor.RED + ChatColor.BOLD.toString() +  " ");

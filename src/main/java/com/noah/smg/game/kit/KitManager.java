@@ -1,7 +1,7 @@
 package com.noah.smg.game.kit;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import lombok.Getter;
 
 import java.util.*;
@@ -9,7 +9,7 @@ import java.util.*;
 public class KitManager {
 
     private Game game;
-    private HashMap<ConnectedPlayer, Kit> selectedKit;
+    private HashMap<PlayerData, Kit> selectedKit;
     @Getter private List<Kit> kits;
 
     public KitManager(Game game, Kit... kits) {
@@ -22,7 +22,7 @@ public class KitManager {
 //        kits.add(kit);
 //    }
 
-    public void activate(ConnectedPlayer player) {
+    public void activate(PlayerData player) {
         Kit kit = selectedKit.get(player);
         if (kit == null) {
             return;
@@ -31,29 +31,29 @@ public class KitManager {
     }
 
     public void applyAll() {
-        for (Map.Entry<ConnectedPlayer, Kit> entries : selectedKit.entrySet()) {
-            ConnectedPlayer player = entries.getKey();
+        for (Map.Entry<PlayerData, Kit> entries : selectedKit.entrySet()) {
+            PlayerData player = entries.getKey();
             Kit kit = entries.getValue();
             kit.apply(player);
         }
     }
 
     public void updateAll() {
-        for (Map.Entry<ConnectedPlayer, Kit> entries : selectedKit.entrySet()) {
+        for (Map.Entry<PlayerData, Kit> entries : selectedKit.entrySet()) {
             Kit kit = entries.getValue();
             kit.update();
         }
     }
 
-    public void select(ConnectedPlayer player, Kit kit) {
+    public void select(PlayerData player, Kit kit) {
         this.selectedKit.put(player, kit);
     }
 
-    public void clear(ConnectedPlayer player) {
+    public void clear(PlayerData player) {
         this.selectedKit.remove(player);
     }
 
-    public boolean hasSelected(ConnectedPlayer player, Kit kit) {
+    public boolean hasSelected(PlayerData player, Kit kit) {
         Kit selected = this.selectedKit.get(player);
         return selected != null && selected.equals(kit);
     }

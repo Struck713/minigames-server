@@ -1,8 +1,8 @@
-package com.noah.smg.player;
+package com.noah.smg.player.data;
 
 import org.bukkit.ChatColor;
 
-public enum Rank {
+public enum RankData {
 
     MEMBER("Member", "", 0),
     HELPER("Helper", ChatColor.DARK_AQUA + "Helper", 50),
@@ -15,23 +15,23 @@ public enum Rank {
     private String prefix;
     private int power;
 
-    private Rank(String name, String prefix, int power) {
+    private RankData(String name, String prefix, int power) {
         this.name = name;
         this.prefix = prefix;
         this.power = power;
     }
 
-    public static Rank getByPower(final int power) {
-        for (final Rank rank : values()) {
+    public static RankData getByPower(final int power) {
+        for (final RankData rank : values()) {
             if (rank.getPower() == power) {
                 return rank;
             }
         }
-        return Rank.MEMBER;
+        return RankData.MEMBER;
     }
 
-    public static Rank getByName(final String name) {
-        for (final Rank rank : values()) {
+    public static RankData getByName(final String name) {
+        for (final RankData rank : values()) {
             if (rank.getName().equalsIgnoreCase(name)) {
                 return rank;
             }

@@ -1,4 +1,4 @@
-package com.noah.smg.player.manager.log;
+package com.noah.smg.hub.log;
 
 import java.util.UUID;
 

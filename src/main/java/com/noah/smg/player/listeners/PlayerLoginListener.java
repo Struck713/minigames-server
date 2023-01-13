@@ -4,9 +4,10 @@ import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameState;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.Rank;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.hub.GameItems;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
@@ -22,10 +23,10 @@ import java.sql.SQLException;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private GameHandler gameHandler;
 
-    public PlayerLoginListener(final PlayerManager playerManager, final GameHandler gameHandler) {
+    public PlayerLoginListener(final PlayerDataManager playerManager, final GameHandler gameHandler) {
         this.playerManager = playerManager;
         this.gameHandler = gameHandler;
     }
@@ -39,7 +40,7 @@ public class PlayerLoginListener implements Listener {
 
         player.teleport(spawn);
 
-        ConnectedPlayer connectedPlayer = null;
+        PlayerData connectedPlayer = null;
         try {
             connectedPlayer = this.playerManager.load(uuid, player.getName());
         } catch (SQLException e) {
@@ -48,9 +49,13 @@ public class PlayerLoginListener implements Listener {
 
         PlayerUtil.resetHealth(player);
         PlayerUtil.giveJoinItems(player);
-        PlayerUtil.setTablist(player);
 
-        this.playerManager.sendStaffMessage(Rank.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
+        // set tablist
+        String header = "\n" + ChatColor.YELLOW + ChatColor.BOLD + "Struck's Minigames\n";
+        String footer = "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.getStringList();
+        player.setPlayerListHeaderFooter(header, footer);
+
+        this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
 
         TitleUtil.sendTitle(player,
                 ChatColor.YELLOW + ChatColor.BOLD.toString() + "Struck's Minigames",
@@ -62,7 +67,7 @@ public class PlayerLoginListener implements Listener {
     public void onQuit(final PlayerQuitEvent event) {
         event.setQuitMessage(null);
         final Player player = event.getPlayer();
-        final ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
+        final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
         if (connectedPlayer == null) {
             return;
         }
@@ -75,6 +80,6 @@ public class PlayerLoginListener implements Listener {
             gameLobby.leave(connectedPlayer);
         }
         this.playerManager.save(connectedPlayer);
-        this.playerManager.sendStaffMessage(Rank.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
+        this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
     }
 }

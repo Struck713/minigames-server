@@ -2,8 +2,8 @@ package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.Rank;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -12,12 +12,12 @@ import org.bukkit.entity.Player;
 
 public class GameModeCommands extends Command {
     public GameModeCommands() {
-        super("gamemode", Rank.ADMIN.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
+        super("gamemode", RankData.ADMIN.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
         this.setAliases("gmc", "gms", "gmsp", "gma");
     }
 
     @Override
-    public CommandReturn execute(final ConnectedPlayer player, final String command, final String[] args) {
+    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
         final Player bukkitPlayer = player.getPlayer();
         if (command.equalsIgnoreCase("gamemode") && args.length >= 1) {
             GameMode newGameMode = null;

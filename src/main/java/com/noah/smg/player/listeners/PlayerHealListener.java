@@ -1,7 +1,7 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -10,17 +10,17 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 
 public class PlayerHealListener implements Listener {
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public PlayerHealListener(final PlayerManager playerManager) {
+    public PlayerHealListener(final PlayerDataManager playerManager) {
         this.playerManager = playerManager;
     }
 
     @EventHandler
     public void onFood(final FoodLevelChangeEvent event) {
         final Player player = (Player) event.getEntity();
-        final ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
-        if (connectedPlayer.isFeed()) {
+        final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
+        if (connectedPlayer.getFlag(PlayerData.Flags.FEED)) {
             event.setFoodLevel(20);
             event.setCancelled(true);
         }
@@ -33,8 +33,8 @@ public class PlayerHealListener implements Listener {
             return;
         }
         final Player player = (Player) entity;
-        final ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
-        if (connectedPlayer.isHeal()) {
+        final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
+        if (connectedPlayer.getFlag(PlayerData.Flags.HEAL)) {
             event.setDamage(0.0);
             event.setCancelled(true);
         }

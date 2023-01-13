@@ -1,12 +1,11 @@
 package com.noah.smg.game.kit;
 
 import com.noah.smg.Hub;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.ItemBuilder;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
@@ -15,15 +14,14 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.PluginManager;
 
 public class KitSelectInventory implements Listener {
 
     private KitManager kitManager;
-    private ConnectedPlayer connectedPlayer;
+    private PlayerData connectedPlayer;
     private Inventory inventory;
 
-    public KitSelectInventory(Hub hub, KitManager kitManager, ConnectedPlayer connectedPlayer) {
+    public KitSelectInventory(Hub hub, KitManager kitManager, PlayerData connectedPlayer) {
         this.kitManager = kitManager;
         this.connectedPlayer = connectedPlayer;
         this.inventory = Bukkit.createInventory(null, 9, "Kits");

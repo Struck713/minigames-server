@@ -5,8 +5,8 @@ import com.noah.smg.command.CommandReturn;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.map.Map;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.Rank;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -15,14 +15,14 @@ public class GameCommand extends Command {
     private GameHandler gameHandler;
 
     public GameCommand(final GameHandler gameHandler) {
-        super("game", Rank.ADMIN.getPower(), Lang.helpMenu("Game",
+        super("game", RankData.ADMIN.getPower(), Lang.helpMenu("Game",
                 "/game force",
                       "/game map <mapName>"));
         this.gameHandler = gameHandler;
     }
 
     @Override
-    public CommandReturn execute(final ConnectedPlayer player, final String command, final String[] args) {
+    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
         if (command.equalsIgnoreCase("game")) {
             Player bukkitPlayer = player.getPlayer();
             if (args.length == 1) {

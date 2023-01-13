@@ -3,8 +3,8 @@ package com.noah.smg.game.games.gulag;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.RandomUtil;
 import com.noah.smg.util.player.TitleUtil;
 import org.bukkit.ChatColor;
@@ -16,9 +16,9 @@ import java.util.List;
 
 public class Gulag extends Game {
 
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public Gulag(PlayerManager playerManager) {
+    public Gulag(PlayerDataManager playerManager) {
         this.playerManager = playerManager;
 
         this.setName("Gulag");
@@ -37,8 +37,8 @@ public class Gulag extends Game {
 
     private MapPoint redPoint;
     private MapPoint bluePoint;
-    private ConnectedPlayer redPlayer;
-    private ConnectedPlayer bluePlayer;
+    private PlayerData redPlayer;
+    private PlayerData bluePlayer;
     private List<MapPoint> spectatorPoints;
 
     @Override
@@ -54,7 +54,7 @@ public class Gulag extends Game {
             spectatorPoints.add(filePoints.get(i));
         }
 
-        for (ConnectedPlayer player : getAlive()) {
+        for (PlayerData player : getAlive()) {
             MapPoint rand = RandomUtil.random(spectatorPoints);
             Player bukkitPlayer = player.getPlayer();
 
@@ -74,7 +74,7 @@ public class Gulag extends Game {
         if (this.beginningWait >= 0) {
             --this.beginningWait;
             if (beginningWait <= 5) {
-                for (ConnectedPlayer player : getAlive()) {
+                for (PlayerData player : getAlive()) {
                     TitleUtil.sendTitle(player.getPlayer(),
                             ChatColor.RED + "Gulag",
                             ChatColor.WHITE + "Sending players in " + ChatColor.GRAY + beginningWait + ChatColor.WHITE + "..");
@@ -108,7 +108,7 @@ public class Gulag extends Game {
     }
 
     @Override
-    public boolean playerHitPlayer(ConnectedPlayer player, ConnectedPlayer attacker) {
+    public boolean playerHitPlayer(PlayerData player, PlayerData attacker) {
         if (isTeam(player) && isTeam(attacker)) {
             return false;
         }
@@ -116,18 +116,18 @@ public class Gulag extends Game {
     }
 
     @Override
-    public boolean playerDeath(ConnectedPlayer player, ConnectedPlayer killer) {
+    public boolean playerDeath(PlayerData player, PlayerData killer) {
 
         return false;
     }
 
-    public boolean isTeam(ConnectedPlayer attacker) {
+    public boolean isTeam(PlayerData attacker) {
         return attacker.equals(this.bluePlayer) || attacker.equals(this.redPlayer);
     }
 
     public void sendToGulag() {
-        ConnectedPlayer blue = RandomUtil.random(getAlive());
-        ConnectedPlayer red = RandomUtil.random(getAlive());
+        PlayerData blue = RandomUtil.random(getAlive());
+        PlayerData red = RandomUtil.random(getAlive());
 
         if (blue.equals(red)) {
             this.sendToGulag();

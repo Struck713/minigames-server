@@ -1,6 +1,6 @@
 package com.noah.smg.util.inventory.button;
 
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.inventory.InventoryBuilder;
 import org.bukkit.event.inventory.ClickType;
 
@@ -8,9 +8,9 @@ public class ButtonClickEvent {
     private InventoryBuilder builder;
     private Button clicked;
     private ClickType clickType;
-    private ConnectedPlayer connectedPlayer;
+    private PlayerData connectedPlayer;
 
-    public ButtonClickEvent(final InventoryBuilder builder, final Button clicked, final ClickType clickType, final ConnectedPlayer connectedPlayer) {
+    public ButtonClickEvent(final InventoryBuilder builder, final Button clicked, final ClickType clickType, final PlayerData connectedPlayer) {
         this.builder = builder;
         this.clicked = clicked;
         this.clickType = clickType;
@@ -29,7 +29,7 @@ public class ButtonClickEvent {
         return this.clickType;
     }
 
-    public ConnectedPlayer getClient() {
+    public PlayerData getClient() {
         return this.connectedPlayer;
     }
 }

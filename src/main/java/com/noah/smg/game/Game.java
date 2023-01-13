@@ -5,7 +5,7 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.game.payout.PayoutItem;
 import com.noah.smg.game.payout.PayoutType;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.TitleUtil;
@@ -27,9 +27,9 @@ public abstract class Game {
     private GameState gameState;
     private int maxPlayers;
     private int minPlayers;
-    private ArrayList<ConnectedPlayer> players;
-    private ArrayList<ConnectedPlayer> alive;
-    private ArrayList<ConnectedPlayer> dead;
+    private ArrayList<PlayerData> players;
+    private ArrayList<PlayerData> alive;
+    private ArrayList<PlayerData> dead;
     private int gameTime;
     private int lobbyTime;
     private Map selectedMap;
@@ -49,7 +49,7 @@ public abstract class Game {
     public abstract void stop();
 
     //events
-    public boolean playerHitPlayer(ConnectedPlayer player, ConnectedPlayer attacker) {
+    public boolean playerHitPlayer(PlayerData player, PlayerData attacker) {
         return false;
     }
 
@@ -61,11 +61,11 @@ public abstract class Game {
         return false;
     }
 
-    public boolean playerDeath(ConnectedPlayer player, ConnectedPlayer killer) {
+    public boolean playerDeath(PlayerData player, PlayerData killer) {
         return false;
     }
 
-    public void kill(final ConnectedPlayer player, final String reason) {
+    public void kill(final PlayerData player, final String reason) {
         final Player bukkitPlayer = player.getPlayer();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
         bukkitPlayer.getInventory().clear();
@@ -74,7 +74,7 @@ public abstract class Game {
         this.dead.add(player);
     }
 
-    public Payout getPayout(final ConnectedPlayer player) {
+    public Payout getPayout(final PlayerData player) {
         final Payout payout = new Payout(player);
         payout.add(new PayoutItem(PayoutType.COIN, 50, "Participation"));
         payout.add(new PayoutItem(PayoutType.EXPERIENCE, 5, "Participation"));
@@ -83,19 +83,19 @@ public abstract class Game {
 
     public void sendGameMessage(String message) {
         message = Lang.get(this.name, message);
-        for (final ConnectedPlayer player : this.players) {
+        for (final PlayerData player : this.players) {
             player.getPlayer().sendMessage(message);
         }
     }
 
     public void sendGameActionBar(final String message) {
-        for (final ConnectedPlayer player : this.players) {
+        for (final PlayerData player : this.players) {
             TitleUtil.sendActionBar(player.getPlayer(), message);
         }
     }
 
     public void sendGameTitle(final String title, final String subtitle) {
-        for (final ConnectedPlayer player : this.players) {
+        for (final PlayerData player : this.players) {
             TitleUtil.sendTitle(player.getPlayer(), title, subtitle, 1, 3, 1);
         }
     }

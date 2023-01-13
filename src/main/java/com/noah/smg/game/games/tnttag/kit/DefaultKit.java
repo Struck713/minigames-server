@@ -1,7 +1,7 @@
 package com.noah.smg.game.games.tnttag.kit;
 
 import com.noah.smg.game.kit.Kit;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import org.bukkit.Material;
 
 public class DefaultKit extends Kit {
@@ -11,12 +11,12 @@ public class DefaultKit extends Kit {
     }
 
     @Override
-    public void apply(ConnectedPlayer player) {
+    public void apply(PlayerData player) {
 
     }
 
     @Override
-    public void activate(ConnectedPlayer player) {
+    public void activate(PlayerData player) {
 
     }
 

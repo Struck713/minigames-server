@@ -2,11 +2,9 @@ package com.noah.smg.player.manager;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import com.mongodb.client.MongoCollection;
 import com.noah.smg.database.Database;
-import com.noah.smg.database.builder.QueryBuilder;
-import com.noah.smg.database.builder.QueryType;
-import com.noah.smg.database.builder.selector.SelectorPair;
-import com.noah.smg.database.builder.selector.Selectors;
+import org.bson.Document;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,20 +17,6 @@ public class UUIDManager {
 
     private Cache<UUID, String> uuidCache;
     private Database database;
-
-    private final QueryBuilder SELECT_BY_UUID = new QueryBuilder(QueryType.SELECT)
-            .dataTypes(Selectors.ALL)
-            .table("Players")
-            .wheres(
-                    new SelectorPair("UUID")
-            );
-
-    private final QueryBuilder SELECT_BY_NAME = new QueryBuilder(QueryType.SELECT)
-            .dataTypes(Selectors.ALL)
-            .table("Players")
-            .wheres(
-                    new SelectorPair("Name")
-            );
 
     public UUIDManager(Database database) {
         this.database = database;
@@ -50,20 +34,10 @@ public class UUIDManager {
             return uuidMap.get(uuid);
         }
 
-        try {
-            PreparedStatement preparedStatement = SELECT_BY_UUID.makePreparedStatement(database.getConnection());
-            preparedStatement.setString(1, uuid.toString());
-            try (ResultSet rs = database.execute(QueryType.SELECT, preparedStatement)) {
-                if (!rs.next()) {
-                    return null;
-                }
-                String name = rs.getString("Name");
-                uuidCache.put(uuid, name);
-                return name;
-            }
-        } catch (SQLException e) {
-            return null;
-        }
+        final MongoCollection<Document> collection = this.database.get("players");
+        Document document = collection.find(new Document("uuid", uuid.toString())).first();
+        if (document == null) return null;
+        return document.getString("name");
     }
 
     public UUID getUUID(String name) {
@@ -79,20 +53,10 @@ public class UUIDManager {
                     .getKey();
         }
 
-        try {
-            PreparedStatement preparedStatement = SELECT_BY_NAME.makePreparedStatement(database.getConnection());
-            preparedStatement.setString(1, name);
-            try (ResultSet rs = database.execute(QueryType.SELECT, preparedStatement)) {
-                if (!rs.next()) {
-                    return null;
-                }
-                UUID uuid = UUID.fromString(rs.getString("UUID"));
-                uuidCache.put(uuid, name);
-                return uuid;
-            }
-        } catch (SQLException e) {
-            return null;
-        }
+        final MongoCollection<Document> collection = this.database.get("players");
+        Document document = collection.find(new Document("name", name)).first();
+        if (document == null) return null;
+        return UUID.fromString(document.getString("uuid"));
     }
 
 }

@@ -3,8 +3,8 @@ package com.noah.smg.game.map;
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -21,7 +21,7 @@ public class MapManager {
     private HashMap<UUID, String> votes;
     private ArrayList<Map> maps;
 
-    public MapManager(Hub hub, GameHandler gameHandler, PlayerManager playerManager, GameLobby gameLobby) {
+    public MapManager(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager, GameLobby gameLobby) {
         this.votes = new HashMap<>();
         this.maps = new ArrayList<>();
         File directory = ServerConstants.MAP_LOCATION;
@@ -64,7 +64,7 @@ public class MapManager {
         this.maps.add(new Map(directory, name, description, authors, points));
     }
 
-    public boolean vote(final ConnectedPlayer player, final Map map) {
+    public boolean vote(final PlayerData player, final Map map) {
         final UUID uuid = player.getUUID();
         if (this.votes.containsKey(uuid)) {
             return false;

@@ -1,7 +1,7 @@
 package com.noah.smg.scoreboard.boards;
 
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.level.LevelManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.LevelData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -27,15 +27,15 @@ public class LobbyScoreboard extends ScoreboardWrapper {
     }
 
     @Override
-    public void update(ConnectedPlayer player) {
+    public void update(PlayerData player) {
         Player bukkitPlayer = player.getPlayer();
-        LevelManager levelManager = player.getLevelManager();
+        LevelData levelManager = player.getLevels();
         this.setLine(8, this.formatLine("Name", bukkitPlayer.getName()));
         this.setLine(7, this.formatLine("Rank", player.getRank().getName()));
         this.setLine(5, this.formatLine("Coins", "" + player.getCoins()));
 
         int level = levelManager.getLevel();
         this.setLine(3, this.formatLine("Level", "" + level));
-        this.setLine(2, this.formatLine("Exp", "" + LevelManager.getTotalExp(level)));
+        this.setLine(2, this.formatLine("Exp", "" + LevelData.getTotalExp(level)));
     }
 }

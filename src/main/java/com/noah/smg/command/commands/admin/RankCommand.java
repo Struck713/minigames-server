@@ -2,23 +2,23 @@ package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.Rank;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 public class RankCommand extends Command {
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public RankCommand(final PlayerManager playerManager) {
-        super("rank", Rank.ADMIN.getPower(), Lang.get("Rank", "/rank <set/list> <player> <rank>"));
+    public RankCommand(final PlayerDataManager playerManager) {
+        super("rank", RankData.ADMIN.getPower(), Lang.get("Rank", "/rank <set/list> <player> <rank>"));
         this.playerManager = playerManager;
     }
 
     @Override
-    public CommandReturn execute(final ConnectedPlayer player, final String command, final String[] args) {
+    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
         if (!command.equalsIgnoreCase("rank")) {
             return CommandReturn.EXIT;
         }
@@ -28,8 +28,8 @@ public class RankCommand extends Command {
         if (!args[0].equalsIgnoreCase("set")) {
             return CommandReturn.HELP;
         }
-        ConnectedPlayer selected = this.playerManager.getByName(args[1]);
-        Rank rank = Rank.getByName(args[2]);
+        PlayerData selected = this.playerManager.getByName(args[1]);
+        RankData rank = RankData.getByName(args[2]);
         Player bukkitPlayer = player.getPlayer();
         if (rank == null) {
             bukkitPlayer.sendMessage(Lang.get("Rank", "Unknown rank."));
@@ -39,8 +39,8 @@ public class RankCommand extends Command {
             bukkitPlayer.sendMessage(Lang.get("Rank", "Unknown player."));
             return CommandReturn.EXIT;
         }
-        final Rank playerRank = player.getRank();
-        final Rank selectedRank = selected.getRank();
+        final RankData playerRank = player.getRank();
+        final RankData selectedRank = selected.getRank();
         if (playerRank.getPower() < selectedRank.getPower()) {
             bukkitPlayer.sendMessage(Lang.get("Rank", "You cannot modify this player's rank."));
             return CommandReturn.EXIT;

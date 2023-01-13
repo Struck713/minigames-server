@@ -3,8 +3,8 @@ package com.noah.smg.command.commands.admin;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.hub.world.WorldManager;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.Rank;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -15,7 +15,7 @@ public class WorldCommand extends Command {
     private WorldManager worldManager;
 
     public WorldCommand(final WorldManager worldManager) {
-        super("world", Rank.ADMIN.getPower(), Lang.helpMenu("WorldManager",
+        super("world", RankData.ADMIN.getPower(), Lang.helpMenu("WorldManager",
                 "/world list",
                 "/world create <name>",
                 "/world load <name>",
@@ -28,7 +28,7 @@ public class WorldCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(final ConnectedPlayer player, final String command, final String[] args) {
+    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
         final Player bukkitPlayer = player.getPlayer();
         if (!command.equalsIgnoreCase("world")) {
             return CommandReturn.EXIT;

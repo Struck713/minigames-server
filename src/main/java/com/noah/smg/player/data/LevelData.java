@@ -1,7 +1,9 @@
-package com.noah.smg.player.manager.level;
+package com.noah.smg.player.data;
 
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.SoundUtil;
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Sound;
@@ -9,7 +11,9 @@ import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
-public class LevelManager {
+@Getter
+@Setter
+public class LevelData {
 
     public static double getExp(int level) {
         return ((level + 300.0D * Math.pow(6.0D, level / 30)) / 4.0D) - 25.0D;
@@ -27,7 +31,7 @@ public class LevelManager {
     private int exp;
     private int level;
 
-    public LevelManager(UUID uuid, int level, int exp) {
+    public LevelData(UUID uuid, int level, int exp) {
         this.uuid = uuid;
         this.level = level;
         this.exp = exp;
@@ -70,22 +74,6 @@ public class LevelManager {
 
     }
 
-    public UUID getUUID() {
-        return uuid;
-    }
-
-    public int getExp() {
-        return exp;
-    }
-
-    public void setExp(int exp) {
-        this.exp = exp;
-    }
-
-    public int getLevel() {
-        return level;
-    }
-
     public ChatColor getLevelColor() {
         if (level > 20 && level <= 40) {
             return ChatColor.GOLD;
@@ -103,10 +91,6 @@ public class LevelManager {
             return ChatColor.DARK_RED;
         }
         return ChatColor.YELLOW;
-    }
-
-    public void setLevel(int level) {
-        this.level = level;
     }
 
 }

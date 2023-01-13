@@ -9,8 +9,8 @@ import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.portal.GameLeavePortal;
 import com.noah.smg.game.portal.GamePortal;
 import com.noah.smg.hub.GameItems;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
@@ -26,7 +26,7 @@ public class GameHandler {
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
 
-    public GameHandler(final Hub hub, final PlayerManager playerManager) {
+    public GameHandler(final Hub hub, final PlayerDataManager playerManager) {
         this.hub = hub;
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
@@ -53,7 +53,7 @@ public class GameHandler {
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this, playerManager).loop(hub);
     }
 
-    public void join(final ConnectedPlayer player, final GameLobby lobby) {
+    public void join(final PlayerData player, final GameLobby lobby) {
         final Player bukkitPlayer = player.getPlayer();
         if (this.hasLobby(player)) {
             bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are already in a lobby!"));
@@ -63,7 +63,7 @@ public class GameHandler {
         lobby.join(player);
     }
 
-    public void join(final ConnectedPlayer player, final String gameName) {
+    public void join(final PlayerData player, final String gameName) {
         final Player bukkitPlayer = player.getPlayer();
         final ArrayList<GameLobby> lobbies = this.search(gameName);
         boolean found = false;
@@ -82,7 +82,7 @@ public class GameHandler {
         lobbies.clear();
     }
 
-    public void leave(final ConnectedPlayer player) {
+    public void leave(final PlayerData player) {
         final Player bukkitPlayer = player.getPlayer();
         final GameLobby lobby = this.getLobby(player);
         if (lobby != null) {
@@ -93,7 +93,7 @@ public class GameHandler {
         bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You aren't currently in a game lobby."));
     }
 
-    public GameLobby getLobby(final ConnectedPlayer player) {
+    public GameLobby getLobby(final PlayerData player) {
         for (final GameLobby lobby : this.getLobbies()) {
             final Game game = lobby.getGame();
             if (game.getPlayers().contains(player)) {
@@ -103,7 +103,7 @@ public class GameHandler {
         return null;
     }
 
-    public boolean hasLobby(final ConnectedPlayer player) {
+    public boolean hasLobby(final PlayerData player) {
         return this.getLobby(player) != null;
     }
 

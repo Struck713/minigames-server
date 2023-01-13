@@ -1,6 +1,6 @@
 package com.noah.smg.command;
 
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 
@@ -30,7 +30,7 @@ public abstract class Command {
         this(command, Lang.get("Help", "Sorry. It appears that " + ChatColor.WHITE + "/" + command + ChatColor.GRAY + " has no help menu."));
     }
 
-    public abstract CommandReturn execute(ConnectedPlayer p0, String p1, String[] p2);
+    public abstract CommandReturn execute(PlayerData p0, String p1, String[] p2);
 
     public void setAliases(String... aliases) {
         this.aliases = aliases;

@@ -2,8 +2,8 @@ package com.noah.smg.game.portal;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
@@ -26,13 +26,13 @@ import java.util.ArrayList;
 public class GameLeavePortal implements Listener {
     private Location location;
     private GameHandler gameHandler;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private BukkitTask task;
     private LivingEntity entity;
     private ArmorStand header;
     private ArrayList<ValuedParticle> particles;
 
-    public GameLeavePortal(final Location location, final GameHandler gameHandler, final PlayerManager playerManager) {
+    public GameLeavePortal(final Location location, final GameHandler gameHandler, final PlayerDataManager playerManager) {
         this.location = location;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
@@ -82,7 +82,7 @@ public class GameLeavePortal implements Listener {
             return;
         }
         if (this.location.distance(location) < 1.0) {
-            final ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
+            final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
             this.gameHandler.leave(connectedPlayer);
         }
     }

@@ -1,8 +1,8 @@
 package com.noah.smg.player.listeners;
 
 import com.noah.smg.hub.GameInventory;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,10 +16,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public class PlayerItemListener implements Listener {
 
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private GameInventory gameInventory;
 
-    public PlayerItemListener(PlayerManager playerManager, GameInventory gameInventory) {
+    public PlayerItemListener(PlayerDataManager playerManager, GameInventory gameInventory) {
         this.playerManager = playerManager;
         this.gameInventory = gameInventory;
     }
@@ -28,7 +28,7 @@ public class PlayerItemListener implements Listener {
     public void onItemClick(PlayerInteractEvent event) {
         ItemStack hand = event.getItem();
         Player player = event.getPlayer();
-        ConnectedPlayer connectedPlayer = playerManager.getByPlayer(player);
+        PlayerData playerData = playerManager.getByPlayer(player);
         if (hand != null) {
             ItemMeta meta = hand.getItemMeta();
             if (meta != null && meta.hasDisplayName()) {
@@ -40,7 +40,7 @@ public class PlayerItemListener implements Listener {
                         break;
                     }
                 }
-                event.setCancelled(!connectedPlayer.isEdit());
+                event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
             }
         }
     }
@@ -48,14 +48,14 @@ public class PlayerItemListener implements Listener {
     @EventHandler
     public void onItemDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        ConnectedPlayer connectedPlayer = playerManager.getByPlayer(player);
-        event.setCancelled(!connectedPlayer.isEdit());
+        PlayerData playerData = playerManager.getByPlayer(player);
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
-        ConnectedPlayer connectedPlayer = playerManager.getByPlayer(player);
+        PlayerData playerData = playerManager.getByPlayer(player);
         final Inventory inventory = event.getClickedInventory();
         if (inventory == null) {
             return;
@@ -63,7 +63,7 @@ public class PlayerItemListener implements Listener {
         if (inventory != player.getInventory()) {
             return;
         }
-        event.setCancelled(!connectedPlayer.isEdit());
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
 

@@ -2,7 +2,7 @@ package com.noah.smg.command.commands;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -39,7 +39,7 @@ public class HelpCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(ConnectedPlayer player, String command, String[] args) {
+    public CommandReturn execute(PlayerData player, String command, String[] args) {
         Player bukkitPlayer = player.getPlayer();
         bukkitPlayer.sendMessage(this.helpMenu);
         return CommandReturn.EXIT;

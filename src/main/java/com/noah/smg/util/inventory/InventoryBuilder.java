@@ -1,8 +1,8 @@
 package com.noah.smg.util.inventory;
 
 import com.noah.smg.Hub;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.inventory.button.Button;
 import com.noah.smg.util.inventory.button.ButtonClickEvent;
 import org.bukkit.Bukkit;
@@ -22,11 +22,11 @@ import java.util.function.Consumer;
 
 public class InventoryBuilder implements Listener {
     private Hub plugin;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private Inventory inventory;
     private ArrayList<Button> buttons;
 
-    public InventoryBuilder(final Hub plugin, final PlayerManager playerManager, final String inventoryName, final int slots) {
+    public InventoryBuilder(final Hub plugin, final PlayerDataManager playerManager, final String inventoryName, final int slots) {
         this.plugin = plugin;
         this.playerManager = playerManager;
         this.inventory = Bukkit.createInventory((InventoryHolder) null, slots, inventoryName);
@@ -73,7 +73,7 @@ public class InventoryBuilder implements Listener {
         return this.inventory;
     }
 
-    public void open(final ConnectedPlayer connectedPlayer) {
+    public void open(final PlayerData connectedPlayer) {
         connectedPlayer.getPlayer().openInventory(this.inventory);
     }
 
@@ -87,7 +87,7 @@ public class InventoryBuilder implements Listener {
 
     @EventHandler
     public void onInventoryClick(final InventoryClickEvent event) {
-        final ConnectedPlayer player = this.playerManager.getByPlayer((Player) event.getWhoClicked());
+        final PlayerData player = this.playerManager.getByPlayer((Player) event.getWhoClicked());
         final ClickType type = event.getClick();
         final ItemStack clicked = event.getCurrentItem();
         final Inventory inventory = event.getClickedInventory();

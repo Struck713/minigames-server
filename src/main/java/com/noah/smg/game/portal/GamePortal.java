@@ -4,8 +4,8 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.hub.GameItems;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
@@ -14,10 +14,8 @@ import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityCombustEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -29,7 +27,7 @@ public class GamePortal implements Listener {
     private Location location;
     private GameItems gameItem;
     private GameHandler gameHandler;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private BukkitTask task;
     private LivingEntity entity;
     private ArmorStand header;
@@ -40,7 +38,7 @@ public class GamePortal implements Listener {
     public GamePortal(GameItems gameItem,
                       Location location,
                       GameHandler gameHandler,
-                      PlayerManager playerManager) {
+                      PlayerDataManager playerManager) {
         this.active = true;
         this.gameItem = gameItem;
         this.location = location;
@@ -138,7 +136,7 @@ public class GamePortal implements Listener {
                 player.sendMessage(Lang.get("Game", ChatColor.GRAY + "This game is currently " + ChatColor.RED + "inactive" + ChatColor.GRAY + "."));
                 return;
             }
-            final ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
+            final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
             this.gameHandler.join(connectedPlayer, this.gameItem.getName());
         }
     }

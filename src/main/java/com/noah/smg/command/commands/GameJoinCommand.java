@@ -4,7 +4,7 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -23,7 +23,7 @@ public class GameJoinCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(ConnectedPlayer player, String command, String[] args) {
+    public CommandReturn execute(PlayerData player, String command, String[] args) {
         if (command.startsWith(gameName)) {
             Player bukkitPlayer = player.getPlayer();
             ArrayList<GameLobby> found = gameHandler.search(gameName);

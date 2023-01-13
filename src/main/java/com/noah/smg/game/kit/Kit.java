@@ -1,6 +1,6 @@
 package com.noah.smg.game.kit;
 
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Material;
@@ -13,8 +13,8 @@ public abstract class Kit {
     private String description;
     private Material material;
 
-    public abstract void apply(ConnectedPlayer player);
-    public abstract void activate(ConnectedPlayer player);
+    public abstract void apply(PlayerData player);
+    public abstract void activate(PlayerData player);
     public abstract void update();
 
 }

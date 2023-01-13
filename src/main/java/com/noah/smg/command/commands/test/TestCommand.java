@@ -5,14 +5,13 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.game.games.maze.MazeCell;
 import com.noah.smg.game.games.maze.MazeGenerator;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.Rank;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -20,12 +19,12 @@ public class TestCommand extends Command {
     private Hub plugin;
 
     public TestCommand(final Hub plugin) {
-        super("test", Rank.ADMIN.getPower(), Lang.get("Test", "/test"));
+        super("test", RankData.ADMIN.getPower(), Lang.get("Test", "/test"));
         this.plugin = plugin;
     }
 
     @Override
-    public CommandReturn execute(final ConnectedPlayer player, final String command, final String[] args) {
+    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
         if (command.equalsIgnoreCase("test")) {
             if (args.length == 3) {
                 if (args[0].equalsIgnoreCase("maze")) {

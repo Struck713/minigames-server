@@ -2,15 +2,14 @@ package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.Rank;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import com.noah.smg.player.manager.UUIDManager;
-import com.noah.smg.player.manager.log.LogData;
-import com.noah.smg.player.manager.log.LogManager;
+import com.noah.smg.hub.log.LogData;
+import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.entity.Player;
 
-import java.sql.SQLException;
 import java.util.Calendar;
 import java.util.List;
 import java.util.UUID;
@@ -25,7 +24,7 @@ public class LogCommand extends Command {
     private UUIDManager uuidManager;
 
     public LogCommand(LogManager logManager, UUIDManager uuidManager) {
-        super("log", Rank.ADMIN.getPower(),
+        super("log", RankData.ADMIN.getPower(),
                 Lang.helpMenu("Log",
                         "/log name <name>",
                               "/log uuid <uuid>",
@@ -36,7 +35,7 @@ public class LogCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(ConnectedPlayer player, String name, String[] args) {
+    public CommandReturn execute(PlayerData player, String name, String[] args) {
         if (name.equalsIgnoreCase("log")) {
             Player bukkitPlayer = player.getPlayer();
             if (args.length == 0) {
@@ -55,12 +54,8 @@ public class LogCommand extends Command {
                     int parsedYear = Integer.parseInt(date[2]);
 
                     bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + params + ".."));
-                    try {
-                        List<LogData> datas = logManager.getByDate(parsedDay, parsedMonth, parsedYear);
-                        display(bukkitPlayer, datas);
-                    } catch (SQLException e) {
-                        bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
-                    }
+                    List<LogData> datas = logManager.getByDate(parsedDay, parsedMonth, parsedYear);
+                    display(bukkitPlayer, datas);
                     return CommandReturn.EXIT;
                 }
                 if (args[0].equalsIgnoreCase("name")) {
@@ -70,12 +65,8 @@ public class LogCommand extends Command {
                         return CommandReturn.EXIT;
                     }
                     bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid.toString() + ".."));
-                    try {
-                        List<LogData> datas = logManager.getByUUID(uuid);
-                        display(bukkitPlayer, datas);
-                    } catch (SQLException e) {
-                        bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
-                    }
+                    List<LogData> datas = logManager.getByUUID(uuid);
+                    display(bukkitPlayer, datas);
                     return CommandReturn.EXIT;
                 }
                 if (args[0].equalsIgnoreCase("uuid")) {
@@ -86,12 +77,8 @@ public class LogCommand extends Command {
 
                     UUID uuid = UUID.fromString(params);
                     bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid.toString() + ".."));
-                    try {
-                        List<LogData> datas = logManager.getByUUID(uuid);
-                        display(bukkitPlayer, datas);
-                    } catch (SQLException e) {
-                        bukkitPlayer.sendMessage(Lang.important("Log", "Failed to load information: " + e.getMessage()));
-                    }
+                    List<LogData> datas = logManager.getByUUID(uuid);
+                    display(bukkitPlayer, datas);
                     return CommandReturn.EXIT;
                 }
                 return CommandReturn.EXIT;

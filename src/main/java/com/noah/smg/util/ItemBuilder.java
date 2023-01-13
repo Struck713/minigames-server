@@ -1,7 +1,5 @@
 package com.noah.smg.util;
 
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -124,22 +122,22 @@ public class ItemBuilder {
             is.setType(Material.PLAYER_HEAD);
         }
 
-        if (!skullTexture.contains("http://textures.minecraft.net/texture/")) {
-            skullTexture = "http://textures.minecraft.net/texture/" + skullTexture;
-        }
+//        if (!skullTexture.contains("http://textures.minecraft.net/texture/")) {
+//            skullTexture = "http://textures.minecraft.net/texture/" + skullTexture;
+//        }
 
         ItemMeta im = this.is.getItemMeta();
-        GameProfile profile = new GameProfile(UUID.randomUUID(), null);
-        byte[] encodedData = Base64.getEncoder().encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", skullTexture).getBytes());
-        profile.getProperties().put("textures", new Property("textures", new String(encodedData)));
-        Field profileField = null;
-        try {
-            profileField = im.getClass().getDeclaredField("profile");
-            profileField.setAccessible(true);
-            profileField.set(im, profile);
-        } catch (NoSuchFieldException | IllegalArgumentException | IllegalAccessException e1) {
-            e1.printStackTrace();
-        }
+//        GameProfile profile = new GameProfile(UUID.randomUUID(), null);
+//        byte[] encodedData = Base64.getEncoder().encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", skullTexture).getBytes());
+//        profile.getProperties().put("textures", new Property("textures", new String(encodedData)));
+//        Field profileField = null;
+//        try {
+//            profileField = im.getClass().getDeclaredField("profile");
+//            profileField.setAccessible(true);
+//            profileField.set(im, profile);
+//        } catch (NoSuchFieldException | IllegalArgumentException | IllegalAccessException e1) {
+//            e1.printStackTrace();
+//        }
         this.is.setItemMeta(im);
         return this;
     }

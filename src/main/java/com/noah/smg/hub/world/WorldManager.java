@@ -66,7 +66,7 @@ public class WorldManager {
         for (Player player : world.getPlayers()) {
             //teleport away to default world
             teleport(player, Bukkit.getWorlds().get(0));
-        }
+        } // O3O9IJHVy58CHV3I
         File file = new File(world.getWorldFolder(), "config.yml");
         if (!file.exists()) {
             YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);

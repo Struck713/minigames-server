@@ -6,8 +6,8 @@ import com.noah.smg.game.games.tnttag.kit.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.ItemBuilder;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.RandomUtil;
@@ -75,14 +75,14 @@ public class TNTTag extends Game {
 
     public static final ItemBuilder TNT = new ItemBuilder(Material.TNT).name(ChatColor.RED + ChatColor.BOLD.toString() + "You are it.");
 
-    private PlayerManager playerManager;
-    private ConnectedPlayer tagged;
+    private PlayerDataManager playerManager;
+    private PlayerData tagged;
     private int tagTime;
     private int cutoff;
     private int explodeTime;
     private int powerup;
 
-    public TNTTag(PlayerManager playerManager) {
+    public TNTTag(PlayerDataManager playerManager) {
         this.playerManager = playerManager;
 
         this.setName("TNTTag");
@@ -118,7 +118,7 @@ public class TNTTag extends Game {
 
         this.region = new Cuboid(a.toLocation(world), b.toLocation(world));
 
-        for (ConnectedPlayer player : this.getAlive()) {
+        for (PlayerData player : this.getAlive()) {
             Location location = randomMapLocation();
             player.getPlayer().teleport(location);
         }
@@ -188,7 +188,7 @@ public class TNTTag extends Game {
     }
 
     @Override
-    public boolean playerHitPlayer(ConnectedPlayer player, ConnectedPlayer attacker) {
+    public boolean playerHitPlayer(PlayerData player, PlayerData attacker) {
         Player taggedBukkit = this.tagged.getPlayer();
         Player attackerBukkit = attacker.getPlayer();
         if (attackerBukkit.equals(taggedBukkit)) {
@@ -245,7 +245,7 @@ public class TNTTag extends Game {
     public void pickRandomTagger() {
         Random random = new Random();
 
-        ConnectedPlayer randomPlayer = this.getAlive().get(random.nextInt(this.getAlive().size()));
+        PlayerData randomPlayer = this.getAlive().get(random.nextInt(this.getAlive().size()));
         this.tagged = randomPlayer;
         Player bukkitPlayer = randomPlayer.getPlayer();
         this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + ChatColor.GRAY + " is now it. Run!");
@@ -265,7 +265,7 @@ public class TNTTag extends Game {
         return location;
     }
 
-    public ConnectedPlayer getTagged() {
+    public PlayerData getTagged() {
         return tagged;
     }
 

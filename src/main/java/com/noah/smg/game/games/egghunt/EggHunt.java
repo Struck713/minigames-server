@@ -3,8 +3,8 @@ package com.noah.smg.game.games.egghunt;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.RandomUtil;
 import com.noah.smg.util.player.SoundUtil;
@@ -20,7 +20,7 @@ import java.util.*;
 
 public class EggHunt extends Game {
 
-    public EggHunt(PlayerManager playerManager) {
+    public EggHunt(PlayerDataManager playerManager) {
         this.setName("Egg Hunt");
         this.setShortName("EH");
         this.setMinPlayers(2);
@@ -50,7 +50,7 @@ public class EggHunt extends Game {
 
         this.region = new Cuboid(a.toLocation(world), b.toLocation(world));
 
-        for (ConnectedPlayer player : this.getAlive()) {
+        for (PlayerData player : this.getAlive()) {
             Location location = randomMapLocation();
             player.getPlayer().teleport(location);
         }
@@ -73,7 +73,7 @@ public class EggHunt extends Game {
         }
 
         updateHighestScore();
-        for (ConnectedPlayer player : getAlive()) {
+        for (PlayerData player : getAlive()) {
             int eggs = foundEggs.getOrDefault(player.getUUID(), 0);
             TitleUtil.sendActionBar(player.getPlayer(),
                     "You have found " + ChatColor.YELLOW + eggs + " eggs" + ChatColor.WHITE + ".");
@@ -133,7 +133,7 @@ public class EggHunt extends Game {
             setBlock(block.getLocation(), Material.AIR);
         }
 
-        for (ConnectedPlayer player : getAlive()) {
+        for (PlayerData player : getAlive()) {
             for (int i = 0; i<5; i++) {
                 createEgg(player.getPlayer());
             }

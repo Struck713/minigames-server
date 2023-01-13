@@ -4,8 +4,8 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.kit.KitSelectInventory;
 import com.noah.smg.game.map.MapVoteInventory;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -24,10 +24,10 @@ import org.bukkit.inventory.ItemStack;
 public class GameListener implements Listener {
 
     private Hub hub;
-    private PlayerManager manager;
+    private PlayerDataManager manager;
     private GameHandler handler;
 
-    public GameListener(Hub hub, final PlayerManager manager, final GameHandler handler) {
+    public GameListener(Hub hub, final PlayerDataManager manager, final GameHandler handler) {
         this.hub = hub;
         this.manager = manager;
         this.handler = handler;
@@ -37,8 +37,8 @@ public class GameListener implements Listener {
     @EventHandler
     public void onMove(final PlayerMoveEvent event) {
         final Player player = event.getPlayer();
-        final ConnectedPlayer connectedPlayer = this.manager.getByPlayer(player);
-        if (connectedPlayer.isGame()) {
+        final PlayerData connectedPlayer = this.manager.getByPlayer(player);
+        if (connectedPlayer.getFlag(PlayerData.Flags.GAME)) {
             final GameLobby lobby = this.handler.getLobby(connectedPlayer);
             final GameState gameState = lobby.getGame().getGameState();
             if (gameState == GameState.PRESTARTED) {
@@ -65,8 +65,8 @@ public class GameListener implements Listener {
         }
         final Player player = (Player) e1;
         final Player damager = (Player) d1;
-        final ConnectedPlayer connectedPlayer = this.manager.getByPlayer(player);
-        final ConnectedPlayer connectedPlayer2 = this.manager.getByPlayer(damager);
+        final PlayerData connectedPlayer = this.manager.getByPlayer(player);
+        final PlayerData connectedPlayer2 = this.manager.getByPlayer(damager);
         final GameLobby lobby = this.handler.getLobby(connectedPlayer);
         if (lobby == null) {
             return;
@@ -95,8 +95,8 @@ public class GameListener implements Listener {
     @EventHandler
     public void onDrop(final PlayerDropItemEvent event) {
         final Player player = event.getPlayer();
-        final ConnectedPlayer connectedPlayer = this.manager.getByPlayer(player);
-        if (connectedPlayer.isGame()) {
+        final PlayerData connectedPlayer = this.manager.getByPlayer(player);
+        if (connectedPlayer.getFlag(PlayerData.Flags.GAME)) {
             final GameLobby lobby = this.handler.getLobby(connectedPlayer);
             final GameState gameState = lobby.getGame().getGameState();
             if (gameState == GameState.PRESTARTED || gameState == GameState.STARTED) {
@@ -108,8 +108,8 @@ public class GameListener implements Listener {
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        ConnectedPlayer connectedPlayer = this.manager.getByPlayer(player);
-        if (connectedPlayer.isGame()) {
+        PlayerData connectedPlayer = this.manager.getByPlayer(player);
+        if (connectedPlayer.getFlag(PlayerData.Flags.GAME)) {
             GameLobby lobby = handler.getLobby(connectedPlayer);
             if (lobby == null) {
                 return;

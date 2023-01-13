@@ -1,7 +1,7 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -10,9 +10,9 @@ import org.bukkit.event.player.PlayerMoveEvent;
 
 public class PlayerFallOffListener implements Listener {
 
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public PlayerFallOffListener(PlayerManager playerManager) {
+    public PlayerFallOffListener(PlayerDataManager playerManager) {
         this.playerManager = playerManager;
     }
 
@@ -22,8 +22,8 @@ public class PlayerFallOffListener implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        ConnectedPlayer connectedPlayer = playerManager.getByPlayer(player);
-        if (connectedPlayer.isGame()) {
+        PlayerData connectedPlayer = playerManager.getByPlayer(player);
+        if (connectedPlayer.getFlag(PlayerData.Flags.GAME)) {
             return;
         }
         player.teleport(ServerConstants.getSpawnLocation());

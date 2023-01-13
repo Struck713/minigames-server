@@ -1,7 +1,7 @@
 package com.noah.smg.scoreboard;
 
-import com.noah.smg.player.ConnectedPlayer;
-import org.apache.commons.lang.StringUtils;
+import com.noah.smg.player.data.PlayerData;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -33,7 +33,7 @@ public abstract class ScoreboardWrapper {
 
     //abstract methods
     public abstract void init();
-    public abstract void update(ConnectedPlayer player);
+    public abstract void update(PlayerData player);
 
     //some methods for board management
     public void setTitle(final String title) {

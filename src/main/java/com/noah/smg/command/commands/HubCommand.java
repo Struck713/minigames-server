@@ -4,7 +4,7 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.entity.Player;
@@ -19,13 +19,13 @@ public class HubCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(ConnectedPlayer player, String command, String[] args) {
+    public CommandReturn execute(PlayerData player, String command, String[] args) {
         if (command.equalsIgnoreCase("hub")) {
             Player bukkitPlayer = player.getPlayer();
-            if (player.isGame()) {
+            if (player.getFlag(PlayerData.Flags.GAME)) {
                 GameLobby lobby = gameHandler.getLobby(player);
                 if (lobby == null) {
-                    player.setGame(false);
+                    player.setFlag(PlayerData.Flags.GAME, false);
                     send(bukkitPlayer);
                     return CommandReturn.EXIT;
                 }

@@ -1,23 +1,23 @@
 package com.noah.smg.scoreboard;
 
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import org.bukkit.ChatColor;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class ScoreboardUpdater extends BukkitRunnable {
 
     private GameHandler gameHandler;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
 
-    public ScoreboardUpdater(GameHandler gameHandler, PlayerManager playerManager) {
+    public ScoreboardUpdater(GameHandler gameHandler, PlayerDataManager playerManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
     }
 
     public void run() {
-        for (final ConnectedPlayer player : this.playerManager.getConnectedPlayers()) {
+        for (final PlayerData player : this.playerManager.getConnectedPlayers()) {
             player.getScoreboardWrapper().update(player);
         }
     }

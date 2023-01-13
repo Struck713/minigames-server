@@ -95,4 +95,11 @@ public enum GameItems {
             }
         }
     }
+
+    public static String getStringList() {
+        StringBuilder builder = new StringBuilder();
+        for (GameItems item : values()) builder.append(ChatColor.YELLOW + item.getName() + ChatColor.GRAY + ", ");
+        return builder.substring(0, builder.length() - 2);
+    }
+
 }

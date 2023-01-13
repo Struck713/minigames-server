@@ -3,8 +3,8 @@ package com.noah.smg.hub;
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.PlayerManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.util.ItemBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
@@ -26,13 +27,13 @@ public class GameItemInventory implements Listener {
     private GameItems gameItem;
     private String inventoryName;
     private GameHandler gameHandler;
-    private PlayerManager playerManager;
+    private PlayerDataManager playerManager;
     private Inventory mainInventory;
     private BukkitTask task;
 
     public GameItemInventory(Hub hub, 
                              GameHandler gameHandler, 
-                             PlayerManager playerManager,
+                             PlayerDataManager playerManager,
                              GameInventory gameInventory,
                              GameItems gameItem) {
         this.inventoryName = "";
@@ -66,21 +67,16 @@ public class GameItemInventory implements Listener {
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        Inventory inventory = event.getClickedInventory();
-        if (inventory == null) {
-            return;
-        }
-        String name = inventory.getName();
-        if (name == null) {
-            return;
-        }
+        InventoryView view = event.getView();
+        if (view == null) return;
+        Inventory inventory = view.getTopInventory();
+        if (inventory == null) return;
+
+        String name = view.getTitle();
         ItemStack clicked = event.getCurrentItem();
-        if (clicked == null) {
-            return;
-        }
-        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) {
-            return;
-        }
+        if (clicked == null) return;
+        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return;
+
         String itemName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
         if (name.equalsIgnoreCase(this.inventoryName)) {
             event.setCancelled(true);
@@ -96,7 +92,7 @@ public class GameItemInventory implements Listener {
             if (lobbies.size() <= clickedSlot) {
                 return;
             }
-            ConnectedPlayer connectedPlayer = this.playerManager.getByPlayer(player);
+            PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
             this.gameHandler.join(connectedPlayer, lobbies.get(clickedSlot));
         }
     }

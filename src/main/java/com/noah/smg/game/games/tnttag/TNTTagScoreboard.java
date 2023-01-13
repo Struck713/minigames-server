@@ -1,7 +1,7 @@
 package com.noah.smg.game.games.tnttag;
 
 import com.noah.smg.game.GameState;
-import com.noah.smg.player.ConnectedPlayer;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
 
@@ -28,21 +28,21 @@ public class TNTTagScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ConnectedPlayer player) {
+    public void update(PlayerData player) {
 
         if (tntTag.getGameState() == GameState.ENDED) {
-            ArrayList<ConnectedPlayer> players = tntTag.getAlive();
+            ArrayList<PlayerData> players = tntTag.getAlive();
             if (players.size() <= 0) {
                 return;
             }
-            ConnectedPlayer lastAlive = players.get(0);
+            PlayerData lastAlive = players.get(0);
             this.setLine(5, "The game has ended.");
             this.setLine(6, ChatColor.YELLOW + lastAlive.getPlayer().getName() + ChatColor.WHITE + " won.");
             return;
         }
 
         int tagTime = tntTag.getTagTime();
-        ConnectedPlayer tagged = tntTag.getTagged();
+        PlayerData tagged = tntTag.getTagged();
         if (tagTime > 0) {
             this.setLine(6, ChatColor.WHITE + "A tagger will be chosen in " + ChatColor.YELLOW + tagTime + "s");
             return;

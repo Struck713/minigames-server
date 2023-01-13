@@ -1,7 +1,7 @@
 package com.noah.smg.game.payout;
 
-import com.noah.smg.player.ConnectedPlayer;
-import com.noah.smg.player.manager.level.LevelManager;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.LevelData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -11,10 +11,10 @@ import java.util.ArrayList;
 public class Payout {
 
     final String BLANK = " ";
-    private ConnectedPlayer player;
+    private PlayerData player;
     private ArrayList<PayoutItem> items;
 
-    public Payout(final ConnectedPlayer player) { //------------------------------
+    public Payout(final PlayerData player) { //------------------------------
         this.items = new ArrayList<>();
         this.player = player;
     }
@@ -39,7 +39,7 @@ public class Payout {
                     break;
                 }
                 case EXPERIENCE: {
-                    LevelManager levelManager = player.getLevelManager();
+                    LevelData levelManager = player.getLevels();
                     levelManager.setExp(levelManager.getExp() + item.getValue());
                     break;
                 }
@@ -56,11 +56,11 @@ public class Payout {
         }
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins " + ChatColor.GRAY + ".");
-        bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevelManager().getExp() + " exp " + ChatColor.GRAY + ".");
+        bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp " + ChatColor.GRAY + ".");
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(Lang.DIVIDER);
 
-        player.getLevelManager().levelUp();
+        player.getLevels().levelUp();
 
     }
 
