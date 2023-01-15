@@ -39,10 +39,7 @@ public class StopCommand extends Command {
 
         this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + name + ChatColor.GRAY + " issued a server shutdown.");
         this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + ChatColor.BOLD.toString() + "Goodbye!");
-        this.playerManager.getConnectedPlayers().forEach(data -> {
-            this.playerManager.save(data);
-            data.getPlayer().kickPlayer("The server was shutdown.");
-        });
+        this.playerManager.getConnectedPlayers().forEach(data -> data.getPlayer().kickPlayer("The server was shutdown."));
 
         this.gameHandler.cleanMaps();
         this.gameHandler.cleanEntities();

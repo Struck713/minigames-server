@@ -42,7 +42,6 @@ public class LogCommand extends Command {
         if (args.length == 0) return CommandReturn.HELP;
 
         if (args.length == 2) {
-
             String params = args[1];
             if (args[0].equalsIgnoreCase("date")) {
                 if (!DATE_PATTERN.matcher(params).matches()) {
@@ -67,7 +66,7 @@ public class LogCommand extends Command {
                     bukkitPlayer.sendMessage(Lang.important("Log", "That player does not exist."));
                     return CommandReturn.EXIT;
                 }
-                bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid.toString() + ".."));
+                bukkitPlayer.sendMessage(Lang.important("Log", "Loading messages for " + uuid + ".."));
                 List<LogData> datas = logManager.getByUUID(uuid);
                 display(bukkitPlayer, datas);
                 return CommandReturn.EXIT;

@@ -2,6 +2,10 @@ package com.noah.smg.player.data;
 
 import org.bukkit.ChatColor;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 public enum RankData {
 
     MEMBER("Member", "", 0),
@@ -15,7 +19,7 @@ public enum RankData {
     private String prefix;
     private int power;
 
-    private RankData(String name, String prefix, int power) {
+    RankData(String name, String prefix, int power) {
         this.name = name;
         this.prefix = prefix;
         this.power = power;
@@ -37,6 +41,14 @@ public enum RankData {
             }
         }
         return null;
+    }
+
+    public static List<String> getRankNames() {
+        return Arrays.stream(RankData.values()).map(RankData::getName).collect(Collectors.toList());
+    }
+
+    public static List<String> getPrefixes() {
+        return Arrays.stream(RankData.values()).map(RankData::getPrefix).collect(Collectors.toList());
     }
 
     public String getName() {

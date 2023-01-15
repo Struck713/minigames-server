@@ -1,5 +1,6 @@
 package com.noah.smg.command;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
@@ -42,6 +43,10 @@ public abstract class Command {
     }
 
     public abstract CommandReturn execute(PlayerData data, String[] args);
+
+    public List<String> tabComplete(PlayerData data, String args[]) {
+        return ImmutableList.of();
+    };
 
     public CommandReturn executeConsole(CommandSender sender, String[] args) {
         sender.sendMessage(ChatColor.RED + "This command cannot be executed from console!");

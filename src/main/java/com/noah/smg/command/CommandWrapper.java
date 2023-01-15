@@ -23,7 +23,11 @@ public class CommandWrapper extends BukkitCommand {
 
     @Override
     public List<String> tabComplete(CommandSender sender, String alias, String[] args) throws IllegalArgumentException {
-        return ImmutableList.of();
+        if (!(sender instanceof Player)) return ImmutableList.of();
+
+        Player player = (Player) sender;
+        PlayerData data = this.playerDataManager.getByPlayer(player);
+        return this.command.tabComplete(data, args);
     }
 
     @Override
