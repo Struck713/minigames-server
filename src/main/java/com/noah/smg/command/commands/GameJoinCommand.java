@@ -23,18 +23,15 @@ public class GameJoinCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String command, String[] args) {
-        if (command.startsWith(gameName)) {
-            Player bukkitPlayer = player.getPlayer();
-            ArrayList<GameLobby> found = gameHandler.search(gameName);
-            if (found.size() <= 0) {
-                bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "There are no available lobbies for this game!"));
-                return CommandReturn.EXIT;
-            }
-            GameLobby first = found.get(0);
-            first.join(player);
+    public CommandReturn execute(PlayerData player, String[] args) {
+        Player bukkitPlayer = player.getPlayer();
+        ArrayList<GameLobby> found = gameHandler.search(gameName);
+        if (found.size() <= 0) {
+            bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "There are no available lobbies for this game!"));
             return CommandReturn.EXIT;
         }
+        GameLobby first = found.get(0);
+        first.join(player);
         return CommandReturn.EXIT;
     }
 }

@@ -11,6 +11,9 @@ import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
+
+import java.util.Arrays;
 
 public class ReloadCommand extends Command {
 
@@ -20,8 +23,7 @@ public class ReloadCommand extends Command {
     private Database database;
 
     public ReloadCommand(GameHandler gameHandler, WorldManager worldManager, PlayerDataManager playerManager, Database database) {
-        super("reload", RankData.ADMIN.getPower(), Lang.get("Server", "/reload"));
-        this.setAliases("rl", "rel");
+        super("reload", Arrays.asList("rl", "rel"), RankData.ADMIN.getPower(), Lang.get("Server", "/reload"));
         this.gameHandler = gameHandler;
         this.worldManager = worldManager;
         this.playerManager = playerManager;
@@ -29,23 +31,23 @@ public class ReloadCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
-        if (command.equalsIgnoreCase("reload")
-                || command.equalsIgnoreCase("rl")
-                || command.equalsIgnoreCase("rel")) {
-            final String name = player.getPlayer().getName();
-            this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + name + ChatColor.GRAY + " issued a server reload.");
-            this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + ChatColor.BOLD.toString() + "Reloading...");
-            for (final PlayerData playerz : this.playerManager.getConnectedPlayers()) {
-                this.playerManager.save(playerz);
-            }
-            this.gameHandler.cleanMaps();
-            this.gameHandler.cleanEntities();
-            this.worldManager.saveWorlds();
-            this.database.close();
-            Bukkit.reload();
-            return CommandReturn.EXIT;
-        }
+    public CommandReturn execute(PlayerData player, String[] args) {
+        return this.executeConsole(player.getPlayer(), args);
+    }
+
+    @Override
+    public CommandReturn executeConsole(CommandSender sender, String[] args) {
+        String name = sender.getName();
+        this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + name + ChatColor.GRAY + " issued a server reload.");
+        this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + ChatColor.BOLD.toString() + "Reloading...");
+        this.playerManager.getConnectedPlayers().forEach(this.playerManager::save);
+
+        this.gameHandler.cleanMaps();
+        this.gameHandler.cleanEntities();
+        this.worldManager.saveWorlds();
+        this.database.close();
+
+        Bukkit.reload();
         return CommandReturn.EXIT;
     }
 }

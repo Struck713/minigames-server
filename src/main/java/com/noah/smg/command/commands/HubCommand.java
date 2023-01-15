@@ -19,23 +19,20 @@ public class HubCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String command, String[] args) {
-        if (command.equalsIgnoreCase("hub")) {
-            Player bukkitPlayer = player.getPlayer();
-            if (player.getFlag(PlayerData.Flags.GAME)) {
-                GameLobby lobby = gameHandler.getLobby(player);
-                if (lobby == null) {
-                    player.setFlag(PlayerData.Flags.GAME, false);
-                    send(bukkitPlayer);
-                    return CommandReturn.EXIT;
-                }
-                lobby.leave(player);
-                bukkitPlayer.sendMessage(Lang.get("Transport", "Returned you to the hub."));
+    public CommandReturn execute(PlayerData player, String[] args) {
+        Player bukkitPlayer = player.getPlayer();
+        if (player.getFlag(PlayerData.Flags.GAME)) {
+            GameLobby lobby = gameHandler.getLobby(player);
+            if (lobby == null) {
+                player.setFlag(PlayerData.Flags.GAME, false);
+                send(bukkitPlayer);
                 return CommandReturn.EXIT;
             }
-            send(bukkitPlayer);
+            lobby.leave(player);
+            bukkitPlayer.sendMessage(Lang.get("Transport", "Returned you to the hub."));
             return CommandReturn.EXIT;
         }
+        send(bukkitPlayer);
         return CommandReturn.EXIT;
     }
 

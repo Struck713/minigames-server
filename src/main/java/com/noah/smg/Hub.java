@@ -2,7 +2,7 @@ package com.noah.smg;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.noah.smg.command.CommandListener;
+import com.noah.smg.command.CommandManager;
 import com.noah.smg.command.commands.GameJoinCommand;
 import com.noah.smg.command.commands.HelpCommand;
 import com.noah.smg.command.commands.HubCommand;
@@ -27,8 +27,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.text.DateFormat;
-
 public class Hub extends JavaPlugin {
 
     public static final Gson GSON = new GsonBuilder().create();
@@ -36,7 +34,7 @@ public class Hub extends JavaPlugin {
     private PlayerDataManager playerManager;
     private GameHandler gameHandler;
 
-    private CommandListener commandListener;
+    private CommandManager commandManager;
     private WorldManager worldManager;
     private LogManager logManager;
     private UUIDManager uuidManager;
@@ -52,7 +50,7 @@ public class Hub extends JavaPlugin {
         this.logManager = new LogManager(this.database);
         this.worldManager = new WorldManager();
         this.uuidManager = new UUIDManager(this.database);
-        this.commandListener = new CommandListener(this.playerManager, this.logManager);
+        this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
 
         this.gameHandler = new GameHandler(this, this.playerManager);
 
@@ -79,24 +77,24 @@ public class Hub extends JavaPlugin {
     public void registerCommands() {
 
         //admin
-        this.commandListener.register(new EditCommand());
-        this.commandListener.register(new GameCommand(this.gameHandler));
-        this.commandListener.register(new CoinCommand(this.playerManager));
-        this.commandListener.register(new WorldCommand(this.worldManager));
-        this.commandListener.register(new RankCommand(this.playerManager));
-        this.commandListener.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
-        this.commandListener.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
-        this.commandListener.register(new LogCommand(this.logManager, this.uuidManager));
-        this.commandListener.register(new GameModeCommands());
+        this.commandManager.register(new EditCommand());
+        this.commandManager.register(new GameCommand(this.gameHandler));
+        this.commandManager.register(new CoinCommand(this.playerManager));
+        this.commandManager.register(new WorldCommand(this.worldManager));
+        this.commandManager.register(new RankCommand(this.playerManager));
+        this.commandManager.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
+        this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
+        this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
+        this.commandManager.register(new GameModeCommands());
 
         //player
-        this.commandListener.register(new GameJoinCommand(this.gameHandler, "tnt"));
-        this.commandListener.register(new HelpCommand());
-        this.commandListener.register(new HubCommand(this.gameHandler));
+        this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
+        this.commandManager.register(new HelpCommand());
+        this.commandManager.register(new HubCommand(this.gameHandler));
 
         //test
-        this.commandListener.register(new TestCommand(this));
-        this.commandListener.register(new ParseCommand());
+        this.commandManager.register(new TestCommand(this));
+        this.commandManager.register(new ParseCommand());
 
     }
 
@@ -111,7 +109,7 @@ public class Hub extends JavaPlugin {
         final GameInventory gameInventory = new GameInventory(this, this.gameHandler, this.playerManager);
         this.registerEvents(new PlayerItemListener(this.playerManager, gameInventory));
 
-        this.registerEvents(this.commandListener);
+        this.registerEvents(this.commandManager);
         this.registerEvents(new ListPingListener());
     }
 

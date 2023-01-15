@@ -28,11 +28,8 @@ public class WorldCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
+    public CommandReturn execute(final PlayerData player, final String[] args) {
         final Player bukkitPlayer = player.getPlayer();
-        if (!command.equalsIgnoreCase("world")) {
-            return CommandReturn.EXIT;
-        }
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
                 bukkitPlayer.sendMessage(Lang.regMenu("WorldManager", "Listing worlds:", this.worldManager.listWorlds()));

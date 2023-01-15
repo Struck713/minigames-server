@@ -7,14 +7,18 @@ import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
+import java.util.Arrays;
+
 public class HelpCommand extends Command {
 
     private String helpMenu;
 
     public HelpCommand() {
-        super("help", Lang.get("Help", "/help"));
-        //remove all attempts to check plugins
-        this.setAliases("pl", "bukkit:pl", "plugins", "bukkit:plugins", "help", "bukkit:help", "minecraft:help");
+        super(
+                "help",
+                0,
+                Lang.get("Help", "/help")
+        );
 
         //caching
         StringBuilder builder = new StringBuilder();
@@ -39,7 +43,7 @@ public class HelpCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String command, String[] args) {
+    public CommandReturn execute(PlayerData player, String[] args) {
         Player bukkitPlayer = player.getPlayer();
         bukkitPlayer.sendMessage(this.helpMenu);
         return CommandReturn.EXIT;

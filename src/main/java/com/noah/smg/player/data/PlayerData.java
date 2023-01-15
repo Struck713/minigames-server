@@ -1,5 +1,6 @@
 package com.noah.smg.player.data;
 
+import com.noah.smg.Hub;
 import com.noah.smg.database.Serializable;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import lombok.AllArgsConstructor;
@@ -9,6 +10,7 @@ import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
+import org.bukkit.permissions.PermissionAttachment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +44,7 @@ public class PlayerData implements Serializable {
 
     private LevelData levels;
 
+    @Getter private transient PermissionAttachment permissionAttachment;
     @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
@@ -82,5 +85,11 @@ public class PlayerData implements Serializable {
         this.scoreboardWrapper = wrapper;
         this.scoreboardWrapper.load(this.getPlayer());
     }
+
+//    public void loadPermissions(Hub plugin, List<String> permissions) {
+//        if (this.permissionAttachment != null) this.permissionAttachment.remove();
+//        this.permissionAttachment = getPlayer().addAttachment(plugin);
+//        permissions.forEach(permission -> this.permissionAttachment.setPermission(permission, true));
+//    }
 
 }

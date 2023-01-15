@@ -38,7 +38,7 @@ public class PlayerChatListener implements Listener {
 
         String level = ChatColor.GOLD.toString() + levelData.getLevel();
         String format = 
-                level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;;
+                level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;
 
         if (!sender.getFlag(PlayerData.Flags.GAME)) {
             for (PlayerData recievers : this.playerManager.getConnectedPlayers()) {

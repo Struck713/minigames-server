@@ -11,6 +11,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 public class CoinCommand extends Command {
+
     private PlayerDataManager playerManager;
 
     public CoinCommand(final PlayerDataManager playerManager) {
@@ -19,36 +20,33 @@ public class CoinCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
-        if (command.equalsIgnoreCase("coin")) {
-            final Player bukkitPlayer = player.getPlayer();
-            if (args.length == 3) {
-                final PlayerData target = this.playerManager.getByName(args[0]);
-                if (target == null) {
-                    bukkitPlayer.sendMessage(Lang.get("Coin", "That isn't a real player."));
-                    return CommandReturn.EXIT;
-                }
-                final String name = target.getPlayer().getName();
-                final String number = args[2];
-                if (!StringUtils.isNumeric(number)) {
-                    bukkitPlayer.sendMessage(Lang.get("Coin", "That isn't a real number."));
-                    return CommandReturn.EXIT;
-                }
-                final int coins = target.getCoins();
-                final int eval = Integer.parseInt(number);
-                if (args[1].equalsIgnoreCase("add")) {
-                    target.setCoins(coins + eval);
-                    bukkitPlayer.sendMessage(Lang.get("Coin", "Gave " + ChatColor.YELLOW + eval + " coins" + ChatColor.GRAY + " to " + ChatColor.YELLOW + name + ChatColor.GRAY + "."));
-                    return CommandReturn.EXIT;
-                }
-                if (args[1].equalsIgnoreCase("remove")) {
-                    target.setCoins(coins - eval);
-                    bukkitPlayer.sendMessage(Lang.get("Coin", "Took " + ChatColor.YELLOW + eval + " coins" + ChatColor.GRAY + " from " + ChatColor.YELLOW + name + ChatColor.GRAY + "."));
-                    return CommandReturn.EXIT;
-                }
+    public CommandReturn execute(final PlayerData player, final String[] args) {
+        final Player bukkitPlayer = player.getPlayer();
+        if (args.length == 3) {
+            final PlayerData target = this.playerManager.getByName(args[0]);
+            if (target == null) {
+                bukkitPlayer.sendMessage(Lang.get("Coin", "That isn't a real player."));
+                return CommandReturn.EXIT;
             }
-            return CommandReturn.HELP;
+            final String name = target.getPlayer().getName();
+            final String number = args[2];
+            if (!StringUtils.isNumeric(number)) {
+                bukkitPlayer.sendMessage(Lang.get("Coin", "That isn't a real number."));
+                return CommandReturn.EXIT;
+            }
+            final int coins = target.getCoins();
+            final int eval = Integer.parseInt(number);
+            if (args[1].equalsIgnoreCase("add")) {
+                target.setCoins(coins + eval);
+                bukkitPlayer.sendMessage(Lang.get("Coin", "Gave " + ChatColor.YELLOW + eval + " coins" + ChatColor.GRAY + " to " + ChatColor.YELLOW + name + ChatColor.GRAY + "."));
+                return CommandReturn.EXIT;
+            }
+            if (args[1].equalsIgnoreCase("remove")) {
+                target.setCoins(coins - eval);
+                bukkitPlayer.sendMessage(Lang.get("Coin", "Took " + ChatColor.YELLOW + eval + " coins" + ChatColor.GRAY + " from " + ChatColor.YELLOW + name + ChatColor.GRAY + "."));
+                return CommandReturn.EXIT;
+            }
         }
-        return CommandReturn.EXIT;
+        return CommandReturn.HELP;
     }
 }

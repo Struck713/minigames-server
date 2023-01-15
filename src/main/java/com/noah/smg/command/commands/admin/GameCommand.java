@@ -22,43 +22,40 @@ public class GameCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
-        if (command.equalsIgnoreCase("game")) {
-            Player bukkitPlayer = player.getPlayer();
-            if (args.length == 1) {
-                if (args[0].equalsIgnoreCase("force")) {
-                    GameLobby lobby = gameHandler.getLobby(player);
-                    if (lobby == null) {
-                        bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
-                        return CommandReturn.EXIT;
-                    }
-                    if (lobby.force(10)) {
-                        bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "The game has already been forced."));
-                        return CommandReturn.EXIT;
-                    }
-                    lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force started the game.");
+    public CommandReturn execute(final PlayerData player, final String[] args) {
+        Player bukkitPlayer = player.getPlayer();
+        if (args.length == 1) {
+            if (args[0].equalsIgnoreCase("force")) {
+                GameLobby lobby = gameHandler.getLobby(player);
+                if (lobby == null) {
+                    bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
                     return CommandReturn.EXIT;
                 }
-            }
-            if (args.length == 2) {
-                if (args[0].equalsIgnoreCase("map")) {
-                    String mapName = args[1];
-                    GameLobby lobby = gameHandler.getLobby(player);
-                    if (lobby == null) {
-                        bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
-                        return CommandReturn.EXIT;
-                    }
-                    Map map = lobby.getMapManager().getByName(mapName);
-                    if (map == null) {
-                        bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
-                        return CommandReturn.EXIT;
-                    }
-                    lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force selected the map, " + ChatColor.WHITE + map.getName() + ChatColor.GRAY + ".");
-                    lobby.forceMap(map);
+                if (lobby.force(10)) {
+                    bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "The game has already been forced."));
+                    return CommandReturn.EXIT;
                 }
+                lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force started the game.");
+                return CommandReturn.EXIT;
             }
         }
-
+        if (args.length == 2) {
+            if (args[0].equalsIgnoreCase("map")) {
+                String mapName = args[1];
+                GameLobby lobby = gameHandler.getLobby(player);
+                if (lobby == null) {
+                    bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
+                    return CommandReturn.EXIT;
+                }
+                Map map = lobby.getMapManager().getByName(mapName);
+                if (map == null) {
+                    bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
+                    return CommandReturn.EXIT;
+                }
+                lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force selected the map, " + ChatColor.WHITE + map.getName() + ChatColor.GRAY + ".");
+                lobby.forceMap(map);
+            }
+        }
         return CommandReturn.HELP;
     }
 }

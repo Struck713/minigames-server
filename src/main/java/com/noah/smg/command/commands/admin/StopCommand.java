@@ -11,6 +11,7 @@ import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
 
 public class StopCommand extends Command {
 
@@ -28,22 +29,27 @@ public class StopCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
-        if (command.equalsIgnoreCase("stop")) {
-            final String name = player.getPlayer().getName();
-            this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + name + ChatColor.GRAY + " issued a server shutdown.");
-            this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + ChatColor.BOLD.toString() + "Goodbye!");
-            for (final PlayerData playerz : this.playerManager.getConnectedPlayers()) {
-                this.playerManager.save(playerz);
-                playerz.getPlayer().kickPlayer("The server was shutdown.");
-            }
-            this.gameHandler.cleanMaps();
-            this.gameHandler.cleanEntities();
-            this.worldManager.saveWorlds();
-            this.database.close();
-            Bukkit.shutdown();
-            return CommandReturn.EXIT;
-        }
+    public CommandReturn execute(PlayerData player, String[] args) {
+        return this.executeConsole(player.getPlayer(), args);
+    }
+
+    @Override
+    public CommandReturn executeConsole(CommandSender sender, String[] args) {
+        String name = sender.getName();
+
+        this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + name + ChatColor.GRAY + " issued a server shutdown.");
+        this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + ChatColor.BOLD.toString() + "Goodbye!");
+        this.playerManager.getConnectedPlayers().forEach(data -> {
+            this.playerManager.save(data);
+            data.getPlayer().kickPlayer("The server was shutdown.");
+        });
+
+        this.gameHandler.cleanMaps();
+        this.gameHandler.cleanEntities();
+        this.worldManager.saveWorlds();
+        this.database.close();
+
+        Bukkit.shutdown();
         return CommandReturn.EXIT;
     }
 }

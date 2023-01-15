@@ -11,15 +11,15 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
 public class GameModeCommands extends Command {
+
     public GameModeCommands() {
         super("gamemode", RankData.ADMIN.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
-        this.setAliases("gmc", "gms", "gmsp", "gma");
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String command, final String[] args) {
+    public CommandReturn execute(final PlayerData player, final String[] args) {
         final Player bukkitPlayer = player.getPlayer();
-        if (command.equalsIgnoreCase("gamemode") && args.length >= 1) {
+        if (args.length >= 1) {
             GameMode newGameMode = null;
             final String type = args[0];
             if (type.startsWith("c") || type.equalsIgnoreCase("1")) {
@@ -48,38 +48,8 @@ public class GameModeCommands extends Command {
             }
             this.changeGameMode(bukkitPlayer, newGameMode);
             return CommandReturn.EXIT;
-        } else if (command.equalsIgnoreCase("gmc")) {
-            if (args.length == 1) {
-                this.changeGameMode(bukkitPlayer, args[0], GameMode.CREATIVE);
-                return CommandReturn.EXIT;
-            }
-            this.changeGameMode(bukkitPlayer, GameMode.CREATIVE);
-            return CommandReturn.EXIT;
-        } else if (command.equalsIgnoreCase("gma")) {
-            if (args.length == 1) {
-                this.changeGameMode(bukkitPlayer, args[0], GameMode.ADVENTURE);
-                return CommandReturn.EXIT;
-            }
-            this.changeGameMode(bukkitPlayer, GameMode.ADVENTURE);
-            return CommandReturn.EXIT;
-        } else if (command.equalsIgnoreCase("gms")) {
-            if (args.length == 1) {
-                this.changeGameMode(bukkitPlayer, args[0], GameMode.SURVIVAL);
-                return CommandReturn.EXIT;
-            }
-            this.changeGameMode(bukkitPlayer, GameMode.SURVIVAL);
-            return CommandReturn.EXIT;
-        } else {
-            if (!command.equalsIgnoreCase("gmsp")) {
-                return CommandReturn.EXIT;
-            }
-            if (args.length == 1) {
-                this.changeGameMode(bukkitPlayer, args[0], GameMode.SPECTATOR);
-                return CommandReturn.EXIT;
-            }
-            this.changeGameMode(bukkitPlayer, GameMode.SPECTATOR);
-            return CommandReturn.EXIT;
         }
+        return CommandReturn.HELP;
     }
 
     public void changeGameMode(final Player player, final String name, final GameMode newGameMode) {
