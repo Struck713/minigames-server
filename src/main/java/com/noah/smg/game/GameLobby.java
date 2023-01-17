@@ -208,7 +208,7 @@ public class GameLobby {
         player.setScoreboardWrapper(scoreboard);
         scoreboard.load(bukkitPlayer);
 
-        player.setFlag(PlayerData.Flags.EDIT, true);
+        player.setFlag(PlayerData.Flags.GAME, true);
 
         Location lobby = ServerConstants.getGameLobbyLocation();
         bukkitPlayer.teleport(lobby);

@@ -111,22 +111,15 @@ public class GameListener implements Listener {
         PlayerData connectedPlayer = this.manager.getByPlayer(player);
         if (connectedPlayer.getFlag(PlayerData.Flags.GAME)) {
             GameLobby lobby = handler.getLobby(connectedPlayer);
-            if (lobby == null) {
-                return;
-            }
+            if (lobby == null) return;
+
             GameState gameState = lobby.getGame().getGameState();
             if (gameState == GameState.LOBBY) {
                 event.setCancelled(true);
                 ItemStack clicked = player.getInventory().getItemInMainHand();
-                if (clicked == null) {
-                    return;
-                }
-                if (clicked == null) {
-                    return;
-                }
-                if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) {
-                    return;
-                }
+                if (clicked == null) return;
+                if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return;
+
                 String name = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
                 if (name.equalsIgnoreCase("Vote")) {
                     MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
@@ -144,6 +137,7 @@ public class GameListener implements Listener {
                 }
                 return;
             }
+
             if (gameState == GameState.STARTED) {
                 Action action = event.getAction();
                 if (action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK) {

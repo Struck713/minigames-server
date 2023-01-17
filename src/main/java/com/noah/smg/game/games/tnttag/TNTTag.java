@@ -94,7 +94,6 @@ public class TNTTag extends Game {
         this.setGameTime(360);
 
         this.setGameScoreboard(new TNTTagScoreboard(this));
-
         this.setKitManager(new KitManager(
                 this,
                 new DefaultKit()

@@ -18,12 +18,12 @@ import org.bukkit.inventory.ItemStack;
 public class KitSelectInventory implements Listener {
 
     private KitManager kitManager;
-    private PlayerData connectedPlayer;
+    private PlayerData playerData;
     private Inventory inventory;
 
     public KitSelectInventory(Hub hub, KitManager kitManager, PlayerData connectedPlayer) {
         this.kitManager = kitManager;
-        this.connectedPlayer = connectedPlayer;
+        this.playerData = connectedPlayer;
         this.inventory = Bukkit.createInventory(null, 9, "Kits");
         hub.registerEvents(this);
 
@@ -38,7 +38,7 @@ public class KitSelectInventory implements Listener {
             i++;
         }
 
-        this.connectedPlayer.getPlayer().openInventory(this.inventory);
+        this.playerData.getPlayer().openInventory(this.inventory);
     }
 
     @EventHandler
@@ -59,9 +59,9 @@ public class KitSelectInventory implements Listener {
             event.setCancelled(true);
 
             Kit kit = kitManager.getKitByName(itemName);
-            kitManager.select(connectedPlayer, kit);
+            kitManager.select(playerData, kit);
 
-            Player bukkitPlayer = connectedPlayer.getPlayer();
+            Player bukkitPlayer = playerData.getPlayer();
             bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
             bukkitPlayer.closeInventory();
         }
@@ -73,7 +73,7 @@ public class KitSelectInventory implements Listener {
         if (!inventory.equals(this.inventory)) return;
 
         this.inventory = null;
-        this.connectedPlayer = null;
+        this.playerData = null;
         this.kitManager = null;
         HandlerList.unregisterAll(this);
     }
