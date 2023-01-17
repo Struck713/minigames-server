@@ -5,42 +5,50 @@ import com.mongodb.client.model.Filters;
 import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
 import org.bson.Document;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
+import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 public class LogManager {
 
+    private Logger DEBUG = Logger.getLogger("Message Log");
+    private Hub plugin;
     private Database database;
+    private BukkitTask task;
+    private List<LogData> list;
 
-    public LogManager(Database database) {
+    public LogManager(Hub plugin, Database database) {
+        this.plugin = plugin;
         this.database = database;
+        this.list = new ArrayList<>();
+        this.setup();
+    }
+
+    private void setup() {
+        this.task = new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (list.isEmpty()) return;
+                MongoCollection<Document> collection = database.get("logs");
+                collection.insertMany(list.stream().map(LogData::serialize).collect(Collectors.toList()));
+                list.clear();
+            }
+        }.runTaskTimerAsynchronously(plugin, 0L, (20L * 60L));
+    }
+
+    public void force() {
+        this.task.cancel();
+        this.setup();
     }
 
     public void log(LogData logData) {
-        MongoCollection<Document> collection = this.database.get("logs");
-        collection.insertOne(logData.serialize());
+        list.add(logData);
     }
 
-    public List<LogData> getByUUID(UUID uuid) {
-        List<LogData> ret = new ArrayList<>();
-        MongoCollection<Document> collection = this.database.get("logs");
-        collection.find(new Document("uuid", uuid.toString()))
-                .map(LogData::from)
-                .into(ret);
-        return ret;
-    }
-
-
-    public List<LogData> getByMessage(String message) {
-        List<LogData> ret = new ArrayList<>();
-        MongoCollection<Document> collection = this.database.get("logs");
-        collection.find(Filters.regex("message", "/" + message + "/i"))
-                .map(LogData::from)
-                .into(ret);
-        return ret;
-    }
-
-    public List<LogData> getByDate(int day, int month, int year) {
+    public List<LogData> getByDate(UUID uuid, int day, int month, int year) {
         List<LogData> ret = new ArrayList<>();
         MongoCollection<Document> collection = this.database.get("logs");
 
@@ -50,43 +58,24 @@ public class LogManager {
 
         calendar.set(year, month, day, 23, 59, 59);
         Date upper = calendar.getTime();
-
-        collection.find(Filters.and(Filters.gte("date", lower), Filters.lt("date", upper)))
+        collection.find(Filters.and(Filters.eq("uuid", uuid.toString()), Filters.gte("date", lower), Filters.lt("date", upper)))
                 .map(LogData::from)
                 .into(ret);
         return ret;
     }
 
-    public List<LogData> getByDate(long timestamp) {
+
+    public List<LogData> getByMessage(UUID uuid, String message) {
         List<LogData> ret = new ArrayList<>();
-//
-//        Calendar calendar = Calendar.getInstance();
-//        calendar.setTimeInMillis(timestamp);
-//        calendar.set(Calendar.HOUR_OF_DAY, 0);
-//        calendar.set(Calendar.MINUTE, 0);
-//        calendar.set(Calendar.SECOND, 0);
-//        calendar.set(Calendar.MILLISECOND, 0);
-//        long searchDate = calendar.getTimeInMillis();
-//
-//        PreparedStatement statement = SELECT_DATE.makePreparedStatement(database.getConnection());
-//        statement.setLong(1, searchDate);
-//
-//        System.out.println(searchDate);
-//
-//        try (ResultSet rs = database.execute(QueryType.SELECT, statement)) {
-//            while (rs.next()) {
-//                UUID uuid = UUID.fromString(rs.getString("UUID"));
-//                long date = rs.getLong("ExactDate");
-//                long ts = rs.getLong("ExactTime");
-//                System.out.println(date + " -> " + searchDate);
-//                String message = rs.getString("Message");
-//
-//                ret.add(new LogData(uuid, date, ts, message));
-//            }
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
+        MongoCollection<Document> collection = this.database.get("logs");
+        collection.find(Filters.and(Filters.eq("uuid", uuid.toString()), Filters.regex("message", "/" + message + "/i")))
+                .map(LogData::from)
+                .into(ret);
         return ret;
+    }
+
+    public List<LogData> getQueue() {
+        return this.list;
     }
 
 }

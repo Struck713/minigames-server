@@ -8,6 +8,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 public class PlayerUtil {
 
     public static void resetHealth(Player player) {
@@ -33,6 +37,10 @@ public class PlayerUtil {
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendMessage(message);
         }
+    }
+
+    public static List<String> getOnlinePlayersNames() {
+        return Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
     }
 
 

@@ -68,13 +68,16 @@ public class PlayerData implements Serializable {
     public Player getPlayer() {
         return Bukkit.getPlayer(this.uuid);
     }
+    public String getName() { return this.getPlayer().getName(); }
+    public void sendMessage(String message) {
+        this.getPlayer().sendMessage(message);
+    }
 
     public String getDisplayName() {
         return getDisplayName(ChatColor.WHITE);
     }
     public String getDisplayName(ChatColor seperator) {
-        final Player player = Bukkit.getPlayer(this.uuid);
-        final String name = player.getName();
+        String name = this.getName();
         if (this.rank == RankData.MEMBER) {
             return ChatColor.GRAY + name;
         }

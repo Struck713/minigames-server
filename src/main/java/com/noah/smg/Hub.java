@@ -47,7 +47,7 @@ public class Hub extends JavaPlugin {
         this.database = new Database(this, "database", "06Kzgl3qLFbcVCXS");
 
         this.playerManager = new PlayerDataManager(this.database);
-        this.logManager = new LogManager(this.database);
+        this.logManager = new LogManager(this, this.database);
         this.worldManager = new WorldManager();
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
@@ -82,8 +82,8 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new CoinCommand(this.playerManager));
         this.commandManager.register(new WorldCommand(this.worldManager));
         this.commandManager.register(new RankCommand(this.playerManager));
-        this.commandManager.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
-        this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
+        //this.commandManager.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
+        //this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
         this.commandManager.register(new GameModeCommands());
 
