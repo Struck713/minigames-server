@@ -46,10 +46,9 @@ public class PlayerLoginListener implements Listener {
 
         player.teleport(spawn);
 
-        PlayerData connectedPlayer = this.playerManager.load(uuid, player.getName());
-        connectedPlayer.loadScoreboard(new LobbyScoreboard());
-
         this.uuidManager.record(uuid, player.getName());
+        PlayerData connectedPlayer = this.playerManager.load(uuid);
+        connectedPlayer.loadScoreboard(new LobbyScoreboard());
 
         PlayerUtil.resetHealth(player);
         PlayerUtil.giveJoinItems(player);
@@ -68,13 +67,14 @@ public class PlayerLoginListener implements Listener {
     }
 
     @EventHandler
-    public void onQuit(final PlayerQuitEvent event) {
+    public void onQuit(PlayerQuitEvent event) {
         event.setQuitMessage(null);
-        final Player player = event.getPlayer();
-        final PlayerData playerData = this.playerManager.getByPlayer(player);
+
+        Player player = event.getPlayer();
+        PlayerData playerData = this.playerManager.getByPlayer(player);
         if (playerData == null) return;
 
-        final GameLobby gameLobby = this.gameHandler.getLobby(playerData);
+        GameLobby gameLobby = this.gameHandler.getLobby(playerData);
         if (gameLobby != null) {
             final Game game = gameLobby.getGame();
             if (game.getGameState() == GameState.STARTED) {

@@ -57,7 +57,7 @@ public class GameItemInventory implements Listener {
                     GameItemInventory.this.mainInventory.setItem(j, gameItem.getLobbyItem(gameHandler, j));
                 }
             }
-        }.runTaskTimer(hub, 0L, 5L);
+        }.runTaskTimer(hub, 0L, 20L);
         hub.registerEvents(this);
     }
 

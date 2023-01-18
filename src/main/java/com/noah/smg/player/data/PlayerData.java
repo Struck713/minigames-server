@@ -11,9 +11,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionAttachment;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Getter
 public class PlayerData implements Serializable {
@@ -41,17 +39,19 @@ public class PlayerData implements Serializable {
     private RankData rank;
     @Setter private int coins;
 
+    private FriendData friends;
     private LevelData levels;
 
     @Getter private transient PermissionAttachment permissionAttachment;
     @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
-    public PlayerData(UUID uuid, RankData rank, int coins, LevelData levels) {
+    public PlayerData(UUID uuid) {
         this.uuid = uuid;
-        this.rank = rank;
-        this.coins = coins;
-        this.levels = levels;
+        this.rank = RankData.MEMBER;
+        this.coins = 0;
+        this.levels = new LevelData(uuid, 0, 0);
+        this.friends = new FriendData();
     }
 
     public UUID getUUID() { return this.uuid; }

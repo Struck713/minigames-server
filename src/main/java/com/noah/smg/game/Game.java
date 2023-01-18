@@ -66,9 +66,10 @@ public abstract class Game {
     }
 
     public void kill(final PlayerData player, final String reason) {
-        final Player bukkitPlayer = player.toBukkit();
+        Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
         bukkitPlayer.getInventory().clear();
+
         this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
         this.alive.remove(player);
         this.dead.add(player);

@@ -34,11 +34,11 @@ public class PlayerDataManager {
         return null;
     }
 
-    public PlayerData getByPlayer(final Player player) {
+    public PlayerData getByPlayer(Player player) {
         return this.getByUUID(player.getUniqueId());
     }
 
-    public PlayerData getByName(final String name) {
+    public PlayerData getByName(String name) {
         for (final PlayerData player : this.connectedPlayers) {
             final Player bukkitPlayer = player.toBukkit();
             if (bukkitPlayer.getName().equalsIgnoreCase(name)) {
@@ -48,13 +48,13 @@ public class PlayerDataManager {
         return null;
     }
 
-    public PlayerData load(UUID uuid, String name) {
+    public PlayerData load(UUID uuid) {
         final MongoCollection<Document> collection = this.database.get("players");
         Document document = collection.find(new Document("uuid", uuid.toString())).first();
 
         PlayerData playerData;
         if (document == null) {
-            playerData = new PlayerData(uuid, RankData.MEMBER, 0, new LevelData(uuid, 0, 0));
+            playerData = new PlayerData(uuid);
             collection.insertOne(playerData.serialize());
         } else {
             String rawJson = document.toJson();
