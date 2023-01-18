@@ -45,8 +45,10 @@ public class KitManager {
         }
     }
 
-    public void select(PlayerData player, Kit kit) {
+    public boolean select(PlayerData player, Kit kit) {
+        if (this.selectedKit.containsKey(player) && this.selectedKit.get(player).equals(kit)) return false;
         this.selectedKit.put(player, kit);
+        return true;
     }
 
     public void clear(PlayerData player) {

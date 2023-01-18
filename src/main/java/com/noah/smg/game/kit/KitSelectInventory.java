@@ -53,11 +53,10 @@ public class KitSelectInventory implements Listener {
             String itemName = ItemUtil.getName(clicked);
             if (itemName == null) return;
 
-            Kit kit = kitManager.getKitByName(itemName);
-            kitManager.select(playerData, kit);
-
             Player bukkitPlayer = playerData.toBukkit();
-            bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
+            Kit kit = kitManager.getKitByName(itemName);
+            if (kitManager.select(playerData, kit)) bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
+            else bukkitPlayer.sendMessage(Lang.get("Kit", "You already selected " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "!"));
             bukkitPlayer.closeInventory();
         }
     }

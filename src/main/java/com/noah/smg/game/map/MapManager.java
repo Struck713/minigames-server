@@ -5,6 +5,7 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.util.FileUtil;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -24,52 +25,34 @@ public class MapManager {
     public MapManager(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager, GameLobby gameLobby) {
         this.votes = new HashMap<>();
         this.maps = new ArrayList<>();
-        File directory = ServerConstants.MAP_LOCATION;
-        if (!directory.exists()) {
-            directory.mkdirs();
-        }
-        directory = new File(ServerConstants.MAP_LOCATION, gameLobby.getGame().getName() + "/");
-        if (!directory.exists()) {
-            directory.mkdirs();
-        }
-        for (final File file : directory.listFiles()) {
-            this.load(file);
-        }
 
+        File directory = ServerConstants.MAP_LOCATION;
+        if (!directory.exists()) directory.mkdirs();
+
+        directory = new File(ServerConstants.MAP_LOCATION, gameLobby.getGame().getName() + "/");
+        if (!directory.exists()) directory.mkdirs();
+
+        for (final File file : directory.listFiles()) this.load(file);
         this.mapVoteInventory = new MapVoteInventory(hub, gameHandler, playerManager, this);
 
     }
 
-    public void load(final File directory) {
-        if (!directory.isDirectory()) {
-            return;
-        }
-        final File config = new File(directory, "mapData.yml");
-        if (!config.exists()) {
-            return;
-        }
-        final YamlConfiguration conf = YamlConfiguration.loadConfiguration(config);
-        final String name = conf.getString("name");
-        final String description = conf.getString("description");
-        List<String> authors = conf.getStringList("authors");
-        final ArrayList<MapPoint> points = new ArrayList<MapPoint>();
-        final ConfigurationSection pointz = conf.getConfigurationSection("points");
-        for (final String key : pointz.getKeys(false)) {
-            final ConfigurationSection locationData = pointz.getConfigurationSection(key);
-            final double x = locationData.getDouble("x");
-            final double y = locationData.getDouble("y");
-            final double z = locationData.getDouble("z");
-            points.add(new MapPoint(x, y, z));
-        }
-        this.maps.add(new Map(directory, name, description, authors, points));
+    public void load(File directory) {
+        if (!directory.isDirectory()) return;
+        File config = new File(directory, "map.json");
+        if (!config.exists()) return;
+
+        String rawJson = FileUtil.read(config);
+        MapData data = Hub.GSON.fromJson(rawJson, MapData.class);
+        this.maps.add(new Map(directory, data));
     }
 
-    public boolean vote(final PlayerData player, final Map map) {
+    public boolean vote(PlayerData player, Map map) {
         final UUID uuid = player.getUUID();
         if (this.votes.containsKey(uuid)) {
             return false;
         }
-        this.votes.put(uuid, map.getName());
+        this.votes.put(uuid, map.getData().getName());
         return true;
     }
 
@@ -90,9 +73,9 @@ public class MapManager {
         this.votes.clear();
     }
 
-    public int getVotes(final Map map) {
+    public int getVotes(Map map) {
         int vote = 0;
-        for (final String name : this.votes.values()) {
+        for (String name : this.votes.values()) {
             final Map val = this.getByName(name);
             if (map.equals(val)) {
                 ++vote;
@@ -101,9 +84,9 @@ public class MapManager {
         return vote;
     }
 
-    public Map getByName(final String name) {
+    public Map getByName(String name) {
         return this.maps.stream()
-                .filter(map -> map.getName().equals(name))
+                .filter(map -> map.getData().getName().equals(name))
                 .findFirst()
                 .orElse(null);
     }
