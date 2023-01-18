@@ -42,7 +42,7 @@ public class PlayerChatListener implements Listener {
 
         if (!sender.getFlag(PlayerData.Flags.GAME)) {
             for (PlayerData recievers : this.playerManager.getConnectedPlayers()) {
-                Player bukkitPlayer = recievers.getPlayer();
+                Player bukkitPlayer = recievers.toBukkit();
                 if (recievers.getFlag(PlayerData.Flags.GAME)) {
                     continue;
                 }
@@ -55,7 +55,7 @@ public class PlayerChatListener implements Listener {
 
         GameLobby lobby = gameHandler.getLobby(sender);
         if (lobby == null) return;
-        for (PlayerData recievers : lobby.getGame().getPlayers()) recievers.getPlayer().sendMessage(format);
+        for (PlayerData recievers : lobby.getGame().getPlayers()) recievers.toBukkit().sendMessage(format);
         logManager.log(new LogData(player.getUniqueId(), new Date(), message));
     }
 

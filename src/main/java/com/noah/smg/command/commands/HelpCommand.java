@@ -7,8 +7,6 @@ import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
-import java.util.Arrays;
-
 public class HelpCommand extends Command {
 
     private String helpMenu;
@@ -44,7 +42,7 @@ public class HelpCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        Player bukkitPlayer = player.getPlayer();
+        Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.sendMessage(this.helpMenu);
         return CommandReturn.EXIT;
     }

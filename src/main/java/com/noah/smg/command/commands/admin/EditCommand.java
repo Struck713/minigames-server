@@ -16,10 +16,9 @@ public class EditCommand extends Command {
 
     @Override
     public CommandReturn execute(final PlayerData player, final String[] args) {
-        final Player bukkitPlayer = player.getPlayer();
-        final boolean edit = player.getFlag(PlayerData.Flags.EDIT);
-        bukkitPlayer.sendMessage(Lang.get("Edit", edit ? (ChatColor.RED + "False") : (ChatColor.GREEN + "True")));
+        boolean edit = player.getFlag(PlayerData.Flags.EDIT);
         player.setFlag(PlayerData.Flags.EDIT, !edit);
+        player.sendMessage(Lang.get("Edit", edit ? (ChatColor.RED + "False") : (ChatColor.GREEN + "True")));
         return CommandReturn.EXIT;
     }
 }

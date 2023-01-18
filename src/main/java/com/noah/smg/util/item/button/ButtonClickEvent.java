@@ -1,7 +1,7 @@
-package com.noah.smg.util.inventory.button;
+package com.noah.smg.util.item.button;
 
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.inventory.InventoryBuilder;
+import com.noah.smg.util.item.InventoryBuilder;
 import org.bukkit.event.inventory.ClickType;
 
 public class ButtonClickEvent {

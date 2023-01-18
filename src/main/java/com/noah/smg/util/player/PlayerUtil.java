@@ -1,6 +1,6 @@
 package com.noah.smg.util.player;
 
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -8,7 +8,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 

@@ -30,7 +30,7 @@ public class StopCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        return this.executeConsole(player.getPlayer(), args);
+        return this.executeConsole(player.toBukkit(), args);
     }
 
     @Override
@@ -39,7 +39,7 @@ public class StopCommand extends Command {
 
         this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + name + ChatColor.GRAY + " issued a server shutdown.");
         this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + ChatColor.BOLD.toString() + "Goodbye!");
-        this.playerManager.getConnectedPlayers().forEach(data -> data.getPlayer().kickPlayer("The server was shutdown."));
+        this.playerManager.getConnectedPlayers().forEach(data -> data.toBukkit().kickPlayer("The server was shutdown."));
 
         this.gameHandler.cleanMaps();
         this.gameHandler.cleanEntities();

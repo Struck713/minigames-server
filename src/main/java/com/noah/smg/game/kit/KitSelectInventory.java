@@ -2,8 +2,9 @@ package com.noah.smg.game.kit;
 
 import com.noah.smg.Hub;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -38,30 +39,24 @@ public class KitSelectInventory implements Listener {
             i++;
         }
 
-        this.playerData.getPlayer().openInventory(this.inventory);
+        this.playerData.toBukkit().openInventory(this.inventory);
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        final Inventory inventory = event.getClickedInventory();
-        if (inventory == null) {
-            return;
-        }
-        final ItemStack clicked = event.getCurrentItem();
-        if (clicked == null) {
-            return;
-        }
-        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) {
-            return;
-        }
-        final String itemName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
+        Inventory inventory = event.getClickedInventory();
+        if (inventory == null) return;
         if (inventory.equals(this.inventory)) {
             event.setCancelled(true);
+
+            ItemStack clicked = event.getCurrentItem();
+            String itemName = ItemUtil.getName(clicked);
+            if (itemName == null) return;
 
             Kit kit = kitManager.getKitByName(itemName);
             kitManager.select(playerData, kit);
 
-            Player bukkitPlayer = playerData.getPlayer();
+            Player bukkitPlayer = playerData.toBukkit();
             bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
             bukkitPlayer.closeInventory();
         }

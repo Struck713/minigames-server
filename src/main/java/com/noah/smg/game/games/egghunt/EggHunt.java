@@ -52,7 +52,7 @@ public class EggHunt extends Game {
 
         for (PlayerData player : this.getAlive()) {
             Location location = randomMapLocation();
-            player.getPlayer().teleport(location);
+            player.toBukkit().teleport(location);
         }
         this.prespawn = 10;
         this.randomize = 20;
@@ -75,7 +75,7 @@ public class EggHunt extends Game {
         updateHighestScore();
         for (PlayerData player : getAlive()) {
             int eggs = foundEggs.getOrDefault(player.getUUID(), 0);
-            TitleUtil.sendActionBar(player.getPlayer(),
+            TitleUtil.sendActionBar(player.toBukkit(),
                     "You have found " + ChatColor.YELLOW + eggs + " eggs" + ChatColor.WHITE + ".");
         }
 
@@ -135,7 +135,7 @@ public class EggHunt extends Game {
 
         for (PlayerData player : getAlive()) {
             for (int i = 0; i<5; i++) {
-                createEgg(player.getPlayer());
+                createEgg(player.toBukkit());
             }
         }
 

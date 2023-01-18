@@ -39,7 +39,7 @@ public class GulagScoreboard extends GameScoreboard {
             PlayerData lastAlive = players.get(0);
             this.setLine(6, ChatColor.BOLD.toString() + ChatColor.GOLD + " ");
             this.setLine(7, "The game has ended.");
-            this.setLine(8, ChatColor.YELLOW + lastAlive.getPlayer().getName() + ChatColor.WHITE + " won.");
+            this.setLine(8, ChatColor.YELLOW + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
             return;
         }
 

@@ -20,7 +20,7 @@ public class HubCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        Player bukkitPlayer = player.getPlayer();
+        Player bukkitPlayer = player.toBukkit();
         if (player.getFlag(PlayerData.Flags.GAME)) {
             GameLobby lobby = gameHandler.getLobby(player);
             if (lobby == null) {

@@ -4,8 +4,9 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -51,28 +52,25 @@ public class MapVoteInventory implements Listener {
     public void onClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
         final Inventory inventory = event.getClickedInventory();
-        if (inventory == null) {
-            return;
-        }
-        final ItemStack clicked = event.getCurrentItem();
-        if (clicked == null) {
-            return;
-        }
-        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) {
-            return;
-        }
-        final String itemName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
+        if (inventory == null) return;
         if (inventory.equals(this.mainInventory)) {
             event.setCancelled(true);
+
+            ItemStack clicked = event.getCurrentItem();
+            String itemName = ItemUtil.getName(clicked);
+            if (itemName == null) return;
+
             PlayerData connectedPlayer = playerManager.getByPlayer(player);
             Map map = mapManager.getByName(itemName);
             if (map == null) {
                 return;
             }
+
             if (!mapManager.vote(connectedPlayer, map)) {
                 player.sendMessage(Lang.get("Map", ChatColor.RED + "You have already voted."));
                 return;
             }
+
             player.sendMessage(Lang.get("Map", "Voted for the map, " + ChatColor.WHITE + map.getName() + ChatColor.GRAY + "."));
         }
     }

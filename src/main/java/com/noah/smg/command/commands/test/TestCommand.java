@@ -30,7 +30,7 @@ public class TestCommand extends Command {
                 int width = Integer.parseInt(args[1]);
                 int height = Integer.parseInt(args[2]);
 
-                Player bukkitPlayer = player.getPlayer();
+                Player bukkitPlayer = player.toBukkit();
                 bukkitPlayer.sendMessage(Lang.get("Maze Generator", "Generating a " + width + "x" + height + " maze..."));
 
                 MazeGenerator mazeGenerator = new MazeGenerator(plugin, width, height);
@@ -42,7 +42,7 @@ public class TestCommand extends Command {
                     @Override
                     public void run() {
                         bukkitPlayer.sendMessage(Lang.get("Maze Generator", "Placing blocks..."));
-                        Location location = player.getPlayer().getLocation();
+                        Location location = player.toBukkit().getLocation();
                         World world = location.getWorld();
                         for (int x = 0; x < mazeGenerator.getWidth(); x++) {
                             for (int z = 0; z < mazeGenerator.getHeight(); z++) {

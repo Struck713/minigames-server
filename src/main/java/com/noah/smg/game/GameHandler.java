@@ -54,7 +54,7 @@ public class GameHandler {
     }
 
     public void join(final PlayerData player, final GameLobby lobby) {
-        final Player bukkitPlayer = player.getPlayer();
+        final Player bukkitPlayer = player.toBukkit();
         if (this.hasLobby(player)) {
             bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are already in a lobby!"));
             return;
@@ -64,7 +64,7 @@ public class GameHandler {
     }
 
     public void join(final PlayerData player, final String gameName) {
-        final Player bukkitPlayer = player.getPlayer();
+        final Player bukkitPlayer = player.toBukkit();
         final ArrayList<GameLobby> lobbies = this.search(gameName);
         boolean found = false;
         for (final GameLobby lobby : lobbies) {
@@ -83,7 +83,7 @@ public class GameHandler {
     }
 
     public void leave(final PlayerData player) {
-        final Player bukkitPlayer = player.getPlayer();
+        final Player bukkitPlayer = player.toBukkit();
         final GameLobby lobby = this.getLobby(player);
         if (lobby != null) {
             lobby.leave(player);

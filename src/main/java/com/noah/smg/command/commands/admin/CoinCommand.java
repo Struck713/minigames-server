@@ -9,13 +9,10 @@ import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class CoinCommand extends Command {
 
@@ -36,7 +33,7 @@ public class CoinCommand extends Command {
                 return CommandReturn.EXIT;
             }
 
-            String name = target.getPlayer().getName();
+            String name = target.toBukkit().getName();
             String number = args[2];
             if (!StringUtils.isNumeric(number)) {
                 player.sendMessage(Lang.get("Coin", "That isn't a real number."));

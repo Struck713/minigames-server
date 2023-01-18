@@ -4,7 +4,7 @@ import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameState;
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;

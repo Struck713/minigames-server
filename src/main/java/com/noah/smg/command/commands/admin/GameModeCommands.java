@@ -18,7 +18,6 @@ public class GameModeCommands extends Command {
 
     @Override
     public CommandReturn execute(final PlayerData player, final String[] args) {
-        final Player bukkitPlayer = player.getPlayer();
         if (args.length >= 1) {
             GameMode newGameMode = null;
             final String type = args[0];
@@ -35,24 +34,24 @@ public class GameModeCommands extends Command {
                 newGameMode = GameMode.SPECTATOR;
             }
             if (newGameMode == null) {
-                bukkitPlayer.sendMessage(Lang.get("GameMode", "Unknown gamemode specified."));
+                player.sendMessage(Lang.get("GameMode", "Unknown gamemode specified."));
                 return CommandReturn.EXIT;
             }
             if (args.length == 2) {
-                this.changeGameMode(bukkitPlayer, args[1], newGameMode);
+                this.changeGameMode(player, args[1], newGameMode);
                 return CommandReturn.EXIT;
             }
             if (args.length == 3) {
-                bukkitPlayer.sendMessage(Lang.get("GameMode", "Too many arguments."));
+                player.sendMessage(Lang.get("GameMode", "Too many arguments."));
                 return CommandReturn.EXIT;
             }
-            this.changeGameMode(bukkitPlayer, newGameMode);
+            this.changeGameMode(player, newGameMode);
             return CommandReturn.EXIT;
         }
         return CommandReturn.HELP;
     }
 
-    public void changeGameMode(final Player player, final String name, final GameMode newGameMode) {
+    public void changeGameMode(PlayerData player, String name, GameMode newGameMode) {
         final Player found = Bukkit.getPlayer(name);
         if (found == null) {
             player.sendMessage(Lang.get("GameMode", "Could not find the specified player."));
@@ -62,12 +61,12 @@ public class GameModeCommands extends Command {
         found.sendMessage(this.gameModeChange(found.getName(), newGameMode, false));
     }
 
-    public void changeGameMode(final Player player, final GameMode newGameMode) {
-        player.setGameMode(newGameMode);
+    public void changeGameMode(PlayerData player, GameMode newGameMode) {
+        player.toBukkit().setGameMode(newGameMode);
         player.sendMessage(this.gameModeChange("your", newGameMode, true));
     }
 
-    public String gameModeChange(final String name, final GameMode gameMode, final boolean personal) {
+    public String gameModeChange(String name, GameMode gameMode, boolean personal) {
         return Lang.get("GameMode", "Changed " + ChatColor.YELLOW + name + ChatColor.GRAY + (personal ? "" : "'s") + " gamemode to: " + ChatColor.YELLOW + gameMode.name().toLowerCase());
     }
 }

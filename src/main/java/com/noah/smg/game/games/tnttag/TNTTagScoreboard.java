@@ -37,7 +37,7 @@ public class TNTTagScoreboard extends GameScoreboard {
             }
             PlayerData lastAlive = players.get(0);
             this.setLine(5, "The game has ended.");
-            this.setLine(6, ChatColor.YELLOW + lastAlive.getPlayer().getName() + ChatColor.WHITE + " won.");
+            this.setLine(6, ChatColor.YELLOW + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
             return;
         }
 
@@ -54,6 +54,6 @@ public class TNTTagScoreboard extends GameScoreboard {
             this.setLine(6, ChatColor.WHITE + "Nobody is it.");
             return;
         }
-        this.setLine(6, ChatColor.YELLOW + tagged.getPlayer().getName() + ChatColor.WHITE + " is it.");
+        this.setLine(6, ChatColor.YELLOW + tagged.toBukkit().getName() + ChatColor.WHITE + " is it.");
     }
 }

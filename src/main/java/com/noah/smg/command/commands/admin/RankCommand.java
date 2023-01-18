@@ -72,8 +72,8 @@ public class RankCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
-                final RankData playerRank = player.getRank();
-                final RankData selectedRank = target.getRank();
+                RankData playerRank = player.getRank();
+                RankData selectedRank = target.getRank();
 
                 if (playerRank.getPower() < selectedRank.getPower()) {
                     player.sendMessage(Lang.get("Rank", "You cannot modify this player's rank."));
@@ -87,7 +87,6 @@ public class RankCommand extends Command {
                 player.sendMessage(Lang.get("Rank", ChatColor.WHITE + target.getDisplayName() + ChatColor.GRAY + " is now " + ChatColor.WHITE + rank.getName() + ChatColor.WHITE + "."));
                 target.sendMessage(Lang.get("Rank", "Your rank is now " + ChatColor.WHITE + rank.getName() + ChatColor.WHITE + "."));
                 target.setRank(rank);
-                target.getPlayer().updateCommands();
                 return CommandReturn.EXIT;
             }
         }

@@ -1,10 +1,10 @@
-package com.noah.smg.util.inventory;
+package com.noah.smg.util.item;
 
 import com.noah.smg.Hub;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.inventory.button.Button;
-import com.noah.smg.util.inventory.button.ButtonClickEvent;
+import com.noah.smg.util.item.button.Button;
+import com.noah.smg.util.item.button.ButtonClickEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -74,7 +74,7 @@ public class InventoryBuilder implements Listener {
     }
 
     public void open(final PlayerData connectedPlayer) {
-        connectedPlayer.getPlayer().openInventory(this.inventory);
+        connectedPlayer.toBukkit().openInventory(this.inventory);
     }
 
     public void destroy() {

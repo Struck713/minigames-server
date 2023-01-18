@@ -56,7 +56,7 @@ public class Gulag extends Game {
 
         for (PlayerData player : getAlive()) {
             MapPoint rand = RandomUtil.random(spectatorPoints);
-            Player bukkitPlayer = player.getPlayer();
+            Player bukkitPlayer = player.toBukkit();
 
             bukkitPlayer.teleport(rand.toLocation(world));
         }
@@ -75,7 +75,7 @@ public class Gulag extends Game {
             --this.beginningWait;
             if (beginningWait <= 5) {
                 for (PlayerData player : getAlive()) {
-                    TitleUtil.sendTitle(player.getPlayer(),
+                    TitleUtil.sendTitle(player.toBukkit(),
                             ChatColor.RED + "Gulag",
                             ChatColor.WHITE + "Sending players in " + ChatColor.GRAY + beginningWait + ChatColor.WHITE + "..");
                 }
@@ -139,8 +139,8 @@ public class Gulag extends Game {
 
         this.bluePlayer = blue;
         this.redPlayer = red;
-        blue.getPlayer().teleport(this.bluePoint.toLocation(world));
-        red.getPlayer().teleport(this.redPoint.toLocation(world));
+        blue.toBukkit().teleport(this.bluePoint.toLocation(world));
+        red.toBukkit().teleport(this.redPoint.toLocation(world));
 
     }
 

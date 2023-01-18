@@ -1,4 +1,4 @@
-package com.noah.smg.util;
+package com.noah.smg.util.item;
 
 import org.bukkit.ChatColor;
 import org.bukkit.Color;

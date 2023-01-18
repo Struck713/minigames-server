@@ -24,7 +24,7 @@ public class Payout {
     }
 
     public void payout() {
-        final Player bukkitPlayer = this.player.getPlayer();
+        final Player bukkitPlayer = this.player.toBukkit();
         bukkitPlayer.sendMessage(Lang.DIVIDER);
         bukkitPlayer.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
         bukkitPlayer.sendMessage(" ");

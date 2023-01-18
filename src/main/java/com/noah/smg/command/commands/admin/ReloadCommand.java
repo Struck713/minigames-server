@@ -32,7 +32,7 @@ public class ReloadCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        return this.executeConsole(player.getPlayer(), args);
+        return this.executeConsole(player.toBukkit(), args);
     }
 
     @Override

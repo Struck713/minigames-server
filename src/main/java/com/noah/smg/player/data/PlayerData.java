@@ -1,6 +1,5 @@
 package com.noah.smg.player.data;
 
-import com.noah.smg.Hub;
 import com.noah.smg.database.Serializable;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import lombok.AllArgsConstructor;
@@ -39,7 +38,7 @@ public class PlayerData implements Serializable {
     }
 
     @Accessors(fluent = true) private UUID uuid;
-    @Setter private RankData rank;
+    private RankData rank;
     @Setter private int coins;
 
     private LevelData levels;
@@ -58,19 +57,23 @@ public class PlayerData implements Serializable {
     public UUID getUUID() { return this.uuid; }
     public LevelData getLevels() { return this.levels; }
 
+    public void setRank(RankData rank) {
+        this.rank = rank;
+        this.toBukkit().updateCommands();
+    }
+
+    public boolean getFlag(Flags flag) { return this.flags.contains(flag); }
     public void setFlag(Flags flag, boolean value) {
         if (value) this.flags.add(flag);
         else this.flags.remove(flag);
     }
 
-    public boolean getFlag(Flags flag) { return this.flags.contains(flag); }
-
-    public Player getPlayer() {
+    public Player toBukkit() {
         return Bukkit.getPlayer(this.uuid);
     }
-    public String getName() { return this.getPlayer().getName(); }
+    public String getName() { return this.toBukkit().getName(); }
     public void sendMessage(String message) {
-        this.getPlayer().sendMessage(message);
+        this.toBukkit().sendMessage(message);
     }
 
     public String getDisplayName() {
@@ -86,7 +89,7 @@ public class PlayerData implements Serializable {
 
     public void loadScoreboard(ScoreboardWrapper wrapper) {
         this.scoreboardWrapper = wrapper;
-        this.scoreboardWrapper.load(this.getPlayer());
+        this.scoreboardWrapper.load(this.toBukkit());
     }
 
 //    public void loadPermissions(Hub plugin, List<String> permissions) {

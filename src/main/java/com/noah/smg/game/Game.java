@@ -66,7 +66,7 @@ public abstract class Game {
     }
 
     public void kill(final PlayerData player, final String reason) {
-        final Player bukkitPlayer = player.getPlayer();
+        final Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
         bukkitPlayer.getInventory().clear();
         this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
@@ -84,19 +84,19 @@ public abstract class Game {
     public void sendGameMessage(String message) {
         message = Lang.get(this.name, message);
         for (final PlayerData player : this.players) {
-            player.getPlayer().sendMessage(message);
+            player.toBukkit().sendMessage(message);
         }
     }
 
     public void sendGameActionBar(final String message) {
         for (final PlayerData player : this.players) {
-            TitleUtil.sendActionBar(player.getPlayer(), message);
+            TitleUtil.sendActionBar(player.toBukkit(), message);
         }
     }
 
     public void sendGameTitle(final String title, final String subtitle) {
         for (final PlayerData player : this.players) {
-            TitleUtil.sendTitle(player.getPlayer(), title, subtitle, 1, 3, 1);
+            TitleUtil.sendTitle(player.toBukkit(), title, subtitle, 1, 3, 1);
         }
     }
 

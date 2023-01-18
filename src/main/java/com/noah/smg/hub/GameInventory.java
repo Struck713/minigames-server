@@ -3,8 +3,8 @@ package com.noah.smg.hub;
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -65,12 +65,12 @@ public class GameInventory implements Listener {
         if (inventory == null) return;
 
         String name = view.getTitle();
-        ItemStack clicked = event.getCurrentItem();
-        if (clicked == null) return;
-        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return;
-
-        String itemName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
         if (!name.equalsIgnoreCase("Game Selector")) return;
+        event.setCancelled(true);
+
+        ItemStack clicked = event.getCurrentItem();
+        String itemName = ItemUtil.getName(clicked);
+        if (itemName == null) return;
 
         GameItemInventory gameInventory = this.gameItemInventories.stream()
                 .filter(inv -> inv.getGameItem().getName().equalsIgnoreCase(itemName))
@@ -78,6 +78,5 @@ public class GameInventory implements Listener {
                 .orElse(null);
         if (gameInventory == null) return;
         gameInventory.openInventory(player);
-        event.setCancelled(true);
     }
 }

@@ -38,7 +38,7 @@ public class GameLobbyScoreboard extends ScoreboardWrapper {
     @Override
     public void update(PlayerData player) {
         LevelData levelData = player.getLevels();
-        Player bukkitPlayer = player.getPlayer();
+        Player bukkitPlayer = player.toBukkit();
         this.setLine(11, this.formatLine("Name", bukkitPlayer.getName()));
         this.setLine(10, this.formatLine("Rank", player.getRank().getName()));
         this.setLine(7, this.formatLine("Kit", "None"));

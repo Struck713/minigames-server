@@ -1,6 +1,6 @@
-package com.noah.smg.util.inventory.button;
+package com.noah.smg.util.item.button;
 
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
 
 import java.util.function.Consumer;
 

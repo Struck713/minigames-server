@@ -1,4 +1,4 @@
-package com.noah.smg.util.inventory.button;
+package com.noah.smg.util.item.button;
 
 public class InventorySlots {
     public static final int SINGLE_ROW = 9;

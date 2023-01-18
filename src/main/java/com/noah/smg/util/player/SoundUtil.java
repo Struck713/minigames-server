@@ -9,11 +9,11 @@ import java.util.List;
 
 public class SoundUtil {
     public static void send(final PlayerData player, final Sound sound) {
-        send(player.getPlayer(), sound);
+        send(player.toBukkit(), sound);
     }
 
     public static void send(final PlayerData player, final Sound sound, final float pitch, final float volume) {
-        send(player.getPlayer(), sound, pitch, volume);
+        send(player.toBukkit(), sound, pitch, volume);
     }
 
     public static void send(final Player player, final Sound sound) {

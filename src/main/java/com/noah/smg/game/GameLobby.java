@@ -9,7 +9,7 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
@@ -137,9 +137,9 @@ public class GameLobby {
                             } else {
                                 winner = getConnectedPlayer(game.getWinner());
                             }
-                            Player bukkitPlayer = player.getPlayer();
+                            Player bukkitPlayer = player.toBukkit();
                             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
-                            TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", ChatColor.GRAY + ((winner != null) ? (ChatColor.WHITE + winner.getPlayer().getName() + ChatColor.GRAY + " won") : "No winner"), 1, 3, 1);
+                            TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", ChatColor.GRAY + ((winner != null) ? (ChatColor.WHITE + winner.toBukkit().getName() + ChatColor.GRAY + " won") : "No winner"), 1, 3, 1);
                         }
                     }
                     endclock--;
@@ -162,7 +162,7 @@ public class GameLobby {
                     endclock = 10;
 
                     for (PlayerData player : game.getPlayers()) {
-                        Player bukkitPlayer = player.getPlayer();
+                        Player bukkitPlayer = player.toBukkit();
                         bukkitPlayer.setGameMode(GameMode.SURVIVAL);
 
                         PlayerUtil.clear(bukkitPlayer);
@@ -192,7 +192,7 @@ public class GameLobby {
     }
 
     public void join(PlayerData player) {
-        Player bukkitPlayer = player.getPlayer();
+        Player bukkitPlayer = player.toBukkit();
 
         if (game.getGameState() != GameState.LOBBY) {
             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
@@ -231,7 +231,7 @@ public class GameLobby {
         ScoreboardWrapper wrapper = new LobbyScoreboard();
         player.setScoreboardWrapper(wrapper);
 
-        Player bukkitPlayer = player.getPlayer();
+        Player bukkitPlayer = player.toBukkit();
         wrapper.load(bukkitPlayer);
 
         player.setFlag(PlayerData.Flags.GAME, false);
@@ -271,7 +271,7 @@ public class GameLobby {
 
         this.game.getAlive().addAll(this.game.getPlayers());
         for (PlayerData connectedPlayer : this.game.getAlive()) {
-            Player player = connectedPlayer.getPlayer();
+            Player player = connectedPlayer.toBukkit();
             player.setGameMode(GameMode.ADVENTURE);
             player.setHealth(20.0);
             player.setFoodLevel(20);
@@ -302,7 +302,7 @@ public class GameLobby {
 
     public void broadcast(String module, String message) {
         for (PlayerData player : this.game.getPlayers()) {
-            Player bukkitPlayer = player.getPlayer();
+            Player bukkitPlayer = player.toBukkit();
             bukkitPlayer.sendMessage(Lang.get(module, message));
         }
     }
@@ -314,7 +314,7 @@ public class GameLobby {
 
     public void actionbar(String message) {
         for (PlayerData player : this.game.getPlayers()) {
-            TitleUtil.sendActionBar(player.getPlayer(), message);
+            TitleUtil.sendActionBar(player.toBukkit(), message);
         }
     }
 

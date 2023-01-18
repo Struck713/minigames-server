@@ -40,7 +40,7 @@ public class PlayerDataManager {
 
     public PlayerData getByName(final String name) {
         for (final PlayerData player : this.connectedPlayers) {
-            final Player bukkitPlayer = player.getPlayer();
+            final Player bukkitPlayer = player.toBukkit();
             if (bukkitPlayer.getName().equalsIgnoreCase(name)) {
                 return player;
             }
@@ -77,7 +77,7 @@ public class PlayerDataManager {
         final String staffMessage = Lang.get(ChatColor.RED + module, ChatColor.ITALIC + message);
         for (final PlayerData player : this.connectedPlayers) {
             if (player.getRank().getPower() > lowest.getPower()) {
-                player.getPlayer().sendMessage(staffMessage);
+                player.toBukkit().sendMessage(staffMessage);
             }
         }
     }

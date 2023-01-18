@@ -5,7 +5,8 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
+import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -73,25 +74,22 @@ public class GameItemInventory implements Listener {
         if (inventory == null) return;
 
         String name = view.getTitle();
-        ItemStack clicked = event.getCurrentItem();
-        if (clicked == null) return;
-        if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return;
-
-        String itemName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
         if (name.equalsIgnoreCase(this.inventoryName)) {
             event.setCancelled(true);
+
+            ItemStack clicked = event.getCurrentItem();
+            String itemName = ItemUtil.getName(clicked);
+            if (itemName == null) return;
+
             if (itemName.equalsIgnoreCase("Go Back")) {
                 gameInventory.openInventory(player);
                 return;
             }
+
             int clickedSlot = event.getSlot();
-            if (clickedSlot < 0) {
-                return;
-            }
+            if (clickedSlot < 0) return;
             ArrayList<GameLobby> lobbies = this.gameHandler.search(this.gameItem.getName());
-            if (lobbies.size() <= clickedSlot) {
-                return;
-            }
+            if (lobbies.size() <= clickedSlot) return;
             PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
             this.gameHandler.join(connectedPlayer, lobbies.get(clickedSlot));
         }

@@ -8,7 +8,7 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.ItemBuilder;
+import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.RandomUtil;
 import com.noah.smg.util.player.SoundUtil;
@@ -119,7 +119,7 @@ public class TNTTag extends Game {
 
         for (PlayerData player : this.getAlive()) {
             Location location = randomMapLocation();
-            player.getPlayer().teleport(location);
+            player.toBukkit().teleport(location);
         }
 
         this.tagTime = 10;
@@ -172,7 +172,7 @@ public class TNTTag extends Game {
         if (this.explodeTime <= 0) {
             this.kill(this.tagged, "blew up!");
 
-            Location location = this.tagged.getPlayer().getLocation();
+            Location location = this.tagged.toBukkit().getLocation();
             location.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, location, 10);
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
 
@@ -188,15 +188,15 @@ public class TNTTag extends Game {
 
     @Override
     public boolean playerHitPlayer(PlayerData player, PlayerData attacker) {
-        Player taggedBukkit = this.tagged.getPlayer();
-        Player attackerBukkit = attacker.getPlayer();
+        Player taggedBukkit = this.tagged.toBukkit();
+        Player attackerBukkit = attacker.toBukkit();
         if (attackerBukkit.equals(taggedBukkit)) {
 
             PlayerInventory inventory = taggedBukkit.getInventory();
             inventory.clear();
             inventory.setHelmet(null);
 
-            Player newTaggedBukkit = player.getPlayer();
+            Player newTaggedBukkit = player.toBukkit();
             this.tagged = player;
             this.sendGameMessage(ChatColor.WHITE + newTaggedBukkit.getName() + ChatColor.GRAY + " is now it.");
 
@@ -246,7 +246,7 @@ public class TNTTag extends Game {
 
         PlayerData randomPlayer = this.getAlive().get(random.nextInt(this.getAlive().size()));
         this.tagged = randomPlayer;
-        Player bukkitPlayer = randomPlayer.getPlayer();
+        Player bukkitPlayer = randomPlayer.toBukkit();
         this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + ChatColor.GRAY + " is now it. Run!");
 
         PlayerInventory inventory = bukkitPlayer.getInventory();
