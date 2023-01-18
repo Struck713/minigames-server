@@ -59,7 +59,7 @@ public class GameHandler {
             bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are already in a lobby!"));
             return;
         }
-        bukkitPlayer.sendMessage(Lang.get("Game", "Joining " + ChatColor.WHITE + lobby.getGame() + ChatColor.GRAY + ".."));
+        bukkitPlayer.sendMessage(Lang.get("Game", "Joining " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + ".."));
         lobby.join(player);
     }
 
@@ -87,7 +87,7 @@ public class GameHandler {
         final GameLobby lobby = this.getLobby(player);
         if (lobby != null) {
             lobby.leave(player);
-            bukkitPlayer.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getGame() + ChatColor.GRAY + "."));
+            bukkitPlayer.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
             return;
         }
         bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You aren't currently in a game lobby."));
