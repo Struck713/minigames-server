@@ -4,8 +4,8 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -33,11 +33,12 @@ public class MapVoteInventory implements Listener {
 
         int i = 0;
         for (Map map : mapManager.getMaps()) {
+            MapData mapData = map.getData();
             ItemBuilder itemBuilder = new ItemBuilder(Material.PAPER)
-                    .name(ChatColor.YELLOW + map.getName())
-                    .lore(ChatColor.GRAY + map.getDescription() + "\n" +
+                    .name(ChatColor.YELLOW + mapData.getName())
+                    .lore(ChatColor.GRAY + mapData.getDescription() + "\n" +
                           "\n" +
-                          ChatColor.GRAY + "by " + ChatColor.WHITE + map.authors());
+                          ChatColor.GRAY + "by " + ChatColor.WHITE + mapData.authors());
             mainInventory.setItem(i, itemBuilder.build());
             i++;
         }
@@ -71,7 +72,8 @@ public class MapVoteInventory implements Listener {
                 return;
             }
 
-            player.sendMessage(Lang.get("Map", "Voted for the map, " + ChatColor.WHITE + map.getName() + ChatColor.GRAY + "."));
+            MapData mapData = map.getData();
+            player.sendMessage(Lang.get("Map", "Voted for the map, " + ChatColor.WHITE + mapData.getName() + ChatColor.GRAY + "."));
         }
     }
 

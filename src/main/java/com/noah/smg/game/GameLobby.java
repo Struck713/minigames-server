@@ -2,6 +2,7 @@ package com.noah.smg.game;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.map.Map;
+import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.player.PlayerDataManager;
@@ -9,9 +10,9 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
-import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
+import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
@@ -99,11 +100,13 @@ public class GameLobby {
                     }
                     if (lobbyTime <= 0) {
                         setupPlayers();
+
                         Map current = game.getSelectedMap();
+                        MapData mapData = current.getData();
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcast(" ");
-                        broadcast(ChatColor.WHITE + current.getName() + ChatColor.GRAY + " by " + ChatColor.WHITE + current.authors());
-                        broadcast(ChatColor.WHITE + current.getDescription());
+                        broadcast(ChatColor.WHITE + mapData.getName() + ChatColor.GRAY + " by " + ChatColor.WHITE + mapData.authors());
+                        broadcast(ChatColor.WHITE + mapData.getDescription());
                         broadcast(" ");
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcast("Freeze", "You cannot move.");
@@ -255,10 +258,11 @@ public class GameLobby {
     }
 
     public void forceMap(Map map) {
-        String mapName = map.getName();
+        MapData mapData = map.getData();
+        String mapName = mapData.getName();
         game.setSelectedMap(map);
 
-        broadcast("Selected the map: " + ChatColor.WHITE + mapName + ChatColor.GRAY + " by " + ChatColor.WHITE + map.authors());
+        broadcast("Selected the map: " + ChatColor.WHITE + mapName + ChatColor.GRAY + " by " + ChatColor.WHITE + mapData.authors());
         updateScoreboardLine(8, ChatColor.WHITE + "Map: " + ChatColor.YELLOW + mapName);
 
         mapVoting = true;

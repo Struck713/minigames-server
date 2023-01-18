@@ -7,13 +7,10 @@ import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.FileUtil;
 import com.noah.smg.util.ServerConstants;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.UUID;
 
 public class MapManager {
@@ -39,7 +36,7 @@ public class MapManager {
 
     public void load(File directory) {
         if (!directory.isDirectory()) return;
-        File config = new File(directory, "map.json");
+        File config = new File(directory, "config.json");
         if (!config.exists()) return;
 
         String rawJson = FileUtil.read(config);

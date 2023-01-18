@@ -41,7 +41,7 @@ public class WorldCommand extends Command {
                 }
                 player.sendMessage(Lang.get("WorldManager", "Exporting world.."));
                 worldManager.export(world);
-                player.sendMessage("Exported the world, " + ChatColor.WHITE + world.getName() + ChatColor.GRAY + " and generated a " + ChatColor.WHITE + "config.yml" + ChatColor.GRAY + ".");
+                player.sendMessage(Lang.get("WorldManager", "Exported the world, " + ChatColor.WHITE + world.getName() + ChatColor.GRAY + " and generated a " + ChatColor.WHITE + "config.json" + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
         }
@@ -98,7 +98,7 @@ public class WorldCommand extends Command {
                 }
                 player.sendMessage(Lang.get("WorldManager", "Exporting world.."));
                 worldManager.export(world);
-                player.sendMessage("Exported the world, " + ChatColor.WHITE + world.getName() + ChatColor.GRAY + " and generated a " + ChatColor.WHITE + "config.yml" + ChatColor.GRAY + ".");
+                player.sendMessage(Lang.get("WorldManager", "Exported the world, " + ChatColor.WHITE + world.getName() + ChatColor.GRAY + " and generated a " + ChatColor.WHITE + "config.json" + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("edit")) {
@@ -107,7 +107,7 @@ public class WorldCommand extends Command {
                     player.sendMessage(Lang.get("WorldManager", ChatColor.RED + "That map doesn't exist."));
                     return CommandReturn.EXIT;
                 }
-                player.sendMessage("Imported the world, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " for editing.");
+                player.sendMessage(Lang.get("WorldManager", "Imported the world, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " for editing."));
                 return CommandReturn.EXIT;
             }
         }

@@ -1,7 +1,6 @@
 package com.noah.smg.command.commands.admin;
 
 import com.google.common.collect.ImmutableList;
-import com.noah.smg.Hub;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.PlayerDataManager;
@@ -9,13 +8,10 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.PlayerUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class RankCommand extends Command {
 

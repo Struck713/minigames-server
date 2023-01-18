@@ -9,7 +9,6 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
-import org.bukkit.entity.Player;
 
 public class GameCommand extends Command {
     private GameHandler gameHandler;
@@ -49,7 +48,7 @@ public class GameCommand extends Command {
                     player.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
                     return CommandReturn.EXIT;
                 }
-                lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force selected the map, " + ChatColor.WHITE + map.getName() + ChatColor.GRAY + ".");
+                lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force selected the map, " + ChatColor.WHITE + map.getData().getName() + ChatColor.GRAY + ".");
                 lobby.forceMap(map);
             }
         }

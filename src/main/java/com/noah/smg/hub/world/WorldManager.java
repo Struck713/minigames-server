@@ -1,15 +1,19 @@
 package com.noah.smg.hub.world;
 
+import com.google.gson.reflect.TypeToken;
+import com.noah.smg.Hub;
+import com.noah.smg.game.map.MapData;
+import com.noah.smg.util.FileUtil;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -21,7 +25,7 @@ public class WorldManager {
     private ArrayList<UUID> loadedWorlds;
 
     public WorldManager() {
-        this.file = new File("world.yml");
+        this.file = new File("worlds.json");
         this.BACKUPS = new File("plugins/Hub/backup/worlds/");
         this.loadedWorlds = new ArrayList<>();
 
@@ -29,57 +33,44 @@ public class WorldManager {
     }
 
     public void loadWorlds() {
-        if (!this.file.exists()) {
-            return;
-        }
-        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
-        List<String> worldList = configuration.getStringList("worlds");
-        for (String name : worldList) {
-            create(name, false);
-        }
-        for (final World world : Bukkit.getWorlds()) {
-            final UUID uuid = world.getUID();
-            if (this.loadedWorlds.contains(uuid)) {
-                continue;
-            }
+        if (!this.file.exists()) return;
+
+        String rawJson = FileUtil.read(this.file);
+        Type listType = new TypeToken<List<String>>(){}.getType();
+        List<String> worldList = Hub.GSON.fromJson(rawJson, listType);
+        for (String name : worldList) create(name, false);
+        for (World world : Bukkit.getWorlds()) {
+            UUID uuid = world.getUID();
+            if (this.loadedWorlds.contains(uuid)) continue;
             this.loadedWorlds.add(uuid);
         }
     }
 
     public void saveWorlds() {
-        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
         List<String> worldNames = new ArrayList<>();
         for (final UUID uid : this.loadedWorlds) {
             final World world = Bukkit.getWorld(uid);
             worldNames.add(world.getName());
             Bukkit.unloadWorld(world, true);
         }
-        configuration.set("worlds", worldNames);
-        try {
-            configuration.save(file);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+
+        String rawJson = Hub.GSON.toJson(worldNames);
+        FileUtil.write(rawJson, this.file);
     }
 
     public void export(World world) {
-        for (Player player : world.getPlayers()) {
-            //teleport away to default world
-            teleport(player, Bukkit.getWorlds().get(0));
-        } // O3O9IJHVy58CHV3I
-        File file = new File(world.getWorldFolder(), "config.yml");
+        for (Player player : world.getPlayers()) teleport(player, Bukkit.getWorlds().get(0));
+
+        File file = new File(world.getWorldFolder(), "config.json");
         if (!file.exists()) {
-            YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
-            configuration.set("name", world.getName());
-            configuration.set("authors", Arrays.asList("Someone", "Someone Else"));
-            configuration.set("description", "Description");
-            configuration.set("points", "[]");
-            try {
-                configuration.save(file);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            String rawJson = Hub.GSON.toJson(new MapData(
+                    world.getName(),
+                    "Some description",
+                    Arrays.asList("Author 1", "Author 2"),
+                    new ArrayList<>()));
+            FileUtil.write(rawJson, file);
         }
+
         this.loadedWorlds.remove(world.getUID());
         Bukkit.unloadWorld(world, true);
     }

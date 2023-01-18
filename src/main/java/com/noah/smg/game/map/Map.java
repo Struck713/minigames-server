@@ -12,8 +12,6 @@ import org.bukkit.WorldCreator;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @ToString
@@ -28,26 +26,6 @@ public class Map {
         this.loaded = false;
         this.file = file;
         this.data = data;
-    }
-
-    public String authors() {
-        List<String> authors = this.data.getAuthors();
-        if (authors == null || authors.isEmpty()) return "Nobody";
-
-        int authorSize = authors.size();
-        StringBuilder sb = new StringBuilder(authors.get(0));
-        if (authorSize == 1) return sb.toString();
-
-        for (int i = 0; i < authorSize; i++) {
-            if (i == authorSize - 1) {
-                sb.append(" and " + authors.get(i));
-                continue;
-            }
-            sb.append(", " + authors.get(i));
-        }
-
-        sb.trimToSize();
-        return sb.toString();
     }
 
     public World load(final GameLobby lobby) {

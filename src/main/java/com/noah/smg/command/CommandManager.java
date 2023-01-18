@@ -1,17 +1,13 @@
 package com.noah.smg.command;
 
-import com.google.common.collect.ImmutableList;
 import com.noah.smg.Hub;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.command.CommandMap;
-import org.bukkit.command.CommandSender;
-import org.bukkit.command.defaults.BukkitCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -21,10 +17,8 @@ import org.bukkit.event.player.PlayerCommandSendEvent;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class CommandManager implements Listener {
 

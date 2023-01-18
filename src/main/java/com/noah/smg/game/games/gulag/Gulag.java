@@ -46,7 +46,7 @@ public class Gulag extends Game {
 
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        ArrayList<MapPoint> filePoints = map.getPoints();
+        ArrayList<MapPoint> filePoints = map.getData().getPoints();
         this.redPoint = filePoints.get(0);
         this.bluePoint = filePoints.get(1);
 

@@ -8,9 +8,9 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.RandomUtil;
+import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.world.Cuboid;
 import org.apache.commons.lang.StringUtils;
@@ -111,7 +111,7 @@ public class TNTTag extends Game {
 
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        ArrayList<MapPoint> filePoints = map.getPoints();
+        ArrayList<MapPoint> filePoints = map.getData().getPoints();
         MapPoint a = filePoints.get(0);
         MapPoint b = filePoints.get(1);
 

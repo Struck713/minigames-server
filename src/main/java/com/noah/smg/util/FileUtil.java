@@ -11,9 +11,7 @@ public class FileUtil {
         }
 
         File parentDirectory = file.getParentFile();
-        if (!parentDirectory.exists()) {
-            parentDirectory.mkdirs();
-        }
+        if (!(parentDirectory == null || parentDirectory.exists())) parentDirectory.mkdirs();
 
         StringBuilder builder = new StringBuilder();
         try {
@@ -39,9 +37,7 @@ public class FileUtil {
         }
 
         File parentDirectory = file.getParentFile();
-        if (!parentDirectory.exists()) {
-            parentDirectory.mkdirs();
-        }
+        if (!(parentDirectory == null || parentDirectory.exists())) parentDirectory.mkdirs();
 
         try {
 
