@@ -44,7 +44,7 @@ public class EggHunt extends Game {
     public void start() {
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        ArrayList<MapPoint> filePoints = map.getData().getPoints();
+        List<MapPoint> filePoints = map.getData().getPoints();
         MapPoint a = filePoints.get(0);
         MapPoint b = filePoints.get(1);
 

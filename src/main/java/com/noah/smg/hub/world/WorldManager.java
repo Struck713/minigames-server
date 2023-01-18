@@ -3,6 +3,7 @@ package com.noah.smg.hub.world;
 import com.google.gson.reflect.TypeToken;
 import com.noah.smg.Hub;
 import com.noah.smg.game.map.MapData;
+import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.util.FileUtil;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
@@ -20,22 +21,22 @@ import java.util.List;
 import java.util.UUID;
 
 public class WorldManager {
-    final File BACKUPS;
-    private final File file;
+
+    private File backupsDirectory;
+    private final File worldsFile;
     private ArrayList<UUID> loadedWorlds;
 
-    public WorldManager() {
-        this.file = new File("worlds.json");
-        this.BACKUPS = new File("plugins/Hub/backup/worlds/");
+    public WorldManager(Hub plugin) {
+        this.worldsFile = new File("worlds.json");
+        this.backupsDirectory = new File(plugin.getDataFolder(), "/backup/worlds/");
         this.loadedWorlds = new ArrayList<>();
-
         this.loadWorlds();
     }
 
     public void loadWorlds() {
-        if (!this.file.exists()) return;
+        if (!this.worldsFile.exists()) return;
 
-        String rawJson = FileUtil.read(this.file);
+        String rawJson = FileUtil.read(this.worldsFile);
         Type listType = new TypeToken<List<String>>(){}.getType();
         List<String> worldList = Hub.GSON.fromJson(rawJson, listType);
         for (String name : worldList) create(name, false);
@@ -55,7 +56,7 @@ public class WorldManager {
         }
 
         String rawJson = Hub.GSON.toJson(worldNames);
-        FileUtil.write(rawJson, this.file);
+        FileUtil.write(rawJson, this.worldsFile);
     }
 
     public void export(World world) {
@@ -67,7 +68,7 @@ public class WorldManager {
                     world.getName(),
                     "Some description",
                     Arrays.asList("Author 1", "Author 2"),
-                    new ArrayList<>()));
+                    Arrays.asList(new MapPoint(0, 0, 0))));
             FileUtil.write(rawJson, file);
         }
 
@@ -76,73 +77,62 @@ public class WorldManager {
     }
 
     public World create(String name, boolean save) {
-        final WorldCreator creator = new WorldCreator(name);
+        WorldCreator creator = new WorldCreator(name);
         creator.generateStructures(false);
         creator.generator(new VoidWorldGenerator());
-        final World world = creator.createWorld();
+        World world = creator.createWorld();
         Block block = world.getBlockAt(0, 65, 0);
         if (block == null || block.getType() == Material.AIR) {
             block.setType(Material.STONE);
             block.getState().update(true);
         }
+
         this.loadedWorlds.add(world.getUID());
-        if (save) {
-            this.saveWorlds();
-        }
+        if (save) this.saveWorlds();
         return world;
     }
 
     public World load(String name, boolean save) {
         File directory = Bukkit.getWorldContainer();
-        if (!directory.exists()) {
-            return null;
-        }
-        File search = null;
-        for (File file : directory.listFiles()) {
-            if (!file.isDirectory()) {
-                continue;
-            }
-            if (file.getName().equalsIgnoreCase(name)) {
-                search = file;
-                break;
-            }
-        }
-        if (search == null) {
-            return null;
-        }
-
-        return create(search.getName(), true);
+        if (!directory.exists()) return null;
+        File needle = Arrays.stream(directory.listFiles())
+                .filter(file -> file.getName().equals(name))
+                .findFirst()
+                .orElse(null);
+        if (needle == null) return null;
+        return create(needle.getName(), save);
     }
 
-    public void teleport(final Player player, final World world) {
-        if (this.loadedWorlds.contains(world.getUID())) {
-            player.teleport(world.getBlockAt(0, 65, 0).getLocation());
-            player.setGameMode(GameMode.CREATIVE);
-            player.setFlying(true);
+    public void teleport(Player player, World world) {
+        if (!this.loadedWorlds.contains(world.getUID())) {
+            player.teleport(player);
             return;
         }
-        player.teleport(player);
+
+        player.teleport(world.getBlockAt(0, 65, 0).getLocation());
+        player.setGameMode(GameMode.CREATIVE);
+        player.setFlying(true);
     }
 
-    public void delete(final World world) {
-        if (this.loadedWorlds.contains(world.getUID())) {
-            this.loadedWorlds.remove(world.getUID());
-            Bukkit.unloadWorld(world, false);
-            try {
-                FileUtils.deleteDirectory(world.getWorldFolder());
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            this.saveWorlds();
+    public void delete(World world) {
+        if (!this.loadedWorlds.contains(world.getUID())) return;
+        this.loadedWorlds.remove(world.getUID());
+        Bukkit.unloadWorld(world, false);
+        try {
+            FileUtils.deleteDirectory(world.getWorldFolder());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+        this.saveWorlds();
     }
 
     public void backup(final World world) {
         this.sendWorldMessage(world, "Backing up world...");
-        final File folder = new File(this.BACKUPS, world.getName() + "/");
+        final File folder = new File(this.backupsDirectory, world.getName() + "/");
         if (!folder.exists()) {
             folder.mkdirs();
         }
+
         try {
             FileUtils.copyDirectory(world.getWorldFolder(), folder);
         } catch (IOException e) {
@@ -150,14 +140,13 @@ public class WorldManager {
             System.out.println("Failed to backup world: " + world.getName());
             e.printStackTrace();
         }
+
         this.sendWorldMessage(world, ChatColor.GREEN + "Complete!");
     }
 
     public boolean edit(String name) {
-        File found = searchMaps(ServerConstants.MAP_LOCATION, name);
-        if (found == null) {
-            return false;
-        }
+        File found = searchMaps(ServerConstants.MAP_DIRECTORY, name);
+        if (found == null) return false;
 
         try {
             FileUtils.copyDirectory(found, Bukkit.getWorldContainer());
@@ -169,40 +158,23 @@ public class WorldManager {
         return true;
     }
 
-    public File searchMaps(File directory, String mapDirectoryName) {
-        if (!directory.exists() || !directory.isDirectory()) {
-            return null;
-        }
-        for (File file : directory.listFiles()) {
-            if (!file.isDirectory()) {
-                continue;
-            }
-            for (File maps : file.listFiles()) {
-                if (!file.isDirectory()) {
-                    continue;
-                }
-                if (maps.getName().equalsIgnoreCase(mapDirectoryName)) {
-                    return file;
-                }
-            }
-        }
-        return null;
+    public File searchMaps(File directory, String mapName) {
+        if (!(directory.exists() && directory.isDirectory())) return null;
+        return Arrays.stream(directory.listFiles())
+                .filter(File::isDirectory)
+                .filter(file -> file.getName().equals(mapName))
+                .findFirst()
+                .orElse(null);
     }
 
     public String[] listWorlds() {
-        final String[] nameList = new String[this.loadedWorlds.size()];
-        int i = 0;
-        for (final UUID uuid : this.loadedWorlds) {
-            final String name = Bukkit.getWorld(uuid).getName();
-            nameList[i] = name;
-            ++i;
-        }
-        return nameList;
+        return this.loadedWorlds.stream()
+                .map(Bukkit::getWorld)
+                .map(World::getName)
+                .toArray(String[]::new);
     }
 
-    public void sendWorldMessage(final World world, final String message) {
-        for (final Player player : world.getPlayers()) {
-            player.sendMessage(Lang.get("WorldManager", message));
-        }
+    public void sendWorldMessage(World world, String message) {
+        world.getPlayers().forEach(player -> player.sendMessage(Lang.get("WorldManager", message)));
     }
 }

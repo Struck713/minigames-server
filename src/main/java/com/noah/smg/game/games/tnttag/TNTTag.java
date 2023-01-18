@@ -25,6 +25,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
@@ -111,7 +112,7 @@ public class TNTTag extends Game {
 
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        ArrayList<MapPoint> filePoints = map.getData().getPoints();
+        List<MapPoint> filePoints = map.getData().getPoints();
         MapPoint a = filePoints.get(0);
         MapPoint b = filePoints.get(1);
 

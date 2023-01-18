@@ -48,7 +48,7 @@ public class Hub extends JavaPlugin {
 
         this.playerManager = new PlayerDataManager(this.database);
         this.logManager = new LogManager(this, this.database);
-        this.worldManager = new WorldManager();
+        this.worldManager = new WorldManager(this);
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
 

@@ -16,10 +16,10 @@ public class ParseCommand extends Command {
 
     @Override
     public CommandReturn execute(final PlayerData player, final String[] args) {
-        final StringBuilder stringBuilder = new StringBuilder();
-        for (int i = 0; i < args.length; ++i) stringBuilder.append(args[i] + " ");
-        final String parse = stringBuilder.toString().trim();
-        PlayerUtil.broadcast(ChatColor.translateAlternateColorCodes('&', parse));
+        StringBuilder stringBuilder = new StringBuilder();
+        for (String arg : args) stringBuilder.append(arg + " ");
+        stringBuilder.trimToSize();
+        PlayerUtil.broadcast(ChatColor.translateAlternateColorCodes('&', stringBuilder.toString()));
         return CommandReturn.EXIT;
     }
 }

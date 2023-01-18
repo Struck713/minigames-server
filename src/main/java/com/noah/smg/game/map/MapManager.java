@@ -23,10 +23,10 @@ public class MapManager {
         this.votes = new HashMap<>();
         this.maps = new ArrayList<>();
 
-        File directory = ServerConstants.MAP_LOCATION;
+        File directory = ServerConstants.MAP_DIRECTORY;
         if (!directory.exists()) directory.mkdirs();
 
-        directory = new File(ServerConstants.MAP_LOCATION, gameLobby.getGame().getName() + "/");
+        directory = new File(ServerConstants.MAP_DIRECTORY, gameLobby.getGame().getName() + "/");
         if (!directory.exists()) directory.mkdirs();
 
         for (final File file : directory.listFiles()) this.load(file);

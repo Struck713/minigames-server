@@ -13,7 +13,7 @@ public class MapData {
     private String name;
     private String description;
     private List<String> authors;
-    private ArrayList<MapPoint> points;
+    private List<MapPoint> points;
 
     public String authors() {
         if (this.authors == null || this.authors.isEmpty()) return "Nobody";

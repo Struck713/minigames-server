@@ -8,12 +8,25 @@ import com.noah.smg.game.games.maze.MazeGenerator;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.ServerConstants;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 public class TestCommand extends Command {
     private Hub plugin;
@@ -25,6 +38,20 @@ public class TestCommand extends Command {
 
     @Override
     public CommandReturn execute(final PlayerData player, final String[] args) {
+
+        if (args.length == 1) {
+            if (args[0].equalsIgnoreCase("map_backup")) {
+                try {
+                    compressZipfile(ServerConstants.MAP_DIRECTORY.toString(), "map_backup.zip");
+                    player.sendMessage(Lang.important("Map Backup", "Successfully backed up maps to " + ChatColor.WHITE + "map_backup.zip" + ChatColor.GRAY + "."));
+                } catch (IOException e) {
+                    player.sendMessage(Lang.important("Map Backup", "Failed to backup maps."));
+                    e.printStackTrace();
+                }
+                return CommandReturn.EXIT;
+            }
+        }
+
         if (args.length == 3) {
             if (args[0].equalsIgnoreCase("maze")) {
                 int width = Integer.parseInt(args[1]);
@@ -128,6 +155,29 @@ public class TestCommand extends Command {
     public void setBlock(Block block, Material material) {
         block.setType(material);
         block.getState().update(true);
+    }
+
+    private void compressZipfile(String sourceDir, String outputFile) throws IOException, FileNotFoundException {
+        ZipOutputStream zipFile = new ZipOutputStream(new FileOutputStream(outputFile));
+        Path srcPath = Paths.get(sourceDir);
+        compressDirectoryToZipfile(srcPath.getParent().toString(), srcPath.getFileName().toString(), zipFile);
+        IOUtils.closeQuietly(zipFile);
+    }
+
+    private void compressDirectoryToZipfile(String rootDir, String sourceDir, ZipOutputStream out) throws IOException, FileNotFoundException {
+        String dir = Paths.get(rootDir, sourceDir).toString();
+        for (File file : new File(dir).listFiles()) {
+            if (file.isDirectory()) {
+                compressDirectoryToZipfile(rootDir, Paths.get(sourceDir,file.getName()).toString(), out);
+            } else {
+                ZipEntry entry = new ZipEntry(Paths.get(sourceDir,file.getName()).toString());
+                out.putNextEntry(entry);
+
+                FileInputStream in = new FileInputStream(Paths.get(rootDir, sourceDir, file.getName()).toString());
+                IOUtils.copy(in, out);
+                IOUtils.closeQuietly(in);
+            }
+        }
     }
 
 }

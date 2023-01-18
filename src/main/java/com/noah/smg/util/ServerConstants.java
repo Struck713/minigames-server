@@ -8,15 +8,14 @@ import org.bukkit.World;
 import java.io.File;
 
 public class ServerConstants {
-    public static final File PLAYER_DATA_LOCATION;
-    public static final File MAP_LOCATION;
+
+    public static final File MAP_DIRECTORY;
     public static final String HUB_WORLD = "world";
     public static final MapPoint SPAWN_POINT;
     public static final MapPoint GAME_LOBBY_POINT;
 
     static {
-        PLAYER_DATA_LOCATION = new File("plugins/Hub/");
-        MAP_LOCATION = new File("plugins/Hub/maps/");
+        MAP_DIRECTORY = new File("plugins/Hub/maps/");
         SPAWN_POINT = new MapPoint(0.5, 66, 14.5);
         GAME_LOBBY_POINT = new MapPoint(0.5, 66.0, 0.5);
     }
