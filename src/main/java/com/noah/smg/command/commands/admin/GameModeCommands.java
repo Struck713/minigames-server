@@ -67,6 +67,6 @@ public class GameModeCommands extends Command {
     }
 
     public String gameModeChange(String name, GameMode gameMode, boolean personal) {
-        return Lang.get("GameMode", "Changed " + ChatColor.YELLOW + name + ChatColor.GRAY + (personal ? "" : "'s") + " gamemode to: " + ChatColor.YELLOW + gameMode.name().toLowerCase());
+        return Lang.get("GameMode", "Changed " + ChatColor.WHITE + name + ChatColor.GRAY + (personal ? "" : "'s") + " gamemode to: " + ChatColor.WHITE + gameMode.name().toLowerCase());
     }
 }

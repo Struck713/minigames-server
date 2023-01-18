@@ -16,7 +16,11 @@ import org.bukkit.World;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -142,6 +146,19 @@ public class GamePortal implements Listener {
             final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
             this.gameHandler.join(connectedPlayer, this.gameItem.getName());
         }
+    }
+
+    @EventHandler
+    public void onClick(PlayerInteractEntityEvent event) {
+        Entity entity = event.getRightClicked();
+        if (!(entity instanceof LivingEntity)) return;
+        LivingEntity livingEntity = (LivingEntity) entity;
+        if (!livingEntity.equals(this.entity)) return;
+
+        Player player = event.getPlayer();
+        System.out.println(player.getName() + ": " + this.gameItem.getName());
+        event.setCancelled(true);
+
     }
 
     @EventHandler

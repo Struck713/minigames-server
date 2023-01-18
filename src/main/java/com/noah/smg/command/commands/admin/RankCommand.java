@@ -43,12 +43,12 @@ public class RankCommand extends Command {
             if (args[1].equalsIgnoreCase("view")) {
                 PlayerData target = this.playerManager.getByName(args[0]);
                 if (target == null) {
-                    player.sendMessage(Lang.get("Rank", "The player with the name, " + ChatColor.YELLOW + args[0] + ChatColor.GRAY + " doesn't exist!"));
+                    player.sendMessage(Lang.get("Rank", "The player with the name, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " doesn't exist!"));
                     return CommandReturn.EXIT;
                 }
 
                 RankData data = target.getRank();
-                player.sendMessage(Lang.get("Rank", ChatColor.YELLOW + target.getName() + ChatColor.GRAY + "'s rank is " + ChatColor.YELLOW + data.getName() + ChatColor.GRAY +  "."));
+                player.sendMessage(Lang.get("Rank", ChatColor.WHITE + target.getName() + ChatColor.GRAY + "'s rank is " + ChatColor.WHITE + data.getName() + ChatColor.GRAY +  "."));
                 return CommandReturn.EXIT;
             }
         }
@@ -58,13 +58,13 @@ public class RankCommand extends Command {
 
                 RankData rank = RankData.getByName(args[2]);
                 if (rank == null) {
-                    player.sendMessage(Lang.get("Rank", "Unknown rank, " + ChatColor.YELLOW + args[2] + ChatColor.GRAY + "."));
+                    player.sendMessage(Lang.get("Rank", "Unknown rank, " + ChatColor.WHITE + args[2] + ChatColor.GRAY + "."));
                     return CommandReturn.EXIT;
                 }
 
                 PlayerData target = this.playerManager.getByName(args[0]);
                 if (target == null) {
-                    player.sendMessage(Lang.get("Rank", "The player with the name, " + ChatColor.YELLOW + args[0] + ChatColor.GRAY + " doesn't exist!"));
+                    player.sendMessage(Lang.get("Rank", "The player with the name, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " doesn't exist!"));
                     return CommandReturn.EXIT;
                 }
 

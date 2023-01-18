@@ -29,7 +29,7 @@ public class CoinCommand extends Command {
 
             PlayerData target = this.playerManager.getByName(args[0]);
             if (target == null) {
-                player.sendMessage(Lang.get("Coin", "The player with the name, " + ChatColor.YELLOW + args[0] + ChatColor.GRAY + " doesn't exist!"));
+                player.sendMessage(Lang.get("Coin", "The player with the name, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " doesn't exist!"));
                 return CommandReturn.EXIT;
             }
 
@@ -44,17 +44,17 @@ public class CoinCommand extends Command {
             int eval = Integer.parseInt(number);
             if (args[1].equalsIgnoreCase("add")) {
                 target.setCoins(coins + eval);
-                player.sendMessage(Lang.get("Coin", "Gave " + ChatColor.YELLOW + eval + " coins" + ChatColor.GRAY + " to " + ChatColor.YELLOW + name + ChatColor.GRAY + "."));
+                player.sendMessage(Lang.get("Coin", "Gave " + ChatColor.WHITE + eval + " coins" + ChatColor.GRAY + " to " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
             if (args[1].equalsIgnoreCase("remove")) {
                 target.setCoins(coins - eval);
-                player.sendMessage(Lang.get("Coin", "Took " + ChatColor.YELLOW + eval + " coins" + ChatColor.GRAY + " from " + ChatColor.YELLOW + name + ChatColor.GRAY + "."));
+                player.sendMessage(Lang.get("Coin", "Took " + ChatColor.WHITE + eval + " coins" + ChatColor.GRAY + " from " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
             if (args[1].equalsIgnoreCase("set")) {
                 target.setCoins(eval);
-                player.sendMessage(Lang.get("Coin", "Set " + ChatColor.YELLOW + name + ChatColor.GRAY + "'s coins to " + ChatColor.YELLOW + eval + ChatColor.GRAY + "."));
+                player.sendMessage(Lang.get("Coin", "Set " + ChatColor.WHITE + name + ChatColor.GRAY + "'s coins to " + ChatColor.WHITE + eval + ChatColor.GRAY + "."));
                 return CommandReturn.EXIT;
             }
         }

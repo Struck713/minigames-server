@@ -333,4 +333,8 @@ public class GameLobby {
         return this.game.getPlayers().size() >= this.game.getMaxPlayers();
     }
 
+    public String getName() {
+        return this.getGame().getName() + this.getId();
+    }
+
 }
