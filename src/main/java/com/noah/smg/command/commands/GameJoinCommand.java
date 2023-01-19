@@ -10,6 +10,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class GameJoinCommand extends Command {
 
@@ -25,8 +26,8 @@ public class GameJoinCommand extends Command {
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
         Player bukkitPlayer = player.toBukkit();
-        ArrayList<GameLobby> found = gameHandler.search(gameName);
-        if (found.size() <= 0) {
+        List<GameLobby> found = gameHandler.search(gameName);
+        if (found.isEmpty()) {
             bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "There are no available lobbies for this game!"));
             return CommandReturn.EXIT;
         }

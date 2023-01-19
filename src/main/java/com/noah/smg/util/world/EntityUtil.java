@@ -12,4 +12,10 @@ public class EntityUtil {
         return entity;
     }
 
+    public static void kill(LivingEntity entity) {
+        entity.setHealth(0.0);
+        entity.damage(100.0);
+        entity.remove();
+    }
+
 }

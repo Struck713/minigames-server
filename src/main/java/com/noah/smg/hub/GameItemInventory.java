@@ -21,6 +21,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class GameItemInventory implements Listener {
 
@@ -52,10 +53,8 @@ public class GameItemInventory implements Listener {
 
                 mainInventory.setItem(8, back.build());
 
-                ArrayList<GameLobby> gameLobbies = gameHandler.search(gameItem.getName());
-                for (int j = 0; j < gameLobbies.size(); ++j) {
-                    GameItemInventory.this.mainInventory.setItem(j, gameItem.getLobbyItem(gameHandler, j));
-                }
+                List<GameLobby> gameLobbies = gameHandler.search(gameItem.getName());
+                for (int j = 0; j < gameLobbies.size(); ++j) GameItemInventory.this.mainInventory.setItem(j, gameItem.getLobbyItem(gameHandler, j));
             }
         }.runTaskTimer(hub, 0L, 20L);
         hub.registerEvents(this);
@@ -88,7 +87,7 @@ public class GameItemInventory implements Listener {
 
             int clickedSlot = event.getSlot();
             if (clickedSlot < 0) return;
-            ArrayList<GameLobby> lobbies = this.gameHandler.search(this.gameItem.getName());
+            List<GameLobby> lobbies = this.gameHandler.search(this.gameItem.getName());
             if (lobbies.size() <= clickedSlot) return;
             PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
             this.gameHandler.join(connectedPlayer, lobbies.get(clickedSlot));

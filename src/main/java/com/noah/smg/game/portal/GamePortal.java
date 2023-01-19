@@ -27,6 +27,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class GamePortal implements Listener {
 
@@ -52,7 +53,7 @@ public class GamePortal implements Listener {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
 
-        final ArrayList<GameLobby> lobbies = gameHandler.search(gameItem.getName());
+        final List<GameLobby> lobbies = gameHandler.search(gameItem.getName());
         final World world = location.getWorld();
         final Location stands = location.clone().add(0.0, 0.5, 0.0);
 

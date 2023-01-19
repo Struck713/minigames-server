@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public enum GameItems {
     TNTTAG("TNTTag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
@@ -47,7 +48,7 @@ public enum GameItems {
     }
 
     public ItemStack getItem(final GameHandler handler) {
-        final ArrayList<GameLobby> lobbies = handler.search(this.name);
+        final List<GameLobby> lobbies = handler.search(this.name);
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ChatColor.YELLOW + this.name)
                 .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.description + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ChatColor.YELLOW + "Click to select a lobby.")
@@ -57,10 +58,8 @@ public enum GameItems {
     }
 
     public ItemStack getLobbyItem(final GameHandler handler, final int lobbySerial) {
-        final ArrayList<GameLobby> lobbies = handler.search(this.name);
-        if (lobbySerial >= lobbies.size()) {
-            return null;
-        }
+        final List<GameLobby> lobbies = handler.search(this.name);
+        if (lobbySerial >= lobbies.size()) return null;
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final int playersAmount = gameLobby.getGame().getPlayers().size();
         final ItemBuilder ib = new ItemBuilder(this.material)

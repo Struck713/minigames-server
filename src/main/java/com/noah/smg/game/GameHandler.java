@@ -13,12 +13,16 @@ import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
+import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class GameHandler {
 
@@ -32,117 +36,89 @@ public class GameHandler {
         this.spawnedEntities = new ArrayList<>();
         new GameListener(hub, playerManager, this);
 
-        for (int i = 0; i < 2; ++i) {
-            this.lobbies.add(new GameLobby(hub, this, playerManager, i, new TNTTag(playerManager)));
-        }
+        for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new TNTTag(playerManager)));
+        for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new EggHunt(playerManager)));
+        for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new Gulag(playerManager)));
 
-        for (int i = 0; i < 2; ++i) {
-            this.lobbies.add(new GameLobby(hub, this, playerManager, i, new EggHunt(playerManager)));
-        }
-
-        for (int i = 0; i < 2; ++i) {
-            this.lobbies.add(new GameLobby(hub, this, playerManager, i, new Gulag(playerManager)));
-        }
-
-        for (final GameLobby lobby : this.lobbies) {
-            lobby.loop();
-        }
+        for (GameLobby lobby : this.lobbies) lobby.loop();
         new GamePortal(GameItems.TNTTAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this, playerManager).loop(hub);
         new GamePortal(GameItems.EGG_HUNT, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90, 0), this, playerManager).loop(hub);
         new GamePortal(GameItems.GULAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90, 0), this, playerManager).loop(hub);
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this, playerManager).loop(hub);
     }
 
-    public void join(final PlayerData player, final GameLobby lobby) {
-        final Player bukkitPlayer = player.toBukkit();
+    public void join(PlayerData player, GameLobby lobby) {
         if (this.hasLobby(player)) {
-            bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You are already in a lobby!"));
+            player.sendMessage(Lang.get("Game", ChatColor.RED + "You are already in a lobby!"));
             return;
         }
-        bukkitPlayer.sendMessage(Lang.get("Game", "Joining " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + ".."));
+        player.sendMessage(Lang.get("Game", "Joining " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + ".."));
         lobby.join(player);
     }
 
     public void join(final PlayerData player, final String gameName) {
-        final Player bukkitPlayer = player.toBukkit();
-        final ArrayList<GameLobby> lobbies = this.search(gameName);
-        boolean found = false;
-        for (final GameLobby lobby : lobbies) {
-            if (lobby.isFull()) {
-                continue;
-            }
-            found = true;
-            this.join(player, lobby);
-            break;
-        }
-        if (!found) {
-            bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "There are no available lobbies for this game!"));
+        List<GameLobby> lobbies = this.search(gameName);
+        GameLobby lobby = lobbies.stream()
+                .filter(needle -> !needle.isFull())
+                .findFirst()
+                .orElse(null);
+
+        if (lobby == null) {
+            player.sendMessage(Lang.get("Game", ChatColor.RED + "There are no available lobbies for this game!"));
             return;
         }
+
+        this.join(player, lobby);
         lobbies.clear();
     }
 
     public void leave(final PlayerData player) {
-        final Player bukkitPlayer = player.toBukkit();
         final GameLobby lobby = this.getLobby(player);
         if (lobby != null) {
             lobby.leave(player);
-            bukkitPlayer.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
+            player.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
             return;
         }
-        bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "You aren't currently in a game lobby."));
+        player.sendMessage(Lang.get("Game", ChatColor.RED + "You aren't currently in a game lobby."));
     }
 
     public GameLobby getLobby(final PlayerData player) {
-        for (final GameLobby lobby : this.getLobbies()) {
-            final Game game = lobby.getGame();
-            if (game.getPlayers().contains(player)) {
-                return lobby;
-            }
-        }
-        return null;
+        return this.lobbies.stream()
+                .filter(lobby -> lobby.getGame().getPlayers().contains(player))
+                .findFirst()
+                .orElse(null);
     }
 
     public boolean hasLobby(final PlayerData player) {
         return this.getLobby(player) != null;
     }
 
-    public GameLobby findExact(final String gameName, final int id) {
-        final ArrayList<GameLobby> lobbies = this.search(gameName);
-        for (final GameLobby lobby : lobbies) {
-            if (lobby.getId() == id) {
-                return lobby;
-            }
-        }
-        return null;
+    public GameLobby findExact(String gameName, int id) {
+        final List<GameLobby> lobbies = this.search(gameName);
+        return lobbies.stream()
+                .filter(lobby -> lobby.getId() == id)
+                .findFirst()
+                .orElse(null);
     }
 
-    public ArrayList<GameLobby> search(final String gameName) {
-        final ArrayList<GameLobby> ret = new ArrayList<GameLobby>();
-        for (final GameLobby lobby : this.getLobbies()) {
-            final String name = lobby.getGame().getName();
-            if (name.equalsIgnoreCase(gameName) || name.toLowerCase().startsWith(gameName.toLowerCase())) {
-                ret.add(lobby);
-            }
-        }
-        return ret;
+    public List<GameLobby> search(final String gameName) {
+        return this.lobbies.stream().filter(lobby -> {
+            String name = lobby.getGame().getName();
+            return name.equalsIgnoreCase(gameName);
+        }).collect(Collectors.toList());
     }
 
     public void cleanMaps() {
-        for (final GameLobby lobby : this.getLobbies()) {
-            final MapManager mapManager = lobby.getMapManager();
-            for (final Map map : mapManager.getMaps()) {
-                if (map.isLoaded()) map.unload();
-            }
-        }
+        this.lobbies.stream()
+                .map(GameLobby::getMapManager)
+                .map(MapManager::getMaps)
+                .flatMap(List::stream)
+                .filter(Map::isLoaded)
+                .forEach(Map::unload);
     }
 
     public void cleanEntities() {
-        for (final LivingEntity ent : this.spawnedEntities) {
-            ent.setHealth(0.0);
-            ent.damage(100.0);
-            ent.remove();
-        }
+        this.spawnedEntities.forEach(EntityUtil::kill);
         this.spawnedEntities.clear();
     }
 

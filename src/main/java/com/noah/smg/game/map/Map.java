@@ -29,9 +29,7 @@ public class Map {
     }
 
     public World load(final GameLobby lobby) {
-        if (this.loaded || this.worldID != null) {
-            return null;
-        }
+        if (this.loaded || this.worldID != null) return null;
         final String worldName = lobby.getGame().getName() + "-" + lobby.getId();
         try {
             FileUtils.copyDirectory(this.file, new File(worldName + "/"));
@@ -45,9 +43,7 @@ public class Map {
     }
 
     public void unload() {
-        if (!this.loaded || this.worldID == null) {
-            return;
-        }
+        if (!this.loaded || this.worldID == null) return;
         final World world = this.getWorld();
         for (final Player player : world.getPlayers()) {
             player.teleport(ServerConstants.getSpawnLocation());
@@ -64,9 +60,7 @@ public class Map {
 
     public World getWorld() {
         final World world = Bukkit.getWorld(this.worldID);
-        if (world == null) {
-            return null;
-        }
+        if (world == null) return null;
         return world;
     }
 
