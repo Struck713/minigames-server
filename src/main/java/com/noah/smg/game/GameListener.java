@@ -11,10 +11,7 @@ import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Boat;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -24,6 +21,7 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
+import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -93,7 +91,7 @@ public class GameListener implements Listener {
     }
 
     @EventHandler
-    public void onDeath(EntityDamageEvent event) {
+    public void onDamage(EntityDamageEvent event) {
         Entity entity = event.getEntity();
         if (!(entity instanceof Player)) return;
         PlayerData playerData = this.manager.getByPlayer((Player) entity);
@@ -104,6 +102,8 @@ public class GameListener implements Listener {
 
         Game game = lobby.getGame();
         if (game.getGameState() != GameState.STARTED) return;
+
+        if (game.playerTakeDamage(playerData)) return;
 
         Player player = playerData.toBukkit();
         if (player.getHealth() - event.getDamage() <= 0) {
@@ -177,10 +177,9 @@ public class GameListener implements Listener {
 
 
     @EventHandler
-    public void onVehicleDamage(VehicleDamageEvent event) {
-        Entity entity = event.getVehicle();
+    public void onVehicleDamage(VehicleDestroyEvent event) {
+        Vehicle entity = event.getVehicle();
         if (!(entity instanceof Boat)) return;
-        event.setDamage(0);
         event.setCancelled(true);
     }
 

@@ -34,7 +34,7 @@ public class BoatRace extends Game {
 
         this.setName("Boat Race");
         this.setShortName("BR");
-        this.setMinPlayers(2);
+        this.setMinPlayers(1);
         this.setMaxPlayers(16);
         this.setLobbyTime(60);
         this.setGameTime(300);
@@ -69,14 +69,7 @@ public class BoatRace extends Game {
         Cuboid region = this.states.get(0);
         for (PlayerData player : this.getAlive()) {
             Location location = region.getRandom();
-            Player bukkitPlayer = player.toBukkit();
-
-            Boat boat = world.spawn(location, Boat.class);
-            boat.setInvulnerable(true);
-            boat.setGlowing(true);
-
-            bukkitPlayer.teleport(location);
-            boat.addPassenger(bukkitPlayer);
+            player.toBukkit().teleport(location);
 
             UUID uuid = player.getUUID();
             this.laps.put(uuid, 1);
@@ -86,10 +79,26 @@ public class BoatRace extends Game {
 
     public static final int LAPS = 4;
 
+    private boolean spawnBoats;
+
     @Override
     public void update() {
-        if (!this.laps.containsValue(LAPS)) return;
 
+        if (!this.spawnBoats) {
+            World world = this.getSelectedMap().getWorld();
+            for (PlayerData player : this.getAlive()) {
+                Player bukkitPlayer = player.toBukkit();
+                Location location = bukkitPlayer.getLocation();
+
+                Boat boat = world.spawn(location, Boat.class);
+                boat.setInvulnerable(true);
+                boat.setGlowing(true);
+                boat.addPassenger(bukkitPlayer);
+            }
+            this.spawnBoats = true;
+        }
+
+        if (!this.laps.containsValue(LAPS)) return;
         UUID uuid = this.laps.entrySet().stream().filter(e -> e.getValue() == 3)
                 .map(java.util.Map.Entry::getKey)
                 .findFirst()
@@ -111,7 +120,13 @@ public class BoatRace extends Game {
         int lapState = this.lapStates.getOrDefault(uuid, 0);
         if (location.getY() <= 15) {
             Cuboid region = this.states.get(lapState);
-            boat.teleport(region.getRandom());
+            Location returnLocation = region.getRandom();
+
+            boat.removePassenger(player);
+            boat.teleport(returnLocation);
+            player.teleport(returnLocation);
+            boat.addPassenger(player);
+            return false;
         }
 
         int nextLapState = lapState + 1;
@@ -125,16 +140,18 @@ public class BoatRace extends Game {
             this.lapStates.put(uuid, nextLapState);
         }
 
-        Location boatLocation = boat.getLocation();
-        boatLocation.setPitch(location.getPitch());
-        boatLocation.setYaw(location.getYaw());
-        boat.teleport(boatLocation);
+        //boat.setRotation(location.getPitch(), );
 
         return false;
     }
 
     @Override
     public boolean playerHitPlayer(PlayerData playerData, PlayerData attacker) {
+        return true;
+    }
+
+    @Override
+    public boolean playerTakeDamage(PlayerData playerData) {
         return true;
     }
 
@@ -146,6 +163,7 @@ public class BoatRace extends Game {
 
     @Override
     public void stop() {
+        this.spawnBoats = false;
         this.laps.clear();
         this.laps = null;
         this.states.clear();

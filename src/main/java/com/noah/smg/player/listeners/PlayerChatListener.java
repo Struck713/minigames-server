@@ -37,26 +37,22 @@ public class PlayerChatListener implements Listener {
         LevelData levelData = sender.getLevels();
 
         String level = ChatColor.GOLD.toString() + levelData.getLevel();
-        String format = 
-                level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;
+        String format = level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;
+        event.setCancelled(true);
 
-        if (!sender.getFlag(PlayerData.Flags.GAME)) {
-            for (PlayerData recievers : this.playerManager.getConnectedPlayers()) {
-                Player bukkitPlayer = recievers.toBukkit();
-                if (recievers.getFlag(PlayerData.Flags.GAME)) {
-                    continue;
-                }
+        this.logManager.log(new LogData(player.getUniqueId(), new Date(), message));
 
-                bukkitPlayer.sendMessage(format);
-            }
-            logManager.log(new LogData(player.getUniqueId(), new Date(), message));
+        if (sender.getFlag(PlayerData.Flags.GAME)) {
+            GameLobby lobby = this.gameHandler.getLobby(sender);
+            if (lobby == null) return;
+            for (PlayerData data : lobby.getGame().getPlayers()) data.sendMessage(format);
             return;
         }
 
-        GameLobby lobby = gameHandler.getLobby(sender);
-        if (lobby == null) return;
-        for (PlayerData recievers : lobby.getGame().getPlayers()) recievers.toBukkit().sendMessage(format);
-        logManager.log(new LogData(player.getUniqueId(), new Date(), message));
+        for (PlayerData playerData : this.playerManager.getConnectedPlayers()) {
+            if (playerData.getFlag(PlayerData.Flags.GAME)) continue;
+            playerData.sendMessage(format);
+        }
     }
 
 

@@ -10,6 +10,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class LogManager {
@@ -58,7 +59,7 @@ public class LogManager {
 
         calendar.set(year, month, day, 23, 59, 59);
         Date upper = calendar.getTime();
-        collection.find(Filters.and(new Document("uuid", uuid.toString()), Filters.and(Filters.gte("date", lower), Filters.lt("date", upper))))
+        collection.find(Filters.and(new Document("uuid", uuid.toString()), Filters.gte("date", lower), Filters.lt("date", upper)))
                 .map(LogData::from)
                 .into(ret);
         return ret;
@@ -68,7 +69,7 @@ public class LogManager {
     public List<LogData> getByMessage(UUID uuid, String message) {
         List<LogData> ret = new ArrayList<>();
         MongoCollection<Document> collection = this.database.get("logs");
-        collection.find(Filters.and(Filters.eq("uuid", uuid.toString()), Filters.regex("message", "/" + message + "/i")))
+        collection.find(Filters.and(new Document("uuid", uuid.toString()), Filters.regex("message", "^(?i)" + Pattern.quote(message))))
                 .map(LogData::from)
                 .into(ret);
         return ret;

@@ -1,6 +1,7 @@
 package com.noah.smg.scoreboard;
 
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.ServerConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
@@ -9,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +37,11 @@ public abstract class ScoreboardWrapper {
     //abstract methods
     public abstract void init();
     public abstract void update(PlayerData player);
+
+    // load the board
+    public void load(final Player player) {
+        player.setScoreboard(this.getScoreboard());
+    }
 
     //some methods for board management
     public void setTitle(final String title) {
@@ -91,8 +98,27 @@ public abstract class ScoreboardWrapper {
 
     }
 
-    public void load(final Player player) {
-        player.setScoreboard(this.getScoreboard());
+    public void teamRegister() {
+        RankData.forEach(data -> {
+            Team team = this.scoreboard.getTeam(data.getName());
+            if (team != null) return;
+            team = this.scoreboard.registerNewTeam(data.getName());
+            team.setPrefix(data.getPrefix() + " ");
+        });
+    }
+
+    public void teamUpdate(PlayerData playerData) {
+        String name = playerData.getName();
+        RankData rank = playerData.getRank();
+
+        // check if they're on the right team
+        Team team = this.scoreboard.getTeam(rank.getName());
+        if (team.hasEntry(name)) return;
+
+        // not on the right team! remove and switch teams
+        Team oldTeam = this.scoreboard.getEntryTeam(name);
+        if (oldTeam != null) oldTeam.removeEntry(name);
+        team.addEntry(name);
     }
 
     public String formatLine(final String label, final String value) {

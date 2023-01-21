@@ -3,6 +3,8 @@ package com.noah.smg.game.portal;
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
+import com.noah.smg.hub.GameInventory;
+import com.noah.smg.hub.GameItemInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
@@ -34,6 +36,8 @@ public class GamePortal implements Listener {
     private GameItems gameItem;
     private GameHandler gameHandler;
     private PlayerDataManager playerManager;
+    private GameInventory gameInventory;
+
     private BukkitTask task;
     private LivingEntity entity;
     private ArmorStand header;
@@ -44,12 +48,14 @@ public class GamePortal implements Listener {
     public GamePortal(GameItems gameItem,
                       Location location,
                       GameHandler gameHandler,
-                      PlayerDataManager playerManager) {
+                      PlayerDataManager playerManager,
+                      GameInventory gameInventory) {
         this.active = true;
         this.gameItem = gameItem;
         this.location = location;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
+        this.gameInventory = gameInventory;
 
         final List<GameLobby> lobbies = gameHandler.search(gameItem.getName());
         final World world = location.getWorld();
@@ -155,9 +161,9 @@ public class GamePortal implements Listener {
         if (!livingEntity.equals(this.entity)) return;
 
         Player player = event.getPlayer();
-        System.out.println(player.getName() + ": " + this.gameItem.getName());
-        event.setCancelled(true);
-
+        GameItemInventory inventory = this.gameInventory.getGameItemInventory(this.gameItem);
+        if (inventory == null) return;
+        inventory.openInventory(player);
     }
 
     @EventHandler

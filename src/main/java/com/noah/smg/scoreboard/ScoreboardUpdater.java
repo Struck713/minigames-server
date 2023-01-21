@@ -3,8 +3,10 @@ package com.noah.smg.scoreboard;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.RankData;
 import org.bukkit.ChatColor;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scoreboard.Team;
 
 public class ScoreboardUpdater extends BukkitRunnable {
 
@@ -18,8 +20,12 @@ public class ScoreboardUpdater extends BukkitRunnable {
 
     public void run() {
         for (final PlayerData player : this.playerManager.getConnectedPlayers()) {
-            player.getScoreboardWrapper().update(player);
+            ScoreboardWrapper wrapper = player.getScoreboardWrapper();
+            wrapper.update(player);
+            wrapper.teamRegister();
+            wrapper.teamUpdate(player);
         }
+
     }
 
     public String formatLine(final String label, final String value) {

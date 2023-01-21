@@ -344,7 +344,7 @@ public class GameLobby {
     }
 
     public String getName() {
-        return this.getGame().getName() + "-" + this.getId();
+        return this.getGame().getName() + " #" + this.getId();
     }
 
 }

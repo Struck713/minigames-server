@@ -53,6 +53,8 @@ public abstract class Game {
         return false;
     }
 
+    public boolean playerTakeDamage(PlayerData playerData) { return false; }
+
     public boolean playerMove(PlayerData playerData) {
         return false;
     }

@@ -11,7 +11,10 @@ import com.noah.smg.command.commands.test.ParseCommand;
 import com.noah.smg.command.commands.test.TestCommand;
 import com.noah.smg.database.Database;
 import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.portal.GameLeavePortal;
+import com.noah.smg.game.portal.GamePortal;
 import com.noah.smg.hub.GameInventory;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.listeners.ListPingListener;
 import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.hub.world.WorldManager;
@@ -20,7 +23,9 @@ import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.level.LevelUpdater;
 import com.noah.smg.player.listeners.*;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
+import com.noah.smg.util.ServerConstants;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -39,6 +44,8 @@ public class Hub extends JavaPlugin {
     private LogManager logManager;
     private UUIDManager uuidManager;
 
+    private GameInventory gameInventory;
+
     private Database database;
 
     @Override
@@ -53,12 +60,14 @@ public class Hub extends JavaPlugin {
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
 
         this.gameHandler = new GameHandler(this, this.playerManager, this.logManager);
+        this.gameInventory = new GameInventory(this, this.gameHandler, this.playerManager);
 
         new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
 
         this.registerCommands();
         this.registerListeners();
+        this.registerPortals();
 
         final PluginManager pluginManager = Bukkit.getPluginManager();
         for (final Player player : Bukkit.getOnlinePlayers()) {
@@ -106,11 +115,18 @@ public class Hub extends JavaPlugin {
         this.registerEvents(new PlayerEditListener(this.playerManager));
         this.registerEvents(new PlayerFallOffListener(this.playerManager));
 
-        final GameInventory gameInventory = new GameInventory(this, this.gameHandler, this.playerManager);
         this.registerEvents(new PlayerItemListener(this.playerManager, gameInventory));
 
         this.registerEvents(this.commandManager);
         this.registerEvents(new ListPingListener());
+    }
+
+    public void registerPortals() {
+        new GamePortal(GameItems.TNTTAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
+        new GamePortal(GameItems.EGG_HUNT, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
+        new GamePortal(GameItems.GULAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
+        new GamePortal(GameItems.BOAT_RACE, new Location(ServerConstants.getHubWorld(), -7.5, 66, 26.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
+        new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this.gameHandler, this.playerManager).loop(this);
     }
 
     public void registerEvents(final Listener listener) {

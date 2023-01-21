@@ -1,5 +1,6 @@
 package com.noah.smg.command.commands.admin;
 
+import com.google.common.collect.ImmutableList;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.game.GameHandler;
@@ -9,6 +10,9 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
+
+import java.util.Arrays;
+import java.util.List;
 
 public class GameCommand extends Command {
     private GameHandler gameHandler;
@@ -54,5 +58,11 @@ public class GameCommand extends Command {
         }
 
         return CommandReturn.HELP;
+    }
+
+    @Override
+    public List<String> tabComplete(PlayerData data, String[] args) {
+        if (args.length == 1) return Arrays.asList("force", "map");
+        return ImmutableList.of();
     }
 }

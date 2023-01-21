@@ -83,9 +83,7 @@ public class PlayerData implements Serializable {
     }
     public String getDisplayName(ChatColor seperator) {
         String name = this.getName();
-        if (this.rank == RankData.MEMBER) {
-            return ChatColor.GRAY + name;
-        }
+        if (this.rank == RankData.MEMBER) return ChatColor.GRAY + name;
         return this.rank.getPrefix() + seperator.toString() + " " + name;
     }
 

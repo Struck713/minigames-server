@@ -84,4 +84,12 @@ public class GameInventory implements Listener {
         if (gameInventory == null) return;
         gameInventory.openInventory(player);
     }
+
+    public GameItemInventory getGameItemInventory(GameItems gameItems) {
+        return this.gameItemInventories.stream()
+                .filter(gameItemInventory -> gameItemInventory.getGameItem() == gameItems)
+                .findFirst()
+                .orElse(null);
+    }
+
 }

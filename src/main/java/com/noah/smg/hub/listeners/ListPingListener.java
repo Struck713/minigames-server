@@ -9,12 +9,11 @@ import org.bukkit.event.server.ServerListPingEvent;
 
 public class ListPingListener implements Listener {
 
-    private String header = ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + "SlimeCraft\n";
+    private String header = ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + ServerConstants.SERVER_NAME + ChatColor.GRAY + " - Minecraft Minigames\n";
     private String[] motd = {
             "We've got a lot going on. Join now!",
             "It's pretty cold over here!",
-            "TNTTag is now " + ServerConstants.PRIMARY_COLOR + "live" + ChatColor.GRAY + "!",
-            ChatColor.DARK_RED + "Can't connect to server" + ChatColor.GRAY + "...jk"
+            "TNTTag is now " + ServerConstants.PRIMARY_COLOR + "live" + ChatColor.GRAY + "!"
     };
 
     @EventHandler

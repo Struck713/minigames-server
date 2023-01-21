@@ -4,6 +4,7 @@ import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public enum RankData {
@@ -62,4 +63,9 @@ public enum RankData {
     public int getPower() {
         return this.power;
     }
+
+    public static void forEach(Consumer<RankData> dataConsumer) {
+        for (RankData data : RankData.values()) dataConsumer.accept(data);
+    }
+
 }
