@@ -24,7 +24,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -216,7 +215,7 @@ public class TNTTag extends Game {
     }
 
     @Override
-    public boolean playerInteractAtBlock(Player player, Block block) {
+    public boolean playerInteractAtBlock(PlayerData player, Block block) {
         if (block.getType() == Material.PLAYER_HEAD) {
             Skull skull = (Skull)block.getState();
             OfflinePlayer offlinePlayer = skull.getOwningPlayer();
@@ -230,10 +229,11 @@ public class TNTTag extends Game {
                 return true;
             }
 
-            player.sendMessage(
+            Player bukkitPlayer = player.toBukkit();
+            bukkitPlayer.sendMessage(
                     Lang.get("TNTTag", "You have received the " + ChatColor.WHITE + powerup.getName() + ChatColor.GRAY + " power up."));
-            player.addPotionEffect(powerup.getEffect());
-            SoundUtil.send(player, Sound.ENTITY_PLAYER_LEVELUP, 2f, 1f);
+            bukkitPlayer.addPotionEffect(powerup.getEffect());
+            SoundUtil.send(bukkitPlayer, Sound.ENTITY_PLAYER_LEVELUP, 2f, 1f);
 
 
             block.setType(Material.AIR);

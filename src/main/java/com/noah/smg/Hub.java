@@ -52,7 +52,7 @@ public class Hub extends JavaPlugin {
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
 
-        this.gameHandler = new GameHandler(this, this.playerManager);
+        this.gameHandler = new GameHandler(this, this.playerManager, this.logManager);
 
         new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
@@ -100,7 +100,7 @@ public class Hub extends JavaPlugin {
 
     public void registerListeners() {
 
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler, this.logManager));
         this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.logManager));
         this.registerEvents(new PlayerHealListener(this.playerManager));
         this.registerEvents(new PlayerEditListener(this.playerManager));

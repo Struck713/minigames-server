@@ -95,14 +95,14 @@ public class EggHunt extends Game {
     }
 
     @Override
-    public boolean playerInteractAtBlock(Player player, Block block) {
+    public boolean playerInteractAtBlock(PlayerData player, Block block) {
         if (block.getType() == Material.PLAYER_HEAD) {
             Skull skull = (Skull)block.getState();
             OfflinePlayer offlinePlayer = skull.getOwningPlayer();
             if (offlinePlayer == null) {
                 return false;
             }
-            UUID currentUUID = player.getUniqueId();
+            UUID currentUUID = player.getUUID();
             UUID uuid = skull.getOwningPlayer().getUniqueId();
 
             if (!currentUUID.equals(uuid)) {
@@ -120,7 +120,7 @@ public class EggHunt extends Game {
             setBlock(block, Material.AIR);
             eggs.remove(block);
 
-            createEgg(player);
+            createEgg(player.toBukkit());
 
         }
         return true;

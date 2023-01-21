@@ -3,7 +3,6 @@ package com.noah.smg.game.map;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Getter

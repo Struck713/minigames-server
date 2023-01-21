@@ -13,11 +13,9 @@ import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
 import com.noah.smg.util.world.Cuboid;
 import org.bukkit.ChatColor;
-import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class Gulag extends Game {

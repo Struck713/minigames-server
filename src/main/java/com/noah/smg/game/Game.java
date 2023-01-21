@@ -49,20 +49,24 @@ public abstract class Game {
     public abstract void stop();
 
     //events
-    public boolean playerHitPlayer(PlayerData player, PlayerData attacker) {
+    public boolean playerHitPlayer(PlayerData playerData, PlayerData attacker) {
         return false;
     }
 
-    public boolean playerMove(final Player player) {
+    public boolean playerMove(PlayerData playerData) {
         return false;
     }
 
-    public boolean playerInteractAtBlock(Player player, Block block) {
+    public boolean playerInteractAtBlock(PlayerData playerData, Block block) {
         return false;
     }
 
-    public boolean playerDeath(PlayerData player, PlayerData killer) {
+    public boolean playerDeath(PlayerData playerData, PlayerData killer) {
         return false;
+    }
+
+    public boolean vehicleExit(PlayerData playerData) {
+        return true;
     }
 
     public void kill(final PlayerData player, final String reason) {

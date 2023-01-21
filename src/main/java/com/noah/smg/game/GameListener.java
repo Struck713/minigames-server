@@ -11,17 +11,20 @@ import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.vehicle.VehicleDamageEvent;
+import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.inventory.ItemStack;
 
 public class GameListener implements Listener {
@@ -47,14 +50,14 @@ public class GameListener implements Listener {
         Game game = lobby.getGame();
         GameState gameState = game.getGameState();
         if (gameState == GameState.LOBBY) {
-            if (player.getLocation().getY() <= 15) return;
+            if (player.getLocation().getY() >= 15) return;
             player.teleport(ServerConstants.getGameLobbyLocation());
         } else if (gameState == GameState.PRESTARTED) {
             Location from = event.getFrom();
             Location to = event.getTo();
             if (to.getWorld() != from.getWorld()) return;
             if (to.getX() != from.getX() || to.getZ() != from.getZ()) player.teleport(from);
-        } else if (gameState == GameState.STARTED) game.playerMove(player);
+        } else if (gameState == GameState.STARTED) game.playerMove(playerData);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -164,7 +167,7 @@ public class GameListener implements Listener {
             Block block = event.getClickedBlock();
             if (block == null) return;
 
-            boolean cancelled = lobby.getGame().playerInteractAtBlock(player, block);
+            boolean cancelled = lobby.getGame().playerInteractAtBlock(playerData, block);
             event.setCancelled(cancelled);
             return;
         }
@@ -172,5 +175,29 @@ public class GameListener implements Listener {
         event.setCancelled(true);
     }
 
+
+    @EventHandler
+    public void onVehicleDamage(VehicleDamageEvent event) {
+        Entity entity = event.getVehicle();
+        if (!(entity instanceof Boat)) return;
+        event.setDamage(0);
+        event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onVehicleExit(VehicleExitEvent event) {
+        LivingEntity whoExited = event.getExited();
+        if (!(whoExited instanceof Player)) return;
+        Player player = (Player) whoExited;
+        PlayerData playerData = this.manager.getByPlayer(player);
+        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
+
+        GameLobby lobby = this.handler.getLobby(playerData);
+        if (lobby == null) return;
+
+        Game game = lobby.getGame();
+        boolean cancelled = game.vehicleExit(playerData);
+        event.setCancelled(cancelled);
+    }
 
 }
