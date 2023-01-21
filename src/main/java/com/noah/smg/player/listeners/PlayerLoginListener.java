@@ -53,13 +53,13 @@ public class PlayerLoginListener implements Listener {
 
         // set tablist
         player.setPlayerListHeaderFooter(
-                "\n" + ChatColor.YELLOW + ChatColor.BOLD + "Struck's Minigames\n",
+                "\n" +  ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME + "\n",
                 "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.getStringList());
 
         this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
 
         TitleUtil.sendTitle(player,
-                ChatColor.YELLOW + ChatColor.BOLD.toString() + "Struck's Minigames",
+                ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + ServerConstants.SERVER_NAME,
                 ChatColor.WHITE + "Welcome back, " + connectedPlayer.getDisplayName(ChatColor.WHITE) + "!");
 
     }

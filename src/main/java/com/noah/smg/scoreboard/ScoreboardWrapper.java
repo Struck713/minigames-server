@@ -1,6 +1,7 @@
 package com.noah.smg.scoreboard;
 
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.util.ServerConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -95,7 +96,7 @@ public abstract class ScoreboardWrapper {
     }
 
     public String formatLine(final String label, final String value) {
-        return label + ": " + ChatColor.YELLOW + value;
+        return label + ": " + ServerConstants.PRIMARY_COLOR + value;
     }
 
     public Scoreboard getScoreboard() {

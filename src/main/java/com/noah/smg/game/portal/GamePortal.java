@@ -7,6 +7,7 @@ import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
@@ -61,7 +62,7 @@ public class GamePortal implements Listener {
         this.header.setVisible(false);
         this.header.setGravity(false);
         this.header.setCustomNameVisible(true);
-        this.header.setCustomName(ChatColor.YELLOW + ChatColor.BOLD.toString() + gameItem.getName());
+        this.header.setCustomName(ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + gameItem.getName());
 
         this.rightClick = world.spawn(stands.subtract(0.0, 0.21, 0.0), ArmorStand.class);
         this.rightClick.setVisible(false);

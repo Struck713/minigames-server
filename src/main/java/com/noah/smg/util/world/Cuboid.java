@@ -1,5 +1,6 @@
 package com.noah.smg.util.world;
 
+import com.noah.smg.util.RandomUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -85,21 +86,24 @@ public class Cuboid implements Cloneable, ConfigurationSerializable, Iterable<Bl
     }
 
     public int getHighestY(Location location) {
-        return getHighestY((int)location.getX(), (int)location.getY());
+        return getHighestY((int) location.getX(), (int) location.getY());
     }
 
 
     public int getHighestY(int x, int z) {
-        for (int i=(int)getLowerY(); i<getUpperY(); i++) {
+        for (int i = (int) getLowerY(); i < getUpperY(); i++) {
             Block block = getWorld().getBlockAt(x, i, z);
-            if (block == null) {
-                return i;
-            }
-            if (block.getType() == Material.AIR) {
-                return i;
-            }
+            if (block == null) return i;
+            if (block.getType() == Material.BARRIER) return -1;
+            if (block.getType() == Material.AIR) return i;
         }
         return -1;
+    }
+
+    public Location getRandom() {
+        Location location = RandomUtil.randomLocation(this.getLowerLocation(), this.getUpperLocation());
+        location.setY(this.getHighestY(location));
+        return location;
     }
 
     public Location getLowerLocation() {

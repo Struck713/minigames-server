@@ -3,6 +3,7 @@ package com.noah.smg.game.kit;
 import com.noah.smg.Hub;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
@@ -31,7 +32,7 @@ public class KitSelectInventory implements Listener {
         int i = 0;
         for (Kit kit : kitManager.getKits()) {
             ItemBuilder itemBuilder = new ItemBuilder(kit.getMaterial())
-                    .name(ChatColor.YELLOW + kit.getName())
+                    .name(ServerConstants.PRIMARY_COLOR + kit.getName())
                     .lore(ChatColor.GRAY + kit.getDescription() + "\n" +
                           "\n" +
                           (!kitManager.hasSelected(connectedPlayer, kit) ? ChatColor.GREEN + "Click to select!" : ChatColor.RED + "You have selected this kit."));

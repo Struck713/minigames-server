@@ -29,8 +29,8 @@ import java.util.logging.Logger;
 
 public class GameLobby {
 
-    public static ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ChatColor.YELLOW + "Vote");
-    public static ItemBuilder KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ChatColor.YELLOW + "Kits");
+    public static ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ServerConstants.PRIMARY_COLOR + "Vote");
+    public static ItemBuilder KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ServerConstants.PRIMARY_COLOR + "Kits");
 
     private Hub hub;
     @Getter private int id;
@@ -86,7 +86,7 @@ public class GameLobby {
                     return;
                 }
                 if (gameState == GameState.LOBBY) {
-                    updateScoreboardLine(13, ChatColor.WHITE + "Game starting in " + ChatColor.YELLOW + (lobbyTime - 1) + "s");
+                    updateScoreboardLine(13, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (lobbyTime - 1) + "s");
                     lobbyTime--;
                     votingTime--;
                     if (votingTime <= 0 && !mapVoting) {
@@ -171,6 +171,10 @@ public class GameLobby {
                         PlayerUtil.clear(bukkitPlayer);
                         PlayerInventory inventory = bukkitPlayer.getInventory();
                         inventory.setItem(0, GameLobby.VOTING_ITEM.build());
+                        inventory.setItem(1, GameLobby.KIT_ITEM.build());
+
+                        player.setFlag(PlayerData.Flags.FEED, PlayerData.Flags.FEED.getDefault());
+                        player.setFlag(PlayerData.Flags.HEAL, PlayerData.Flags.HEAL.getDefault());
 
                         bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
 
@@ -238,6 +242,8 @@ public class GameLobby {
         wrapper.load(bukkitPlayer);
 
         player.setFlag(PlayerData.Flags.GAME, false);
+        player.setFlag(PlayerData.Flags.FEED, true);
+        player.setFlag(PlayerData.Flags.HEAL, true);
 
         Location hub = ServerConstants.getSpawnLocation();
         bukkitPlayer.teleport(hub);
@@ -263,7 +269,7 @@ public class GameLobby {
         game.setSelectedMap(map);
 
         broadcast("Selected the map: " + ChatColor.WHITE + mapName + ChatColor.GRAY + " by " + ChatColor.WHITE + mapData.authors());
-        updateScoreboardLine(8, ChatColor.WHITE + "Map: " + ChatColor.YELLOW + mapName);
+        updateScoreboardLine(8, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapName);
 
         mapVoting = true;
         map.load(this);
@@ -274,14 +280,18 @@ public class GameLobby {
         ScoreboardWrapper gameScoreboard = this.getGame().getGameScoreboard();
 
         this.game.getAlive().addAll(this.game.getPlayers());
-        for (PlayerData connectedPlayer : this.game.getAlive()) {
-            Player player = connectedPlayer.toBukkit();
+        for (PlayerData playerData : this.game.getAlive()) {
+
+            playerData.setFlag(PlayerData.Flags.FEED, false);
+            playerData.setFlag(PlayerData.Flags.HEAL, false);
+
+            Player player = playerData.toBukkit();
             player.setGameMode(GameMode.ADVENTURE);
             player.setHealth(20.0);
             player.setFoodLevel(20);
             player.getInventory().clear();
 
-            connectedPlayer.setScoreboardWrapper(gameScoreboard);
+            playerData.setScoreboardWrapper(gameScoreboard);
             gameScoreboard.load(player);
 
         }

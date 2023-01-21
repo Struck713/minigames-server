@@ -1,5 +1,6 @@
 package com.noah.smg.util.player;
 
+import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -28,7 +29,7 @@ public class PlayerUtil {
     public static void giveJoinItems(Player player) {
         PlayerInventory inventory = player.getInventory();
         inventory.setHeldItemSlot(4);
-        ItemStack compass = new ItemBuilder(Material.COMPASS).name(ChatColor.YELLOW + "Game Selector").lore(ChatColor.GRAY + "Use this magical item to select games!").build();
+        ItemStack compass = new ItemBuilder(Material.COMPASS).name( ServerConstants.PRIMARY_COLOR + "Game Selector").lore(ChatColor.GRAY + "Use this magical item to select games!").build();
         inventory.setItem(4, compass);
     }
 

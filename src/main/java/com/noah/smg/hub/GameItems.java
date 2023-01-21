@@ -4,6 +4,7 @@ import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameState;
+import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -17,7 +18,9 @@ public enum GameItems {
     TNTTAG("TNTTag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
     MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.SUGAR),
     EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG),
-    GULAG("Gulag", "Combat", "Comrade! We must kill the others\n" + ChatColor.GRAY + "to escape the gulag!", Material.IRON_SWORD);
+    GULAG("Gulag", "Combat", "Comrade! We must kill the others\n" + ChatColor.GRAY + "to escape the gulag!", Material.IRON_SWORD),
+    BOAT_RACE("Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT);
+
 
     private String name;
     private String category;
@@ -50,8 +53,8 @@ public enum GameItems {
     public ItemStack getItem(final GameHandler handler) {
         final List<GameLobby> lobbies = handler.search(this.name);
         final ItemBuilder ib = new ItemBuilder(this.material)
-                .name(ChatColor.YELLOW + this.name)
-                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.description + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ChatColor.YELLOW + "Click to select a lobby.")
+                .name(ServerConstants.PRIMARY_COLOR + this.name)
+                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.description + "\n \n" + ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ServerConstants.PRIMARY_COLOR + "Click to select a lobby.")
                 .flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
         return ib.build();
@@ -63,8 +66,8 @@ public enum GameItems {
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final int playersAmount = gameLobby.getGame().getPlayers().size();
         final ItemBuilder ib = new ItemBuilder(this.material)
-                .name(ChatColor.YELLOW + this.name + ChatColor.GRAY + " (#" + lobbySerial + ")")
-                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.getInfo(gameLobby) + "\n \n" + ChatColor.GRAY + "There are " + ChatColor.YELLOW + playersAmount + " players" + ChatColor.GRAY + " in this lobby.\n" + ChatColor.YELLOW + "Click to select this lobby.")
+                .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + lobbySerial + ")")
+                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.getInfo(gameLobby) + "\n \n" + ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.\n" + ServerConstants.PRIMARY_COLOR + "Click to select this lobby.")
                 .flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
 
@@ -77,17 +80,17 @@ public enum GameItems {
         switch (state) {
             case STARTED:
             case PRESTARTED: {
-                return "This game has already " + ChatColor.YELLOW + "started" + ChatColor.GRAY + ".";
+                return "This game has already " + ServerConstants.PRIMARY_COLOR + "started" + ChatColor.GRAY + ".";
             }
             case LOBBY: {
                 final int players = game.getPlayers().size();
                 if (players < game.getMinPlayers()) {
                     return "Waiting for players...";
                 }
-                return "Starting in " + ChatColor.YELLOW + game.getLobbyTime() + ChatColor.GRAY + " seconds.";
+                return "Starting in " + ServerConstants.PRIMARY_COLOR + game.getLobbyTime() + ChatColor.GRAY + " seconds.";
             }
             case ENDED: {
-                return "This game is " + ChatColor.YELLOW + "ending" + ChatColor.GRAY + ".";
+                return "This game is " + ServerConstants.PRIMARY_COLOR + "ending" + ChatColor.GRAY + ".";
             }
             default: {
                 return "This lobby is " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".";
@@ -97,7 +100,7 @@ public enum GameItems {
 
     public static String getStringList() {
         StringBuilder builder = new StringBuilder();
-        for (GameItems item : values()) builder.append(ChatColor.YELLOW + item.getName() + ChatColor.GRAY + ", ");
+        for (GameItems item : values()) builder.append(ServerConstants.PRIMARY_COLOR + item.getName() + ChatColor.GRAY + ", ");
         return builder.substring(0, builder.length() - 2);
     }
 

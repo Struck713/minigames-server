@@ -34,7 +34,7 @@ public class TNTTag extends Game {
     public enum Powerup {
 
         SPEED("Speed", PotionEffectType.SPEED, 2, 5, UUID.fromString("e32745cc-eadf-4d6f-aa6e-27b628fa9efd")),
-        JUMP("Jump", PotionEffectType.JUMP, 2, 7, UUID.fromString("7c36efe1-deba-4733-884c-5f51528e8bf3"));
+        JUMP("Jump", PotionEffectType.JUMP, 3, 7, UUID.fromString("7c36efe1-deba-4733-884c-5f51528e8bf3"));
 
         private String name;
         private PotionEffectType type;
@@ -119,14 +119,14 @@ public class TNTTag extends Game {
         this.region = new Cuboid(a.toLocation(world), b.toLocation(world));
 
         for (PlayerData player : this.getAlive()) {
-            Location location = randomMapLocation();
+            Location location = this.region.getRandom();
             player.toBukkit().teleport(location);
         }
 
         this.tagTime = 10;
         this.cutoff = 1;
         this.explodeTime = 60;
-        this.powerup = 15;
+        this.powerup = 30;
         this.sendGameMessage("Someone will be tagged in " + ChatColor.WHITE + "10 seconds" + ChatColor.GRAY + ".");
     }
 
@@ -146,7 +146,7 @@ public class TNTTag extends Game {
 
         //spawn a power up every 30 seconds
         if (powerup <= 0) {
-            Location rand = randomMapLocation();
+            Location rand = this.region.getRandom();
             Block block = rand.clone().getBlock();
 
             Powerup[] powerups = Powerup.values();
@@ -162,7 +162,7 @@ public class TNTTag extends Game {
 
             sendGameMessage("A power up has spawned at " + ChatColor.WHITE + Lang.location(rand) + ChatColor.GRAY + "!");
             SoundUtil.sendAll(getPlayers(), Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 1f);
-            this.powerup = 15;
+            this.powerup = 30;
         }
 
         final String timeLeft = StringUtils.repeat("|", this.explodeTime / this.cutoff);
@@ -257,12 +257,6 @@ public class TNTTag extends Game {
         for (int i = 0; i<inventory.getSize(); i++) {
             inventory.setItem(i, tnt);
         }
-    }
-
-    public Location randomMapLocation() {
-        Location location = RandomUtil.randomLocation(region.getLowerLocation(), region.getUpperLocation());
-        location.setY(region.getHighestY(location));
-        return location;
     }
 
     public PlayerData getTagged() {

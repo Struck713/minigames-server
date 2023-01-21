@@ -47,7 +47,7 @@ public class Payout {
                     break;
             }
         }
-        bukkitPlayer.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD + "------");
+        bukkitPlayer.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");
         bukkitPlayer.sendMessage(PayoutType.COIN.getColor() + "+" + this.total(PayoutType.COIN) + " coins" + ChatColor.GRAY + " total");
         bukkitPlayer.sendMessage(PayoutType.EXPERIENCE.getColor() + "+" + this.total(PayoutType.EXPERIENCE) + " exp" + ChatColor.GRAY + " total");
         final int crates = this.total(PayoutType.CRATE);
@@ -55,8 +55,8 @@ public class Payout {
             bukkitPlayer.sendMessage(PayoutType.CRATE.getColor() + "+" + crates + " crates" + ChatColor.GRAY + " total");
         }
         bukkitPlayer.sendMessage(" ");
-        bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins " + ChatColor.GRAY + ".");
-        bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp " + ChatColor.GRAY + ".");
+        bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins" + ChatColor.GRAY + ".");
+        bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp" + ChatColor.GRAY + ".");
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(Lang.DIVIDER);
 

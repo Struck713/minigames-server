@@ -22,7 +22,7 @@ public class MapData {
         StringBuilder sb = new StringBuilder(this.authors.get(0));
         if (authorSize == 1) return sb.toString();
 
-        for (int i = 0; i < authorSize; i++) {
+        for (int i = 1; i < authorSize; i++) {
             if (i == authorSize - 1) {
                 sb.append(" and " + this.authors.get(i));
                 continue;

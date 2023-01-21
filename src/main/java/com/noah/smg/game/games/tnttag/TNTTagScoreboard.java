@@ -3,6 +3,7 @@ package com.noah.smg.game.games.tnttag;
 import com.noah.smg.game.GameState;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
+import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public class TNTTagScoreboard extends GameScoreboard {
 
     @Override
     public void init() {
-        this.addLine(ChatColor.YELLOW + "play.smg.com"); //0
+        this.addLine(ServerConstants.PRIMARY_COLOR + "play.smg.com"); //0
         this.addBlankSpace();
         this.addLine(ChatColor.WHITE + "as you can!");
         this.addLine(ChatColor.WHITE + "Run away from the tagger as fast");
@@ -37,23 +38,23 @@ public class TNTTagScoreboard extends GameScoreboard {
             }
             PlayerData lastAlive = players.get(0);
             this.setLine(5, "The game has ended.");
-            this.setLine(6, ChatColor.YELLOW + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
+            this.setLine(6, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
             return;
         }
 
         int tagTime = tntTag.getTagTime();
         PlayerData tagged = tntTag.getTagged();
         if (tagTime > 0) {
-            this.setLine(6, ChatColor.WHITE + "A tagger will be chosen in " + ChatColor.YELLOW + tagTime + "s");
+            this.setLine(6, ChatColor.WHITE + "A tagger will be chosen in " + ServerConstants.PRIMARY_COLOR + tagTime + "s");
             return;
         }
 
-        this.setLine(5, "The TNT will explode in " + ChatColor.YELLOW + tntTag.getExplodeTime() + "s");
+        this.setLine(5, "The TNT will explode in " + ServerConstants.PRIMARY_COLOR + tntTag.getExplodeTime() + "s");
 
         if (tagged == null) {
             this.setLine(6, ChatColor.WHITE + "Nobody is it.");
             return;
         }
-        this.setLine(6, ChatColor.YELLOW + tagged.toBukkit().getName() + ChatColor.WHITE + " is it.");
+        this.setLine(6, ServerConstants.PRIMARY_COLOR + tagged.toBukkit().getName() + ChatColor.WHITE + " is it.");
     }
 }

@@ -3,26 +3,27 @@ package com.noah.smg.scoreboard.boards;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
+import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 public class LobbyScoreboard extends ScoreboardWrapper {
 
     public LobbyScoreboard() {
-        super("lobby", ChatColor.YELLOW + ChatColor.BOLD.toString() + "Struck's Minigames");
+        super("lobby", ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + ServerConstants.SERVER_NAME);
     }
 
     @Override
     public void init() {
-        this.addLine(ChatColor.YELLOW + "play.smg.com");
+        this.addLine(ServerConstants.PRIMARY_COLOR + "play.smg.com");
         this.addBlankSpace();
-        this.addLine("Exp: " + ChatColor.YELLOW + "0");
-        this.addLine("Level: " + ChatColor.YELLOW + "0");
+        this.addLine("Exp: " + ServerConstants.PRIMARY_COLOR + "0");
+        this.addLine("Level: " + ServerConstants.PRIMARY_COLOR + "0");
         this.addBlankSpace();
-        this.addLine("Coins: " + ChatColor.YELLOW + "0");
+        this.addLine("Coins: " + ServerConstants.PRIMARY_COLOR + "0");
         this.addBlankSpace();
-        this.addLine("Rank: " + ChatColor.YELLOW + "Member");
-        this.addLine("Name: " + ChatColor.YELLOW + "Name");
+        this.addLine("Rank: " + ServerConstants.PRIMARY_COLOR + "Member");
+        this.addLine("Name: " + ServerConstants.PRIMARY_COLOR + "Name");
         this.addBlankSpace();
     }
 

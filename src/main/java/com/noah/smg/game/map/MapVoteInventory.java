@@ -5,6 +5,7 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
@@ -35,7 +36,7 @@ public class MapVoteInventory implements Listener {
         for (Map map : mapManager.getMaps()) {
             MapData mapData = map.getData();
             ItemBuilder itemBuilder = new ItemBuilder(Material.PAPER)
-                    .name(ChatColor.YELLOW + mapData.getName())
+                    .name(ServerConstants.PRIMARY_COLOR + mapData.getName())
                     .lore(ChatColor.GRAY + mapData.getDescription() + "\n" +
                           "\n" +
                           ChatColor.GRAY + "by " + ChatColor.WHITE + mapData.authors());

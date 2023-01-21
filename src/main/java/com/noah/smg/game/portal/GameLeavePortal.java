@@ -10,12 +10,10 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -85,5 +83,14 @@ public class GameLeavePortal implements Listener {
             final PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
             this.gameHandler.leave(connectedPlayer);
         }
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageEvent event) {
+        Entity entityDamaged = event.getEntity();
+        if (!(entityDamaged instanceof LivingEntity)) return;
+        LivingEntity livingEntity = (LivingEntity) entityDamaged;
+        if (!this.entity.equals(livingEntity)) return;
+        event.setCancelled(true);
     }
 }

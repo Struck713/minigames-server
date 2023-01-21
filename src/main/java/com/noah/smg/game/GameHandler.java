@@ -1,6 +1,7 @@
 package com.noah.smg.game;
 
 import com.noah.smg.Hub;
+import com.noah.smg.game.games.boatrace.BoatRace;
 import com.noah.smg.game.games.egghunt.EggHunt;
 import com.noah.smg.game.games.gulag.Gulag;
 import com.noah.smg.game.games.tnttag.TNTTag;
@@ -39,11 +40,13 @@ public class GameHandler {
         for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new TNTTag(playerManager)));
         for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new EggHunt(playerManager)));
         for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new Gulag(playerManager)));
+        for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new BoatRace(playerManager)));
 
         for (GameLobby lobby : this.lobbies) lobby.loop();
         new GamePortal(GameItems.TNTTAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this, playerManager).loop(hub);
-        new GamePortal(GameItems.EGG_HUNT, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90, 0), this, playerManager).loop(hub);
-        new GamePortal(GameItems.GULAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90, 0), this, playerManager).loop(hub);
+        new GamePortal(GameItems.EGG_HUNT, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90f, 0f), this, playerManager).loop(hub);
+        new GamePortal(GameItems.GULAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90f, 0f), this, playerManager).loop(hub);
+        new GamePortal(GameItems.BOAT_RACE, new Location(ServerConstants.getHubWorld(), -7.5, 66, 26.5, -90f, 0f), this, playerManager).loop(hub);
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this, playerManager).loop(hub);
     }
 

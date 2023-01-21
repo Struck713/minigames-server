@@ -29,8 +29,9 @@ public class PlayerItemListener implements Listener {
         ItemStack hand = event.getItem();
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
-        if (hand == null) return;
+        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
 
+        if (hand == null) return;
         ItemMeta meta = hand.getItemMeta();
         if (meta == null || !meta.hasDisplayName()) return;
 
@@ -50,6 +51,8 @@ public class PlayerItemListener implements Listener {
     public void onItemDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
+        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
+
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
@@ -57,8 +60,9 @@ public class PlayerItemListener implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
         PlayerData playerData = playerManager.getByPlayer(player);
-        final Inventory inventory = event.getClickedInventory();
+        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
 
+        final Inventory inventory = event.getClickedInventory();
         if (inventory == null) return;
         if (inventory != player.getInventory()) return;
 

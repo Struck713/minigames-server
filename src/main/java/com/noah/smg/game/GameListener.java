@@ -7,6 +7,7 @@ import com.noah.smg.game.map.MapVoteInventory;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -16,6 +17,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -41,7 +44,9 @@ public class GameListener implements Listener {
         if (connectedPlayer.getFlag(PlayerData.Flags.GAME)) {
             final GameLobby lobby = this.handler.getLobby(connectedPlayer);
             final GameState gameState = lobby.getGame().getGameState();
-            if (gameState == GameState.PRESTARTED) {
+            if (gameState == GameState.LOBBY) {
+                if (player.getLocation().getY() <= 15) player.teleport(ServerConstants.getGameLobbyLocation());
+            } else if (gameState == GameState.PRESTARTED) {
                 final Location from = event.getFrom();
                 final Location to = event.getTo();
                 if (to.getWorld() != from.getWorld()) {
@@ -50,8 +55,6 @@ public class GameListener implements Listener {
                 if (to.getX() != from.getX() || to.getZ() != from.getZ()) {
                     player.teleport(from);
                 }
-            } else if (gameState == GameState.STARTED) {
-                return;
             }
         }
     }
@@ -60,36 +63,51 @@ public class GameListener implements Listener {
     public void onPlayerHit(final EntityDamageByEntityEvent event) {
         final Entity e1 = event.getEntity();
         final Entity d1 = event.getDamager();
-        if (!(e1 instanceof Player) || !(d1 instanceof Player)) {
-            return;
-        }
+        if (!(e1 instanceof Player) || !(d1 instanceof Player)) return;
         final Player player = (Player) e1;
         final Player damager = (Player) d1;
         final PlayerData connectedPlayer = this.manager.getByPlayer(player);
         final PlayerData connectedPlayer2 = this.manager.getByPlayer(damager);
         final GameLobby lobby = this.handler.getLobby(connectedPlayer);
-        if (lobby == null) {
-            return;
-        }
+        if (lobby == null) return;
         final GameLobby lobby2 = this.handler.getLobby(connectedPlayer2);
-        if (lobby2 == null) {
-            return;
-        }
+        if (lobby2 == null) return;
         if (lobby.equals(lobby2)) {
             final GameState gameState = lobby.getGame().getGameState();
             if (gameState == GameState.STARTED) {
-                if (damager.getHealth() - event.getDamage() <= 0) {
+                if (player.getHealth() - event.getDamage() <= 0) {
                     lobby.getGame().playerDeath(connectedPlayer, connectedPlayer2);
-                    lobby.getGame().kill(connectedPlayer, "died by the hand of " + ChatColor.WHITE + damager.getHealth() + ChatColor.GRAY + ".");
+                    lobby.getGame().kill(connectedPlayer, "died by the hand of " + ChatColor.WHITE + damager.getName() + ChatColor.GRAY + ".");
                     event.setCancelled(true);
                     return;
                 }
-                final boolean cancelled = lobby.getGame().playerHitPlayer(connectedPlayer, connectedPlayer2);
+                boolean cancelled = lobby.getGame().playerHitPlayer(connectedPlayer, connectedPlayer2);
                 event.setCancelled(cancelled);
                 return;
             }
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler
+    public void onDeath(EntityDamageEvent event) {
+        Entity entity = event.getEntity();
+        if (!(entity instanceof Player)) return;
+        PlayerData playerData = this.manager.getByPlayer((Player) entity);
+        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
+
+        GameLobby lobby = this.handler.getLobby(playerData);
+        if (lobby == null) return;
+
+        Game game = lobby.getGame();
+        if (game.getGameState() != GameState.STARTED) return;
+
+        Player player = playerData.toBukkit();
+        if (player.getHealth() - event.getDamage() <= 0) {
+            game.playerDeath(playerData, null);
+            game.kill(playerData, "died.");
+        }
+
     }
 
     @EventHandler

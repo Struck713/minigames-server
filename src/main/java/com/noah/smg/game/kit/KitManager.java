@@ -23,7 +23,7 @@ public class KitManager {
 //    }
 
     public void activate(PlayerData player) {
-        Kit kit = selectedKit.get(player);
+        Kit kit = selectedKit.getOrDefault(player, this.getDefaultKit());
         if (kit == null) {
             return;
         }
@@ -43,6 +43,10 @@ public class KitManager {
             Kit kit = entries.getValue();
             kit.update();
         }
+    }
+
+    public Kit getDefaultKit() {
+        return this.kits.isEmpty() ? null : this.kits.get(0);
     }
 
     public boolean select(PlayerData player, Kit kit) {

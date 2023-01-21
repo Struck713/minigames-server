@@ -5,6 +5,7 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
@@ -47,7 +48,7 @@ public class GameItemInventory implements Listener {
         this.gameInventory = gameInventory;
         this.task = new BukkitRunnable() {
 
-            private ItemBuilder back = new ItemBuilder(Material.OAK_DOOR).name(ChatColor.YELLOW + "Go Back");
+            private ItemBuilder back = new ItemBuilder(Material.OAK_DOOR).name(ServerConstants.PRIMARY_COLOR + "Go Back");
 
             public void run() {
 
