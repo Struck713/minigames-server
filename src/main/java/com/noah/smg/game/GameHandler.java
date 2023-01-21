@@ -10,6 +10,8 @@ import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.portal.GameLeavePortal;
 import com.noah.smg.game.portal.GamePortal;
 import com.noah.smg.hub.GameItems;
+import com.noah.smg.hub.log.LogData;
+import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
@@ -21,6 +23,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -28,11 +31,13 @@ import java.util.stream.Stream;
 public class GameHandler {
 
     private Hub hub;
+    private LogManager logManager;
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
 
-    public GameHandler(final Hub hub, final PlayerDataManager playerManager) {
+    public GameHandler(Hub hub, PlayerDataManager playerManager, LogManager logManager) {
         this.hub = hub;
+        this.logManager = logManager;
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
         new GameListener(hub, playerManager, this);
@@ -55,8 +60,10 @@ public class GameHandler {
             player.sendMessage(Lang.get("Game", ChatColor.RED + "You are already in a lobby!"));
             return;
         }
+
         player.sendMessage(Lang.get("Game", "Joining " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + ".."));
         lobby.join(player);
+        this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
     public void join(final PlayerData player, final String gameName) {
@@ -77,12 +84,14 @@ public class GameHandler {
 
     public void leave(final PlayerData player) {
         final GameLobby lobby = this.getLobby(player);
-        if (lobby != null) {
-            lobby.leave(player);
-            player.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
+        if (lobby == null) {
+            player.sendMessage(Lang.get("Game", ChatColor.RED + "You aren't currently in a game lobby."));
             return;
         }
-        player.sendMessage(Lang.get("Game", ChatColor.RED + "You aren't currently in a game lobby."));
+
+        lobby.leave(player);
+        player.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
+        this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
     public GameLobby getLobby(final PlayerData player) {

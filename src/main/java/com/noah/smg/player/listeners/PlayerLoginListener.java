@@ -5,6 +5,8 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameState;
 import com.noah.smg.hub.GameItems;
+import com.noah.smg.hub.log.LogData;
+import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
@@ -21,6 +23,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.Date;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
@@ -28,11 +31,13 @@ public class PlayerLoginListener implements Listener {
     private PlayerDataManager playerManager;
     private UUIDManager uuidManager;
     private GameHandler gameHandler;
+    private LogManager logManager;
 
-    public PlayerLoginListener(PlayerDataManager playerManager, UUIDManager uuidManager, GameHandler gameHandler) {
+    public PlayerLoginListener(PlayerDataManager playerManager, UUIDManager uuidManager, GameHandler gameHandler, LogManager logManager) {
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
         this.gameHandler = gameHandler;
+        this.logManager = logManager;
     }
 
     @EventHandler
@@ -45,8 +50,8 @@ public class PlayerLoginListener implements Listener {
         player.teleport(spawn);
 
         this.uuidManager.record(uuid, player.getName());
-        PlayerData connectedPlayer = this.playerManager.load(uuid);
-        connectedPlayer.loadScoreboard(new LobbyScoreboard());
+        PlayerData playerData = this.playerManager.load(uuid);
+        playerData.loadScoreboard(new LobbyScoreboard());
 
         PlayerUtil.resetHealth(player);
         PlayerUtil.giveJoinItems(player);
@@ -57,10 +62,11 @@ public class PlayerLoginListener implements Listener {
                 "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.getStringList());
 
         this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
+        this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[JOINED]", LogData.Flags.STATUS));
 
         TitleUtil.sendTitle(player,
                 ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + ServerConstants.SERVER_NAME,
-                ChatColor.WHITE + "Welcome back, " + connectedPlayer.getDisplayName(ChatColor.WHITE) + "!");
+                ChatColor.WHITE + "Welcome back, " + playerData.getDisplayName(ChatColor.WHITE) + "!");
 
     }
 
@@ -83,5 +89,6 @@ public class PlayerLoginListener implements Listener {
 
         this.playerManager.save(playerData);
         this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
+        this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
     }
 }

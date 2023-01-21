@@ -58,7 +58,7 @@ public class LogManager {
 
         calendar.set(year, month, day, 23, 59, 59);
         Date upper = calendar.getTime();
-        collection.find(Filters.and(Filters.eq("uuid", uuid.toString()), Filters.gte("date", lower), Filters.lt("date", upper)))
+        collection.find(Filters.and(new Document("uuid", uuid.toString()), Filters.and(Filters.gte("date", lower), Filters.lt("date", upper))))
                 .map(LogData::from)
                 .into(ret);
         return ret;

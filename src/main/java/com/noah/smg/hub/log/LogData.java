@@ -26,7 +26,7 @@ public class LogData implements Serializable {
     @AllArgsConstructor
     public enum Flags {
 
-        SWEARING("Swearing"), SPAM("Spam");
+        SWEARING("Swearing"), SPAM("Spam"), STATUS("Status");
 
         private String name;
 
