@@ -116,7 +116,7 @@ public class Gulag extends Game {
     }
 
     @Override
-    public boolean playerHitPlayer(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(PlayerData player, PlayerData attacker) {
         return !(attacker.equals(this.bluePlayer) || attacker.equals(this.redPlayer));
     }
 

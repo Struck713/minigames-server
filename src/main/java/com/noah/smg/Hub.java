@@ -21,7 +21,10 @@ import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.level.LevelUpdater;
-import com.noah.smg.player.listeners.*;
+import com.noah.smg.player.listeners.PlayerChatListener;
+import com.noah.smg.player.listeners.PlayerEditListener;
+import com.noah.smg.player.listeners.PlayerHubListener;
+import com.noah.smg.player.listeners.PlayerLoginListener;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.Bukkit;
@@ -50,7 +53,6 @@ public class Hub extends JavaPlugin {
 
     @Override
     public void onEnable() {
-
         this.database = new Database(this, "database", "06Kzgl3qLFbcVCXS");
 
         this.playerManager = new PlayerDataManager(this.database);
@@ -108,14 +110,10 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerListeners() {
-
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler, this.logManager));
         this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.logManager));
-        this.registerEvents(new PlayerHealListener(this.playerManager));
+        this.registerEvents(new PlayerHubListener(this.playerManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
-        this.registerEvents(new PlayerFallOffListener(this.playerManager));
-
-        this.registerEvents(new PlayerItemListener(this.playerManager, gameInventory));
 
         this.registerEvents(this.commandManager);
         this.registerEvents(new ListPingListener());
@@ -123,7 +121,7 @@ public class Hub extends JavaPlugin {
 
     public void registerPortals() {
         new GamePortal(GameItems.TNTTAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
-        new GamePortal(GameItems.EGG_HUNT, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
+        //new GamePortal(GameItems.EGG_HUNT, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
         new GamePortal(GameItems.GULAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
         new GamePortal(GameItems.BOAT_RACE, new Location(ServerConstants.getHubWorld(), -7.5, 66, 26.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this.gameHandler, this.playerManager).loop(this);

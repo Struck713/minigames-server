@@ -13,6 +13,7 @@ import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class GameCommand extends Command {
     private GameHandler gameHandler;
@@ -26,6 +27,8 @@ public class GameCommand extends Command {
 
     @Override
     public CommandReturn execute(final PlayerData player, final String[] args) {
+
+        if (args.length == 0) return CommandReturn.HELP;
 
         GameLobby lobby = gameHandler.getLobby(player);
         if (lobby == null) {
@@ -44,14 +47,19 @@ public class GameCommand extends Command {
             }
         }
 
-        if (args.length == 2) {
+        if (args.length >= 2) {
             if (args[0].equalsIgnoreCase("map")) {
-                String mapName = args[1];
+                StringBuilder builder = new StringBuilder();
+                for (int i = 1; i < args.length; i++) builder.append(args[i] + " ");
+                builder.trimToSize();
+
+                String mapName = builder.toString();
                 Map map = lobby.getMapManager().getByName(mapName);
                 if (map == null) {
-                    player.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
+                    player.sendMessage(Lang.get("Game", ChatColor.RED + "That map does not exist: " + ChatColor.WHITE + mapName));
                     return CommandReturn.EXIT;
                 }
+
                 lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force selected the map, " + ChatColor.WHITE + map.getData().getName() + ChatColor.GRAY + ".");
                 lobby.forceMap(map);
             }
@@ -62,7 +70,20 @@ public class GameCommand extends Command {
 
     @Override
     public List<String> tabComplete(PlayerData data, String[] args) {
+        GameLobby lobby = gameHandler.getLobby(data);
+        if (lobby == null) return ImmutableList.of();
+
         if (args.length == 1) return Arrays.asList("force", "map");
+        if (args.length == 2) {
+            if (args[0].equalsIgnoreCase("map")) {
+                return lobby.getMapManager()
+                        .getMaps()
+                        .stream()
+                        .map(map -> map.getData().getName())
+                        .collect(Collectors.toList());
+            }
+        }
+
         return ImmutableList.of();
     }
 }

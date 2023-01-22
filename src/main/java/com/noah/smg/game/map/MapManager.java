@@ -83,7 +83,7 @@ public class MapManager {
 
     public Map getByName(String name) {
         return this.maps.stream()
-                .filter(map -> map.getData().getName().equals(name))
+                .filter(map -> name.equalsIgnoreCase(map.getData().getName()))
                 .findFirst()
                 .orElse(null);
     }

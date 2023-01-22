@@ -7,6 +7,7 @@ import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 
+import java.util.List;
 import java.util.UUID;
 
 public class BoatRaceScoreboard extends GameScoreboard {
@@ -52,9 +53,10 @@ public class BoatRaceScoreboard extends GameScoreboard {
             return;
         }
 
-        this.setLine(5, ChatColor.GOLD + "#3 " + ChatColor.WHITE + this.boatRace.getPlayerNameInFirst());
-        this.setLine(6, ChatColor.GRAY + "#2 " + ChatColor.WHITE + this.boatRace.getPlayerNameInFirst());
-        this.setLine(7, ChatColor.YELLOW + "#1 " + ChatColor.WHITE + this.boatRace.getPlayerNameInFirst());
+        List<String> topPlayers = this.boatRace.getTopPlayers();
+        for (int i = 0; i < topPlayers.size(); i++) {
+            this.setLine(7 - i, ChatColor.GRAY + "#" + (i + 1) + " " + ChatColor.WHITE + topPlayers.get(i));
+        }
     }
 }
 

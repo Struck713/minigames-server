@@ -34,9 +34,7 @@ public class LobbyScoreboard extends ScoreboardWrapper {
         this.setLine(8, this.formatLine("Name", bukkitPlayer.getName()));
         this.setLine(7, this.formatLine("Rank", player.getRank().getName()));
         this.setLine(5, this.formatLine("Coins", "" + player.getCoins()));
-
-        int level = levelManager.getLevel();
-        this.setLine(3, this.formatLine("Level", "" + level));
-        this.setLine(2, this.formatLine("Exp", "" + LevelData.getTotalExp(level)));
+        this.setLine(3, this.formatLine("Level", "" + levelManager.getLevel()));
+        this.setLine(2, this.formatLine("Exp", "" + levelManager.getExp()));
     }
 }

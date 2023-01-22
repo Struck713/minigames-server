@@ -60,7 +60,7 @@ public class PlayerDataManager {
             playerData = Hub.GSON.fromJson(rawJson, PlayerData.class);
         }
 
-        playerData.resetFlags();
+        playerData.setFlags(PlayerData.Flags.defaults());
 
         this.players.add(playerData);
         return playerData;

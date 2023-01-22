@@ -186,7 +186,7 @@ public class TNTTag extends Game {
     }
 
     @Override
-    public boolean playerHitPlayer(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(PlayerData player, PlayerData attacker) {
         Player taggedBukkit = this.tagged.toBukkit();
         Player attackerBukkit = attacker.toBukkit();
         if (attackerBukkit.equals(taggedBukkit)) {

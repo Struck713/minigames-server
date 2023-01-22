@@ -15,7 +15,7 @@ import java.util.List;
 public enum GameItems {
     TNTTAG("TNTTag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
     MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.SUGAR),
-    EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG),
+    //EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG),
     GULAG("Gulag", "Combat", "Comrade! We must kill the others\n" + ChatColor.GRAY + "to escape the gulag!", Material.IRON_SWORD),
     BOAT_RACE("Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT);
 

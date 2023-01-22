@@ -8,6 +8,7 @@ import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
+import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -20,8 +21,10 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.vehicle.VehicleBlockCollisionEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
+import org.bukkit.event.vehicle.VehicleUpdateEvent;
 import org.bukkit.inventory.ItemStack;
 
 public class GameListener implements Listener {
@@ -49,12 +52,15 @@ public class GameListener implements Listener {
         Game game = lobby.getGame();
         Game.State state = game.getState();
         if (state == Game.State.LOBBY) {
-            if (to.getY() >= 15) return;
-            player.teleport(ServerConstants.getGameLobbyLocation());
+            if (to.getY() <= 15) player.teleport(ServerConstants.getGameLobbyLocation());
         } else if (state == Game.State.PRESTARTED) {
             if (to.getWorld() != from.getWorld()) return;
             if (to.getX() != from.getX() || to.getZ() != from.getZ()) event.setCancelled(true);
         } else if (state == Game.State.STARTED) {
+            if (to.getY() <= 15) {
+                game.kill(playerData, "fell into the void.");
+                return;
+            }
             event.setCancelled(game.playerMove(playerData));
         }
     }
@@ -75,7 +81,7 @@ public class GameListener implements Listener {
         GameLobby damagedLobby = this.handler.getLobby(damagedPlayerData);
         GameLobby damagerLobby = this.handler.getLobby(damagerPlayerData);
         if (damagedLobby == null || damagerLobby == null) return;
-        if (damagedLobby.equals(damagerLobby)) return;
+        if (!damagedLobby.equals(damagerLobby)) return;
 
         Game game = damagedLobby.getGame();
         if (game.getState() != Game.State.STARTED) {
@@ -89,7 +95,7 @@ public class GameListener implements Listener {
             event.setCancelled(true);
         }
 
-        boolean cancelled = game.playerHitPlayer(damagedPlayerData, damagerPlayerData);
+        boolean cancelled = game.playerDamage(damagedPlayerData, damagerPlayerData);
         event.setCancelled(cancelled);
     }
 
@@ -109,17 +115,14 @@ public class GameListener implements Listener {
             return;
         }
 
-        if (game.playerTakeDamage(playerData)) {
-            event.setCancelled(true);
-            return;
-        }
-
         Player player = playerData.toBukkit();
         if (player.getHealth() - event.getDamage() <= 0) {
             game.playerDeath(playerData, null);
             game.kill(playerData, "died.");
         }
 
+        boolean cancelled = game.playerDamage(playerData, null);
+        event.setCancelled(cancelled);
     }
 
     @EventHandler
@@ -131,7 +134,7 @@ public class GameListener implements Listener {
         GameLobby lobby = this.handler.getLobby(playerData);
         Game game = lobby.getGame();
         Game.State state = game.getState();
-        if (state == Game.State.PRESTARTED || state == Game.State.STARTED) event.setCancelled(true);
+        event.setCancelled(state == Game.State.PRESTARTED || state == Game.State.STARTED);
     }
 
     @EventHandler
@@ -148,23 +151,20 @@ public class GameListener implements Listener {
         if (state == Game.State.LOBBY) {
             event.setCancelled(true);
             ItemStack clicked = player.getInventory().getItemInMainHand();
-            if (clicked == null) return;
-            if (!clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return;
-
-            String name = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
-            if (name.equalsIgnoreCase("Vote")) {
-                MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
-                inventory.openInventory(player);
-                return;
-            }
-            if (name.equalsIgnoreCase("Kits")) {
-                KitManager kitManager = game.getKitManager();
-                if (kitManager == null) {
-                    player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
-                    return;
-                }
-                new KitSelectInventory(this.hub, kitManager, playerData);
-                return;
+            String name = ItemUtil.getName(clicked);
+            switch (name) {
+                case "Vote":
+                    MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
+                    inventory.openInventory(player);
+                    break;
+                case "Kits":
+                    KitManager kitManager = game.getKitManager();
+                    if (kitManager == null) {
+                        player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
+                        break;
+                    }
+                    new KitSelectInventory(this.hub, kitManager, playerData);
+                    break;
             }
             return;
         }

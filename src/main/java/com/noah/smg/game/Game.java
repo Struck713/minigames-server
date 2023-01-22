@@ -32,7 +32,7 @@ public abstract class Game {
         private String name;
         private ChatColor color;
 
-        private State(final String name, final ChatColor color) {
+        State(String name, ChatColor color) {
             this.name = name;
             this.color = color;
         }
@@ -48,6 +48,7 @@ public abstract class Game {
         public String getDisplayedName() {
             return this.color.toString() + this.name;
         }
+
     }
 
     private String name;
@@ -55,12 +56,12 @@ public abstract class Game {
     private Game.State state;
     private int maxPlayers;
     private int minPlayers;
-    private ArrayList<PlayerData> players;
-    private ArrayList<PlayerData> alive;
-    private ArrayList<PlayerData> dead;
     private int gameTime;
     private int lobbyTime;
     private int pregameTime = 10;
+    private ArrayList<PlayerData> players;
+    private ArrayList<PlayerData> alive;
+    private ArrayList<PlayerData> dead;
     private Map selectedMap;
 
     private UUID winner;
@@ -78,12 +79,16 @@ public abstract class Game {
 
     public abstract void stop();
 
-    //events
-    public boolean playerHitPlayer(PlayerData playerData, PlayerData attacker) {
+    /**
+     * This event is called when a player takes damage
+     *
+     * @param player The player who got attacked
+     * @param attacker The attacker (could be null)
+     * @return True to cancel the event, false to not
+     */
+    public boolean playerDamage(PlayerData player, PlayerData attacker) {
         return false;
     }
-
-    public boolean playerTakeDamage(PlayerData playerData) { return false; }
 
     public boolean playerMove(PlayerData playerData) {
         return false;
@@ -101,40 +106,40 @@ public abstract class Game {
         return true;
     }
 
-    public void kill(final PlayerData player, final String reason) {
+    public void kill(PlayerData player, String reason) {
         Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
         bukkitPlayer.getInventory().clear();
 
-        this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
+        if (!this.alive.isEmpty()) bukkitPlayer.teleport(this.alive.get(0).toBukkit());
+        if (reason != null) this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
+
         this.alive.remove(player);
         this.dead.add(player);
     }
 
-    public Payout getPayout(final PlayerData player) {
-        final Payout payout = new Payout(player);
+    public Payout getPayout(PlayerData player) {
+        Payout payout = new Payout(player);
+        if (player.getUUID().equals(this.winner)) {
+            payout.add(new PayoutItem(PayoutType.COIN, 100, "Winning"));
+            payout.add(new PayoutItem(PayoutType.EXPERIENCE, 20, "Winning"));
+        }
+
         payout.add(new PayoutItem(PayoutType.COIN, 50, "Participation"));
         payout.add(new PayoutItem(PayoutType.EXPERIENCE, 5, "Participation"));
         return payout;
     }
 
     public void sendGameMessage(String message) {
-        message = Lang.get(this.name, message);
-        for (final PlayerData player : this.players) {
-            player.toBukkit().sendMessage(message);
-        }
+        this.players.forEach(player -> player.toBukkit().sendMessage(Lang.get(this.name, message)));
     }
 
-    public void sendGameActionBar(final String message) {
-        for (final PlayerData player : this.players) {
-            TitleUtil.sendActionBar(player.toBukkit(), message);
-        }
+    public void sendGameActionBar(String message) {
+        this.players.forEach(data -> TitleUtil.sendActionBar(data.toBukkit(), message));
     }
 
-    public void sendGameTitle(final String title, final String subtitle) {
-        for (final PlayerData player : this.players) {
-            TitleUtil.sendTitle(player.toBukkit(), title, subtitle, 1, 3, 1);
-        }
+    public void sendGameTitle(String title, String subtitle) {
+        this.players.forEach(data -> TitleUtil.sendTitle(data.toBukkit(), title, subtitle, 1, 3, 1));
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }

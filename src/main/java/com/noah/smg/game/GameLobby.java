@@ -198,7 +198,7 @@ public class GameLobby {
         scoreboard.load(bukkitPlayer);
 
         PlayerUtil.clear(bukkitPlayer);
-        player.setFlag(PlayerData.Flags.GAME, false);
+        player.setFlag(PlayerData.Flags.GAME, true);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
         game.getPlayers().add(player);

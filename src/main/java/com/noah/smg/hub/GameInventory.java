@@ -28,11 +28,11 @@ public class GameInventory implements Listener {
     public GameInventory(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
-        this.mainInventory = Bukkit.createInventory(null, 36, "Game Selector");
+        this.mainInventory = Bukkit.createInventory(null, 27, "Game Selector");
         this.gameItemInventories = new ArrayList<GameItemInventory>() {
             {
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.TNTTAG));
-                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.EGG_HUNT));
+                //this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.EGG_HUNT));
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.GULAG));
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.BOAT_RACE));
             }
@@ -46,11 +46,11 @@ public class GameInventory implements Listener {
                 ItemStack gulagItem = GameItems.GULAG.getItem(gameHandler);
                 GameInventory.this.mainInventory.setItem(13, gulagItem);
 
-                ItemStack egghuntItem = GameItems.EGG_HUNT.getItem(gameHandler);
+                ItemStack egghuntItem = GameItems.BOAT_RACE.getItem(gameHandler);
                 GameInventory.this.mainInventory.setItem(14, egghuntItem);
 
-                ItemStack boatRaceItem = GameItems.BOAT_RACE.getItem(gameHandler);
-                GameInventory.this.mainInventory.setItem(22, boatRaceItem);
+//                ItemStack boatRaceItem = GameItems.BOAT_RACE.getItem(gameHandler);
+//                GameInventory.this.mainInventory.setItem(22, boatRaceItem);
 
             }
         }.runTaskTimer(hub, 0L, 5L);
