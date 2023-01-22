@@ -27,29 +27,34 @@ public class BoatRaceScoreboard extends GameScoreboard {
         this.addLine(ChatColor.WHITE + "quick as possible!");
         this.addLine(ChatColor.WHITE + "Get to the finish line as");
         this.addBlankSpace();
-        this.addLine(ChatColor.WHITE + "the countdown hits 0!");
-        this.addLine(ChatColor.WHITE + "Be ready to race as soon as"); //6
+        this.addBlankSpace();
+        this.addBlankSpace();
+        this.addLine(ChatColor.WHITE + "The boats will spawn soon!"); //6
     }
 
     @Override
     public void update(PlayerData player) {
 
+        if (this.boatRace.getGameState() == GameState.PRESTARTED) return;
+
         if (this.boatRace.getGameState() == GameState.ENDED) {
             UUID uuid = this.boatRace.getWinner();
-            this.setLine(5, "The game has ended.");
+            this.setLine(5, ChatColor.RED + ChatColor.BOLD.toString() + "");
+            this.setLine(6, "The game has ended.");
 
             if (uuid == null) {
-                this.setLine(6, "Nobody won.");
+                this.setLine(7, "Nobody won.");
                 return;
             }
 
             PlayerData lastAlive = this.playerManager.getByUUID(uuid);
-            this.setLine(6, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
+            this.setLine(7, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
             return;
         }
 
-        this.setLine(5, "You are on lap " + ServerConstants.PRIMARY_COLOR + this.boatRace.getLaps(player) + ChatColor.WHITE + ".");
-        this.setLine(6, ServerConstants.PRIMARY_COLOR + this.boatRace.getPlayerNameInFirst() + ChatColor.WHITE + " is in first!");
+        this.setLine(5, ChatColor.GOLD + "#3 " + ChatColor.WHITE + this.boatRace.getPlayerNameInFirst());
+        this.setLine(6, ChatColor.GRAY + "#2 " + ChatColor.WHITE + this.boatRace.getPlayerNameInFirst());
+        this.setLine(7, ChatColor.YELLOW + "#1 " + ChatColor.WHITE + this.boatRace.getPlayerNameInFirst());
     }
 }
 

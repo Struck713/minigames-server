@@ -1,6 +1,7 @@
 package com.noah.smg.game;
 
 import com.noah.smg.Hub;
+import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapManager;
@@ -119,6 +120,7 @@ public class GameLobby {
                     actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + preclock + ChatColor.GRAY + " seconds");
                     if (preclock <= 0) {
                         broadcast("Freeze", "You may now move.");
+                        game.preUpdate();
                         game.setGameState(GameState.STARTED);
                     }
                 }
@@ -214,6 +216,11 @@ public class GameLobby {
         GameLobbyScoreboard scoreboard = new GameLobbyScoreboard(game.getName(), id);
         player.setScoreboardWrapper(scoreboard);
         scoreboard.load(bukkitPlayer);
+
+        if (this.game.hasKitManager()) {
+            KitManager kitManager = this.game.getKitManager();
+            kitManager.select(player, kitManager.getDefaultKit());
+        }
 
         player.setFlag(PlayerData.Flags.GAME, true);
 

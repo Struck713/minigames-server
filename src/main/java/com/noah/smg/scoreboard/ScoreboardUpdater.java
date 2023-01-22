@@ -19,13 +19,13 @@ public class ScoreboardUpdater extends BukkitRunnable {
     }
 
     public void run() {
-        for (final PlayerData player : this.playerManager.getConnectedPlayers()) {
+        this.playerManager.getConnectedPlayers().forEach(player -> {
             ScoreboardWrapper wrapper = player.getScoreboardWrapper();
             wrapper.update(player);
-            wrapper.teamRegister();
-            wrapper.teamUpdate(player);
-        }
 
+            // update all teams on this player instance
+            this.playerManager.getConnectedPlayers().forEach(wrapper::updateTeam);
+        });
     }
 
     public String formatLine(final String label, final String value) {

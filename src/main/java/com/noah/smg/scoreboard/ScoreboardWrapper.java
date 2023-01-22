@@ -98,21 +98,19 @@ public abstract class ScoreboardWrapper {
 
     }
 
-    public void teamRegister() {
-        RankData.forEach(data -> {
-            Team team = this.scoreboard.getTeam(data.getName());
-            if (team != null) return;
-            team = this.scoreboard.registerNewTeam(data.getName());
-            team.setPrefix(data.getPrefix() + " ");
-        });
+    public Team registerTeam(RankData data) {
+        Team team = this.scoreboard.registerNewTeam(data.getName());
+        team.setPrefix(data.getPrefix() + " ");
+        return team;
     }
 
-    public void teamUpdate(PlayerData playerData) {
+    public void updateTeam(PlayerData playerData) {
         String name = playerData.getName();
         RankData rank = playerData.getRank();
 
         // check if they're on the right team
         Team team = this.scoreboard.getTeam(rank.getName());
+        if (team == null) team = this.registerTeam(rank);
         if (team.hasEntry(name)) return;
 
         // not on the right team! remove and switch teams

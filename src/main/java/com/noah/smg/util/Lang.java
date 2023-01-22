@@ -33,4 +33,9 @@ public class Lang {
         return location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ();
     }
 
+    public static String capitalizeFirst(String string) {
+        string = string.toLowerCase();
+        return Character.toUpperCase(string.charAt(0)) + string.substring(1);
+    }
+
 }

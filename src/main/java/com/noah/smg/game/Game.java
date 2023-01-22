@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
@@ -44,6 +45,7 @@ public abstract class Game {
 
     public abstract void start();
 
+    public void preUpdate() {}
     public abstract void update();
 
     public abstract void stop();

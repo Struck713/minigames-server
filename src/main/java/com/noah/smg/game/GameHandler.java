@@ -2,7 +2,6 @@ package com.noah.smg.game;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.games.boatrace.BoatRace;
-import com.noah.smg.game.games.egghunt.EggHunt;
 import com.noah.smg.game.games.gulag.Gulag;
 import com.noah.smg.game.games.tnttag.TNTTag;
 import com.noah.smg.game.map.Map;
@@ -41,7 +40,7 @@ public class GameHandler {
         new GameListener(hub, playerManager, this);
 
         for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new TNTTag(playerManager)));
-        for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new EggHunt(playerManager)));
+        //for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new EggHunt(playerManager)));
         for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new Gulag(playerManager)));
         for (int i = 0; i < 2; ++i) this.lobbies.add(new GameLobby(hub, this, playerManager, i, new BoatRace(playerManager)));
 

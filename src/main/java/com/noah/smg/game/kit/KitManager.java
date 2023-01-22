@@ -23,7 +23,7 @@ public class KitManager {
 //    }
 
     public void activate(PlayerData player) {
-        Kit kit = selectedKit.getOrDefault(player, this.getDefaultKit());
+        Kit kit = this.get(player);
         if (kit == null) {
             return;
         }
@@ -45,12 +45,8 @@ public class KitManager {
         }
     }
 
-    public Kit getDefaultKit() {
-        return this.kits.isEmpty() ? null : this.kits.get(0);
-    }
-
     public boolean select(PlayerData player, Kit kit) {
-        if (this.selectedKit.containsKey(player) && this.selectedKit.get(player).equals(kit)) return false;
+        if (this.get(player).equals(kit)) return false;
         this.selectedKit.put(player, kit);
         return true;
     }
@@ -60,8 +56,16 @@ public class KitManager {
     }
 
     public boolean hasSelected(PlayerData player, Kit kit) {
-        Kit selected = this.selectedKit.get(player);
+        Kit selected = this.get(player);
         return selected != null && selected.equals(kit);
+    }
+
+    public Kit get(PlayerData player) {
+        return this.selectedKit.getOrDefault(player, this.getDefaultKit());
+    }
+
+    public Kit getDefaultKit() {
+        return this.kits.isEmpty() ? null : this.kits.get(0);
     }
 
     public Kit getKitByName(String name) {
