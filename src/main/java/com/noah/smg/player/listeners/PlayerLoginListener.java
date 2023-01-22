@@ -3,7 +3,6 @@ package com.noah.smg.player.listeners;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.game.GameState;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
@@ -81,7 +80,7 @@ public class PlayerLoginListener implements Listener {
         GameLobby gameLobby = this.gameHandler.getLobby(playerData);
         if (gameLobby != null) {
             final Game game = gameLobby.getGame();
-            if (game.getGameState() == GameState.STARTED) {
+            if (game.getState() == Game.State.STARTED) {
                 game.kill(playerData, "died");
             }
             gameLobby.leave(playerData);

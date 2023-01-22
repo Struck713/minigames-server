@@ -1,6 +1,6 @@
 package com.noah.smg.game.games.tnttag;
 
-import com.noah.smg.game.GameState;
+import com.noah.smg.game.Game;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.ServerConstants;
@@ -31,7 +31,7 @@ public class TNTTagScoreboard extends GameScoreboard {
     @Override
     public void update(PlayerData player) {
 
-        if (tntTag.getGameState() == GameState.ENDED) {
+        if (tntTag.getState() == Game.State.ENDED) {
             ArrayList<PlayerData> players = tntTag.getAlive();
             if (players.size() <= 0) {
                 return;

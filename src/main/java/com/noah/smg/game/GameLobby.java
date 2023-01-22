@@ -18,7 +18,10 @@ import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
 import lombok.Getter;
-import org.bukkit.*;
+import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -26,7 +29,6 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.UUID;
-import java.util.logging.Logger;
 
 public class GameLobby {
 
@@ -42,8 +44,8 @@ public class GameLobby {
     private BukkitTask loop;
     private int lobbyTime;
     private int gameTime;
-    private int preclock;
-    private int endclock;
+    private int pregameTime;
+    private int endTime;
 
     private boolean mapVoting;
     private int votingTime;
@@ -51,15 +53,12 @@ public class GameLobby {
     private boolean forced = false;
 
     public GameLobby(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager, int id, Game game) {
-        this.preclock = 10;
-        this.endclock = 10;
+        this.endTime = 10;
         this.id = id;
         this.game = game;
         this.hub = hub;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
-        Logger logger = hub.getLogger();
-
         this.mapManager = new MapManager(hub, gameHandler, playerManager, this);
     }
 
@@ -70,35 +69,28 @@ public class GameLobby {
         this.game.setAlive(new ArrayList<>());
         this.game.setDead(new ArrayList<>());
 
-        this.game.setGameState(GameState.LOBBY);
+        this.game.setState(Game.State.LOBBY);
 
         this.lobbyTime = this.game.getLobbyTime();
         this.gameTime = this.game.getGameTime();
+        this.pregameTime = this.game.getPregameTime();
         this.votingTime = this.game.getLobbyTime() - 10;
 
         this.loop = new BukkitRunnable() {
             public void run() {
-                GameState gameState = game.getGameState();
-                if (game.getPlayers().size() < game.getMinPlayers()) {
-                    if (lobbyTime != game.getLobbyTime()) {
-                        lobbyTime = game.getLobbyTime();
+                Game.State state = game.getState();
+                if (state == Game.State.LOBBY) {
+                    if (isEmpty()) {
+                        if (lobbyTime != game.getLobbyTime()) lobbyTime = game.getLobbyTime();
+                        updateScoreboardLine(13, ChatColor.WHITE + "Waiting for players...");
+                        return;
                     }
-                    updateScoreboardLine(13, ChatColor.WHITE + "Waiting for players...");
-                    return;
-                }
-                if (gameState == GameState.LOBBY) {
-                    updateScoreboardLine(13, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (lobbyTime - 1) + "s");
-                    lobbyTime--;
+
+                    updateScoreboardLine(13, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (lobbyTime--) + "s");
                     votingTime--;
-                    if (votingTime <= 0 && !mapVoting) {
-                        forceMap(mapManager.highestVoted());
-                    }
-                    if (lobbyTime % 15 == 0) {
-                        broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);
-                    }
-                    if (lobbyTime <= 10) {
-                        broadcastSound(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f);
-                    }
+                    if (votingTime <= 0 && !mapVoting) forceMap(mapManager.highestVoted());
+                    if (lobbyTime % 15 == 0) broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);
+                    if (lobbyTime <= 10) broadcastSound(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f);
                     if (lobbyTime <= 0) {
                         setupPlayers();
 
@@ -111,60 +103,60 @@ public class GameLobby {
                         broadcast(" ");
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcast("Freeze", "You cannot move.");
-                        game.setGameState(GameState.PRESTARTED);
+                        game.setState(Game.State.PRESTARTED);
                         game.start();
                     }
                 }
-                if (gameState == GameState.PRESTARTED) {
-                    preclock--;
-                    actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + preclock + ChatColor.GRAY + " seconds");
-                    if (preclock <= 0) {
+
+                if (state == Game.State.PRESTARTED) {
+                    pregameTime--;
+                    actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + pregameTime + ChatColor.GRAY + " seconds");
+                    if (pregameTime <= 0) {
                         broadcast("Freeze", "You may now move.");
                         game.preUpdate();
-                        game.setGameState(GameState.STARTED);
+                        game.setState(Game.State.STARTED);
                     }
                 }
-                if (gameState == GameState.STARTED) {
+
+                if (state == Game.State.STARTED) {
+                    if (isEmpty() || gameTime <= 0) game.setState(Game.State.ENDED);
                     gameTime--;
                     game.update();
-                    if (gameTime <= 0) {
-                        game.setGameState(GameState.ENDED);
-                    }
                 }
-                if (gameState == GameState.ENDED) {
-                    if (endclock == 10) {
+
+                if (state == Game.State.ENDED) {
+                    if (endTime == 10) {
+                        PlayerData winner = null;
+                        if (game.getWinner() == null) {
+                            if (!game.getAlive().isEmpty()) winner = game.getAlive().get(0);
+                        } else {
+                            winner = getPlayer(game.getWinner());
+                        }
+
                         for (PlayerData player : game.getPlayers()) {
-                            PlayerData winner = null;
-                            if (game.getWinner() == null) {
-                                if (game.getAlive().size() != 0) {
-                                    winner = game.getAlive().get(0);
-                                }
-                            } else {
-                                winner = getConnectedPlayer(game.getWinner());
-                            }
                             Player bukkitPlayer = player.toBukkit();
                             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
                             TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", ChatColor.GRAY + ((winner != null) ? (ChatColor.WHITE + winner.toBukkit().getName() + ChatColor.GRAY + " won") : "No winner"), 1, 3, 1);
                         }
                     }
-                    endclock--;
-                    if (endclock <= 0) {
-                        game.setGameState(GameState.STOPPED);
-                    }
+                    endTime--;
+                    if (endTime <= 0) game.setState(Game.State.STOPPED);
                 }
-                if (gameState == GameState.STOPPED) {
+
+                if (state == Game.State.STOPPED) {
                     game.stop();
 
                     game.setAlive(new ArrayList<>());
                     game.setDead(new ArrayList<>());
 
                     lobbyTime = game.getLobbyTime();
+                    pregameTime = game.getPregameTime();
                     gameTime = game.getGameTime();
                     votingTime = game.getLobbyTime() - 10;
+
                     mapVoting = false;
                     forced = false;
-                    preclock = 10;
-                    endclock = 10;
+                    endTime = 10;
 
                     for (PlayerData player : game.getPlayers()) {
                         Player bukkitPlayer = player.toBukkit();
@@ -186,15 +178,13 @@ public class GameLobby {
                         ScoreboardWrapper scoreboard = new GameLobbyScoreboard(game.getName(), id);
                         player.setScoreboardWrapper(scoreboard);
                         scoreboard.load(bukkitPlayer);
-
                     }
-                    game.setGameState(GameState.LOBBY);
+
+                    game.setState(Game.State.LOBBY);
 
                     Map map = game.getSelectedMap();
                     map.unload();
-
                     mapManager.reset();
-
                 }
             }
         }.runTaskTimer(this.hub, 20L, 20L);
@@ -203,65 +193,61 @@ public class GameLobby {
     public void join(PlayerData player) {
         Player bukkitPlayer = player.toBukkit();
 
-        if (game.getGameState() != GameState.LOBBY) {
-            bukkitPlayer.setGameMode(GameMode.SPECTATOR);
-            bukkitPlayer.getInventory().clear();
-            this.broadcast("");
-        }
-
-        game.getPlayers().add(player);
-        String name = player.getDisplayName();
-        this.broadcast(ChatColor.WHITE + name + ChatColor.GRAY + " joined the lobby.");
-
         GameLobbyScoreboard scoreboard = new GameLobbyScoreboard(game.getName(), id);
         player.setScoreboardWrapper(scoreboard);
         scoreboard.load(bukkitPlayer);
+
+        PlayerUtil.clear(bukkitPlayer);
+        player.setFlag(PlayerData.Flags.GAME, false);
+        player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
+
+        game.getPlayers().add(player);
+
+        if (this.game.getState() != Game.State.LOBBY) {
+            bukkitPlayer.setGameMode(GameMode.SPECTATOR);
+            bukkitPlayer.teleport(game.getPlayers().get(0).toBukkit().getLocation());
+            this.game.getDead().add(player);
+            return;
+        }
+
+        bukkitPlayer.setGameMode(GameMode.SURVIVAL);
+        bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
+
+        PlayerInventory inventory = bukkitPlayer.getInventory();
+        inventory.setItem(0, GameLobby.VOTING_ITEM.build());
+        inventory.setItem(1, GameLobby.KIT_ITEM.build());
 
         if (this.game.hasKitManager()) {
             KitManager kitManager = this.game.getKitManager();
             kitManager.select(player, kitManager.getDefaultKit());
         }
 
-        player.setFlag(PlayerData.Flags.GAME, true);
-
-        Location lobby = ServerConstants.getGameLobbyLocation();
-        bukkitPlayer.teleport(lobby);
-
-        PlayerUtil.clear(bukkitPlayer);
-        PlayerInventory inventory = bukkitPlayer.getInventory();
-        if (this.game.getGameState() != GameState.STARTED) {
-            inventory.setItem(0, GameLobby.VOTING_ITEM.build());
-            inventory.setItem(1, GameLobby.KIT_ITEM.build());
-        }
+        this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " joined the lobby.");
     }
 
     public void leave(PlayerData player) {
+        this.game.getDead().remove(player);
+        this.game.getAlive().remove(player);
         this.game.getPlayers().remove(player);
+
         if (this.game.hasKitManager()) this.game.getKitManager().clear(player); //clear active kit
-
-        String name = player.getDisplayName();
-        this.broadcast(ChatColor.WHITE + name + ChatColor.GRAY + " left the lobby.");
-
-        ScoreboardWrapper wrapper = new LobbyScoreboard();
-        player.setScoreboardWrapper(wrapper);
+        this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " left the lobby.");
 
         Player bukkitPlayer = player.toBukkit();
+        ScoreboardWrapper wrapper = new LobbyScoreboard();
+        player.setScoreboardWrapper(wrapper);
         wrapper.load(bukkitPlayer);
 
         player.setFlag(PlayerData.Flags.GAME, false);
-        player.setFlag(PlayerData.Flags.FEED, true);
-        player.setFlag(PlayerData.Flags.HEAL, true);
+        player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
-        Location hub = ServerConstants.getSpawnLocation();
-        bukkitPlayer.teleport(hub);
+        bukkitPlayer.teleport(ServerConstants.getSpawnLocation());
         PlayerUtil.clear(bukkitPlayer);
         PlayerUtil.giveJoinItems(bukkitPlayer);
     }
 
     public boolean force(int time) {
-        if (forced) {
-            return true;
-        }
+        if (forced) return true;
         this.forced = true;
         this.lobbyTime = time;
 
@@ -273,22 +259,19 @@ public class GameLobby {
     public void forceMap(Map map) {
         MapData mapData = map.getData();
         String mapName = mapData.getName();
-        game.setSelectedMap(map);
+        this.game.setSelectedMap(map);
 
         broadcast("Selected the map: " + ChatColor.WHITE + mapName + ChatColor.GRAY + " by " + ChatColor.WHITE + mapData.authors());
         updateScoreboardLine(8, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapName);
 
-        mapVoting = true;
+        this.mapVoting = true;
         map.load(this);
     }
 
     public void setupPlayers() {
-
         ScoreboardWrapper gameScoreboard = this.getGame().getGameScoreboard();
-
         this.game.getAlive().addAll(this.game.getPlayers());
         for (PlayerData playerData : this.game.getAlive()) {
-
             playerData.setFlag(PlayerData.Flags.FEED, false);
             playerData.setFlag(PlayerData.Flags.HEAL, false);
 
@@ -300,50 +283,45 @@ public class GameLobby {
 
             playerData.setScoreboardWrapper(gameScoreboard);
             gameScoreboard.load(player);
-
         }
     }
 
-    public PlayerData getConnectedPlayer(UUID uuid) {
-        for (PlayerData player : getGame().getPlayers()) {
-            if (player.getUUID().equals(uuid)) {
-                return player;
-            }
-        }
-        return null;
+    public PlayerData getPlayer(UUID uuid) {
+        return this.game.getPlayers().stream()
+                .filter(data -> data.getUUID().equals(uuid))
+                .findFirst()
+                .orElse(null);
     }
 
-    public PlayerData getConnectedPlayer(Player player) {
-        return getConnectedPlayer(player.getUniqueId());
+    public PlayerData getPlayer(Player player) {
+        return getPlayer(player.getUniqueId());
     }
 
     public void broadcast(String message) {
-        broadcast(game.getName(), message);
+        broadcast(this.game.getName(), message);
     }
 
     public void broadcast(String module, String message) {
-        for (PlayerData player : this.game.getPlayers()) {
-            Player bukkitPlayer = player.toBukkit();
-            bukkitPlayer.sendMessage(Lang.get(module, message));
-        }
+        this.game.getPlayers().forEach(player -> player.sendMessage(Lang.get(module, message)));
     }
-
 
     public void broadcastSound(Sound sound, float pitch) {
         SoundUtil.sendAll(this.game.getPlayers(), sound, pitch, 1.0f);
     }
 
     public void actionbar(String message) {
-        for (PlayerData player : this.game.getPlayers()) {
-            TitleUtil.sendActionBar(player.toBukkit(), message);
-        }
+        this.game.getPlayers().forEach(data -> TitleUtil.sendActionBar(data.toBukkit(), message));
     }
 
     public void updateScoreboardLine(int line, String newLine) {
-        for (PlayerData player : this.game.getPlayers()) {
-            ScoreboardWrapper wrapper = player.getScoreboardWrapper();
+        this.game.getPlayers().forEach(data -> {
+            ScoreboardWrapper wrapper = data.getScoreboardWrapper();
             wrapper.setLine(line, newLine);
-        }
+        });
+    }
+
+    public boolean isEmpty() {
+        return this.game.getPlayers().size() < this.game.getMinPlayers();
     }
 
     public boolean isFull() {

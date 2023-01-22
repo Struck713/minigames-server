@@ -3,7 +3,6 @@ package com.noah.smg.hub;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.game.GameState;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.ChatColor;
@@ -75,7 +74,7 @@ public enum GameItems {
 
     public String getInfo(final GameLobby gameLobby) {
         final Game game = gameLobby.getGame();
-        final GameState state = game.getGameState();
+        final Game.State state = game.getState();
         switch (state) {
             case STARTED:
             case PRESTARTED: {

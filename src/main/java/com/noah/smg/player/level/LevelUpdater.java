@@ -15,7 +15,7 @@ public class LevelUpdater extends BukkitRunnable {
 
     @Override
     public void run() {
-        for (PlayerData player : playerManager.getConnectedPlayers()) {
+        for (PlayerData player : playerManager.getPlayers()) {
             LevelData levelData = player.getLevels();
             levelData.levelUp();
         }

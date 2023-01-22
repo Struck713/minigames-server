@@ -17,15 +17,15 @@ import java.util.UUID;
 public class PlayerDataManager {
 
     private Database database;
-    private ArrayList<PlayerData> connectedPlayers;
+    private ArrayList<PlayerData> players;
 
     public PlayerDataManager(Database database) {
         this.database = database;
-        this.connectedPlayers = new ArrayList<>();
+        this.players = new ArrayList<>();
     }
 
     public PlayerData getByUUID(final UUID uuid) {
-        for (final PlayerData player : this.connectedPlayers) {
+        for (final PlayerData player : this.players) {
             if (player.getUUID().equals(uuid)) {
                 return player;
             }
@@ -38,7 +38,7 @@ public class PlayerDataManager {
     }
 
     public PlayerData getByName(String name) {
-        for (final PlayerData player : this.connectedPlayers) {
+        for (final PlayerData player : this.players) {
             final Player bukkitPlayer = player.toBukkit();
             if (bukkitPlayer.getName().equalsIgnoreCase(name)) {
                 return player;
@@ -60,28 +60,28 @@ public class PlayerDataManager {
             playerData = Hub.GSON.fromJson(rawJson, PlayerData.class);
         }
 
-        playerData.setFlags(PlayerData.Flags.defaults());
+        playerData.resetFlags();
 
-        this.connectedPlayers.add(playerData);
+        this.players.add(playerData);
         return playerData;
     }
 
     public void save(final PlayerData playerData) {
         final MongoCollection<Document> collection = this.database.get("players");
         collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));
-        this.connectedPlayers.remove(playerData);
+        this.players.remove(playerData);
     }
 
     public void sendStaffMessage(final RankData lowest, final String module, final String message) {
         final String staffMessage = Lang.get(ChatColor.RED + module, ChatColor.ITALIC + message);
-        for (final PlayerData player : this.connectedPlayers) {
+        for (final PlayerData player : this.players) {
             if (player.getRank().getPower() > lowest.getPower()) {
                 player.toBukkit().sendMessage(staffMessage);
             }
         }
     }
 
-    public ArrayList<PlayerData> getConnectedPlayers() {
-        return this.connectedPlayers;
+    public ArrayList<PlayerData> getPlayers() {
+        return this.players;
     }
 }

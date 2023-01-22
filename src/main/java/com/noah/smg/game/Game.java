@@ -13,7 +13,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
@@ -23,9 +22,37 @@ import java.util.UUID;
 @Getter @Setter
 public abstract class Game {
 
+    public enum State {
+        LOBBY("Lobby", ChatColor.YELLOW),
+        PRESTARTED("Prestarted", ChatColor.BLUE),
+        STARTED("Started", ChatColor.GREEN),
+        ENDED("Ended", ChatColor.RED),
+        STOPPED("Stopped", ChatColor.DARK_RED);
+
+        private String name;
+        private ChatColor color;
+
+        private State(final String name, final ChatColor color) {
+            this.name = name;
+            this.color = color;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public ChatColor getColor() {
+            return this.color;
+        }
+
+        public String getDisplayedName() {
+            return this.color.toString() + this.name;
+        }
+    }
+
     private String name;
     private String shortName;
-    private GameState gameState;
+    private Game.State state;
     private int maxPlayers;
     private int minPlayers;
     private ArrayList<PlayerData> players;
@@ -33,6 +60,7 @@ public abstract class Game {
     private ArrayList<PlayerData> dead;
     private int gameTime;
     private int lobbyTime;
+    private int pregameTime = 10;
     private Map selectedMap;
 
     private UUID winner;

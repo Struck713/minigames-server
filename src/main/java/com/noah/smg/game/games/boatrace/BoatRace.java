@@ -1,16 +1,13 @@
 package com.noah.smg.game.games.boatrace;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.game.GameState;
 import com.noah.smg.game.games.boatrace.kits.DefaultKit;
-import com.noah.smg.game.kit.Kit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.ServerConstants;
-import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
 import com.noah.smg.util.world.Cuboid;
 import org.bukkit.ChatColor;
@@ -21,7 +18,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Vehicle;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -105,7 +101,6 @@ public class BoatRace extends Game {
 
     @Override
     public void update() {
-
         if (this.freeze) {
             this.sendGameTitle(this.titles[this.countdownIndex], "");
             this.countdownIndex++;
@@ -119,7 +114,7 @@ public class BoatRace extends Game {
         ));
 
         if (this.getWinner() == null) return;
-        setGameState(GameState.ENDED);
+        setState(State.ENDED);
     }
 
     @Override
@@ -195,7 +190,6 @@ public class BoatRace extends Game {
 
     @Override
     public void stop() {
-
         for (PlayerData playerData : this.getPlayers()) {
             Player bukkitPlayer = playerData.toBukkit();
             Entity vehicle = bukkitPlayer.getVehicle();

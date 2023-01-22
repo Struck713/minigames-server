@@ -20,14 +20,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
-import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.util.Vector;
-
-import java.util.List;
 
 public class GameListener implements Listener {
 
@@ -52,14 +47,14 @@ public class GameListener implements Listener {
 
         GameLobby lobby = this.handler.getLobby(playerData);
         Game game = lobby.getGame();
-        GameState gameState = game.getGameState();
-        if (gameState == GameState.LOBBY) {
+        Game.State state = game.getState();
+        if (state == Game.State.LOBBY) {
             if (to.getY() >= 15) return;
             player.teleport(ServerConstants.getGameLobbyLocation());
-        } else if (gameState == GameState.PRESTARTED) {
+        } else if (state == Game.State.PRESTARTED) {
             if (to.getWorld() != from.getWorld()) return;
             if (to.getX() != from.getX() || to.getZ() != from.getZ()) event.setCancelled(true);
-        } else if (gameState == GameState.STARTED) {
+        } else if (state == Game.State.STARTED) {
             event.setCancelled(game.playerMove(playerData));
         }
     }
@@ -83,7 +78,7 @@ public class GameListener implements Listener {
         if (damagedLobby.equals(damagerLobby)) return;
 
         Game game = damagedLobby.getGame();
-        if (game.getGameState() != GameState.STARTED) {
+        if (game.getState() != Game.State.STARTED) {
             event.setCancelled(true);
             return;
         }
@@ -109,7 +104,7 @@ public class GameListener implements Listener {
         if (lobby == null) return;
 
         Game game = lobby.getGame();
-        if (game.getGameState() != GameState.STARTED) {
+        if (game.getState() != Game.State.STARTED) {
             event.setCancelled(true);
             return;
         }
@@ -135,8 +130,8 @@ public class GameListener implements Listener {
 
         GameLobby lobby = this.handler.getLobby(playerData);
         Game game = lobby.getGame();
-        GameState gameState = game.getGameState();
-        if (gameState == GameState.PRESTARTED || gameState == GameState.STARTED) event.setCancelled(true);
+        Game.State state = game.getState();
+        if (state == Game.State.PRESTARTED || state == Game.State.STARTED) event.setCancelled(true);
     }
 
     @EventHandler
@@ -149,8 +144,8 @@ public class GameListener implements Listener {
         if (lobby == null) return;
 
         Game game = lobby.getGame();
-        GameState gameState = game.getGameState();
-        if (gameState == GameState.LOBBY) {
+        Game.State state = game.getState();
+        if (state == Game.State.LOBBY) {
             event.setCancelled(true);
             ItemStack clicked = player.getInventory().getItemInMainHand();
             if (clicked == null) return;
@@ -174,7 +169,7 @@ public class GameListener implements Listener {
             return;
         }
 
-        if (gameState == GameState.STARTED) {
+        if (state == Game.State.STARTED) {
             Action action = event.getAction();
             if (!(action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK || action == Action.PHYSICAL)) return;
 

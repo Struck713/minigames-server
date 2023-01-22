@@ -40,7 +40,7 @@ public class ReloadCommand extends Command {
         String name = sender.getName();
         this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + name + ChatColor.GRAY + " issued a server reload.");
         this.playerManager.sendStaffMessage(RankData.HELPER, "Server", ChatColor.WHITE + ChatColor.BOLD.toString() + "Reloading...");
-        this.playerManager.getConnectedPlayers().forEach(this.playerManager::save);
+        this.playerManager.getPlayers().forEach(this.playerManager::save);
 
         this.gameHandler.cleanMaps();
         this.gameHandler.cleanEntities();

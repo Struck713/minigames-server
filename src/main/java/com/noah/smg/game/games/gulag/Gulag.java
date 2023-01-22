@@ -1,7 +1,6 @@
 package com.noah.smg.game.games.gulag;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.game.GameState;
 import com.noah.smg.game.games.gulag.kits.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
@@ -80,7 +79,7 @@ public class Gulag extends Game {
     public void update() {
 
         if (this.getAlive().size() <= 1) {
-            setGameState(GameState.ENDED);
+            setState(State.ENDED);
             return;
         }
 

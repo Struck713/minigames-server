@@ -1,6 +1,6 @@
 package com.noah.smg.game.games.boatrace;
 
-import com.noah.smg.game.GameState;
+import com.noah.smg.game.Game;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
@@ -35,9 +35,9 @@ public class BoatRaceScoreboard extends GameScoreboard {
     @Override
     public void update(PlayerData player) {
 
-        if (this.boatRace.getGameState() == GameState.PRESTARTED) return;
+        if (this.boatRace.getState() == Game.State.PRESTARTED) return;
 
-        if (this.boatRace.getGameState() == GameState.ENDED) {
+        if (this.boatRace.getState() == Game.State.ENDED) {
             UUID uuid = this.boatRace.getWinner();
             this.setLine(5, ChatColor.RED + ChatColor.BOLD.toString() + "");
             this.setLine(6, "The game has ended.");

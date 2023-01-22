@@ -1,7 +1,6 @@
 package com.noah.smg.game.games.tnttag;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.game.GameState;
 import com.noah.smg.game.games.tnttag.kit.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
@@ -177,7 +176,7 @@ public class TNTTag extends Game {
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
 
             if (getAlive().size() <= 1) {
-                setGameState(GameState.ENDED);
+                setState(State.ENDED);
                 return;
             }
             this.pickRandomTagger();

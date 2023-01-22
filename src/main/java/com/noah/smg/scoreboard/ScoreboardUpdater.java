@@ -2,11 +2,8 @@ package com.noah.smg.scoreboard;
 
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.PlayerDataManager;
-import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
 import org.bukkit.ChatColor;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scoreboard.Team;
 
 public class ScoreboardUpdater extends BukkitRunnable {
 
@@ -19,12 +16,12 @@ public class ScoreboardUpdater extends BukkitRunnable {
     }
 
     public void run() {
-        this.playerManager.getConnectedPlayers().forEach(player -> {
+        this.playerManager.getPlayers().forEach(player -> {
             ScoreboardWrapper wrapper = player.getScoreboardWrapper();
             wrapper.update(player);
 
             // update all teams on this player instance
-            this.playerManager.getConnectedPlayers().forEach(wrapper::updateTeam);
+            this.playerManager.getPlayers().forEach(wrapper::updateTeam);
         });
     }
 

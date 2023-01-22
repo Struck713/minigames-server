@@ -49,7 +49,7 @@ public class PlayerChatListener implements Listener {
             return;
         }
 
-        for (PlayerData playerData : this.playerManager.getConnectedPlayers()) {
+        for (PlayerData playerData : this.playerManager.getPlayers()) {
             if (playerData.getFlag(PlayerData.Flags.GAME)) continue;
             playerData.sendMessage(format);
         }

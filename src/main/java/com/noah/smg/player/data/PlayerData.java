@@ -9,9 +9,9 @@ import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.bukkit.permissions.PermissionAttachment;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,7 +44,6 @@ public class PlayerData implements Serializable {
     private FriendData friends;
     private LevelData levels;
 
-    @Getter private transient PermissionAttachment permissionAttachment;
     @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
@@ -64,7 +63,14 @@ public class PlayerData implements Serializable {
         this.toBukkit().updateCommands();
     }
 
-    public boolean getFlag(Flags flag) { return this.flags.contains(flag); }
+    public void setDefaultFlag(Flags... flags) {
+        Arrays.stream(flags).forEach(flag -> this.setFlag(flag, flag.getDefault()));
+    }
+
+    public boolean getFlag(Flags flag) {
+        return this.flags.contains(flag);
+    }
+
     public void setFlag(Flags flag, boolean value) {
         if (value) this.flags.add(flag);
         else this.flags.remove(flag);
