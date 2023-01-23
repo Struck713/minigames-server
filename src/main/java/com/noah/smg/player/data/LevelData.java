@@ -27,51 +27,12 @@ public class LevelData {
         return total;
     }
 
-    private UUID uuid;
     private int exp;
     private int level;
 
-    public LevelData(UUID uuid, int level, int exp) {
-        this.uuid = uuid;
+    public LevelData(int level, int exp) {
         this.level = level;
         this.exp = exp;
-    }
-
-    public void levelUp() {
-
-        if (getLevel() <= -1) {
-            return;
-        }
-
-        Player bukkitPlayer = Bukkit.getPlayer(uuid);
-        int exp = this.exp;
-        int level = getLevel();
-
-        while (exp >= getExp(level)) {
-            exp = (int) (exp - getExp(level));
-            level++;
-        }
-        if (level > 100) {
-            level = 100;
-        }
-        if (level > this.level && level != 0) {
-            bukkitPlayer.sendMessage(Lang.DIVIDER);
-            bukkitPlayer.sendMessage(" ");
-            bukkitPlayer.sendMessage(ChatColor.GREEN + ChatColor.BOLD.toString() + "Level up!");
-            bukkitPlayer.sendMessage(" ");
-            bukkitPlayer.sendMessage(ChatColor.GRAY + "You are now " + ChatColor.WHITE + "Level " + level + ChatColor.GRAY + "!");
-            bukkitPlayer.sendMessage(ChatColor.GRAY + "You need " + ChatColor.WHITE + getExp(level) + " exp" + ChatColor.GRAY + " to get to the next level.");
-            bukkitPlayer.sendMessage(" ");
-            bukkitPlayer.sendMessage(Lang.DIVIDER);
-            SoundUtil.send(bukkitPlayer, Sound.ENTITY_PLAYER_LEVELUP);
-
-            this.exp = 0;
-        }
-        this.level = level;
-
-        bukkitPlayer.setExp((float) (1.0D * exp / getExp(level)));
-        bukkitPlayer.setLevel(level);
-
     }
 
     public ChatColor getLevelColor() {

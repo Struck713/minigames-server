@@ -37,7 +37,6 @@ public class GameItemInventory implements Listener {
                              PlayerDataManager playerManager,
                              GameInventory gameInventory,
                              GameItems gameItem) {
-        this.inventoryName = "";
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
         this.gameItem = gameItem;

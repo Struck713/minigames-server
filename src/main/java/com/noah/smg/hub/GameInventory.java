@@ -32,7 +32,7 @@ public class GameInventory implements Listener {
         this.gameItemInventories = new ArrayList<GameItemInventory>() {
             {
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.TNTTAG));
-                //this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.EGG_HUNT));
+                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.MAZE_RUNNER));
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.GULAG));
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.BOAT_RACE));
             }
@@ -49,9 +49,8 @@ public class GameInventory implements Listener {
                 ItemStack egghuntItem = GameItems.BOAT_RACE.getItem(gameHandler);
                 GameInventory.this.mainInventory.setItem(14, egghuntItem);
 
-//                ItemStack boatRaceItem = GameItems.BOAT_RACE.getItem(gameHandler);
-//                GameInventory.this.mainInventory.setItem(22, boatRaceItem);
-
+                ItemStack mazeRunnerItem = GameItems.MAZE_RUNNER.getItem(gameHandler);
+                GameInventory.this.mainInventory.setItem(22, mazeRunnerItem);
             }
         }.runTaskTimer(hub, 0L, 5L);
         hub.registerEvents( this);

@@ -6,6 +6,7 @@ import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.StatsData;
 import com.noah.smg.util.Lang;
 import org.bson.Document;
 import org.bukkit.ChatColor;
@@ -61,12 +62,18 @@ public class PlayerDataManager {
         }
 
         playerData.setFlags(PlayerData.Flags.defaults());
+        playerData.getStats().setLast(System.currentTimeMillis());
 
         this.players.add(playerData);
         return playerData;
     }
 
-    public void save(final PlayerData playerData) {
+    public void save(PlayerData playerData) {
+
+        StatsData time = playerData.getStats();
+        time.setOnline(time.getOnline() + (System.currentTimeMillis() - time.getLast()));
+        time.setLast(System.currentTimeMillis());
+
         final MongoCollection<Document> collection = this.database.get("players");
         collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));
         this.players.remove(playerData);

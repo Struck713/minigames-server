@@ -59,9 +59,6 @@ public class Payout {
         bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp" + ChatColor.GRAY + ".");
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(Lang.DIVIDER);
-
-        player.getLevels().levelUp();
-
     }
 
     public int total(final PayoutType type) {
