@@ -28,7 +28,7 @@ public class GameInventory implements Listener {
     public GameInventory(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
-        this.mainInventory = Bukkit.createInventory(null, 27, "Game Selector");
+        this.mainInventory = Bukkit.createInventory(null, 36, "Game Selector");
         this.gameItemInventories = new ArrayList<GameItemInventory>() {
             {
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.TNTTAG));
