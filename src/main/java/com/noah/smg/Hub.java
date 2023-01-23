@@ -20,7 +20,7 @@ import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.UUIDManager;
-import com.noah.smg.player.level.LevelUpdater;
+import com.noah.smg.player.updater.LevelUpdater;
 import com.noah.smg.player.listeners.PlayerChatListener;
 import com.noah.smg.player.listeners.PlayerEditListener;
 import com.noah.smg.player.listeners.PlayerHubListener;
@@ -121,7 +121,7 @@ public class Hub extends JavaPlugin {
 
     public void registerPortals() {
         new GamePortal(GameItems.TNTTAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
-        new GamePortal(GameItems.MAZE_RUNNER, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
+        new GamePortal(GameItems.MAZE_RUNNER, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).setActive(false).loop(this);
         new GamePortal(GameItems.GULAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
         new GamePortal(GameItems.BOAT_RACE, new Location(ServerConstants.getHubWorld(), -7.5, 66, 26.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
         new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this.gameHandler, this.playerManager).loop(this);

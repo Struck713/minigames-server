@@ -1,4 +1,4 @@
-package com.noah.smg.player.level;
+package com.noah.smg.player.updater;
 
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.LevelData;

@@ -79,6 +79,7 @@ public class TNTTag extends Game {
     private int tagTime;
     private int cutoff;
     private int explodeTime;
+    private int explodeTimeMax;
     private int powerup;
 
     public TNTTag(PlayerDataManager playerManager) {
@@ -124,6 +125,7 @@ public class TNTTag extends Game {
         this.tagTime = 10;
         this.cutoff = 1;
         this.explodeTime = 60;
+        this.explodeTimeMax = this.explodeTime;
         this.powerup = 30;
         this.sendGameMessage("Someone will be tagged in " + ChatColor.WHITE + "10 seconds" + ChatColor.GRAY + ".");
     }
@@ -139,6 +141,11 @@ public class TNTTag extends Game {
             if (this.tagTime == 0) {
                 this.pickRandomTagger();
             }
+            return;
+        }
+
+        if (getAlive().size() <= 1) {
+            setState(State.ENDED);
             return;
         }
 
@@ -164,7 +171,7 @@ public class TNTTag extends Game {
         }
 
         final String timeLeft = StringUtils.repeat("|", this.explodeTime / this.cutoff);
-        final String overall = StringUtils.repeat("|", 60 - this.explodeTime / this.cutoff);
+        final String overall = StringUtils.repeat("|", this.explodeTimeMax - this.explodeTime / this.cutoff);
         this.sendGameActionBar(ChatColor.RED + timeLeft + ChatColor.WHITE + overall);
         this.explodeTime--;
         this.powerup--;
@@ -175,13 +182,10 @@ public class TNTTag extends Game {
             location.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, location, 10);
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
 
-            if (getAlive().size() <= 1) {
-                setState(State.ENDED);
-                return;
-            }
             this.pickRandomTagger();
             ++this.cutoff;
             this.explodeTime = 60 / this.cutoff;
+            this.explodeTimeMax = this.explodeTime;
         }
     }
 

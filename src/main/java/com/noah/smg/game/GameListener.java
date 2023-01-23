@@ -148,8 +148,10 @@ public class GameListener implements Listener {
         Game.State state = game.getState();
         if (state == Game.State.LOBBY) {
             event.setCancelled(true);
+
             ItemStack clicked = player.getInventory().getItemInMainHand();
             String name = ItemUtil.getName(clicked);
+            if (name == null) return;
             switch (name) {
                 case "Vote":
                     MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
@@ -180,6 +182,24 @@ public class GameListener implements Listener {
         }
 
         event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onItemDrop(PlayerDropItemEvent event) {
+        Player player = event.getPlayer();
+        PlayerData playerData = manager.getByPlayer(player);
+        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
+
+        GameLobby lobby = handler.getLobby(playerData);
+        if (lobby == null) return;
+        Game game = lobby.getGame();
+
+        if (game.getState() == Game.State.STARTED) {
+            event.setCancelled(!game.isCanDropItems());
+            return;
+        }
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
 //    @EventHandler

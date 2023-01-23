@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Getter
-public class PlayerData implements Serializable {
+public class PlayerData implements Serializable<PlayerData> {
 
     @AllArgsConstructor
     public enum Flags {
@@ -41,7 +41,7 @@ public class PlayerData implements Serializable {
     private RankData rank;
     @Setter private int coins;
 
-    private StatsData stats;
+    private StatisticData stats;
     private FriendData friends;
     private LevelData levels;
 
@@ -54,7 +54,7 @@ public class PlayerData implements Serializable {
         this.coins = 0;
         this.levels = new LevelData(0, 0);
         this.friends = new FriendData();
-        this.stats = new StatsData(0, System.currentTimeMillis());
+        this.stats = new StatisticData(0, System.currentTimeMillis());
     }
 
     public UUID getUUID() { return this.uuid; }
@@ -100,7 +100,12 @@ public class PlayerData implements Serializable {
         this.scoreboardWrapper.load(this.toBukkit());
     }
 
-//    public void loadPermissions(Hub plugin, List<String> permissions) {
+    @Override
+    public Class<PlayerData> getType() {
+        return PlayerData.class;
+    }
+
+    //    public void loadPermissions(Hub plugin, List<String> permissions) {
 //        if (this.permissionAttachment != null) this.permissionAttachment.remove();
 //        this.permissionAttachment = getPlayer().addAttachment(plugin);
 //        permissions.forEach(permission -> this.permissionAttachment.setPermission(permission, true));

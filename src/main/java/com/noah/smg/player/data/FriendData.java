@@ -1,5 +1,6 @@
 package com.noah.smg.player.data;
 
+import com.noah.smg.database.Serializable;
 import lombok.AllArgsConstructor;
 
 import java.util.*;
@@ -35,9 +36,5 @@ public class FriendData {
         this.outboundRequests.add(uuid);
         return FriendData.SUCCESS;
     }
-
-
-
-
 
 }

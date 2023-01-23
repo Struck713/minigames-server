@@ -123,17 +123,19 @@ public class GamePortal implements Listener {
         }.runTaskTimer(hub, 0L, 1L);
     }
 
-    public void setActive(final boolean active) {
+    public GamePortal setActive(final boolean active) {
         this.active = active;
         if (active) {
             this.header.setCustomName(ChatColor.YELLOW + ChatColor.BOLD.toString() + this.gameItem.getName());
             this.hopIn.setCustomName(ChatColor.GRAY + "Hop in to join a game");
             this.rightClick.setCustomName(ChatColor.GRAY + "Right-click to open server menu");
-            return;
+            return this;
         }
+
         this.header.setCustomName(ChatColor.RED + ChatColor.BOLD.toString() + this.gameItem.getName());
         this.hopIn.setCustomName(ChatColor.GRAY + "This game is currently " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".");
         this.rightClick.setCustomName(ChatColor.GRAY + "Want to play inactive games? Buy a " + ChatColor.LIGHT_PURPLE + ChatColor.BOLD + "BETA" + ChatColor.GRAY + " pass.");
+        return this;
     }
 
     @EventHandler

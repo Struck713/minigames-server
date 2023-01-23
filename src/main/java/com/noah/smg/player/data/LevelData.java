@@ -16,7 +16,7 @@ import java.util.UUID;
 public class LevelData {
 
     public static double getExp(int level) {
-        return ((level + 300.0D * Math.pow(6.0D, level / 30)) / 4.0D) - 25.0D;
+        return (int)((level + 300 * Math.pow(6, level / 30D)) / 4D) - 25;
     }
 
     public static int getTotalExp(int level) {

@@ -4,9 +4,10 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
+import com.noah.smg.database.Serializable;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
-import com.noah.smg.player.data.StatsData;
+import com.noah.smg.player.data.StatisticData;
 import com.noah.smg.util.Lang;
 import org.bson.Document;
 import org.bukkit.ChatColor;
@@ -49,17 +50,9 @@ public class PlayerDataManager {
     }
 
     public PlayerData load(UUID uuid) {
-        final MongoCollection<Document> collection = this.database.get("players");
-        Document document = collection.find(new Document("uuid", uuid.toString())).first();
-
-        PlayerData playerData;
-        if (document == null) {
-            playerData = new PlayerData(uuid);
-            collection.insertOne(playerData.serialize());
-        } else {
-            String rawJson = document.toJson();
-            playerData = Hub.GSON.fromJson(rawJson, PlayerData.class);
-        }
+        final MongoCollection<Document> playersCollection = this.database.get("players");
+        Document playerDataDocument = playersCollection.find(new Document("uuid", uuid.toString())).first();
+        PlayerData playerData = Serializable.from(playersCollection, playerDataDocument, new PlayerData(uuid));
 
         playerData.setFlags(PlayerData.Flags.defaults());
         playerData.getStats().setLast(System.currentTimeMillis());
@@ -69,8 +62,7 @@ public class PlayerDataManager {
     }
 
     public void save(PlayerData playerData) {
-
-        StatsData time = playerData.getStats();
+        StatisticData time = playerData.getStats();
         time.setOnline(time.getOnline() + (System.currentTimeMillis() - time.getLast()));
         time.setLast(System.currentTimeMillis());
 

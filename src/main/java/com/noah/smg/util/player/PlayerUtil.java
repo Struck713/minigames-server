@@ -29,7 +29,10 @@ public class PlayerUtil {
     public static void giveJoinItems(Player player) {
         PlayerInventory inventory = player.getInventory();
         inventory.setHeldItemSlot(4);
-        ItemStack compass = new ItemBuilder(Material.COMPASS).name( ServerConstants.PRIMARY_COLOR + "Game Selector").lore(ChatColor.GRAY + "Use this magical item to select games!").build();
+        ItemStack compass = new ItemBuilder(Material.COMPASS)
+                .name(ServerConstants.PRIMARY_COLOR + "Game Selector")
+                .lore(ChatColor.GRAY + "Use this magical item to select games!")
+                .build();
         inventory.setItem(4, compass);
     }
 

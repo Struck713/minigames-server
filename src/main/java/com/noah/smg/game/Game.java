@@ -64,6 +64,8 @@ public abstract class Game {
     private ArrayList<PlayerData> dead;
     private Map selectedMap;
 
+    private boolean canDropItems = false;
+
     private UUID winner;
     private ScoreboardWrapper gameScoreboard;
 

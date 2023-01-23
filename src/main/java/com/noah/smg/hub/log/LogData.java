@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Getter
-public class LogData implements Serializable {
+public class LogData implements Serializable<LogData> {
 
     public static LogData from(Document document) {
         return new LogData(
@@ -59,5 +59,10 @@ public class LogData implements Serializable {
                 .append("date", this.date)
                 .append("message", this.message)
                 .append("flags", this.flags);
+    }
+
+    @Override
+    public Class<LogData> getType() {
+        return LogData.class;
     }
 }

@@ -246,14 +246,12 @@ public class BoatRace extends Game {
 
     private java.util.Map.Entry<UUID, Integer> score(java.util.Map.Entry<UUID, Integer> entry) {
         UUID uuid = entry.getKey();
+        int lap = entry.getValue();
         Player player = Bukkit.getPlayer(uuid);
         Location location = player.getLocation();
         int lapState = this.lapStates.getOrDefault(uuid, 0);
-        int nextLapState = lapState + 1;
-        if (nextLapState >= this.states.size()) nextLapState = 0;
-
-        Cuboid region = this.states.get(nextLapState);
-        entry.setValue((entry.getValue() * (nextLapState + 1)) - (int)location.distance(region.getUpperLocation()));
+        Cuboid region = this.states.get(lapState);
+        entry.setValue(((int)Math.pow(lap, lap) * ((lapState + 1) * 120)) + (int)location.distance(region.getMidpoint()));
         return entry;
     }
 

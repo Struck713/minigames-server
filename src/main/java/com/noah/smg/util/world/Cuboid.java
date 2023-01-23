@@ -106,6 +106,11 @@ public class Cuboid implements Cloneable, ConfigurationSerializable, Iterable<Bl
         return location;
     }
 
+    public Location getMidpoint() {
+        Vector vector = this.minimumPoint.getMidpoint(this.maximumPoint);
+        return vector.toLocation(this.getWorld());
+    }
+
     public Location getLowerLocation() {
         return this.minimumPoint.toLocation(this.getWorld());
     }
