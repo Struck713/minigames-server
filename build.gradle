@@ -18,7 +18,6 @@ repositories {
 dependencies {
     compileOnly group: 'org.spigotmc', name: 'spigot', version: '1.19.3-R0.1-SNAPSHOT' // The full Spigot server with no shadowing. Requires mavenLocal.
     compile group: 'org.mongodb', name: 'mongodb-driver-sync', version: '4.8.1'
-    implementation group: 'me.lucko', name: 'commodore', version: '2.2'
 
     compileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.10'
     annotationProcessor group: 'org.projectlombok', name: 'lombok', version: '1.18.10'
@@ -26,14 +25,9 @@ dependencies {
 
 shadowJar {
 
-    dependencies {
-        exclude(dependency('com.mojang:brigadier'))
-    }
-
     manifest {
         attributes 'Main-Class': 'com.noah.smg.Hub'
     }
-
 
     exclude "META-INF/*.SF"
     exclude "META-INF/*.DSA"

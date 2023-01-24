@@ -28,11 +28,9 @@ public class PlayerVisibilityManager {
 
         GameLobby lobby = this.gameHandler.getLobby(playerData);
         if (lobby == null) {
-            this.gameHandler.getLobbies()
+            this.playerManager.getPlayers()
                     .stream()
-                    .map(GameLobby::getGame)
-                    .map(Game::getPlayers)
-                    .flatMap(List::stream)
+                    .filter(data -> !data.getFlag(PlayerData.Flags.GAME))
                     .map(PlayerData::toBukkit)
                     .forEach(player -> {
                         showPlayer(player, bukkitPlayer);

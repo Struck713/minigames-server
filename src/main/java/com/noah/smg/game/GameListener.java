@@ -23,8 +23,10 @@ import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
+import org.bukkit.event.vehicle.VehicleUpdateEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -266,6 +268,11 @@ public class GameListener implements Listener {
         Vehicle entity = event.getVehicle();
         if (!(entity instanceof Boat)) return;
         event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onVelocity(PlayerVelocityEvent event) {
+        System.out.println(event.getPlayer().getName() + ": " + event.getVelocity());
     }
 
 }

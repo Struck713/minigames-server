@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 public enum RankData {
 
     MEMBER("Member", "", 0),
+    BUILDER("Builder", ChatColor.AQUA + "Builder", 30),
     HELPER("Helper", ChatColor.DARK_AQUA + "Helper", 50),
     MOD("Mod", ChatColor.LIGHT_PURPLE + "Mod", 65),
     ADMIN("Admin", ChatColor.RED + "Admin", 80),

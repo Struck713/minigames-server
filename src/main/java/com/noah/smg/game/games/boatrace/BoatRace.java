@@ -2,6 +2,7 @@ package com.noah.smg.game.games.boatrace;
 
 import com.noah.smg.game.Game;
 import com.noah.smg.game.games.boatrace.kits.DefaultKit;
+import com.noah.smg.game.kit.Kit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
@@ -16,6 +17,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -43,10 +45,9 @@ public class BoatRace extends Game {
 
         this.setKitManager(new KitManager(
                 this,
-                new DefaultKit(Boat.Type.OAK),
-                new DefaultKit(Boat.Type.BIRCH),
-                new DefaultKit(Boat.Type.SPRUCE),
-                new DefaultKit(Boat.Type.ACACIA)
+                Arrays.stream(Boat.Type.values())
+                        .map(DefaultKit::new)
+                        .toArray(Kit[]::new)
         ));
     }
 
@@ -175,10 +176,10 @@ public class BoatRace extends Game {
 
         Player player = playerData.toBukkit();
         Entity vehicle = player.getVehicle();
-        if (vehicle == null || !(vehicle instanceof Boat)) return super.playerMove(playerData);
+        if (vehicle == null || !(vehicle instanceof Boat)) return true;
 
         Boat boat = (Boat) vehicle;
-        boat.setVelocity(boat.getVelocity().setY(1.5).multiply(0.60));
+        boat.setVelocity(boat.getVelocity().setY(.85));
         return false;
     }
 

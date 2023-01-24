@@ -174,7 +174,7 @@ public class GameLobby {
                         Payout payout = game.getPayout(player);
                         payout.payout();
 
-                        ScoreboardWrapper scoreboard = new GameLobbyScoreboard(game.getName(), id);
+                        ScoreboardWrapper scoreboard = new GameLobbyScoreboard(game, id);
                         player.setScoreboardWrapper(scoreboard);
                         scoreboard.load(bukkitPlayer);
                     }
@@ -192,7 +192,7 @@ public class GameLobby {
     public void join(PlayerData player) {
         Player bukkitPlayer = player.toBukkit();
 
-        GameLobbyScoreboard scoreboard = new GameLobbyScoreboard(game.getName(), id);
+        GameLobbyScoreboard scoreboard = new GameLobbyScoreboard(game, id);
         player.setScoreboardWrapper(scoreboard);
         scoreboard.load(bukkitPlayer);
 

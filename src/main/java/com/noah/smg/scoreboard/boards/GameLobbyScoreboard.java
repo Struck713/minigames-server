@@ -1,5 +1,8 @@
 package com.noah.smg.scoreboard.boards;
 
+import com.noah.smg.game.Game;
+import com.noah.smg.game.kit.Kit;
+import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
@@ -9,12 +12,12 @@ import org.bukkit.entity.Player;
 
 public class GameLobbyScoreboard extends ScoreboardWrapper {
 
-    private String gameName;
+    private Game game;
     private int id;
 
-    public GameLobbyScoreboard(String gameName, int id) {
-        super("gameLobby", ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + gameName + ChatColor.RESET + " - " + ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + "#" + id);
-        this.gameName = gameName;
+    public GameLobbyScoreboard(Game game, int id) {
+        super("gameLobby", ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + game.getName() + ChatColor.RESET + " - " + ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + "#" + id);
+        this.game = game;
         this.id = id;
     }
 
@@ -42,7 +45,13 @@ public class GameLobbyScoreboard extends ScoreboardWrapper {
         Player bukkitPlayer = player.toBukkit();
         this.setLine(11, this.formatLine("Name", bukkitPlayer.getName()));
         this.setLine(10, this.formatLine("Rank", player.getRank().getName()));
-        this.setLine(7, this.formatLine("Kit", "None"));
+
+        if (this.game.hasKitManager()) {
+            KitManager kitManager = this.game.getKitManager();
+            Kit kit = kitManager.get(player);
+            this.setLine(7, this.formatLine("Kit", (kit == null) ? "None" : kit.getName()));
+        } else this.setLine(7, this.formatLine("Kit", "None"));
+
         this.setLine(5, this.formatLine("Coins", "" + player.getCoins()));
 
         int level = levelData.getLevel();
