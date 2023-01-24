@@ -160,9 +160,8 @@ public class GameLobby {
 
                     for (PlayerData player : game.getPlayers()) {
                         Player bukkitPlayer = player.toBukkit();
-                        bukkitPlayer.setGameMode(GameMode.SURVIVAL);
+                        PlayerUtil.reset(bukkitPlayer);
 
-                        PlayerUtil.clear(bukkitPlayer);
                         PlayerInventory inventory = bukkitPlayer.getInventory();
                         inventory.setItem(0, GameLobby.VOTING_ITEM.build());
                         inventory.setItem(1, GameLobby.KIT_ITEM.build());
@@ -197,7 +196,7 @@ public class GameLobby {
         player.setScoreboardWrapper(scoreboard);
         scoreboard.load(bukkitPlayer);
 
-        PlayerUtil.clear(bukkitPlayer);
+        PlayerUtil.reset(bukkitPlayer);
         player.setFlag(PlayerData.Flags.GAME, true);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
@@ -242,7 +241,7 @@ public class GameLobby {
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
         bukkitPlayer.teleport(ServerConstants.getSpawnLocation());
-        PlayerUtil.clear(bukkitPlayer);
+        PlayerUtil.reset(bukkitPlayer);
         PlayerUtil.giveJoinItems(bukkitPlayer);
     }
 

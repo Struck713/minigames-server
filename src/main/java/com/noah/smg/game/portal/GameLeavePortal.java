@@ -5,11 +5,11 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.particle.ValuedParticle;
-import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -40,15 +40,20 @@ public class GameLeavePortal implements Listener {
         this.header.setGravity(false);
         this.header.setCustomNameVisible(true);
         this.header.setCustomName(ChatColor.RED + ChatColor.BOLD.toString() + "Leave");
-        (this.entity = EntityUtil.spawnEntityWithNoAI(location, EntityType.VILLAGER)).setRemoveWhenFarAway(false);
+
+        this.entity = world.spawn(location, Villager.class);
+        this.entity.setRemoveWhenFarAway(false);
+        this.entity.setCollidable(false);
+        this.entity.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
+
         final ArrayList<LivingEntity> ent = gameHandler.getSpawnedEntities();
-        ent.add((LivingEntity) this.header);
+        ent.add(this.header);
         ent.add(this.entity);
         this.particles = new ArrayList<ValuedParticle>();
     }
 
     public void loop(final Hub hub) {
-        hub.registerEvents((Listener) this);
+        hub.registerEvents(this);
         final Particle effect = Particle.FIREWORKS_SPARK;
         final int radius = 1;
         for (int i = 0; i < 72; ++i) {

@@ -7,6 +7,7 @@ import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
@@ -31,12 +32,18 @@ public class PlayerLoginListener implements Listener {
     private UUIDManager uuidManager;
     private GameHandler gameHandler;
     private LogManager logManager;
+    private PlayerVisibilityManager visibilityManager;
 
-    public PlayerLoginListener(PlayerDataManager playerManager, UUIDManager uuidManager, GameHandler gameHandler, LogManager logManager) {
+    public PlayerLoginListener(PlayerDataManager playerManager,
+                               UUIDManager uuidManager,
+                               GameHandler gameHandler,
+                               LogManager logManager,
+                               PlayerVisibilityManager visibilityManager) {
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
         this.gameHandler = gameHandler;
         this.logManager = logManager;
+        this.visibilityManager = visibilityManager;
     }
 
     @EventHandler
@@ -52,7 +59,9 @@ public class PlayerLoginListener implements Listener {
         PlayerData playerData = this.playerManager.load(uuid);
         playerData.loadScoreboard(new LobbyScoreboard());
 
-        PlayerUtil.resetHealth(player);
+        this.visibilityManager.update(playerData);
+
+        PlayerUtil.reset(player);
         PlayerUtil.giveJoinItems(player);
 
         // set tablist
@@ -85,6 +94,8 @@ public class PlayerLoginListener implements Listener {
             }
             gameLobby.leave(playerData);
         }
+
+        this.visibilityManager.update(playerData);
 
         this.playerManager.save(playerData);
         this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");

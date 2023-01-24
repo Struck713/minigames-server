@@ -11,20 +11,23 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.particle.ValuedParticle;
-import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,10 +84,13 @@ public class GamePortal implements Listener {
 
         lobbies.clear();
 
-        this.entity = EntityUtil.spawnEntityWithNoAI(location, EntityType.SKELETON);
+        this.entity = world.spawn(location, Skeleton.class);
         Skeleton skeleton = (Skeleton) this.entity;
         skeleton.setRemoveWhenFarAway(false);
         skeleton.setInvulnerable(true);
+        skeleton.setLootTable(null);
+        skeleton.setCollidable(false);
+        skeleton.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
 
         EntityEquipment entityEquipment = skeleton.getEquipment();
         entityEquipment.setItemInMainHand(this.gameItem.getItem(this.gameHandler));
@@ -173,6 +179,21 @@ public class GamePortal implements Listener {
         Entity entity = event.getEntity();
         if (!this.entity.equals(entity)) return;
         event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onTarget(EntityTargetEvent event) {
+        Entity entity = event.getEntity();
+        if (!this.entity.equals(entity)) return;
+        EntityTargetEvent.TargetReason reason = event.getReason();
+        if (reason != EntityTargetEvent.TargetReason.CLOSEST_PLAYER) return;
+        event.setCancelled(true);
+    }
+
+    public void onDie(EntityDeathEvent event) {
+        Entity entity = event.getEntity();
+        if (!this.entity.equals(entity)) return;
+        event.getDrops().clear();
     }
 
 }

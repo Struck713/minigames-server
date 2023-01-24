@@ -4,6 +4,7 @@ import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -14,9 +15,11 @@ import java.util.stream.Collectors;
 
 public class PlayerUtil {
 
-    public static void resetHealth(Player player) {
+    public static void reset(Player player) {
         player.setFoodLevel(20);
         player.setHealth(20.0);
+        player.setGameMode(GameMode.SURVIVAL);
+        PlayerUtil.clear(player);
     }
 
     public static void clear(Player player) {

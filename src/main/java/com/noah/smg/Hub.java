@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.noah.smg.command.CommandManager;
 import com.noah.smg.command.commands.GameJoinCommand;
 import com.noah.smg.command.commands.HelpCommand;
+import com.noah.smg.command.commands.HeyCommand;
 import com.noah.smg.command.commands.HubCommand;
 import com.noah.smg.command.commands.admin.*;
 import com.noah.smg.command.commands.test.ParseCommand;
@@ -19,6 +20,7 @@ import com.noah.smg.hub.listeners.ListPingListener;
 import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.updater.LevelUpdater;
 import com.noah.smg.player.listeners.PlayerChatListener;
@@ -40,6 +42,7 @@ public class Hub extends JavaPlugin {
     public static final Gson GSON = new GsonBuilder().create();
 
     private PlayerDataManager playerManager;
+    private PlayerVisibilityManager visibilityManager;
     private GameHandler gameHandler;
 
     private CommandManager commandManager;
@@ -62,6 +65,9 @@ public class Hub extends JavaPlugin {
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
 
         this.gameHandler = new GameHandler(this, this.playerManager, this.logManager);
+        this.visibilityManager = new PlayerVisibilityManager(this, this.gameHandler, this.playerManager);
+        this.gameHandler.setVisibilityManager(this.visibilityManager);
+
         this.gameInventory = new GameInventory(this, this.gameHandler, this.playerManager);
 
         new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
@@ -102,6 +108,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
         this.commandManager.register(new HelpCommand());
         this.commandManager.register(new HubCommand(this.gameHandler));
+        this.commandManager.register(new HeyCommand());
 
         //test
         this.commandManager.register(new TestCommand(this));
@@ -110,7 +117,7 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerListeners() {
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler, this.logManager));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler, this.logManager, this.visibilityManager));
         this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.logManager));
         this.registerEvents(new PlayerHubListener(this.playerManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));

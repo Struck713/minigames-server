@@ -10,10 +10,13 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public enum GameItems {
-    TNTTAG("TNTTag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
+    TNTTAG("TNT Tag", "Tag", "Blow up your friends in this\n" + ChatColor.GRAY + "fast paced game of tag!", Material.TNT),
     MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.STONE_BRICKS),
     //EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG),
     GULAG("Gulag", "Combat", "Comrade! We must kill the others\n" + ChatColor.GRAY + "to escape the gulag!", Material.IRON_SWORD),
@@ -58,13 +61,13 @@ public enum GameItems {
         return ib.build();
     }
 
-    public ItemStack getLobbyItem(final GameHandler handler, final int lobbySerial) {
+    public ItemStack getLobbyItem(GameHandler handler, int lobbySerial) {
         final List<GameLobby> lobbies = handler.search(this.name);
         if (lobbySerial >= lobbies.size()) return null;
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final int playersAmount = gameLobby.getGame().getPlayers().size();
         final ItemBuilder ib = new ItemBuilder(this.material)
-                .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + lobbySerial + ")")
+                .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + gameLobby.getId() + ")")
                 .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.getInfo(gameLobby) + "\n \n" + ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.\n" + ServerConstants.PRIMARY_COLOR + "Click to select this lobby.")
                 .flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
@@ -98,8 +101,13 @@ public enum GameItems {
 
     public static String getStringList() {
         StringBuilder builder = new StringBuilder();
-        for (GameItems item : values()) builder.append(ServerConstants.PRIMARY_COLOR + item.getName() + ChatColor.GRAY + ", ");
+        GameItems.asList().forEach(name -> builder.append(ServerConstants.PRIMARY_COLOR + name + ChatColor.GRAY + ", "));
         return builder.substring(0, builder.length() - 2);
     }
+
+    public static List<String> asList() {
+        return Arrays.stream(GameItems.values()).map(GameItems::getName).collect(Collectors.toList());
+    }
+
 
 }

@@ -85,7 +85,7 @@ public class TNTTag extends Game {
     public TNTTag(PlayerDataManager playerManager) {
         this.playerManager = playerManager;
 
-        this.setName("TNTTag");
+        this.setName("TNT Tag");
         this.setShortName("TNT");
 
         this.setMinPlayers(2);
@@ -192,6 +192,8 @@ public class TNTTag extends Game {
     @Override
     public boolean playerDamage(PlayerData player, PlayerData attacker) {
         Player taggedBukkit = this.tagged.toBukkit();
+        if (attacker == null) return true;
+
         Player attackerBukkit = attacker.toBukkit();
         if (attackerBukkit.equals(taggedBukkit)) {
 

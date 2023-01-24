@@ -11,6 +11,7 @@ import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -18,12 +19,15 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.List;
 
 public class GameListener implements Listener {
 
@@ -129,10 +133,16 @@ public class GameListener implements Listener {
         final PlayerData playerData = this.manager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = this.handler.getLobby(playerData);
+        GameLobby lobby = handler.getLobby(playerData);
+        if (lobby == null) return;
         Game game = lobby.getGame();
-        Game.State state = game.getState();
-        event.setCancelled(state == Game.State.PRESTARTED || state == Game.State.STARTED);
+
+        if (game.getState() == Game.State.STARTED) {
+            event.setCancelled(!game.isCanDropItems());
+            return;
+        }
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
     @EventHandler
@@ -171,8 +181,7 @@ public class GameListener implements Listener {
 
         if (state == Game.State.STARTED) {
             Action action = event.getAction();
-            if (!(action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK || action == Action.PHYSICAL)) return;
-
+            if (action == Action.LEFT_CLICK_AIR || action == Action.RIGHT_CLICK_AIR) return;
             Block block = event.getClickedBlock();
             if (block == null) return;
 
@@ -185,21 +194,33 @@ public class GameListener implements Listener {
     }
 
     @EventHandler
-    public void onItemDrop(PlayerDropItemEvent event) {
-        Player player = event.getPlayer();
-        PlayerData playerData = manager.getByPlayer(player);
+    public void onEntityInteract(EntityInteractEvent event) {
+        Block block = event.getBlock();
+        if (block == null) return;
+        Material material = block.getType();
+        if (material != Material.WARPED_PRESSURE_PLATE) return;
+
+        Entity entity = event.getEntity();
+        if (!(entity instanceof Vehicle)) return;
+
+        Vehicle vehicle = (Vehicle) entity;
+        List<Entity> passengers = vehicle.getPassengers();
+        if (passengers.isEmpty()) return;
+
+        Entity passenger = passengers.get(0);
+        if (!(passenger instanceof Player)) return;
+
+        Player player = (Player) passenger;
+        PlayerData playerData = this.manager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = handler.getLobby(playerData);
+        GameLobby lobby = this.handler.getLobby(playerData);
         if (lobby == null) return;
         Game game = lobby.getGame();
+        if (game.getState() != Game.State.STARTED) return;
 
-        if (game.getState() == Game.State.STARTED) {
-            event.setCancelled(!game.isCanDropItems());
-            return;
-        }
-
-        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+        boolean cancelled = game.playerInteractAtBlock(playerData, block);
+        event.setCancelled(cancelled);
     }
 
 //    @EventHandler
@@ -225,13 +246,6 @@ public class GameListener implements Listener {
 //    }
 
     @EventHandler
-    public void onVehicleDamage(VehicleDestroyEvent event) {
-        Vehicle entity = event.getVehicle();
-        if (!(entity instanceof Boat)) return;
-        event.setCancelled(true);
-    }
-
-    @EventHandler
     public void onVehicleExit(VehicleExitEvent event) {
         LivingEntity whoExited = event.getExited();
         if (!(whoExited instanceof Player)) return;
@@ -245,6 +259,13 @@ public class GameListener implements Listener {
         Game game = lobby.getGame();
         boolean cancelled = game.vehicleExit(playerData);
         event.setCancelled(cancelled);
+    }
+
+    @EventHandler
+    public void onVehicleDamage(VehicleDestroyEvent event) {
+        Vehicle entity = event.getVehicle();
+        if (!(entity instanceof Boat)) return;
+        event.setCancelled(true);
     }
 
 }

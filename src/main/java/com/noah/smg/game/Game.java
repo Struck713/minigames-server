@@ -1,10 +1,14 @@
 package com.noah.smg.game;
 
+import com.noah.smg.game.games.boatrace.BoatRace;
+import com.noah.smg.game.games.gulag.Gulag;
+import com.noah.smg.game.games.tnttag.TNTTag;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.game.payout.PayoutItem;
 import com.noah.smg.game.payout.PayoutType;
+import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.util.Lang;
@@ -21,6 +25,15 @@ import java.util.UUID;
 
 @Getter @Setter
 public abstract class Game {
+
+    public static Game newInstance(String name, PlayerDataManager playerDataManager) {
+        switch (name) {
+            case "TNT Tag": return new TNTTag(playerDataManager);
+            case "Boat Race": return new BoatRace(playerDataManager);
+            case "Gulag": return new Gulag(playerDataManager);
+            default: return null;
+        }
+    }
 
     public enum State {
         LOBBY("Lobby", ChatColor.YELLOW),

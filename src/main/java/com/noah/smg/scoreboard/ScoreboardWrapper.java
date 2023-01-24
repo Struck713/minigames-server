@@ -100,7 +100,8 @@ public abstract class ScoreboardWrapper {
 
     public Team registerTeam(RankData data) {
         Team team = this.scoreboard.registerNewTeam(data.getName());
-        team.setPrefix(data.getPrefix() + " ");
+        String prefix = data.getPrefix();
+        team.setPrefix(prefix.isEmpty() ? "" : prefix + " ");
         return team;
     }
 

@@ -171,14 +171,14 @@ public class BoatRace extends Game {
     @Override
     public boolean playerInteractAtBlock(PlayerData playerData, Block block) {
         Material material = block.getType();
-        if (material != Material.OAK_PRESSURE_PLATE) return false;
+        if (material != Material.WARPED_PRESSURE_PLATE) return false;
 
         Player player = playerData.toBukkit();
         Entity vehicle = player.getVehicle();
         if (vehicle == null || !(vehicle instanceof Boat)) return super.playerMove(playerData);
 
         Boat boat = (Boat) vehicle;
-        boat.setVelocity(boat.getVelocity().setY(3).multiply(7));
+        boat.setVelocity(boat.getVelocity().setY(1.5).multiply(0.60));
         return false;
     }
 

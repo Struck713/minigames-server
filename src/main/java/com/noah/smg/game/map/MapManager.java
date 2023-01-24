@@ -88,10 +88,6 @@ public class MapManager {
                 .orElse(null);
     }
 
-    public HashMap<UUID, String> getVotes() {
-        return this.votes;
-    }
-
     public ArrayList<Map> getMaps() {
         return this.maps;
     }
