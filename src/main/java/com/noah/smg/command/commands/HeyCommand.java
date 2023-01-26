@@ -6,6 +6,7 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -19,7 +20,7 @@ public class HeyCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        player.sendMessage(Lang.get("Hey", "hey"));
+        PlayerUtil.broadcast(Lang.get("Hey", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " said \"Hey\""));
         return CommandReturn.EXIT;
     }
 }

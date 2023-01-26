@@ -8,6 +8,7 @@ import com.noah.smg.util.FileUtil;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class WorldManager {
 
@@ -170,8 +172,16 @@ public class WorldManager {
     public String[] listWorlds() {
         return this.loadedWorlds.stream()
                 .map(Bukkit::getWorld)
-                .map(World::getName)
+                .map(this::listWorld)
                 .toArray(String[]::new);
+    }
+
+    private String listWorld(World world) {
+        List<String> players = world.getPlayers()
+                .stream()
+                .map(Player::getName)
+                .collect(Collectors.toList());
+        return world.getName() + ": " + ChatColor.WHITE + (players.isEmpty() ? "None" : StringUtils.join(players, ", "));
     }
 
     public void sendWorldMessage(World world, String message) {

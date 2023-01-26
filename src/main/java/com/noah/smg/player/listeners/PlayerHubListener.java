@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -99,6 +100,11 @@ public class PlayerHubListener implements Listener {
         PlayerData playerData = playerManager.getByPlayer(player);
         if (playerData.getFlag(PlayerData.Flags.GAME)) return;
         player.teleport(ServerConstants.getSpawnLocation());
+    }
+
+    @EventHandler
+    public void onExplode(ExplosionPrimeEvent event) {
+        event.setCancelled(true);
     }
 
 }

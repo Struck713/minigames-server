@@ -3,10 +3,7 @@ package com.noah.smg;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.noah.smg.command.CommandManager;
-import com.noah.smg.command.commands.GameJoinCommand;
-import com.noah.smg.command.commands.HelpCommand;
-import com.noah.smg.command.commands.HeyCommand;
-import com.noah.smg.command.commands.HubCommand;
+import com.noah.smg.command.commands.*;
 import com.noah.smg.command.commands.admin.*;
 import com.noah.smg.command.commands.test.ParseCommand;
 import com.noah.smg.command.commands.test.TestCommand;
@@ -14,6 +11,7 @@ import com.noah.smg.database.Database;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.portal.GameLeavePortal;
 import com.noah.smg.game.portal.GamePortal;
+import com.noah.smg.game.portal.PortalManager;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.listeners.ListPingListener;
@@ -31,6 +29,7 @@ import com.noah.smg.scoreboard.ScoreboardUpdater;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -45,6 +44,7 @@ public class Hub extends JavaPlugin {
     private PlayerVisibilityManager visibilityManager;
     private GameHandler gameHandler;
 
+    private PortalManager portalManager;
     private CommandManager commandManager;
     private WorldManager worldManager;
     private LogManager logManager;
@@ -87,6 +87,7 @@ public class Hub extends JavaPlugin {
     public void onDisable() {
         this.gameHandler.cleanMaps();
         this.gameHandler.cleanEntities();
+        this.portalManager.clean();
         this.worldManager.saveWorlds();
         this.database.close();
     }
@@ -103,12 +104,14 @@ public class Hub extends JavaPlugin {
         //this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
         this.commandManager.register(new GameModeCommands());
+        this.commandManager.register(new StaffChatCommand(this.playerManager));
 
         //player
-        this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
+        //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
         this.commandManager.register(new HelpCommand());
         this.commandManager.register(new HubCommand(this.gameHandler));
         this.commandManager.register(new HeyCommand());
+        this.commandManager.register(new ParkourCommand());
 
         //test
         this.commandManager.register(new TestCommand(this));
@@ -127,11 +130,14 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerPortals() {
-        new GamePortal(GameItems.TNTTAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 14.5, 90.0f, 0.0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
-        new GamePortal(GameItems.MAZE_RUNNER, new Location(ServerConstants.getHubWorld(), -7.5, 66, 14.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).setActive(false).loop(this);
-        new GamePortal(GameItems.GULAG, new Location(ServerConstants.getHubWorld(), 8.5, 66, 26.5, 90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
-        new GamePortal(GameItems.BOAT_RACE, new Location(ServerConstants.getHubWorld(), -7.5, 66, 26.5, -90f, 0f), this.gameHandler, this.playerManager, this.gameInventory).loop(this);
-        new GameLeavePortal(new Location(ServerConstants.getHubWorld(), -6.5, 66.0, 0.5, -90.0f, 0.0f), this.gameHandler, this.playerManager).loop(this);
+        this.portalManager = new PortalManager(this, this.playerManager);
+
+        World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+        World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
+        this.portalManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 64.5, 67, 0.5, -90.0f, 0.0f), this.gameHandler, this.gameInventory));
+        this.portalManager.create(new GamePortal(this, GameItems.GULAG, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
+        this.portalManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 82.5, 67, 0.5, 90f, 0f), this.gameHandler, this.gameInventory));
+        this.portalManager.create(new GameLeavePortal(this, this.gameHandler, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
     }
 
     public void registerEvents(final Listener listener) {

@@ -40,7 +40,7 @@ public class BoatRace extends Game {
         this.setMinPlayers(1);
         this.setMaxPlayers(16);
         this.setLobbyTime(60);
-        this.setGameTime(300);
+        this.setGameTime(600);
         this.setGameScoreboard(new BoatRaceScoreboard(this, this.playerManager));
 
         this.setKitManager(new KitManager(

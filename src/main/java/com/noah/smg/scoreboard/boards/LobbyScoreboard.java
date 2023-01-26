@@ -15,7 +15,7 @@ public class LobbyScoreboard extends ScoreboardWrapper {
 
     @Override
     public void init() {
-        this.addLine(ServerConstants.PRIMARY_COLOR + "play.smg.com");
+        this.addLine(ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL);
         this.addBlankSpace();
         this.addLine("Exp: " + ServerConstants.PRIMARY_COLOR + "0");
         this.addLine("Level: " + ServerConstants.PRIMARY_COLOR + "0");

@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 public class GameCommand extends Command {
     private GameHandler gameHandler;
 
-    public GameCommand(final GameHandler gameHandler) {
+    public GameCommand(GameHandler gameHandler) {
         super("game", RankData.ADMIN.getPower(), Lang.helpMenu("Game",
                 "/game list",
                     "/game force",
@@ -58,12 +58,7 @@ public class GameCommand extends Command {
                         "Game",
                         "Listing games:",
                         lobbies.stream()
-                                .map(lobby -> lobby.getName() + ChatColor.WHITE + ": " + StringUtils.join(lobby.getGame()
-                                        .getPlayers()
-                                        .stream()
-                                        .map(PlayerData::getName)
-                                        .collect(Collectors.toList()), ", ")
-                                ).toArray(String[]::new)
+                                .map(lobby -> lobby.getName() + ChatColor.WHITE + ": " + lobby.getPlayerList()).toArray(String[]::new)
                 ));
                 return CommandReturn.EXIT;
             }

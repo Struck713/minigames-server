@@ -18,6 +18,7 @@ import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
 import lombok.Getter;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -28,7 +29,9 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class GameLobby {
 
@@ -325,6 +328,11 @@ public class GameLobby {
 
     public boolean isFull() {
         return this.game.getPlayers().size() >= this.game.getMaxPlayers();
+    }
+
+    public String getPlayerList() {
+        List<String> players = this.game.getPlayers().stream().map(PlayerData::getName).collect(Collectors.toList());
+        return players.isEmpty() ? "None" : StringUtils.join(players, ", ");
     }
 
     public String getName() {

@@ -72,9 +72,9 @@ public class PlayerDataManager {
     }
 
     public void sendStaffMessage(final RankData lowest, final String module, final String message) {
-        final String staffMessage = Lang.get(ChatColor.RED + module, ChatColor.ITALIC + message);
+        String staffMessage = Lang.important(module, message);
         for (final PlayerData player : this.players) {
-            if (player.getRank().getPower() > lowest.getPower()) {
+            if (player.getRank().getPower() >= lowest.getPower()) {
                 player.toBukkit().sendMessage(staffMessage);
             }
         }
