@@ -11,7 +11,6 @@ import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
-import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;

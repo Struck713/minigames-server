@@ -1,20 +1,14 @@
 package com.noah.smg.hub.entity.entities;
 
-import com.noah.smg.Hub;
 import com.noah.smg.hub.entity.Interactable;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.world.EntityUtil;
 import org.apache.commons.lang.StringUtils;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Frog;
-import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Random;
 

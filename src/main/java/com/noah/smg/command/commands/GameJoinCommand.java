@@ -6,7 +6,6 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.List;

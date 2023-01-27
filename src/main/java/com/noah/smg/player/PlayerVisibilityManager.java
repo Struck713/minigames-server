@@ -1,14 +1,11 @@
 package com.noah.smg.player;
 
-import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-
-import java.util.List;
 
 public class PlayerVisibilityManager {
 

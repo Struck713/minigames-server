@@ -2,7 +2,6 @@ package com.noah.smg.player;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
-import com.noah.smg.Hub;
 import com.noah.smg.database.Database;
 import com.noah.smg.database.Serializable;
 import com.noah.smg.player.data.PlayerData;
@@ -10,7 +9,6 @@ import com.noah.smg.player.data.RankData;
 import com.noah.smg.player.data.StatisticData;
 import com.noah.smg.util.Lang;
 import org.bson.Document;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;

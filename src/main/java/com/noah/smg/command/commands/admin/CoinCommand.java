@@ -9,7 +9,6 @@ import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
-import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;

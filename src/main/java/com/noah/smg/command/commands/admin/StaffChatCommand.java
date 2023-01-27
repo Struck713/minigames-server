@@ -6,7 +6,6 @@ import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 

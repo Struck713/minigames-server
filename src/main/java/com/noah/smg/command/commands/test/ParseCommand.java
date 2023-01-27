@@ -5,7 +5,6 @@ import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
 
 public class ParseCommand extends Command {

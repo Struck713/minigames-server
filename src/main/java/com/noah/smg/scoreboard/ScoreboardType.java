@@ -2,7 +2,6 @@ package com.noah.smg.scoreboard;
 
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.ServerConstants;
-import org.bukkit.entity.Player;
 
 public interface ScoreboardType {
 

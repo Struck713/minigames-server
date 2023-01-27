@@ -17,12 +17,9 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.util.Vector;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static java.util.Map.Entry.comparingByValue;
 
 public class BoatRace extends Game {
 

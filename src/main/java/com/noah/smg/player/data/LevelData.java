@@ -1,15 +1,8 @@
 package com.noah.smg.player.data;
 
-import com.noah.smg.util.Lang;
-import com.noah.smg.util.player.SoundUtil;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Sound;
-import org.bukkit.entity.Player;
-
-import java.util.UUID;
 
 @Getter
 @Setter

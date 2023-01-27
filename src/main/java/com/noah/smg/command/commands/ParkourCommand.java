@@ -4,7 +4,6 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
-import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;

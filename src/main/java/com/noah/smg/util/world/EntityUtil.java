@@ -1,7 +1,5 @@
 package com.noah.smg.util.world;
 
-import org.bukkit.Location;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 
 public class EntityUtil {

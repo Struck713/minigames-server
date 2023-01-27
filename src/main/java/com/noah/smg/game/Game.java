@@ -10,7 +10,6 @@ import com.noah.smg.game.payout.PayoutItem;
 import com.noah.smg.game.payout.PayoutType;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.TitleUtil;

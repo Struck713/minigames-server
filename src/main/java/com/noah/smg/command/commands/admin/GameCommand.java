@@ -3,7 +3,6 @@ package com.noah.smg.command.commands.admin;
 import com.google.common.collect.ImmutableList;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.map.Map;
@@ -13,13 +12,9 @@ import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
-import org.bukkit.util.StringUtil;
-import org.checkerframework.checker.units.qual.A;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.SortedSet;
 import java.util.stream.Collectors;
 
 public class GameCommand extends Command {

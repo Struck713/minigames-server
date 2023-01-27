@@ -2,7 +2,6 @@ package com.noah.smg.database;
 
 import com.mongodb.client.MongoCollection;
 import com.noah.smg.Hub;
-import com.noah.smg.player.data.PlayerData;
 import org.bson.Document;
 
 public interface Serializable<T> {

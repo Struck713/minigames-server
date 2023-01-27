@@ -1,6 +1,5 @@
 package com.noah.smg.player.data;
 
-import com.noah.smg.database.Serializable;
 import lombok.AllArgsConstructor;
 
 import java.util.*;

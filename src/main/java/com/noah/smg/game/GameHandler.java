@@ -1,9 +1,6 @@
 package com.noah.smg.game;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.games.boatrace.BoatRace;
-import com.noah.smg.game.games.gulag.Gulag;
-import com.noah.smg.game.games.tnttag.TNTTag;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.hub.log.LogData;
