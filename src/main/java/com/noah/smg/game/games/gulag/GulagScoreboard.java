@@ -20,14 +20,14 @@ public class GulagScoreboard extends GameScoreboard {
 
     @Override
     public void init(ScoreboardWrapper wrapper) {
-        wrapper.addLine(ServerConstants.PRIMARY_COLOR + "play.smg.com"); //1
-        wrapper.addBlankSpace();
-        wrapper.addLine(ChatColor.WHITE + "Last man standing wins!");
-        wrapper.addLine(ChatColor.WHITE + "It's the gulags comrade!");
-        wrapper.addBlankSpace();
-        wrapper.addLine(ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
-        wrapper.addLine(ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
-        wrapper.addLine(ChatColor.WHITE + "Currently fighting:"); //8
+        wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + "play.smg.com"); //1
+        wrapper.setBlank(2);
+        wrapper.setLine(3, ChatColor.WHITE + "Last man standing wins!");
+        wrapper.setLine(4, ChatColor.WHITE + "It's the gulags comrade!");
+        wrapper.setBlank(5);
+        wrapper.setLine(6, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
+        wrapper.setLine(7, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
+        wrapper.setLine(8, ChatColor.WHITE + "Currently fighting:"); //8
     }
 
     @Override
@@ -37,8 +37,8 @@ public class GulagScoreboard extends GameScoreboard {
             PlayerData redPlayer = this.gulag.getRedPlayer();
             PlayerData bluePlayer = this.gulag.getBluePlayer();
 
-            wrapper.setLine(5, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (redPlayer == null ? "None" : redPlayer.getName()));
-            wrapper.setLine(6, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (bluePlayer == null ? "None" : bluePlayer.getName()));
+            wrapper.setLine(6, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (redPlayer == null ? "None" : redPlayer.getName()));
+            wrapper.setLine(7, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (bluePlayer == null ? "None" : bluePlayer.getName()));
             //this.setLine(7, ChatColor.WHITE + "Currently fighting:");
         }
 

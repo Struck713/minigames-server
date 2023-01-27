@@ -62,23 +62,17 @@ public class ScoreboardWrapper {
 //        return result.substring(0, Math.min(40, result.length()));
 //    }
 
-    public void addLine(String line) {
-        if (this.lines.size() > MAX_LINES) {
-            throw new IndexOutOfBoundsException("You cannot add more than 16 lines.");
-        }
+//    public void addLine(String line) {
+//        if (this.lines.size() > MAX_LINES) {
+//            throw new IndexOutOfBoundsException("You cannot add more than 16 lines.");
+//        }
+//
+//        // update line
+//        setLine(index, line);
+//    }
 
-        int index = this.lines.size();
-        ChatColor color = ChatColor.values()[index];
-        Team team = this.scoreboard.registerNewTeam("line-" + index);
-        team.addEntry(color.toString());
-        this.lines.add(new ScoreboardLine(index, color, team));
-
-        // update line
-        setLine(index, line);
-    }
-
-    public void addBlankSpace() {
-        this.addLine(" ");
+    public void setBlank(int line) {
+        this.setLine(line, " ");
     }
 
     public void setLine(int index, String string) {
@@ -93,7 +87,10 @@ public class ScoreboardWrapper {
     }
 
     public void reset() {
-        this.lines.forEach(line -> this.scoreboard.resetScores(line.getEntry()));
+        this.lines.forEach(line -> {
+            line.getTeam().setPrefix("");
+            this.scoreboard.resetScores(line.getEntry());
+        });
     }
 
     public ScoreboardLine getLine(int num) {
@@ -129,9 +126,20 @@ public class ScoreboardWrapper {
         this.reset();
 
         this.type = type;
-        this.objective = this.scoreboard.registerNewObjective(type.getName(), "dummy");
+
+        Objective otherObjective = this.scoreboard.getObjective(type.getName());
+        this.objective = otherObjective == null ? this.scoreboard.registerNewObjective(type.getName(), "dummy") : otherObjective;
         this.objective.setDisplayName(type.getTitle());
         this.objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+
+        if (this.lines.isEmpty()) {
+            for (int index = 0; index < MAX_LINES; index++) {
+                ChatColor color = ChatColor.values()[index];
+                Team team = this.scoreboard.registerNewTeam("line-" + index);
+                team.addEntry(color.toString());
+                this.lines.add(new ScoreboardLine(index, color, team));
+            }
+        }
 
         this.type.init(this);
     }

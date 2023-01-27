@@ -23,40 +23,40 @@ public class GameLobbyScoreboard implements ScoreboardType {
 
     @Override
     public void init(ScoreboardWrapper wrapper) {
-        wrapper.addLine(ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL);
-        wrapper.addBlankSpace();
-        wrapper.addLine(this.formatLine("Exp", "Loading.."));
-        wrapper.addLine(this.formatLine("Level", "Loading.."));
-        wrapper.addBlankSpace();
-        wrapper.addLine(this.formatLine("Coins", "Loading.."));
-        wrapper.addBlankSpace();
-        wrapper.addLine(this.formatLine("Kit", "None"));
-        wrapper.addLine(this.formatLine("Map", "None"));
-        wrapper.addBlankSpace();
-        wrapper.addLine(this.formatLine("Rank", "Loading.."));
-        wrapper.addLine(this.formatLine("Name", "Loading.."));
-        wrapper.addBlankSpace();
-        wrapper.addLine(ChatColor.GRAY + "Waiting for players...");
+        wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL);
+        wrapper.setBlank(2);
+        wrapper.setLine(3, this.formatLine("Exp", "Loading.."));
+        wrapper.setLine(4, this.formatLine("Level", "Loading.."));
+        wrapper.setBlank(5);
+        wrapper.setLine(6, this.formatLine("Coins", "Loading.."));
+        wrapper.setBlank(7);
+        wrapper.setLine(8, this.formatLine("Kit", "None"));
+        wrapper.setLine(9, this.formatLine("Map", "None"));
+        wrapper.setBlank(10);
+        wrapper.setLine(11, this.formatLine("Rank", "Loading.."));
+        wrapper.setLine(12, this.formatLine("Name", "Loading.."));
+        wrapper.setBlank(13);
+        wrapper.setLine(14, ChatColor.GRAY + "Waiting for players...");
     }
 
     @Override
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
         LevelData levelData = player.getLevels();
         Player bukkitPlayer = player.toBukkit();
-        wrapper.setLine(11, this.formatLine("Name", bukkitPlayer.getName()));
-        wrapper.setLine(10, this.formatLine("Rank", player.getRank().getName()));
+        wrapper.setLine(12, this.formatLine("Name", bukkitPlayer.getName()));
+        wrapper.setLine(11, this.formatLine("Rank", player.getRank().getName()));
 
         if (this.game.hasKitManager()) {
             KitManager kitManager = this.game.getKitManager();
             Kit kit = kitManager.get(player);
-            wrapper.setLine(7, this.formatLine("Kit", (kit == null) ? "None" : kit.getName()));
-        } else wrapper.setLine(7, this.formatLine("Kit", "None"));
+            wrapper.setLine(8, this.formatLine("Kit", (kit == null) ? "None" : kit.getName()));
+        } else wrapper.setLine(8, this.formatLine("Kit", "None"));
 
-        wrapper.setLine(5, this.formatLine("Coins", "" + player.getCoins()));
+        wrapper.setLine(6, this.formatLine("Coins", "" + player.getCoins()));
 
         int level = levelData.getLevel();
-        wrapper.setLine(3, this.formatLine("Level", "" + level));
-        wrapper.setLine(2, this.formatLine("Exp", "" + LevelData.getTotalExp(level)));
+        wrapper.setLine(4, this.formatLine("Level", "" + level));
+        wrapper.setLine(3, this.formatLine("Exp", "" + LevelData.getTotalExp(level)));
     }
 
     @Override

@@ -87,11 +87,11 @@ public class GameLobby {
                 if (state == Game.State.LOBBY) {
                     if (isEmpty()) {
                         if (lobbyTime != game.getLobbyTime()) lobbyTime = game.getLobbyTime();
-                        updateScoreboardLine(13, ChatColor.WHITE + "Waiting for players...");
+                        updateScoreboardLine(14, ChatColor.WHITE + "Waiting for players...");
                         return;
                     }
 
-                    updateScoreboardLine(13, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (lobbyTime--) + "s");
+                    updateScoreboardLine(14, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (lobbyTime--) + "s");
                     votingTime--;
                     if (votingTime <= 0 && !mapVoting) forceMap(mapManager.highestVoted());
                     if (lobbyTime % 15 == 0) broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);
@@ -280,7 +280,7 @@ public class GameLobby {
         this.game.setSelectedMap(map);
 
         broadcast("Selected the map: " + ChatColor.WHITE + mapName + ChatColor.GRAY + " by " + ChatColor.WHITE + mapData.authors());
-        updateScoreboardLine(8, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapName);
+        updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapName);
 
         this.mapVoting = true;
         map.load(this);

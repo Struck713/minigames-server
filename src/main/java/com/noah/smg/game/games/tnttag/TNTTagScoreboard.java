@@ -20,13 +20,13 @@ public class TNTTagScoreboard extends GameScoreboard {
 
     @Override
     public void init(ScoreboardWrapper wrapper) {
-        wrapper.addLine(ServerConstants.PRIMARY_COLOR + "play.smg.com"); //0
-        wrapper.addBlankSpace();
-        wrapper.addLine(ChatColor.WHITE + "as you can!");
-        wrapper.addLine(ChatColor.WHITE + "Run away from the tagger as fast");
-        wrapper.addBlankSpace();
-        wrapper.addLine(ChatColor.WHITE + "The TNT is not ignited.");
-        wrapper.addLine(ChatColor.WHITE + "A tagger will be chosen in " + ChatColor.WHITE + "10s"); //6
+        wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + "play.smg.com"); //0
+        wrapper.setBlank(2);
+        wrapper.setLine(3, ChatColor.WHITE + "as you can!");
+        wrapper.setLine(4, ChatColor.WHITE + "Run away from the tagger as fast");
+        wrapper.setBlank(5);
+        wrapper.setLine(6, ChatColor.WHITE + "The TNT is not ignited.");
+        wrapper.setLine(7, ChatColor.WHITE + "A tagger will be chosen in " + ChatColor.WHITE + "10s"); //6
     }
 
     @Override
@@ -38,24 +38,24 @@ public class TNTTagScoreboard extends GameScoreboard {
                 return;
             }
             PlayerData lastAlive = players.get(0);
-            wrapper.setLine(5, "The game has ended.");
-            wrapper.setLine(6, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
+            wrapper.setLine(6, "The game has ended.");
+            wrapper.setLine(7, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
             return;
         }
 
         int tagTime = tntTag.getTagTime();
         PlayerData tagged = tntTag.getTagged();
         if (tagTime > 0) {
-            wrapper.setLine(6, ChatColor.WHITE + "A tagger will be chosen in " + ServerConstants.PRIMARY_COLOR + tagTime + "s");
+            wrapper.setLine(7, ChatColor.WHITE + "A tagger will be chosen in " + ServerConstants.PRIMARY_COLOR + tagTime + "s");
             return;
         }
 
-        wrapper.setLine(5, "The TNT will explode in " + ServerConstants.PRIMARY_COLOR + tntTag.getExplodeTime() + "s");
+        wrapper.setLine(6, "The TNT will explode in " + ServerConstants.PRIMARY_COLOR + tntTag.getExplodeTime() + "s");
 
         if (tagged == null) {
-            wrapper.setLine(6, ChatColor.WHITE + "Nobody is it.");
+            wrapper.setLine(7, ChatColor.WHITE + "Nobody is it.");
             return;
         }
-        wrapper.setLine(6, ServerConstants.PRIMARY_COLOR + tagged.toBukkit().getName() + ChatColor.WHITE + " is it.");
+        wrapper.setLine(7, ServerConstants.PRIMARY_COLOR + tagged.toBukkit().getName() + ChatColor.WHITE + " is it.");
     }
 }

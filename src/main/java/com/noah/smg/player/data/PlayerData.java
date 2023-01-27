@@ -97,8 +97,12 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     public void setScoreboard(ScoreboardType type) {
-        if (this.scoreboardWrapper == null) this.scoreboardWrapper = new ScoreboardWrapper(type);
-        else this.scoreboardWrapper.setType(type);
+        if (this.scoreboardWrapper == null) {
+            this.scoreboardWrapper = new ScoreboardWrapper(type);
+            this.scoreboardWrapper.load(this.toBukkit());
+            return;
+        }
+        this.scoreboardWrapper.setType(type);
     }
 
     @Override
