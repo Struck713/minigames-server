@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import java.util.List;
 
 public class SoundUtil {
+
     public static void send(final PlayerData player, final Sound sound) {
         send(player.toBukkit(), sound);
     }
@@ -35,7 +36,7 @@ public class SoundUtil {
     }
 
     public static void send(Location location, Sound sound) {
-        location.getWorld().playSound(location, sound, 1f, 1f);
+        send(location, sound, 1f, 1f);
     }
 
 }

@@ -23,6 +23,7 @@ public class StaffChatCommand extends Command {
                 Lang.important("Staff Chat", "/staffchat <message>"));
         this.playerManager = playerManager;
     }
+
  //&cStaff Chat &8- &cOwner &fStruck713&7: &fTest
     @Override
     public CommandReturn execute(PlayerData data, String[] args) {

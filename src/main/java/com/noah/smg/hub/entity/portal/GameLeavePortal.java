@@ -1,4 +1,4 @@
-package com.noah.smg.game.portal;
+package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
@@ -11,6 +11,7 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Villager;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -80,7 +81,12 @@ public class GameLeavePortal extends Portal {
     }
 
     @Override
-    public void delete() {
+    public boolean isEntity(Entity entity) {
+        return entity.equals(this.entity);
+    }
+
+    @Override
+    public void destroy() {
         this.task.cancel();
         EntityUtil.kill(this.header);
         EntityUtil.kill(this.entity);

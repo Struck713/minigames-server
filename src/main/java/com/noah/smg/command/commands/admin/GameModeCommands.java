@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 public class GameModeCommands extends Command {
 
     public GameModeCommands() {
-        super("gamemode", RankData.ADMIN.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
+        super("gamemode", RankData.BUILDER.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
     }
 
     @Override

@@ -29,14 +29,14 @@ public class CoinCommand extends Command {
 
             PlayerData target = this.playerManager.getByName(args[0]);
             if (target == null) {
-                player.sendMessage(Lang.get("Coin", "The player with the name, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " doesn't exist!"));
+                player.sendMessage(Lang.wrong("Coin", "The player with the name, %s, doesn't exist!", args[0]));
                 return CommandReturn.EXIT;
             }
 
             String name = target.toBukkit().getName();
             String number = args[2];
             if (!StringUtils.isNumeric(number)) {
-                player.sendMessage(Lang.get("Coin", "That isn't a real number."));
+                player.sendMessage(Lang.wrong("Coin", "%s is not a real number.", number));
                 return CommandReturn.EXIT;
             }
 
@@ -44,17 +44,17 @@ public class CoinCommand extends Command {
             int eval = Integer.parseInt(number);
             if (args[1].equalsIgnoreCase("add")) {
                 target.setCoins(coins + eval);
-                player.sendMessage(Lang.get("Coin", "Gave " + ChatColor.WHITE + eval + " coins" + ChatColor.GRAY + " to " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
+                player.sendMessage(Lang.get("Coin", "Gave %s to %s.", eval + " coins", name));
                 return CommandReturn.EXIT;
             }
             if (args[1].equalsIgnoreCase("remove")) {
                 target.setCoins(coins - eval);
-                player.sendMessage(Lang.get("Coin", "Took " + ChatColor.WHITE + eval + " coins" + ChatColor.GRAY + " from " + ChatColor.WHITE + name + ChatColor.GRAY + "."));
+                player.sendMessage(Lang.get("Coin", "Took %s from %s.", eval + " coins", name));
                 return CommandReturn.EXIT;
             }
             if (args[1].equalsIgnoreCase("set")) {
                 target.setCoins(eval);
-                player.sendMessage(Lang.get("Coin", "Set " + ChatColor.WHITE + name + ChatColor.GRAY + "'s coins to " + ChatColor.WHITE + eval + ChatColor.GRAY + "."));
+                player.sendMessage(Lang.get("Coin", "Set %s to %s.", name + "'s coins", Integer.toString(eval)));
                 return CommandReturn.EXIT;
             }
         }

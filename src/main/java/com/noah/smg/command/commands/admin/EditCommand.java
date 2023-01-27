@@ -10,7 +10,7 @@ import org.bukkit.ChatColor;
 public class EditCommand extends Command {
 
     public EditCommand() {
-        super("edit", RankData.ADMIN.getPower(), Lang.get("Edit", "Use '/edit' to toggle edit on and off."));
+        super("edit", RankData.BUILDER.getPower(), Lang.get("Edit", "Use '/edit' to toggle edit on and off."));
     }
 
     @Override

@@ -5,11 +5,13 @@ import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapManager;
+import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
+import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
@@ -19,17 +21,17 @@ import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
 import lombok.Getter;
 import org.apache.commons.lang.StringUtils;
-import org.bukkit.ChatColor;
-import org.bukkit.GameMode;
-import org.bukkit.Material;
-import org.bukkit.Sound;
+import org.bukkit.*;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -161,6 +163,7 @@ public class GameLobby {
                     forced = false;
                     endTime = 10;
 
+                    Location gameLobby = ServerConstants.getGameLobbyLocation();
                     for (PlayerData player : game.getPlayers()) {
                         Player bukkitPlayer = player.toBukkit();
                         PlayerUtil.reset(bukkitPlayer);
@@ -172,17 +175,34 @@ public class GameLobby {
                         player.setFlag(PlayerData.Flags.FEED, PlayerData.Flags.FEED.getDefault());
                         player.setFlag(PlayerData.Flags.HEAL, PlayerData.Flags.HEAL.getDefault());
 
-                        bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
+                        bukkitPlayer.teleport(gameLobby);
 
                         Payout payout = game.getPayout(player);
                         payout.payout();
 
-                        ScoreboardWrapper scoreboard = new GameLobbyScoreboard(game, id);
-                        player.setScoreboardWrapper(scoreboard);
-                        scoreboard.load(bukkitPlayer);
+                        player.getScoreboardWrapper().setType(new GameLobbyScoreboard(game, id));
                     }
 
                     game.setState(Game.State.LOBBY);
+
+                    Random random = new Random();
+                    World gameLobbyWorld = gameLobby.getWorld();
+                    for (MapPoint fireworkPoint : ServerConstants.GAMELOBBY_FIREWORK_SPAWNS) {
+                        Location location = fireworkPoint.toLocation(gameLobbyWorld);
+                        for (int amount = 0; amount < 3; amount++) {
+                            Firework firework = gameLobbyWorld.spawn(location, Firework.class);
+                            FireworkMeta meta = firework.getFireworkMeta();
+                            meta.setPower(random.nextInt(2));
+                            meta.addEffect(FireworkEffect.builder()
+                                    .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
+                                    .with(random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE)
+                                    .withTrail()
+                                    .withFlicker()
+                                    .build()
+                            );
+                            firework.setFireworkMeta(meta);
+                        }
+                    }
 
                     Map map = game.getSelectedMap();
                     map.unload();
@@ -195,9 +215,7 @@ public class GameLobby {
     public void join(PlayerData player) {
         Player bukkitPlayer = player.toBukkit();
 
-        GameLobbyScoreboard scoreboard = new GameLobbyScoreboard(game, id);
-        player.setScoreboardWrapper(scoreboard);
-        scoreboard.load(bukkitPlayer);
+        player.setScoreboard(new GameLobbyScoreboard(game, id));
 
         PlayerUtil.reset(bukkitPlayer);
         player.setFlag(PlayerData.Flags.GAME, true);
@@ -236,9 +254,7 @@ public class GameLobby {
         this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " left the lobby.");
 
         Player bukkitPlayer = player.toBukkit();
-        ScoreboardWrapper wrapper = new LobbyScoreboard();
-        player.setScoreboardWrapper(wrapper);
-        wrapper.load(bukkitPlayer);
+        player.setScoreboard(new LobbyScoreboard());
 
         player.setFlag(PlayerData.Flags.GAME, false);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
@@ -271,7 +287,7 @@ public class GameLobby {
     }
 
     public void setupPlayers() {
-        ScoreboardWrapper gameScoreboard = this.getGame().getGameScoreboard();
+        GameScoreboard gameScoreboard = this.getGame().getGameScoreboard();
         this.game.getAlive().addAll(this.game.getPlayers());
         for (PlayerData playerData : this.game.getAlive()) {
             playerData.setFlag(PlayerData.Flags.FEED, false);
@@ -283,8 +299,7 @@ public class GameLobby {
             player.setFoodLevel(20);
             player.getInventory().clear();
 
-            playerData.setScoreboardWrapper(gameScoreboard);
-            gameScoreboard.load(player);
+            playerData.setScoreboard(gameScoreboard);
         }
     }
 
@@ -299,12 +314,8 @@ public class GameLobby {
         return getPlayer(player.getUniqueId());
     }
 
-    public void broadcast(String message) {
-        broadcast(this.game.getName(), message);
-    }
-
-    public void broadcast(String module, String message) {
-        this.game.getPlayers().forEach(player -> player.sendMessage(Lang.get(module, message)));
+    public void broadcast(String message, String... args) {
+        this.game.getPlayers().forEach(player -> player.sendMessage(Lang.get(this.game.getName(), message, args)));
     }
 
     public void broadcastSound(Sound sound, float pitch) {

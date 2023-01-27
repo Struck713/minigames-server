@@ -43,12 +43,12 @@ public class RankCommand extends Command {
             if (args[1].equalsIgnoreCase("view")) {
                 PlayerData target = this.playerManager.getByName(args[0]);
                 if (target == null) {
-                    player.sendMessage(Lang.get("Rank", "The player with the name, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " doesn't exist!"));
+                    player.sendMessage(Lang.get("Rank", "The player with the name, %s doesn't exist!", args[0]));
                     return CommandReturn.EXIT;
                 }
 
                 RankData data = target.getRank();
-                player.sendMessage(Lang.get("Rank", ChatColor.WHITE + target.getName() + ChatColor.GRAY + "'s rank is " + ChatColor.WHITE + data.getName() + ChatColor.GRAY +  "."));
+                player.sendMessage(Lang.get("Rank", "%s's rank is %s.", target.getName(), data.getName()));
                 return CommandReturn.EXIT;
             }
         }
@@ -58,13 +58,13 @@ public class RankCommand extends Command {
 
                 RankData rank = RankData.getByName(args[2]);
                 if (rank == null) {
-                    player.sendMessage(Lang.get("Rank", "Unknown rank, " + ChatColor.WHITE + args[2] + ChatColor.GRAY + "."));
+                    player.sendMessage(Lang.wrong("Rank", "Unknown rank, %s.", args[2]));
                     return CommandReturn.EXIT;
                 }
 
                 PlayerData target = this.playerManager.getByName(args[0]);
                 if (target == null) {
-                    player.sendMessage(Lang.get("Rank", "The player with the name, " + ChatColor.WHITE + args[0] + ChatColor.GRAY + " doesn't exist!"));
+                    player.sendMessage(Lang.wrong("Rank", "The player with the name, %s doesn't exist!", args[0]));
                     return CommandReturn.EXIT;
                 }
 
@@ -72,16 +72,16 @@ public class RankCommand extends Command {
                 RankData selectedRank = target.getRank();
 
                 if (playerRank.getPower() < selectedRank.getPower()) {
-                    player.sendMessage(Lang.get("Rank", "You cannot modify this player's rank."));
+                    player.sendMessage(Lang.wrong("Rank", "You cannot modify this player's rank."));
                     return CommandReturn.EXIT;
                 }
                 if (playerRank.getPower() < rank.getPower()) {
-                    player.sendMessage(Lang.get("Rank", "You don't have permission to use this rank."));
+                    player.sendMessage(Lang.wrong("Rank", "You don't have permission to use this rank."));
                     return CommandReturn.EXIT;
                 }
 
-                player.sendMessage(Lang.get("Rank", ChatColor.WHITE + target.getDisplayName() + ChatColor.GRAY + " is now " + ChatColor.WHITE + rank.getName() + ChatColor.WHITE + "."));
-                target.sendMessage(Lang.get("Rank", "Your rank is now " + ChatColor.WHITE + rank.getName() + ChatColor.WHITE + "."));
+                player.sendMessage(Lang.get("Rank", "%s's rank is now %s.", target.getName(), rank.getName()));
+                target.sendMessage(Lang.get("Rank", "Your rank is now %s.", rank.getName()));
                 target.setRank(rank);
                 return CommandReturn.EXIT;
             }

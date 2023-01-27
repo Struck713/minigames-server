@@ -1,14 +1,11 @@
-package com.noah.smg.game.portal;
+package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.game.GameLobby;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.GameItemInventory;
 import com.noah.smg.hub.GameItems;
-import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
@@ -18,20 +15,11 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityCombustEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntityTargetEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class GamePortal extends Portal {
 
@@ -138,7 +126,7 @@ public class GamePortal extends Portal {
     }
 
     @Override
-    public void delete() {
+    public void destroy() {
         EntityUtil.kill(this.hopIn, this.rightClick, this.header, this.entity);
         this.task.cancel();
     }
@@ -155,4 +143,5 @@ public class GamePortal extends Portal {
     public boolean isEntity(Entity entity) {
         return entity.equals(this.entity);
     }
+
 }

@@ -1,4 +1,4 @@
-package com.noah.smg.game.portal;
+package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
 import com.noah.smg.util.particle.ValuedParticle;

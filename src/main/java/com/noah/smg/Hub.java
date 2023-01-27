@@ -9,9 +9,10 @@ import com.noah.smg.command.commands.test.ParseCommand;
 import com.noah.smg.command.commands.test.TestCommand;
 import com.noah.smg.database.Database;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.game.portal.GameLeavePortal;
-import com.noah.smg.game.portal.GamePortal;
-import com.noah.smg.game.portal.PortalManager;
+import com.noah.smg.hub.entity.entities.Marty;
+import com.noah.smg.hub.entity.portal.GameLeavePortal;
+import com.noah.smg.hub.entity.portal.GamePortal;
+import com.noah.smg.hub.entity.InteractableManager;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.listeners.ListPingListener;
@@ -44,7 +45,7 @@ public class Hub extends JavaPlugin {
     private PlayerVisibilityManager visibilityManager;
     private GameHandler gameHandler;
 
-    private PortalManager portalManager;
+    private InteractableManager interactableManager;
     private CommandManager commandManager;
     private WorldManager worldManager;
     private LogManager logManager;
@@ -75,7 +76,7 @@ public class Hub extends JavaPlugin {
 
         this.registerCommands();
         this.registerListeners();
-        this.registerPortals();
+        this.registerInteractables();
 
         final PluginManager pluginManager = Bukkit.getPluginManager();
         for (final Player player : Bukkit.getOnlinePlayers()) {
@@ -87,7 +88,7 @@ public class Hub extends JavaPlugin {
     public void onDisable() {
         this.gameHandler.cleanMaps();
         this.gameHandler.cleanEntities();
-        this.portalManager.clean();
+        this.interactableManager.clean();
         this.worldManager.saveWorlds();
         this.database.close();
     }
@@ -129,15 +130,18 @@ public class Hub extends JavaPlugin {
         this.registerEvents(new ListPingListener());
     }
 
-    public void registerPortals() {
-        this.portalManager = new PortalManager(this, this.playerManager);
+    public void registerInteractables() {
+        this.interactableManager = new InteractableManager(this, this.playerManager);
+        this.registerEvents(this.interactableManager);
 
         World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+        this.interactableManager.create(new Marty(new Location(world, 83.5, 65, 13.5, 10f, 0.5f)));
+        this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 64.5, 67, 0.5, -90.0f, 0.0f), this.gameHandler, this.gameInventory));
+        this.interactableManager.create(new GamePortal(this, GameItems.GULAG, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
+        this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 82.5, 67, 0.5, 90f, 0f), this.gameHandler, this.gameInventory));
+
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
-        this.portalManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 64.5, 67, 0.5, -90.0f, 0.0f), this.gameHandler, this.gameInventory));
-        this.portalManager.create(new GamePortal(this, GameItems.GULAG, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
-        this.portalManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 82.5, 67, 0.5, 90f, 0f), this.gameHandler, this.gameInventory));
-        this.portalManager.create(new GameLeavePortal(this, this.gameHandler, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
+        this.interactableManager.create(new GameLeavePortal(this, this.gameHandler, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
     }
 
     public void registerEvents(final Listener listener) {

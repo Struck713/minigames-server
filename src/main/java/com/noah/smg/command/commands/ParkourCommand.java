@@ -29,7 +29,7 @@ public class ParkourCommand extends Command {
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("leave")) {
-                player.sendMessage(Lang.get("Parkour", ChatColor.RED + "You are not in a parkour course!"));
+                player.sendMessage(Lang.wrong("Parkour", "You are not in a parkour course!"));
                 return CommandReturn.EXIT;
             }
         }
@@ -37,10 +37,10 @@ public class ParkourCommand extends Command {
             if (args[0].equalsIgnoreCase("start")) {
                 String name = args[1];
                 if (!this.parkours.contains(name)) {
-                    player.sendMessage(Lang.get("Parkour", ChatColor.WHITE + name + ChatColor.RED + " is not a parkour course!"));
+                    player.sendMessage(Lang.wrong("Parkour", "%s is not a parkour course!", name));
                     return CommandReturn.EXIT;
                 }
-                player.sendMessage(Lang.get("Parkour", ChatColor.WHITE + name + ChatColor.GRAY + " is currently not playable."));
+                player.sendMessage(Lang.get("Parkour", "%s is currently not playable.", name));
                 return CommandReturn.EXIT;
             }
         }

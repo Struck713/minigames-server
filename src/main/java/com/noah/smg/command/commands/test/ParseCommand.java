@@ -19,7 +19,7 @@ public class ParseCommand extends Command {
         StringBuilder stringBuilder = new StringBuilder();
         for (String arg : args) stringBuilder.append(arg + " ");
         stringBuilder.trimToSize();
-        PlayerUtil.broadcast(ChatColor.translateAlternateColorCodes('&', stringBuilder.toString()));
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', stringBuilder.toString()));
         return CommandReturn.EXIT;
     }
 }

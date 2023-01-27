@@ -3,22 +3,34 @@ package com.noah.smg.util;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 public class Lang {
 
     public static final String DIVIDER = ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD + "------------------------------";
+    public static final String SPACER = ChatColor.DARK_GRAY + " - ";
 
     // —
-    public static String get(final String module, final String message) {
-        return ChatColor.GREEN + module + ChatColor.DARK_GRAY + " - " + ChatColor.GRAY + message;
+    public static String get(String module, String message, String... args) {
+        message = Lang.format(message, args, ChatColor.WHITE, ChatColor.GRAY);
+        return ServerConstants.PRIMARY_COLOR + module + Lang.SPACER + message;
     }
 
-    public static String important(String module, String message) {
-        return ChatColor.RED + module + ChatColor.DARK_GRAY + " - " + ChatColor.GRAY + message;
+    public static String wrong(String module, String message, String... args) {
+        message = Lang.format(message, args, ChatColor.WHITE, ChatColor.RED);
+        return ServerConstants.PRIMARY_COLOR + module + Lang.SPACER + message;
+    }
+
+    public static String important(String module, String message, String... args) {
+        message = Lang.format(message, args, ChatColor.WHITE, ChatColor.GRAY);
+        return ChatColor.RED + module + Lang.SPACER + message;
     }
 
     public static String regMenu(final String module, final String info, final String... list) {
         final StringBuilder sb = new StringBuilder();
-        sb.append(ChatColor.GREEN + module + ChatColor.DARK_GRAY + " - " + ChatColor.GRAY + info + "\n");
+        sb.append(ServerConstants.PRIMARY_COLOR + module + ChatColor.DARK_GRAY + " - " + ChatColor.GRAY + info + "\n");
         for (final String item : list) {
             sb.append(ChatColor.GRAY + " - " + item + "\n");
         }
@@ -36,6 +48,17 @@ public class Lang {
     public static String capitalizeFirst(String string) {
         string = string.toLowerCase();
         return Character.toUpperCase(string.charAt(0)) + string.substring(1);
+    }
+
+    private static String format(String message, String[] args, ChatColor highlight, ChatColor textColor) {
+        message = textColor + message;
+        if (args.length == 0) return message;
+        return String.format(
+                message,
+                Arrays.stream(args)
+                        .map(string -> highlight + string + textColor)
+                        .toArray(String[]::new)
+        );
     }
 
 }

@@ -3,43 +3,51 @@ package com.noah.smg.scoreboard;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.ServerConstants;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.bukkit.scoreboard.DisplaySlot;
-import org.bukkit.scoreboard.Objective;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
+import org.bukkit.scoreboard.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class ScoreboardWrapper {
+public class ScoreboardWrapper {
+
+    @AllArgsConstructor
+    public class ScoreboardLine {
+
+        @Getter private int line;
+        private ChatColor color;
+        @Getter private Team team;
+
+        public String getEntry() {
+            return this.color.toString();
+        }
+
+    }
 
     public static final int MAX_LINES = 16;
 
     private Scoreboard scoreboard;
     private Objective objective;
-    private List<String> modifies;
+    private List<ScoreboardLine> lines;
+    private ScoreboardType type;
 
-    public ScoreboardWrapper(String name, String title) {
-        this.modifies = new ArrayList<>(16);
+    public ScoreboardWrapper(ScoreboardType type) {
+        this.lines = new ArrayList<>(MAX_LINES);
         this.scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
-        this.objective = this.scoreboard.registerNewObjective(name, "dummy");
-        this.objective.setDisplayName(title);
-        this.objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-
-        this.init();
-
+        this.setType(type);
     }
 
-    //abstract methods
-    public abstract void init();
-    public abstract void update(PlayerData player);
+    public void update(PlayerData player) {
+        this.type.update(this, player);
+    }
 
     // load the board
-    public void load(final Player player) {
+    public void load(Player player) {
         player.setScoreboard(this.getScoreboard());
     }
 
@@ -48,54 +56,51 @@ public abstract class ScoreboardWrapper {
         this.objective.setDisplayName(title);
     }
 
-    private String getLineCoded(final String line) {
-        String result;
-        for (result = line; this.modifies.contains(result); result += ChatColor.RESET) {
-        }
-        return result.substring(0, Math.min(40, result.length()));
-    }
+//    private String getLineCoded(String line) {
+//        String result;
+//        for (result = line; this.modifies.contains(result); result += ChatColor.RESET) {}
+//        return result.substring(0, Math.min(40, result.length()));
+//    }
 
-    public void addLine(final String line) {
-        if (this.modifies.size() > 16) {
+    public void addLine(String line) {
+        if (this.lines.size() > MAX_LINES) {
             throw new IndexOutOfBoundsException("You cannot add more than 16 lines.");
         }
-        final String modified = this.getLineCoded(line);
-        this.modifies.add(modified);
-        this.objective.getScore(modified).setScore(this.modifies.size());
+
+        int index = this.lines.size();
+        ChatColor color = ChatColor.values()[index];
+        Team team = this.scoreboard.registerNewTeam("line-" + index);
+        team.addEntry(color.toString());
+        this.lines.add(new ScoreboardLine(index, color, team));
+
+        // update line
+        setLine(index, line);
     }
 
-    private int colorIndex = 0;
-    private int colorBalance = 1;
-
-    /**
-     *
-     * Minecraft scoreboards do not allow multiple lines to contain
-     * the same amount of data, we get around this by adding invisible
-     * characters (and a space) to the line to make it seem like it is
-     * blank.
-     *
-     */
     public void addBlankSpace() {
-        ChatColor[] colors = ChatColor.values();
-        if (colorBalance >= 10) {
-            colorIndex = 0;
-            colorBalance++;
-        }
-        this.addLine(StringUtils.repeat(colors[colorIndex].toString(), colorBalance) + " ");
-        colorIndex++;
+        this.addLine(" ");
     }
 
-
-    public void setLine(final int index, final String line) {
-        if (index < 0 || index >= 16) {
+    public void setLine(int index, String string) {
+        if (index < 0 || index >= MAX_LINES) {
             throw new IndexOutOfBoundsException("The index cannot be negative or higher than 15.");
         }
-        final String oldModified = this.modifies.get(index);
-        this.scoreboard.resetScores(oldModified);
-        final String modified = this.getLineCoded(line);
-        this.modifies.set(index, modified);
-        this.objective.getScore(modified).setScore(index + 1);
 
+        ScoreboardLine line = this.getLine(index);
+        if (line == null) return;
+        this.objective.getScore(line.getEntry()).setScore(index);
+        line.getTeam().setPrefix(string);
+    }
+
+    public void reset() {
+        this.lines.forEach(line -> this.scoreboard.resetScores(line.getEntry()));
+    }
+
+    public ScoreboardLine getLine(int num) {
+        return this.lines.stream()
+                .filter(line -> line.getLine() == num)
+                .findFirst()
+                .orElse(null);
     }
 
     public Team registerTeam(RankData data) {
@@ -120,21 +125,19 @@ public abstract class ScoreboardWrapper {
         team.addEntry(name);
     }
 
-    public String formatLine(final String label, final String value) {
-        return label + ": " + ServerConstants.PRIMARY_COLOR + value;
+    public void setType(ScoreboardType type) {
+        this.reset();
+
+        this.type = type;
+        this.objective = this.scoreboard.registerNewObjective(type.getName(), "dummy");
+        this.objective.setDisplayName(type.getTitle());
+        this.objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+
+        this.type.init(this);
     }
 
     public Scoreboard getScoreboard() {
         return this.scoreboard;
     }
 
-    @Override
-    public String toString() {
-        String out = "";
-        final int i = 0;
-        for (final String string : this.modifies) {
-            out = out + -(i + 1) + ")-> " + string + ";\n";
-        }
-        return out;
-    }
 }

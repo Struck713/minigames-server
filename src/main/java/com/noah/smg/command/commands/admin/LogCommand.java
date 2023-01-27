@@ -47,7 +47,7 @@ public class LogCommand extends Command {
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("force")) {
-                player.sendMessage(Lang.important("Log", "Forced " + this.logManager.getQueue().size() + " messages to the database."));
+                player.sendMessage(Lang.important("Log", "Forced %s messages to the database.", Integer.toString(this.logManager.getQueue().size())));
                 this.logManager.force();
                 return CommandReturn.EXIT;
             }
@@ -64,12 +64,12 @@ public class LogCommand extends Command {
             }
 
             if (uuid == null) {
-                player.sendMessage(Lang.important("Log", "Player with the name, " + name + ", could not be found."));
+                player.sendMessage(Lang.important("Log", "Player with the name, %s, could not be found.", name));
                 return CommandReturn.EXIT;
             }
 
             if (name == null) {
-                player.sendMessage(Lang.important("Log", "Player with the UUID, " + uuid + ", could not be found."));
+                player.sendMessage(Lang.important("Log", "Player with the UUID, %s, could not be found.", uuid.toString()));
                 return CommandReturn.EXIT;
             }
 
@@ -86,7 +86,7 @@ public class LogCommand extends Command {
                 data = logManager.getByMessage(uuid, message.substring(0, message.length() - 1));
             }
 
-            player.sendMessage(Lang.important("Log", "Loading messages for " + name + " (" + uuid + ").."));
+            player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
             display(player, data);
             return CommandReturn.EXIT;
         }

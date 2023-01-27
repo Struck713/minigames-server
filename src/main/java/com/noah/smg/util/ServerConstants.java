@@ -14,18 +14,19 @@ public class ServerConstants {
     public static final String SERVER_URL = "play.slimecraft.net";
     public static final ChatColor PRIMARY_COLOR = ChatColor.GREEN;
 
-    public static final File MAP_DIRECTORY;
     public static final String HUB_WORLD = "world";
+    public static final MapPoint SPAWN_POINT = new MapPoint(73.5, 80, 0.5);
+
+    public static final File MAP_DIRECTORY = new File("plugins/Hub/maps/");
+
     public static final String GAMELOBBY_WORLD = "world_gamelobby";
-
-    public static final MapPoint SPAWN_POINT;
-    public static final MapPoint GAMELOBBY_POINT;
-
-    static {
-        MAP_DIRECTORY = new File("plugins/Hub/maps/");
-        SPAWN_POINT = new MapPoint(73.5, 80, 0.5);
-        GAMELOBBY_POINT = new MapPoint(1.5, 65, -1.5);
-    }
+    public static final MapPoint GAMELOBBY_POINT = new MapPoint(1.5, 65, -1.5);
+    public static final MapPoint[] GAMELOBBY_FIREWORK_SPAWNS = {
+            new MapPoint(5.5,62, 3.5), new MapPoint(6.5, 62,2.5),
+            new MapPoint(6.5,62, -5.5), new MapPoint(5.5,62, -6.5),
+            new MapPoint(-2.5,62, -6.5), new MapPoint(-3.50, 62.00, -5.50),
+            new MapPoint(-3.5,62, 2.5), new MapPoint(-2.5,62, 3.5)
+    };
 
     public static Location getSpawnLocation() {
         final World world =  Bukkit.getWorld(ServerConstants.HUB_WORLD);

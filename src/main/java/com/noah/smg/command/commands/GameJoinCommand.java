@@ -27,7 +27,7 @@ public class GameJoinCommand extends Command {
         Player bukkitPlayer = player.toBukkit();
         List<GameLobby> found = gameHandler.search(gameName);
         if (found.isEmpty()) {
-            bukkitPlayer.sendMessage(Lang.get("Game", ChatColor.RED + "There are no available lobbies for this game!"));
+            bukkitPlayer.sendMessage(Lang.wrong("Game", "There are no available lobbies for this game!"));
             return CommandReturn.EXIT;
         }
         GameLobby first = found.get(0);

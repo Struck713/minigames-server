@@ -46,10 +46,10 @@ public class GameCommand extends Command {
                 if (lobby == null) return CommandReturn.EXIT;
 
                 if (lobby.force(10)) {
-                    player.sendMessage(Lang.get("Game", ChatColor.RED + "The game has already been forced."));
+                    player.sendMessage(Lang.wrong("Game", "The game has already been forced."));
                     return CommandReturn.EXIT;
                 }
-                lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force started the game.");
+                lobby.broadcast("%s force started the game.", player.getDisplayName());
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("list")) {
@@ -70,11 +70,11 @@ public class GameCommand extends Command {
                 String gameName = StringUtils.join(args, " ", 1, args.length);
                 GameLobby lobby = this.gameHandler.createLobby(gameName);
                 if (lobby == null) {
-                    player.sendMessage(Lang.get("Game", ChatColor.RED + "That game does not exist: " + ChatColor.WHITE + gameName));
+                    player.sendMessage(Lang.wrong("Game", "The game, %s, does not exist.", gameName));
                     return CommandReturn.EXIT;
                 }
 
-                player.sendMessage(Lang.get("Game", "Generated new lobby: " + ChatColor.WHITE + lobby.getName()));
+                player.sendMessage(Lang.get("Game", "Generated new lobby: %s", lobby.getName()));
                 return CommandReturn.EXIT;
             }
 
@@ -86,11 +86,11 @@ public class GameCommand extends Command {
                 String mapName = StringUtils.join(args, " ", 1, args.length);
                 Map map = lobby.getMapManager().getByName(mapName);
                 if (map == null) {
-                    player.sendMessage(Lang.get("Game", ChatColor.RED + "That map does not exist: " + ChatColor.WHITE + mapName));
+                    player.sendMessage(Lang.wrong("Game", "The map, %s, does not exist.", mapName));
                     return CommandReturn.EXIT;
                 }
 
-                lobby.broadcast(player.getDisplayName() + ChatColor.GRAY + " force selected the map, " + ChatColor.WHITE + map.getData().getName() + ChatColor.GRAY + ".");
+                lobby.broadcast("%s force selected the map, %s.", player.getDisplayName(), map.getData().getName());
                 lobby.forceMap(map);
             }
         }

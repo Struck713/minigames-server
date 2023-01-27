@@ -1,17 +1,14 @@
-package com.noah.smg.game.portal;
+package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.hub.entity.Interactable;
 import com.noah.smg.player.data.PlayerData;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 
 @Getter
-public abstract class Portal {
+public abstract class Portal implements Interactable {
 
     private Hub plugin;
     private boolean active = true;
@@ -24,7 +21,7 @@ public abstract class Portal {
 
     public abstract void activate(PlayerData playerData);
     public abstract void spawn();
-    public abstract void delete();
+    public abstract void destroy();
 
     public boolean isEntity(Entity entity) { return false; }
     public void onClick(PlayerData playerData) {}

@@ -1,6 +1,7 @@
 package com.noah.smg.player.data;
 
 import com.noah.smg.database.Serializable;
+import com.noah.smg.scoreboard.ScoreboardType;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -95,9 +96,9 @@ public class PlayerData implements Serializable<PlayerData> {
         return this.rank.getPrefix() + seperator.toString() + " " + name;
     }
 
-    public void loadScoreboard(ScoreboardWrapper wrapper) {
-        this.scoreboardWrapper = wrapper;
-        this.scoreboardWrapper.load(this.toBukkit());
+    public void setScoreboard(ScoreboardType type) {
+        if (this.scoreboardWrapper == null) this.scoreboardWrapper = new ScoreboardWrapper(type);
+        else this.scoreboardWrapper.setType(type);
     }
 
     @Override

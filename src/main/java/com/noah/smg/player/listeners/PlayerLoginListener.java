@@ -11,6 +11,7 @@ import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
+import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
@@ -57,7 +58,8 @@ public class PlayerLoginListener implements Listener {
 
         this.uuidManager.record(uuid, player.getName());
         PlayerData playerData = this.playerManager.load(uuid);
-        playerData.loadScoreboard(new LobbyScoreboard());
+
+        playerData.setScoreboard(new LobbyScoreboard());
 
         this.visibilityManager.update(playerData);
 

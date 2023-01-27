@@ -78,23 +78,26 @@ public class WorldManager {
         Bukkit.unloadWorld(world, true);
     }
 
-    public World create(String name, boolean save) {
+    public World create(String name, boolean newWorld) {
         WorldCreator creator = new WorldCreator(name);
         creator.generateStructures(false);
         creator.generator(new VoidWorldGenerator());
+
         World world = creator.createWorld();
         Block block = world.getBlockAt(0, 65, 0);
-        if (block == null || block.getType() == Material.AIR) {
-            block.setType(Material.STONE);
-            block.getState().update(true);
+
+        if (newWorld) {
+            if (block == null || block.getType() == Material.AIR) {
+                block.setType(Material.STONE);
+                block.getState().update(true);
+            }
         }
 
         this.loadedWorlds.add(world.getUID());
-        if (save) this.saveWorlds();
         return world;
     }
 
-    public World load(String name, boolean save) {
+    public World load(String name) {
         File directory = Bukkit.getWorldContainer();
         if (!directory.exists()) return null;
         File needle = Arrays.stream(directory.listFiles())
@@ -102,7 +105,7 @@ public class WorldManager {
                 .findFirst()
                 .orElse(null);
         if (needle == null) return null;
-        return create(needle.getName(), save);
+        return create(needle.getName(), false);
     }
 
     public void teleport(Player player, World world) {
@@ -156,7 +159,7 @@ public class WorldManager {
             e.printStackTrace();
         }
 
-        create(found.getName(), true);
+        create(found.getName(), false);
         return true;
     }
 

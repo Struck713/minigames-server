@@ -2,6 +2,7 @@ package com.noah.smg.game.games.gulag;
 
 import com.noah.smg.game.Game;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
@@ -18,26 +19,26 @@ public class GulagScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void init() {
-        this.addLine(ServerConstants.PRIMARY_COLOR + "play.smg.com"); //1
-        this.addBlankSpace();
-        this.addLine(ChatColor.WHITE + "Last man standing wins!");
-        this.addLine(ChatColor.WHITE + "It's the gulags comrade!");
-        this.addBlankSpace();
-        this.addLine(ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
-        this.addLine(ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
-        this.addLine(ChatColor.WHITE + "Currently fighting:"); //8
+    public void init(ScoreboardWrapper wrapper) {
+        wrapper.addLine(ServerConstants.PRIMARY_COLOR + "play.smg.com"); //1
+        wrapper.addBlankSpace();
+        wrapper.addLine(ChatColor.WHITE + "Last man standing wins!");
+        wrapper.addLine(ChatColor.WHITE + "It's the gulags comrade!");
+        wrapper.addBlankSpace();
+        wrapper.addLine(ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
+        wrapper.addLine(ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None");
+        wrapper.addLine(ChatColor.WHITE + "Currently fighting:"); //8
     }
 
     @Override
-    public void update(PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, PlayerData player) {
 
         if (gulag.getState() == Game.State.STARTED) {
             PlayerData redPlayer = this.gulag.getRedPlayer();
             PlayerData bluePlayer = this.gulag.getBluePlayer();
 
-            this.setLine(5, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (redPlayer == null ? "None" : redPlayer.getName()));
-            this.setLine(6, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (bluePlayer == null ? "None" : bluePlayer.getName()));
+            wrapper.setLine(5, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (redPlayer == null ? "None" : redPlayer.getName()));
+            wrapper.setLine(6, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (bluePlayer == null ? "None" : bluePlayer.getName()));
             //this.setLine(7, ChatColor.WHITE + "Currently fighting:");
         }
 
@@ -45,9 +46,9 @@ public class GulagScoreboard extends GameScoreboard {
             ArrayList<PlayerData> players = gulag.getAlive();
             if (players.isEmpty()) return;
             PlayerData lastAlive = players.get(0);
-            this.setLine(6, ChatColor.BOLD.toString() + ChatColor.GOLD + " ");
-            this.setLine(7, "The game has ended.");
-            this.setLine(8, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
+            wrapper.setLine(6, ChatColor.BOLD.toString() + ChatColor.GOLD + " ");
+            wrapper.setLine(7, "The game has ended.");
+            wrapper.setLine(8, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
         }
 
     }
