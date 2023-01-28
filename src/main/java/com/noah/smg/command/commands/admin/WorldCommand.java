@@ -7,6 +7,7 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.World;
 
 public class WorldCommand extends Command {
@@ -29,7 +30,11 @@ public class WorldCommand extends Command {
     public CommandReturn execute(PlayerData player, String[] args) {
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
-                player.sendMessage(Lang.regMenu("WorldManager", "Listing worlds:", this.worldManager.listWorlds()));
+                player.sendMessage(Lang.regMenu(
+                        "WorldManager",
+                        "Listing worlds (unloaded worlds are in " + ChatColor.ITALIC + "italics" + ChatColor.RESET + ChatColor.GRAY + "):",
+                        this.worldManager.listWorlds()));
+
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("export")) {

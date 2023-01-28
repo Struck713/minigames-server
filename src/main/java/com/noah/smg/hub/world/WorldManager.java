@@ -16,11 +16,9 @@ import org.bukkit.entity.Player;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class WorldManager {
 
@@ -172,11 +170,28 @@ public class WorldManager {
                 .orElse(null);
     }
 
-    public String[] listWorlds() {
-        return this.loadedWorlds.stream()
+    public void sendWorldMessage(World world, String message) {
+        world.getPlayers().forEach(player -> player.sendMessage(Lang.get("WorldManager", message)));
+    }
+
+    public List<String> listWorlds() {
+        List<String> worldList =this.loadedWorlds.stream()
                 .map(Bukkit::getWorld)
                 .map(this::listWorld)
-                .toArray(String[]::new);
+                .collect(Collectors.toList());
+
+        final File directory = Bukkit.getServer().getWorldContainer();
+        Arrays.stream(directory.listFiles())
+                .filter(File::isDirectory)
+                .map(File::listFiles)
+                .flatMap(Stream::of)
+                .filter(File::isFile)
+                .filter(file -> file.getName().equals("level.dat"))
+                .map(this::listUnloaded)
+                .filter(Objects::nonNull)
+                .forEach(worldList::add);
+
+        return worldList;
     }
 
     private String listWorld(World world) {
@@ -187,7 +202,10 @@ public class WorldManager {
         return world.getName() + ": " + ChatColor.WHITE + (players.isEmpty() ? "None" : StringUtils.join(players, ", "));
     }
 
-    public void sendWorldMessage(World world, String message) {
-        world.getPlayers().forEach(player -> player.sendMessage(Lang.get("WorldManager", message)));
+    private String listUnloaded(File levelDat) {
+        File folder = levelDat.getParentFile();
+        if (folder == null || !folder.isDirectory()) return null;
+        return ChatColor.ITALIC + folder.getName();
     }
+
 }

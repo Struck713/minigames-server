@@ -4,6 +4,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class Lang {
 
@@ -27,6 +28,10 @@ public class Lang {
     }
 
     public static String regMenu(final String module, final String info, final String... list) {
+        return regMenu(module, info, Arrays.asList(list));
+    }
+
+    public static String regMenu(String module, String info, List<String> list) {
         final StringBuilder sb = new StringBuilder();
         sb.append(ServerConstants.PRIMARY_COLOR + module + ChatColor.DARK_GRAY + " - " + ChatColor.GRAY + info + "\n");
         for (final String item : list) {
@@ -35,7 +40,11 @@ public class Lang {
         return sb.toString();
     }
 
-    public static String helpMenu(final String module, final String... list) {
+    public static String helpMenu(String module, String... list) {
+        return helpMenu(module, Arrays.asList(list));
+    }
+
+    public static String helpMenu(String module, List<String> list) {
         return regMenu(module, "Listing help:", list);
     }
 

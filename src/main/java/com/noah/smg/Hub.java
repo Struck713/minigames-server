@@ -18,8 +18,10 @@ import com.noah.smg.hub.entity.InteractableManager;
 import com.noah.smg.hub.entity.entities.Marty;
 import com.noah.smg.hub.entity.portal.GameLeavePortal;
 import com.noah.smg.hub.entity.portal.GamePortal;
-import com.noah.smg.hub.listeners.ListPingListener;
+import com.noah.smg.hub.message.ListPingListener;
 import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.hub.message.AnnouncementUpdater;
+import com.noah.smg.hub.message.MessageManager;
 import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.PlayerDataManager;
 import com.noah.smg.player.PlayerVisibilityManager;
@@ -53,6 +55,7 @@ public class Hub extends JavaPlugin {
     private WorldManager worldManager;
     private LogManager logManager;
     private UUIDManager uuidManager;
+    private MessageManager messageManager;
 
     private GameInventory gameInventory;
 
@@ -67,6 +70,7 @@ public class Hub extends JavaPlugin {
         this.worldManager = new WorldManager(this);
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
+        this.messageManager = new MessageManager(this.database);
 
         this.gameHandler = new GameHandler(this, this.playerManager, this.logManager);
         this.visibilityManager = new PlayerVisibilityManager(this, this.gameHandler, this.playerManager);
@@ -76,6 +80,7 @@ public class Hub extends JavaPlugin {
 
         new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
+        //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
 
         this.registerCommands();
         this.registerListeners();
@@ -131,7 +136,7 @@ public class Hub extends JavaPlugin {
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
         this.registerEvents(this.commandManager);
-        this.registerEvents(new ListPingListener());
+        this.registerEvents(new ListPingListener(this.messageManager));
     }
 
     public void registerInteractables() {
