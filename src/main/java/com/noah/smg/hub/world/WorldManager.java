@@ -22,14 +22,14 @@ import java.util.stream.Stream;
 
 public class WorldManager {
 
+    private static final List<String> PROTECTED = Arrays.asList("world", "world_gamelobby");
+
     private File backupsDirectory;
     private final File worldsFile;
-    private ArrayList<UUID> loadedWorlds;
 
     public WorldManager(Hub plugin) {
         this.worldsFile = new File("worlds.json");
         this.backupsDirectory = new File(plugin.getDataFolder(), "/backup/worlds/");
-        this.loadedWorlds = new ArrayList<>();
         this.loadWorlds();
     }
 
@@ -40,17 +40,11 @@ public class WorldManager {
         Type listType = new TypeToken<List<String>>(){}.getType();
         List<String> worldList = Hub.GSON.fromJson(rawJson, listType);
         for (String name : worldList) create(name, false);
-        for (World world : Bukkit.getWorlds()) {
-            UUID uuid = world.getUID();
-            if (this.loadedWorlds.contains(uuid)) continue;
-            this.loadedWorlds.add(uuid);
-        }
     }
 
     public void saveWorlds() {
         List<String> worldNames = new ArrayList<>();
-        for (final UUID uid : this.loadedWorlds) {
-            final World world = Bukkit.getWorld(uid);
+        for (World world : Bukkit.getWorlds()) {
             worldNames.add(world.getName());
             Bukkit.unloadWorld(world, true);
         }
@@ -60,28 +54,31 @@ public class WorldManager {
     }
 
     public void export(World world) {
-        for (Player player : world.getPlayers()) teleport(player, Bukkit.getWorlds().get(0));
+        if (WorldManager.PROTECTED.contains(world.getName())) return;
 
+        for (Player player : world.getPlayers()) teleport(player, Bukkit.getWorlds().get(0));
         File file = new File(world.getWorldFolder(), "config.json");
         if (!file.exists()) {
             String rawJson = Hub.GSON.toJson(new MapData(
                     world.getName(),
                     "Some description",
                     Arrays.asList("Author 1", "Author 2"),
-                    Arrays.asList(new MapPoint(0, 0, 0))));
+                    Collections.singletonList(new MapPoint(0, 0, 0))));
             FileUtil.write(rawJson, file);
         }
 
-        this.loadedWorlds.remove(world.getUID());
         Bukkit.unloadWorld(world, true);
     }
 
     public World create(String name, boolean newWorld) {
+        World world = Bukkit.getWorld(name);
+        if (world != null) return world;
+
         WorldCreator creator = new WorldCreator(name);
         creator.generateStructures(false);
         creator.generator(new VoidWorldGenerator());
 
-        World world = creator.createWorld();
+        world = creator.createWorld();
         Block block = world.getBlockAt(0, 65, 0);
 
         if (newWorld) {
@@ -91,11 +88,13 @@ public class WorldManager {
             }
         }
 
-        this.loadedWorlds.add(world.getUID());
         return world;
     }
 
     public World load(String name) {
+        World world = Bukkit.getWorld(name);
+        if (world != null) return world;
+
         File directory = Bukkit.getWorldContainer();
         if (!directory.exists()) return null;
         File needle = Arrays.stream(directory.listFiles())
@@ -107,19 +106,14 @@ public class WorldManager {
     }
 
     public void teleport(Player player, World world) {
-        if (!this.loadedWorlds.contains(world.getUID())) {
-            player.teleport(player);
-            return;
-        }
-
         player.teleport(world.getBlockAt(0, 65, 0).getLocation());
         player.setGameMode(GameMode.CREATIVE);
         player.setFlying(true);
     }
 
     public void delete(World world) {
-        if (!this.loadedWorlds.contains(world.getUID())) return;
-        this.loadedWorlds.remove(world.getUID());
+        if (WorldManager.PROTECTED.contains(world.getName())) return;
+
         Bukkit.unloadWorld(world, false);
         try {
             FileUtils.deleteDirectory(world.getWorldFolder());
@@ -130,6 +124,8 @@ public class WorldManager {
     }
 
     public void backup(final World world) {
+        if (WorldManager.PROTECTED.contains(world.getName())) return;
+
         this.sendWorldMessage(world, "Backing up world...");
         final File folder = new File(this.backupsDirectory, world.getName() + "/");
         if (!folder.exists()) {
