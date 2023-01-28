@@ -175,37 +175,33 @@ public class WorldManager {
     }
 
     public List<String> listWorlds() {
-        List<String> worldList =this.loadedWorlds.stream()
-                .map(Bukkit::getWorld)
-                .map(this::listWorld)
-                .collect(Collectors.toList());
-
         final File directory = Bukkit.getServer().getWorldContainer();
-        Arrays.stream(directory.listFiles())
+        List<String> worldList = Arrays.stream(directory.listFiles())
                 .filter(File::isDirectory)
                 .map(File::listFiles)
                 .flatMap(Stream::of)
                 .filter(File::isFile)
                 .filter(file -> file.getName().equals("level.dat"))
-                .map(this::listUnloaded)
+                .map(this::listWorld)
                 .filter(Objects::nonNull)
-                .forEach(worldList::add);
+                .collect(Collectors.toList());
 
         return worldList;
     }
 
-    private String listWorld(World world) {
+    private String listWorld(File levelDat) {
+        File folder = levelDat.getParentFile();
+        if (folder == null || !folder.isDirectory()) return null;
+
+        String name = folder.getName();
+        World world = Bukkit.getWorld(name);
+        if (world == null) return ChatColor.ITALIC + folder.getName();
+
         List<String> players = world.getPlayers()
                 .stream()
                 .map(Player::getName)
                 .collect(Collectors.toList());
         return world.getName() + ": " + ChatColor.WHITE + (players.isEmpty() ? "None" : StringUtils.join(players, ", "));
-    }
-
-    private String listUnloaded(File levelDat) {
-        File folder = levelDat.getParentFile();
-        if (folder == null || !folder.isDirectory()) return null;
-        return ChatColor.ITALIC + folder.getName();
     }
 
 }
