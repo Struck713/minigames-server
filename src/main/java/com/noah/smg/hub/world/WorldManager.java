@@ -196,7 +196,6 @@ public class WorldManager {
         String name = folder.getName();
         World world = Bukkit.getWorld(name);
         if (world == null) return ChatColor.ITALIC + folder.getName();
-
         List<String> players = world.getPlayers()
                 .stream()
                 .map(Player::getName)

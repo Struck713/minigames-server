@@ -57,21 +57,6 @@ public class ScoreboardWrapper {
         this.objective.setDisplayName(title);
     }
 
-//    private String getLineCoded(String line) {
-//        String result;
-//        for (result = line; this.modifies.contains(result); result += ChatColor.RESET) {}
-//        return result.substring(0, Math.min(40, result.length()));
-//    }
-
-//    public void addLine(String line) {
-//        if (this.lines.size() > MAX_LINES) {
-//            throw new IndexOutOfBoundsException("You cannot add more than 16 lines.");
-//        }
-//
-//        // update line
-//        setLine(index, line);
-//    }
-
     public void setBlank(int line) {
         this.setLine(line, " ");
     }
