@@ -1,6 +1,6 @@
 package com.noah.smg.player.updater;
 
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
@@ -12,9 +12,9 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 public class LevelUpdater extends BukkitRunnable {
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public LevelUpdater(PlayerDataManager playerManager) {
+    public LevelUpdater(PlayerManager playerManager) {
         this.playerManager = playerManager;
     }
 

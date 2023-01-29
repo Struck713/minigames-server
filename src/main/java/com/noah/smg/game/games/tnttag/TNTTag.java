@@ -5,7 +5,7 @@ import com.noah.smg.game.games.tnttag.kit.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.RandomUtil;
@@ -74,7 +74,7 @@ public class TNTTag extends Game {
 
     public static final ItemBuilder TNT = new ItemBuilder(Material.TNT).name(ChatColor.RED + ChatColor.BOLD.toString() + "You are it.");
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private PlayerData tagged;
     private int tagTime;
     private int cutoff;
@@ -82,7 +82,7 @@ public class TNTTag extends Game {
     private int explodeTimeMax;
     private int powerup;
 
-    public TNTTag(PlayerDataManager playerManager) {
+    public TNTTag(PlayerManager playerManager) {
         this.playerManager = playerManager;
 
         this.setName("TNT Tag");
@@ -122,11 +122,16 @@ public class TNTTag extends Game {
             player.toBukkit().teleport(location);
         }
 
+        this.tagged = null;
         this.tagTime = 10;
         this.cutoff = 1;
         this.explodeTime = 60;
         this.explodeTimeMax = this.explodeTime;
         this.powerup = 30;
+    }
+
+    @Override
+    public void preUpdate() {
         this.sendGameMessage("Someone will be tagged in " + ChatColor.WHITE + "10 seconds" + ChatColor.GRAY + ".");
     }
 
@@ -136,6 +141,11 @@ public class TNTTag extends Game {
 
     @Override
     public void update() {
+        if (getAlive().size() <= 1) {
+            setState(State.ENDED);
+            return;
+        }
+
         if (this.tagTime >= 0) {
             --this.tagTime;
             if (this.tagTime == 0) {
@@ -144,18 +154,13 @@ public class TNTTag extends Game {
             return;
         }
 
-        if (getAlive().size() <= 1) {
-            setState(State.ENDED);
-            return;
-        }
-
         //spawn a power up every 30 seconds
         if (powerup <= 0) {
             Location rand = this.region.getRandom();
             Block block = rand.clone().getBlock();
 
-            Powerup[] powerups = Powerup.values();
-            Powerup powerup = powerups[RandomUtil.random(0, powerups.length)];
+            Powerup[] powers = Powerup.values();
+            Powerup powerup = powers[RandomUtil.random(0, powers.length)];
 
             block.setType(Material.PLAYER_HEAD);
             BlockState stateSkull = block.getState();
@@ -182,7 +187,7 @@ public class TNTTag extends Game {
             location.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, location, 10);
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
 
-            this.pickRandomTagger();
+            this.tagTime = 10;
             ++this.cutoff;
             this.explodeTime = 60 / this.cutoff;
             this.explodeTimeMax = this.explodeTime;
@@ -191,31 +196,20 @@ public class TNTTag extends Game {
 
     @Override
     public boolean playerDamage(PlayerData player, PlayerData attacker) {
+        if (this.tagged == null || attacker == null) return true;
+
         Player taggedBukkit = this.tagged.toBukkit();
-        if (attacker == null) return true;
-
         Player attackerBukkit = attacker.toBukkit();
-        if (attackerBukkit.equals(taggedBukkit)) {
+        if (!attackerBukkit.equals(taggedBukkit)) return true;
 
-            PlayerInventory inventory = taggedBukkit.getInventory();
-            inventory.clear();
-            inventory.setHelmet(null);
+        PlayerInventory inventory = taggedBukkit.getInventory();
+        inventory.clear();
+        inventory.setHelmet(null);
 
-            Player newTaggedBukkit = player.toBukkit();
-            this.tagged = player;
-            this.sendGameMessage(ChatColor.WHITE + newTaggedBukkit.getName() + ChatColor.GRAY + " is now it.");
+        this.pickTagger(player);
 
-            PlayerInventory taggedInventory = newTaggedBukkit.getInventory();
-            taggedInventory.clear();
-
-            ItemStack tnt = TNTTag.TNT.build();
-            taggedInventory.setHelmet(tnt);
-            for (int i = 0; i<taggedInventory.getSize(); i++) {
-                taggedInventory.setItem(i, tnt);
-            }
-            SoundUtil.send(attackerBukkit, Sound.BLOCK_NOTE_BLOCK_PLING, 2, 1);
-            SoundUtil.send(newTaggedBukkit, Sound.BLOCK_NOTE_BLOCK_BASS, 2, 1);
-        }
+        SoundUtil.send(attackerBukkit, Sound.BLOCK_NOTE_BLOCK_PLING, 2, 1);
+        SoundUtil.send(this.tagged.toBukkit(), Sound.BLOCK_NOTE_BLOCK_BASS, 2, 1);
         return true;
     }
 
@@ -224,15 +218,11 @@ public class TNTTag extends Game {
         if (block.getType() == Material.PLAYER_HEAD) {
             Skull skull = (Skull)block.getState();
             OfflinePlayer offlinePlayer = skull.getOwningPlayer();
-            if (offlinePlayer == null) {
-                return false;
-            }
-            UUID uuid = skull.getOwningPlayer().getUniqueId();
+            if (offlinePlayer == null) return false;
 
+            UUID uuid = skull.getOwningPlayer().getUniqueId();
             Powerup powerup = Powerup.getByUUID(uuid);
-            if (powerup == null) {
-                return true;
-            }
+            if (powerup == null) return true;
 
             Player bukkitPlayer = player.toBukkit();
             bukkitPlayer.sendMessage(
@@ -247,13 +237,16 @@ public class TNTTag extends Game {
         return true;
     }
 
-    public void pickRandomTagger() {
+    private void pickRandomTagger() {
         Random random = new Random();
-
         PlayerData randomPlayer = this.getAlive().get(random.nextInt(this.getAlive().size()));
-        this.tagged = randomPlayer;
-        Player bukkitPlayer = randomPlayer.toBukkit();
-        this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + ChatColor.GRAY + " is now it. Run!");
+        this.pickTagger(randomPlayer);
+    }
+
+    private void pickTagger(PlayerData data) {
+        this.tagged = data;
+        Player bukkitPlayer = data.toBukkit();
+        this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + ChatColor.GRAY + " is now it.");
 
         PlayerInventory inventory = bukkitPlayer.getInventory();
         inventory.clear();

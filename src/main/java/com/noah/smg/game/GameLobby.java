@@ -7,8 +7,9 @@ import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.game.payout.Payout;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
@@ -44,7 +45,8 @@ public class GameLobby {
     @Getter private int id;
     @Getter private Game game;
     @Getter private MapManager mapManager;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
+    private StatisticsManager statisticsManager;
     private GameHandler gameHandler;
     private BukkitTask loop;
     private int lobbyTime;
@@ -57,13 +59,14 @@ public class GameLobby {
 
     private boolean forced = false;
 
-    public GameLobby(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager, int id, Game game) {
+    public GameLobby(Hub hub, GameHandler gameHandler, PlayerManager playerManager, StatisticsManager statisticsManager, int id, Game game) {
         this.endTime = 10;
         this.id = id;
         this.game = game;
         this.hub = hub;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
+        this.statisticsManager = statisticsManager;
         this.mapManager = new MapManager(hub, gameHandler, playerManager, this);
     }
 
@@ -107,7 +110,7 @@ public class GameLobby {
                         broadcast(ChatColor.WHITE + mapData.getDescription());
                         broadcast(" ");
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
-                        broadcast("Freeze", "You cannot move.");
+                        broadcastFormatted("Freeze", "You cannot move.");
                         game.setState(Game.State.PRESTARTED);
                         game.start();
                     }
@@ -117,7 +120,7 @@ public class GameLobby {
                     pregameTime--;
                     actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + pregameTime + ChatColor.GRAY + " seconds");
                     if (pregameTime <= 0) {
-                        broadcast("Freeze", "You may now move.");
+                        broadcastFormatted("Freeze", "You cannot move.");
                         game.preUpdate();
                         game.setState(Game.State.STARTED);
                     }
@@ -177,6 +180,7 @@ public class GameLobby {
 
                         bukkitPlayer.teleport(gameLobby);
 
+                        statisticsManager.addGameStatistic(player, game.getName(), game.isWinner(player));
                         Payout payout = game.getPayout(player);
                         payout.payout();
 
@@ -315,7 +319,11 @@ public class GameLobby {
     }
 
     public void broadcast(String message, String... args) {
-        this.game.getPlayers().forEach(player -> player.sendMessage(Lang.get(this.game.getName(), message, args)));
+        this.broadcastFormatted(this.game.getName(), message, args);
+    }
+
+    public void broadcastFormatted(String module, String message, String... args) {
+        this.game.getPlayers().forEach(data -> data.sendMessage(Lang.get(module, message, args)));
     }
 
     public void broadcastSound(Sound sound, float pitch) {

@@ -6,7 +6,7 @@ import com.noah.smg.game.kit.Kit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.SoundUtil;
@@ -23,13 +23,13 @@ import java.util.stream.Collectors;
 
 public class BoatRace extends Game {
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private java.util.Map<UUID, Integer> lapStates;
     private List<Cuboid> states;
     private java.util.Map<UUID, Integer> laps;
     private List<String> topPlayers;
 
-    public BoatRace(PlayerDataManager playerManager) {
+    public BoatRace(PlayerManager playerManager) {
         this.playerManager = playerManager;
 
         this.setName("Boat Race");

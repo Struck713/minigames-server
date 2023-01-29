@@ -2,7 +2,7 @@ package com.noah.smg.command.commands.admin;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
@@ -13,9 +13,9 @@ import java.util.Arrays;
 
 public class StaffChatCommand extends Command {
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public StaffChatCommand(PlayerDataManager playerManager) {
+    public StaffChatCommand(PlayerManager playerManager) {
         super("staffchat",
                 Arrays.asList("sc"),
                 RankData.HELPER.getPower(),

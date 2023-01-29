@@ -42,7 +42,6 @@ public class PlayerData implements Serializable<PlayerData> {
     private RankData rank;
     @Setter private int coins;
 
-    private StatisticData stats;
     private FriendData friends;
     private LevelData levels;
 
@@ -54,8 +53,6 @@ public class PlayerData implements Serializable<PlayerData> {
         this.rank = RankData.MEMBER;
         this.coins = 0;
         this.levels = new LevelData(0, 0);
-        this.friends = new FriendData();
-        this.stats = new StatisticData(0, System.currentTimeMillis());
     }
 
     public UUID getUUID() { return this.uuid; }

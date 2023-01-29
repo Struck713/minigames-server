@@ -3,7 +3,7 @@ package com.noah.smg.command.commands.admin;
 import com.google.common.collect.ImmutableList;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
@@ -15,9 +15,9 @@ import java.util.List;
 
 public class CoinCommand extends Command {
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public CoinCommand(final PlayerDataManager playerManager) {
+    public CoinCommand(final PlayerManager playerManager) {
         super("coin", RankData.ADMIN.getPower(), Lang.get("Coin", "/coin <player> <add|remove|set> <amount>"));
         this.playerManager = playerManager;
     }

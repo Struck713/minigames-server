@@ -6,7 +6,7 @@ import com.noah.smg.game.GameLobby;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
@@ -28,13 +28,13 @@ import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private UUIDManager uuidManager;
     private GameHandler gameHandler;
     private LogManager logManager;
     private PlayerVisibilityManager visibilityManager;
 
-    public PlayerLoginListener(PlayerDataManager playerManager,
+    public PlayerLoginListener(PlayerManager playerManager,
                                UUIDManager uuidManager,
                                GameHandler gameHandler,
                                LogManager logManager,

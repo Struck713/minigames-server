@@ -6,8 +6,11 @@ import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
+import org.bukkit.Server;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class TNTTagScoreboard extends GameScoreboard {
 
@@ -19,14 +22,16 @@ public class TNTTagScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void init(ScoreboardWrapper wrapper) {
-        wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + "play.smg.com"); //0
-        wrapper.setBlank(2);
-        wrapper.setLine(3, ChatColor.WHITE + "as you can!");
-        wrapper.setLine(4, ChatColor.WHITE + "Run away from the tagger as fast");
-        wrapper.setBlank(5);
-        wrapper.setLine(6, ChatColor.WHITE + "The TNT is not ignited.");
-        wrapper.setLine(7, ChatColor.WHITE + "A tagger will be chosen in " + ChatColor.WHITE + "10s"); //6
+    public List<String> init() {
+        return Arrays.asList(
+                ChatColor.WHITE + "A tagger will be chosen in " + ChatColor.WHITE + "10s",
+                ChatColor.WHITE + "The TNT is not ignited.",
+                ScoreboardWrapper.BLANK,
+                ChatColor.WHITE + "Run away from the tagger as fast",
+                ChatColor.WHITE + "as you can!",
+                ScoreboardWrapper.BLANK,
+                ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL
+        );
     }
 
     @Override
@@ -47,6 +52,7 @@ public class TNTTagScoreboard extends GameScoreboard {
         PlayerData tagged = tntTag.getTagged();
         if (tagTime > 0) {
             wrapper.setLine(7, ChatColor.WHITE + "A tagger will be chosen in " + ServerConstants.PRIMARY_COLOR + tagTime + "s");
+            wrapper.setBlank(6);
             return;
         }
 

@@ -3,10 +3,7 @@ package com.noah.smg;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.noah.smg.command.CommandManager;
-import com.noah.smg.command.commands.HelpCommand;
-import com.noah.smg.command.commands.HeyCommand;
-import com.noah.smg.command.commands.HubCommand;
-import com.noah.smg.command.commands.ParkourCommand;
+import com.noah.smg.command.commands.*;
 import com.noah.smg.command.commands.admin.*;
 import com.noah.smg.command.commands.test.ParseCommand;
 import com.noah.smg.command.commands.test.TestCommand;
@@ -20,16 +17,16 @@ import com.noah.smg.hub.entity.portal.GameLeavePortal;
 import com.noah.smg.hub.entity.portal.GamePortal;
 import com.noah.smg.hub.message.ListPingListener;
 import com.noah.smg.hub.log.LogManager;
-import com.noah.smg.hub.message.AnnouncementUpdater;
 import com.noah.smg.hub.message.MessageManager;
 import com.noah.smg.hub.world.WorldManager;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.listeners.PlayerChatListener;
 import com.noah.smg.player.listeners.PlayerEditListener;
 import com.noah.smg.player.listeners.PlayerHubListener;
 import com.noah.smg.player.listeners.PlayerLoginListener;
+import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.updater.LevelUpdater;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import com.noah.smg.util.ServerConstants;
@@ -46,7 +43,8 @@ public class Hub extends JavaPlugin {
 
     public static final Gson GSON = new GsonBuilder().create();
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
+    private StatisticsManager statisticsManager;
     private PlayerVisibilityManager visibilityManager;
     private GameHandler gameHandler;
 
@@ -65,14 +63,14 @@ public class Hub extends JavaPlugin {
     public void onEnable() {
         this.database = new Database(this, "database", "06Kzgl3qLFbcVCXS");
 
-        this.playerManager = new PlayerDataManager(this.database);
+        this.playerManager = new PlayerManager(this.database, this.statisticsManager = new StatisticsManager(this.database));
         this.logManager = new LogManager(this, this.database);
         this.worldManager = new WorldManager(this);
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
         this.messageManager = new MessageManager(this.database);
 
-        this.gameHandler = new GameHandler(this, this.playerManager, this.logManager);
+        this.gameHandler = new GameHandler(this, this.playerManager, this.statisticsManager, this.logManager);
         this.visibilityManager = new PlayerVisibilityManager(this, this.gameHandler, this.playerManager);
         this.gameHandler.setVisibilityManager(this.visibilityManager);
 
@@ -114,6 +112,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
         this.commandManager.register(new GameModeCommands());
         this.commandManager.register(new StaffChatCommand(this.playerManager));
+        this.commandManager.register(new AnnounceCommand());
         this.commandManager.register(new UptimeCommand());
 
         //player
@@ -122,6 +121,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new HubCommand(this.gameHandler));
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand());
+        this.commandManager.register(new MessageCommand(this.playerManager));
 
         //test
         this.commandManager.register(new TestCommand(this));
@@ -132,7 +132,7 @@ public class Hub extends JavaPlugin {
     public void registerListeners() {
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler, this.logManager, this.visibilityManager));
         this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.logManager));
-        this.registerEvents(new PlayerHubListener(this.playerManager, this.gameInventory));
+        this.registerEvents(new PlayerHubListener(this, this.playerManager, this.statisticsManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
         this.registerEvents(this.commandManager);
@@ -146,7 +146,7 @@ public class Hub extends JavaPlugin {
         World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         this.interactableManager.create(new Marty(new Location(world, 83.5, 65, 13.5, 10f, 0.5f)));
         this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 64.5, 67, 0.5, -90.0f, 0.0f), this.gameHandler, this.gameInventory));
-        this.interactableManager.create(new GamePortal(this, GameItems.GULAG, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
+        this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 82.5, 67, 0.5, 90f, 0f), this.gameHandler, this.gameInventory));
 
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);

@@ -4,7 +4,7 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.kit.KitSelectInventory;
 import com.noah.smg.game.map.MapVoteInventory;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
@@ -33,10 +33,10 @@ import java.util.List;
 public class GameListener implements Listener {
 
     private Hub hub;
-    private PlayerDataManager manager;
+    private PlayerManager manager;
     private GameHandler handler;
 
-    public GameListener(Hub hub, final PlayerDataManager manager, final GameHandler handler) {
+    public GameListener(Hub hub, final PlayerManager manager, final GameHandler handler) {
         this.hub = hub;
         this.manager = manager;
         this.handler = handler;
@@ -69,14 +69,13 @@ public class GameListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onPlayerHit(final EntityDamageByEntityEvent event) {
+    public void onPlayerHit(EntityDamageByEntityEvent event) {
         Entity damagedEntity = event.getEntity();
         Entity damagerEntity = event.getDamager();
         if (!(damagedEntity instanceof Player) || !(damagerEntity instanceof Player)) return;
 
         final Player damaged = (Player) damagedEntity;
         final Player damager = (Player) damagerEntity;
-
         final PlayerData damagedPlayerData = this.manager.getByPlayer(damaged);
         final PlayerData damagerPlayerData = this.manager.getByPlayer(damager);
         if (!(damagerPlayerData.getFlag(PlayerData.Flags.GAME) && damagedPlayerData.getFlag(PlayerData.Flags.GAME))) return;
@@ -106,9 +105,9 @@ public class GameListener implements Listener {
     public void onDamage(EntityDamageEvent event) {
         Entity entity = event.getEntity();
         if (!(entity instanceof Player)) return;
+
         PlayerData playerData = this.manager.getByPlayer((Player) entity);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
-
         GameLobby lobby = this.handler.getLobby(playerData);
         if (lobby == null) return;
 

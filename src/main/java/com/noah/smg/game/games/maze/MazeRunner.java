@@ -2,7 +2,7 @@ package com.noah.smg.game.games.maze;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.Game;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -13,9 +13,9 @@ public class MazeRunner extends Game {
 
     private static final Material MAZE_MATERIAL = Material.OAK_PLANKS;
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public MazeRunner(final PlayerDataManager playerManager) {
+    public MazeRunner(final PlayerManager playerManager) {
         this.playerManager = playerManager;
         this.setName("Maze Runner");
         this.setShortName("MZR");

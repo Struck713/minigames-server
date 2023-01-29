@@ -1,6 +1,6 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -15,9 +15,9 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 
 public class PlayerEditListener implements Listener {
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public PlayerEditListener(final PlayerDataManager playerManager) {
+    public PlayerEditListener(final PlayerManager playerManager) {
         this.playerManager = playerManager;
     }
 

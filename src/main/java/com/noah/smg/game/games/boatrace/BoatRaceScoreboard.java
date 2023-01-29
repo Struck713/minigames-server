@@ -1,37 +1,40 @@
 package com.noah.smg.game.games.boatrace;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class BoatRaceScoreboard extends GameScoreboard {
 
     private BoatRace boatRace;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public BoatRaceScoreboard(BoatRace boatRace, PlayerDataManager playerManager) {
+    public BoatRaceScoreboard(BoatRace boatRace, PlayerManager playerManager) {
         super(boatRace);
         this.boatRace = boatRace;
         this.playerManager = playerManager;
     }
 
     @Override
-    public void init(ScoreboardWrapper wrapper) {
-        wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + "play.smg.com"); //0
-        wrapper.setBlank(2);
-        wrapper.setLine(3, ChatColor.WHITE + "quick as possible!");
-        wrapper.setLine(4, ChatColor.WHITE + "Get to the finish line as");
-        wrapper.setBlank(5);
-        wrapper.setBlank(6);
-        wrapper.setBlank(7);
-        wrapper.setLine(8, ChatColor.WHITE + "The boats will spawn soon!"); //6
+    public List<String> init() {
+        return Arrays.asList(
+                ChatColor.WHITE + "The boats will spawn soon!",
+                ScoreboardWrapper.BLANK,
+                ScoreboardWrapper.BLANK,
+                ScoreboardWrapper.BLANK,
+                ChatColor.WHITE + "Get to the finish line as",
+                ChatColor.WHITE + "quick as possible!",
+                ScoreboardWrapper.BLANK,
+                ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL
+        );
     }
 
     @Override

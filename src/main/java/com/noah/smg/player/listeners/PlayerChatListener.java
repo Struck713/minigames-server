@@ -4,7 +4,7 @@ import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.ChatColor;
@@ -18,10 +18,10 @@ import java.util.Date;
 public class PlayerChatListener implements Listener {
 
     private GameHandler gameHandler;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private LogManager logManager;
 
-    public PlayerChatListener(GameHandler gameHandler, PlayerDataManager playerManager, LogManager logManager) {
+    public PlayerChatListener(GameHandler gameHandler, PlayerManager playerManager, LogManager logManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
         this.logManager = logManager;

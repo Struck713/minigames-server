@@ -6,7 +6,8 @@ import com.noah.smg.database.Database;
 import com.noah.smg.database.Serializable;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
-import com.noah.smg.player.data.StatisticData;
+import com.noah.smg.player.statistics.StatisticsManager;
+import com.noah.smg.player.statistics.TimeStats;
 import com.noah.smg.util.Lang;
 import org.bson.Document;
 import org.bukkit.entity.Player;
@@ -14,13 +15,15 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.UUID;
 
-public class PlayerDataManager {
+public class PlayerManager {
 
     private Database database;
+    private StatisticsManager statisticsManager;
     private ArrayList<PlayerData> players;
 
-    public PlayerDataManager(Database database) {
+    public PlayerManager(Database database, StatisticsManager statisticsManager) {
         this.database = database;
+        this.statisticsManager = statisticsManager;
         this.players = new ArrayList<>();
     }
 
@@ -53,16 +56,19 @@ public class PlayerDataManager {
         PlayerData playerData = Serializable.from(playersCollection, playerDataDocument, new PlayerData(uuid));
 
         playerData.setFlags(PlayerData.Flags.defaults());
-        playerData.getStats().setLast(System.currentTimeMillis());
+
+        TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
+        timeStats.setLast(System.currentTimeMillis());
+        this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
         this.players.add(playerData);
         return playerData;
     }
 
     public void save(PlayerData playerData) {
-        StatisticData time = playerData.getStats();
-        time.setOnline(time.getOnline() + (System.currentTimeMillis() - time.getLast()));
-        time.setLast(System.currentTimeMillis());
+        TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
+        timeStats.compute();
+        this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
         final MongoCollection<Document> collection = this.database.get("players");
         collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));

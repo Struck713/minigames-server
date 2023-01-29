@@ -1,9 +1,11 @@
 package com.noah.smg.util.item;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -11,11 +13,9 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.material.MaterialData;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.profile.PlayerProfile;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 public class ItemBuilder {
     private static final HashMap<String, PotionEffect> effects;
@@ -50,10 +50,8 @@ public class ItemBuilder {
 
     public ItemBuilder lore(final String name) {
         final ItemMeta meta = this.is.getItemMeta();
-        List<String> lore = (List<String>) meta.getLore();
-        if (lore == null) {
-            lore = new ArrayList<String>();
-        }
+        List<String> lore = meta.getLore();
+        if (lore == null) lore = new ArrayList<String>();
         final String[] loreSplit = name.split("\n");
         lore = Arrays.asList(loreSplit);
         meta.setLore((List) lore);
@@ -110,10 +108,9 @@ public class ItemBuilder {
         throw new IllegalArgumentException("color() only applicable for leather armor!");
     }
 
-    public ItemBuilder headOptions(String displayName, String owner) {
+    public ItemBuilder headOptions(Player player) {
         SkullMeta im = (SkullMeta)this.is.getItemMeta();
-        im.setOwner(owner);
-        im.setDisplayName(ChatColor.translateAlternateColorCodes('&', displayName));
+        im.setOwnerProfile(player.getPlayerProfile());
         this.is.setItemMeta(im);
         return this;
     }

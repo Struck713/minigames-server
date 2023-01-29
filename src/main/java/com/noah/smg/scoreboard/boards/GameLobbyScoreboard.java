@@ -11,6 +11,9 @@ import com.noah.smg.util.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class GameLobbyScoreboard implements ScoreboardType {
 
     private Game game;
@@ -22,21 +25,23 @@ public class GameLobbyScoreboard implements ScoreboardType {
     }
 
     @Override
-    public void init(ScoreboardWrapper wrapper) {
-        wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL);
-        wrapper.setBlank(2);
-        wrapper.setLine(3, this.formatLine("Exp", "Loading.."));
-        wrapper.setLine(4, this.formatLine("Level", "Loading.."));
-        wrapper.setBlank(5);
-        wrapper.setLine(6, this.formatLine("Coins", "Loading.."));
-        wrapper.setBlank(7);
-        wrapper.setLine(8, this.formatLine("Kit", "None"));
-        wrapper.setLine(9, this.formatLine("Map", "None"));
-        wrapper.setBlank(10);
-        wrapper.setLine(11, this.formatLine("Rank", "Loading.."));
-        wrapper.setLine(12, this.formatLine("Name", "Loading.."));
-        wrapper.setBlank(13);
-        wrapper.setLine(14, ChatColor.GRAY + "Waiting for players...");
+    public List<String> init() {
+        return Arrays.asList(
+                ChatColor.GRAY + "Waiting for players...",
+                ScoreboardWrapper.BLANK,
+                this.formatLine("Name", "Loading.."),
+                this.formatLine("Rank", "Loading.."),
+                ScoreboardWrapper.BLANK,
+                this.formatLine("Map", "None"),
+                this.formatLine("Kit", "None"),
+                ScoreboardWrapper.BLANK,
+                this.formatLine("Coins", "Loading.."),
+                ScoreboardWrapper.BLANK,
+                this.formatLine("Level", "Loading.."),
+                this.formatLine("Exp", "Loading..."),
+                ScoreboardWrapper.BLANK,
+                ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL
+        );
     }
 
     @Override

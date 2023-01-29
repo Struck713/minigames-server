@@ -17,6 +17,8 @@ import java.util.List;
 
 public class ScoreboardWrapper {
 
+    public static final String BLANK = " ";
+
     @AllArgsConstructor
     public class ScoreboardLine {
 
@@ -58,7 +60,7 @@ public class ScoreboardWrapper {
     }
 
     public void setBlank(int line) {
-        this.setLine(line, " ");
+        this.setLine(line, ScoreboardWrapper.BLANK);
     }
 
     public void setLine(int index, String string) {
@@ -127,7 +129,11 @@ public class ScoreboardWrapper {
             }
         }
 
-        this.type.init(this);
+        // "", "", ""
+
+        List<String> defaults = this.type.init();
+        int lines = defaults.size();
+        for (int lineNumber = 0; lineNumber < lines; lineNumber++) this.setLine(lines - lineNumber, defaults.get(lineNumber));
     }
 
     public Scoreboard getScoreboard() {

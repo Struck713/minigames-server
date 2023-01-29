@@ -2,29 +2,33 @@ package com.noah.smg.command.commands;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
+import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.ServerConstants;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 public class ParkourCommand extends Command {
 
-    private List<String> parkours;
+    private Map<String, MapPoint> parkours = new HashMap<String, MapPoint>(){{
+        put("Castle", new MapPoint(78.5, 78, 70.5));
+    }};
 
     public ParkourCommand() {
         super("parkour", Lang.helpMenu("Parkour",
                 "/parkour list",
                 "/parkour start <parkour name>",
                 "/parkour leave"));
-        this.parkours = Arrays.asList("Basic");
     }
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
-                player.sendMessage(Lang.regMenu("Parkour", "These are the parkour courses:", this.parkours.stream().toArray(String[]::new)));
+                player.sendMessage(Lang.regMenu("Parkour", "These are the parkour courses:", new ArrayList<>(this.parkours.keySet())));
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("leave")) {
@@ -35,11 +39,14 @@ public class ParkourCommand extends Command {
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("start")) {
                 String name = args[1];
-                if (!this.parkours.contains(name)) {
+                if (!this.parkours.containsKey(name)) {
                     player.sendMessage(Lang.wrong("Parkour", "%s is not a parkour course!", name));
                     return CommandReturn.EXIT;
                 }
-                player.sendMessage(Lang.get("Parkour", "%s is currently not playable.", name));
+                MapPoint point = this.parkours.get(name);
+                World hubWorld = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+                player.toBukkit().teleport(point.toLocation(hubWorld));
+                player.sendMessage(Lang.get("Parkour", "Sent you to: %s", name));
                 return CommandReturn.EXIT;
             }
         }

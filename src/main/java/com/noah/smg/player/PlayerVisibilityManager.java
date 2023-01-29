@@ -11,9 +11,9 @@ public class PlayerVisibilityManager {
 
     private JavaPlugin plugin;
     private GameHandler gameHandler;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public PlayerVisibilityManager(JavaPlugin plugin, GameHandler gameHandler, PlayerDataManager playerManager) {
+    public PlayerVisibilityManager(JavaPlugin plugin, GameHandler gameHandler, PlayerManager playerManager) {
         this.plugin = plugin;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;

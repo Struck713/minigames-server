@@ -3,7 +3,7 @@ package com.noah.smg.command;
 import com.noah.smg.Hub;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
@@ -26,10 +26,10 @@ public class CommandManager implements Listener {
 
     private Hub plugin;
     private List<Command> commands;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private LogManager logManager;
 
-    public CommandManager(Hub plugin, PlayerDataManager playerManager, LogManager logManager) {
+    public CommandManager(Hub plugin, PlayerManager playerManager, LogManager logManager) {
         this.plugin = plugin;
         this.commands = new ArrayList<>();
         this.playerManager = playerManager;
@@ -54,6 +54,7 @@ public class CommandManager implements Listener {
     public void onSend(PlayerCommandSendEvent event) {
         Player player = event.getPlayer();
         PlayerData data = playerManager.getByPlayer(player);
+        if (data == null) return;
 
         event.getCommands().removeIf(filter -> {
             Command command = this.get(filter);

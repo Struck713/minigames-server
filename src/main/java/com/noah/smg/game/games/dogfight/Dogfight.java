@@ -1,11 +1,11 @@
-package com.noah.smg.game.games.gulag;
+package com.noah.smg.game.games.dogfight;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.game.games.gulag.kits.DefaultKit;
+import com.noah.smg.game.games.dogfight.kits.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.RandomUtil;
 import com.noah.smg.util.player.PlayerUtil;
@@ -17,20 +17,20 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-public class Gulag extends Game {
+public class Dogfight extends Game {
 
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
 
-    public Gulag(PlayerDataManager playerManager) {
+    public Dogfight(PlayerManager playerManager) {
         this.playerManager = playerManager;
 
-        this.setName("Gulag");
-        this.setShortName("GL");
+        this.setName("Dogfight");
+        this.setShortName("DF");
         this.setMinPlayers(2);
         this.setMaxPlayers(16);
         this.setLobbyTime(60);
         this.setGameTime(450);
-        this.setGameScoreboard(new GulagScoreboard(this));
+        this.setGameScoreboard(new DogfightScoreboard(this));
 
         this.setKitManager(new KitManager(
                 this,

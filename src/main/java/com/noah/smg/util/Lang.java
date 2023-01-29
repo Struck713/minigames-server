@@ -57,12 +57,16 @@ public class Lang {
         return Character.toUpperCase(string.charAt(0)) + string.substring(1);
     }
 
-    private static String format(String message, String[] args, ChatColor highlight, ChatColor textColor) {
+    public static String format(String message, String[] args, ChatColor highlight, ChatColor textColor) {
+        return Lang.format(message, Arrays.asList(args), highlight, textColor);
+    }
+
+    public static String format(String message, List<String> args, ChatColor highlight, ChatColor textColor) {
         message = textColor + message;
-        if (args.length == 0) return message;
+        if (args.size() == 0) return message;
         return String.format(
                 message,
-                Arrays.stream(args)
+                args.stream()
                         .map(string -> highlight + string + textColor)
                         .toArray(String[]::new)
         );

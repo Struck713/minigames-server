@@ -1,7 +1,7 @@
 package com.noah.smg.util.item;
 
 import com.noah.smg.Hub;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.item.button.Button;
 import com.noah.smg.util.item.button.ButtonClickEvent;
@@ -22,11 +22,11 @@ import java.util.function.Consumer;
 
 public class InventoryBuilder implements Listener {
     private Hub plugin;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private Inventory inventory;
     private ArrayList<Button> buttons;
 
-    public InventoryBuilder(final Hub plugin, final PlayerDataManager playerManager, final String inventoryName, final int slots) {
+    public InventoryBuilder(final Hub plugin, final PlayerManager playerManager, final String inventoryName, final int slots) {
         this.plugin = plugin;
         this.playerManager = playerManager;
         this.inventory = Bukkit.createInventory((InventoryHolder) null, slots, inventoryName);

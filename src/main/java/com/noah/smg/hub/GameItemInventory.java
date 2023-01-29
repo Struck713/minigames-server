@@ -3,7 +3,7 @@ package com.noah.smg.hub;
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
@@ -28,13 +28,13 @@ public class GameItemInventory implements Listener {
     private GameItems gameItem;
     private String inventoryName;
     private GameHandler gameHandler;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private Inventory mainInventory;
     private BukkitTask task;
 
     public GameItemInventory(Hub hub, 
                              GameHandler gameHandler, 
-                             PlayerDataManager playerManager,
+                             PlayerManager playerManager,
                              GameInventory gameInventory,
                              GameItems gameItem) {
         this.gameHandler = gameHandler;

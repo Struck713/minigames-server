@@ -2,7 +2,7 @@ package com.noah.smg.hub;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -20,12 +20,12 @@ import java.util.List;
 
 public class GameInventory implements Listener {
     private GameHandler gameHandler;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private Inventory mainInventory;
     private List<GameItemInventory> gameItemInventories;
     private BukkitTask task;
 
-    public GameInventory(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager) {
+    public GameInventory(Hub hub, GameHandler gameHandler, PlayerManager playerManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
         this.mainInventory = Bukkit.createInventory(null, 36, "Game Selector");
@@ -33,7 +33,7 @@ public class GameInventory implements Listener {
             {
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.TNTTAG));
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.MAZE_RUNNER));
-                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.GULAG));
+                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.DOGFIGHT));
                 this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.BOAT_RACE));
             }
         };
@@ -43,7 +43,7 @@ public class GameInventory implements Listener {
                 ItemStack tntTagItem = GameItems.TNTTAG.getItem(gameHandler);
                 GameInventory.this.mainInventory.setItem(12, tntTagItem);
 
-                ItemStack gulagItem = GameItems.GULAG.getItem(gameHandler);
+                ItemStack gulagItem = GameItems.DOGFIGHT.getItem(gameHandler);
                 GameInventory.this.mainInventory.setItem(13, gulagItem);
 
                 ItemStack egghuntItem = GameItems.BOAT_RACE.getItem(gameHandler);

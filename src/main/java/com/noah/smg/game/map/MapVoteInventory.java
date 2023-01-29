@@ -2,7 +2,7 @@ package com.noah.smg.game.map;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameHandler;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
@@ -22,10 +22,10 @@ public class MapVoteInventory implements Listener {
 
     private MapManager mapManager;
     private GameHandler gameHandler;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private Inventory mainInventory;
 
-    public MapVoteInventory(Hub hub, GameHandler gameHandler, PlayerDataManager playerManager, MapManager mapManager) {
+    public MapVoteInventory(Hub hub, GameHandler gameHandler, PlayerManager playerManager, MapManager mapManager) {
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
         this.mapManager = mapManager;

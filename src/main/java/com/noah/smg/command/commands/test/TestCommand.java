@@ -14,8 +14,10 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Wither;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.*;
@@ -45,6 +47,13 @@ public class TestCommand extends Command {
                     e.printStackTrace();
                 }
                 return CommandReturn.EXIT;
+            }
+            if (args[0].equalsIgnoreCase("baby_wither")) {
+                Player bukkitPlayer = player.toBukkit();
+                Wither wither = bukkitPlayer.getWorld().spawn(bukkitPlayer.getLocation(), Wither.class);
+                wither.setAI(false);
+                wither.setSilent(true);
+                wither.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(1600);
             }
         }
 

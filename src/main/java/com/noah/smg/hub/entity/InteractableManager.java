@@ -2,7 +2,7 @@ package com.noah.smg.hub.entity;
 
 import com.noah.smg.Hub;
 import com.noah.smg.hub.entity.portal.Portal;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import org.bukkit.Bukkit;
@@ -26,10 +26,10 @@ import java.util.List;
 public class InteractableManager implements Listener {
 
     private List<Interactable> interactables;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
     private BukkitTask task;
 
-    public InteractableManager(Hub plugin, PlayerDataManager playerManager) {
+    public InteractableManager(Hub plugin, PlayerManager playerManager) {
         this.interactables = new ArrayList<>();
         this.playerManager = playerManager;
         this.task = new BukkitRunnable() {
@@ -113,8 +113,9 @@ public class InteractableManager implements Listener {
 
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
-        Entity entityDamaged = event.getEntity();
-        if (!(entityDamaged instanceof LivingEntity)) return;
+        Entity entity = event.getEntity();
+        if (!(entity instanceof LivingEntity)) return;
+        if (!this.interactables.stream().anyMatch(iter -> iter.isEntity(entity))) return;
         event.setCancelled(true);
     }
 

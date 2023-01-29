@@ -1,8 +1,12 @@
 package com.noah.smg.player.listeners;
 
+import com.noah.smg.Hub;
 import com.noah.smg.hub.GameInventory;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.hub.StatisticsInventory;
+import com.noah.smg.hub.pets.PetInventory;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Location;
@@ -13,6 +17,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -22,11 +27,15 @@ import org.bukkit.inventory.ItemStack;
 
 public class PlayerHubListener implements Listener {
 
-    private PlayerDataManager playerManager;
+    private Hub plugin;
+    private PlayerManager playerManager;
+    private StatisticsManager statisticsManager;
     private GameInventory gameInventory;
 
-    public PlayerHubListener(PlayerDataManager playerManager, GameInventory gameInventory) {
+    public PlayerHubListener(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager, GameInventory gameInventory) {
+        this.plugin = plugin;
         this.playerManager = playerManager;
+        this.statisticsManager = statisticsManager;
         this.gameInventory = gameInventory;
     }
 
@@ -41,6 +50,8 @@ public class PlayerHubListener implements Listener {
         if (name == null) return;
         switch (name) {
             case "Game Selector": this.gameInventory.openInventory(player); break;
+            case "My Profile": new StatisticsInventory(this.plugin, playerData, this.statisticsManager); break;
+            case "Pets": new PetInventory(this.plugin, playerData); break;
         }
 
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
@@ -104,6 +115,11 @@ public class PlayerHubListener implements Listener {
 
     @EventHandler
     public void onExplode(ExplosionPrimeEvent event) {
+        event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onLead(PlayerLeashEntityEvent event) {
         event.setCancelled(true);
     }
 

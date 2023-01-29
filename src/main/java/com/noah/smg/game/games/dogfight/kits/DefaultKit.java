@@ -1,4 +1,4 @@
-package com.noah.smg.game.games.gulag.kits;
+package com.noah.smg.game.games.dogfight.kits;
 
 import com.noah.smg.game.kit.Kit;
 import com.noah.smg.player.data.PlayerData;

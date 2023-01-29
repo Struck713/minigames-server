@@ -5,9 +5,10 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.hub.log.LogData;
 import com.noah.smg.hub.log.LogManager;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.world.EntityUtil;
 import lombok.Setter;
@@ -22,15 +23,17 @@ import java.util.stream.Collectors;
 public class GameHandler {
 
     private Hub hub;
-    private PlayerDataManager playerManager;
+    private PlayerManager playerManager;
+    private StatisticsManager statisticsManager;
     @Setter private PlayerVisibilityManager visibilityManager;
     private LogManager logManager;
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
 
-    public GameHandler(Hub hub, PlayerDataManager playerManager, LogManager logManager) {
+    public GameHandler(Hub hub, PlayerManager playerManager, StatisticsManager statisticsManager, LogManager logManager) {
         this.hub = hub;
         this.playerManager = playerManager;
+        this.statisticsManager = statisticsManager;
         this.logManager = logManager;
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
@@ -38,7 +41,7 @@ public class GameHandler {
 
         this.createLobby("TNT Tag");
         this.createLobby("Boat Race");
-        this.createLobby("Gulag");
+        //this.createLobby("Gulag");
     }
 
     public void join(PlayerData player, GameLobby lobby) {
@@ -88,7 +91,7 @@ public class GameHandler {
         Game game = Game.newInstance(gameName, this.playerManager);
         if (game == null) return null;
 
-        GameLobby newLobby = new GameLobby(hub, this, this.playerManager, currentId, game);
+        GameLobby newLobby = new GameLobby(hub, this, this.playerManager, this.statisticsManager, currentId, game);
         newLobby.loop();
         this.lobbies.add(newLobby);
 

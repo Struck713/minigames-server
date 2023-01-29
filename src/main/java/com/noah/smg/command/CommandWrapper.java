@@ -1,7 +1,7 @@
 package com.noah.smg.command;
 
 import com.google.common.collect.ImmutableList;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.defaults.BukkitCommand;
@@ -12,10 +12,10 @@ import java.util.List;
 
 public class CommandWrapper extends BukkitCommand {
 
-    private PlayerDataManager playerDataManager;
+    private PlayerManager playerDataManager;
     private Command command;
 
-    public CommandWrapper(PlayerDataManager playerDataManager, Command command) {
+    public CommandWrapper(PlayerManager playerDataManager, Command command) {
         super(command.getName());
         this.playerDataManager = playerDataManager;
         this.command = command;

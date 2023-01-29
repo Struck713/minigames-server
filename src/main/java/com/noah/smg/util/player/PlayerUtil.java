@@ -15,6 +15,16 @@ import java.util.stream.Collectors;
 
 public class PlayerUtil {
 
+    private static ItemStack GAME_SELECTOR = new ItemBuilder(Material.COMPASS)
+            .name(ServerConstants.PRIMARY_COLOR + "Game Selector")
+            .lore(ChatColor.GRAY + "Use this magical item to select games!")
+            .build();
+
+    private static ItemStack PETS = new ItemBuilder(Material.LEAD)
+            .name(ServerConstants.PRIMARY_COLOR + "Pets")
+            .lore(ChatColor.GRAY + "Spawn in a pet or buy new ones!")
+            .build();
+
     public static void reset(Player player) {
         player.setFoodLevel(20);
         player.setHealth(20.0);
@@ -32,11 +42,16 @@ public class PlayerUtil {
     public static void giveJoinItems(Player player) {
         PlayerInventory inventory = player.getInventory();
         inventory.setHeldItemSlot(4);
-        ItemStack compass = new ItemBuilder(Material.COMPASS)
-                .name(ServerConstants.PRIMARY_COLOR + "Game Selector")
-                .lore(ChatColor.GRAY + "Use this magical item to select games!")
+
+        ItemStack profile = new ItemBuilder(Material.PLAYER_HEAD)
+                .headOptions(player)
+                .name(ServerConstants.PRIMARY_COLOR + "My Profile")
+                .lore(ChatColor.GRAY + "View your statistics and more!")
                 .build();
-        inventory.setItem(4, compass);
+
+        inventory.setItem(3, profile);
+        inventory.setItem(4, PlayerUtil.GAME_SELECTOR);
+        inventory.setItem(5, PlayerUtil.PETS);
     }
 
     public static void broadcast(String message) {

@@ -3,9 +3,11 @@ package com.noah.smg.scoreboard;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.ServerConstants;
 
+import java.util.List;
+
 public interface ScoreboardType {
 
-    void init(ScoreboardWrapper wrapper);
+    List<String> init();
     void update(ScoreboardWrapper wrapper, PlayerData player);
 
     String getTitle();

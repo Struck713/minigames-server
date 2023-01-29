@@ -1,14 +1,14 @@
 package com.noah.smg.game;
 
 import com.noah.smg.game.games.boatrace.BoatRace;
-import com.noah.smg.game.games.gulag.Gulag;
+import com.noah.smg.game.games.dogfight.Dogfight;
 import com.noah.smg.game.games.tnttag.TNTTag;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.game.payout.PayoutItem;
 import com.noah.smg.game.payout.PayoutType;
-import com.noah.smg.player.PlayerDataManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.Lang;
@@ -26,11 +26,11 @@ import java.util.UUID;
 @Getter @Setter
 public abstract class Game {
 
-    public static Game newInstance(String name, PlayerDataManager playerDataManager) {
+    public static Game newInstance(String name, PlayerManager playerDataManager) {
         switch (name) {
             case "TNT Tag": return new TNTTag(playerDataManager);
             case "Boat Race": return new BoatRace(playerDataManager);
-            case "Gulag": return new Gulag(playerDataManager);
+            case "Dogfight": return new Dogfight(playerDataManager);
             default: return null;
         }
     }
@@ -135,7 +135,7 @@ public abstract class Game {
 
     public Payout getPayout(PlayerData player) {
         Payout payout = new Payout(player);
-        if (player.getUUID().equals(this.winner)) {
+        if (isWinner(player)) {
             payout.add(new PayoutItem(PayoutType.COIN, 100, "Winning"));
             payout.add(new PayoutItem(PayoutType.EXPERIENCE, 20, "Winning"));
         }
@@ -158,5 +158,6 @@ public abstract class Game {
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }
+    public boolean isWinner(PlayerData player) { return player.getUUID().equals(this.winner); }
 
 }
