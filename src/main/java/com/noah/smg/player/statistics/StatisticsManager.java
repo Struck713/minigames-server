@@ -64,7 +64,6 @@ public class StatisticsManager {
         MongoCollection<Document> statisticsCollection = this.database.get("statistics");
 
         Document update = new Document("$set", new Document(key, data.serialize()));
-        System.out.println(data.serialize());
         statisticsCollection.updateOne(Filters.eq("uuid", uuid.toString()), update);
     }
 

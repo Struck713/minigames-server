@@ -13,6 +13,7 @@ import org.bson.Document;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class PlayerManager {
@@ -84,7 +85,7 @@ public class PlayerManager {
         }
     }
 
-    public ArrayList<PlayerData> getPlayers() {
+    public List<PlayerData> getPlayers() {
         return this.players;
     }
 }

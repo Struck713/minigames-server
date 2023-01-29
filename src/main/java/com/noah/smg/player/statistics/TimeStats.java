@@ -14,8 +14,12 @@ public class TimeStats implements Serializable<TimeStats> {
     private long last;
 
     public void compute() {
-        this.online = this.online + (System.currentTimeMillis() - this.last);
+        this.online = this.getCurrentOnline();
         this.last = System.currentTimeMillis();
+    }
+
+    public long getCurrentOnline() {
+        return this.online + (System.currentTimeMillis() - this.last);
     }
 
     @Override

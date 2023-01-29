@@ -52,11 +52,6 @@ public class Lang {
         return location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ();
     }
 
-    public static String capitalizeFirst(String string) {
-        string = string.toLowerCase();
-        return Character.toUpperCase(string.charAt(0)) + string.substring(1);
-    }
-
     public static String format(String message, String[] args, ChatColor highlight, ChatColor textColor) {
         return Lang.format(message, Arrays.asList(args), highlight, textColor);
     }
@@ -70,6 +65,17 @@ public class Lang {
                         .map(string -> highlight + string + textColor)
                         .toArray(String[]::new)
         );
+    }
+
+    public static String capitalizeFirst(String string) {
+        string = string.toLowerCase();
+        return Character.toUpperCase(string.charAt(0)) + string.substring(1);
+    }
+
+    public static String number(long value, String name) {
+        String formatted = value + " " + name;
+        if (value == 1) return formatted;
+        return formatted + 's';
     }
 
 }

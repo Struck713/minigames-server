@@ -1,8 +1,13 @@
 package com.noah.smg.util.world;
 
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 
 public class EntityUtil {
+
+    public static final float DISTANCE_BETWEEN_ARMOR_STANDS = 0.21f;
 
     public static void kill(LivingEntity... entities) {
         for (LivingEntity entity : entities) {
@@ -10,6 +15,16 @@ public class EntityUtil {
             entity.damage(100.0);
             entity.remove();
         }
+    }
+
+    public static ArmorStand spawnStand(Location location, String name) {
+        World world = location.getWorld();
+        ArmorStand stand = world.spawn(location, ArmorStand.class);
+        stand.setVisible(false);
+        stand.setGravity(false);
+        stand.setCustomNameVisible(true);
+        stand.setCustomName(name);
+        return stand;
     }
 
 }

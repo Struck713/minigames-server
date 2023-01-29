@@ -9,6 +9,7 @@ import com.noah.smg.command.commands.test.ParseCommand;
 import com.noah.smg.command.commands.test.TestCommand;
 import com.noah.smg.database.Database;
 import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.entity.InteractableManager;
@@ -18,10 +19,13 @@ import com.noah.smg.hub.entity.portal.GamePortal;
 import com.noah.smg.hub.message.ListPingListener;
 import com.noah.smg.hub.log.LogManager;
 import com.noah.smg.hub.message.MessageManager;
+import com.noah.smg.hub.parkour.Parkour;
+import com.noah.smg.hub.parkour.ParkourManager;
 import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
+import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.listeners.PlayerChatListener;
 import com.noah.smg.player.listeners.PlayerEditListener;
 import com.noah.smg.player.listeners.PlayerHubListener;
@@ -39,6 +43,11 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
 public class Hub extends JavaPlugin {
 
     public static final Gson GSON = new GsonBuilder().create();
@@ -48,13 +57,14 @@ public class Hub extends JavaPlugin {
     private PlayerVisibilityManager visibilityManager;
     private GameHandler gameHandler;
 
-    private InteractableManager interactableManager;
     private CommandManager commandManager;
     private WorldManager worldManager;
     private LogManager logManager;
     private UUIDManager uuidManager;
     private MessageManager messageManager;
 
+    private ParkourManager parkourManager;
+    private InteractableManager interactableManager;
     private GameInventory gameInventory;
 
     private Database database;
@@ -92,6 +102,14 @@ public class Hub extends JavaPlugin {
 
     @Override
     public void onDisable() {
+
+        // avoid concurrent modification
+        this.playerManager.getPlayers().stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList())
+                .forEach(this.playerManager::save);
+
+        this.parkourManager.clean();
         this.gameHandler.cleanMaps();
         this.gameHandler.cleanEntities();
         this.interactableManager.clean();
@@ -120,7 +138,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new HelpCommand());
         this.commandManager.register(new HubCommand(this.gameHandler));
         this.commandManager.register(new HeyCommand());
-        this.commandManager.register(new ParkourCommand());
+        this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
 
         //test
@@ -140,6 +158,10 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerInteractables() {
+
+        this.parkourManager = new ParkourManager();
+        this.parkourManager.add(new Parkour("Castle", new MapPoint(78.5, 78, 70.5), 1000));
+
         this.interactableManager = new InteractableManager(this, this.playerManager);
         this.registerEvents(this.interactableManager);
 

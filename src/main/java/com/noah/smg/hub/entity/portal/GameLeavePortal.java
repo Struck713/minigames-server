@@ -39,10 +39,7 @@ public class GameLeavePortal extends Portal {
         Location location = this.getLocation();
         final World world = location.getWorld();
         final Location stands = location.clone().add(0.0, 0.5, 0.0);
-        (this.header = (ArmorStand) world.spawn(stands, (Class) ArmorStand.class)).setVisible(false);
-        this.header.setGravity(false);
-        this.header.setCustomNameVisible(true);
-        this.header.setCustomName(ChatColor.RED + ChatColor.BOLD.toString() + "Leave");
+        this.header = EntityUtil.spawnStand(stands, ChatColor.RED + ChatColor.BOLD.toString() + "Leave");
 
         this.entity = world.spawn(location, Villager.class);
         this.entity.setRemoveWhenFarAway(false);

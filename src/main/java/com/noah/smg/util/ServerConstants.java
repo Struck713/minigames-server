@@ -8,6 +8,7 @@ import org.bukkit.World;
 
 import java.io.File;
 import java.util.Enumeration;
+import java.util.TimeZone;
 import java.util.function.Consumer;
 
 public class ServerConstants {
@@ -15,11 +16,12 @@ public class ServerConstants {
     public static final String SERVER_NAME = "SlimeCraft";
     public static final String SERVER_URL = "play.slimecraft.net";
     public static final ChatColor PRIMARY_COLOR = ChatColor.GREEN;
+    public static final TimeZone TIME_ZONE = TimeZone.getTimeZone("ETC");
 
     public static final String HUB_WORLD = "world";
     public static final MapPoint SPAWN_POINT = new MapPoint(73.5, 80, 0.5);
 
-    public static final File MAP_DIRECTORY = new File("plugins/Hub/maps/");
+    public static final File MAP_DIRECTORY = new File("maps/");
 
     public static final String GAMELOBBY_WORLD = "world_gamelobby";
     public static final MapPoint GAMELOBBY_POINT = new MapPoint(1.5, 65, -1.5);

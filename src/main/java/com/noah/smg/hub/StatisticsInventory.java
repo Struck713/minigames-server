@@ -6,11 +6,15 @@ import com.noah.smg.hub.pets.Pet;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.StatisticsManager;
+import com.noah.smg.player.statistics.TimeStats;
 import com.noah.smg.util.ServerConstants;
+import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -25,6 +29,7 @@ import java.util.HashMap;
 
 public class StatisticsInventory implements Listener {
 
+    private static final String SPACER = StringUtils.repeat(" ", 5);
     private static final NumberFormat NUMBER_FORMAT = new DecimalFormat("#.##");
 
     private PlayerData playerData;
@@ -36,6 +41,7 @@ public class StatisticsInventory implements Listener {
         hub.registerEvents(this);
 
         int index = 0;
+        int totalGamesPlayed = 0;
         for (GameItems item : GameItems.values()) {
             String name = item.getName();
             GameStats stats = statisticsManager.getGameStatistic(playerData, name);
@@ -51,8 +57,19 @@ public class StatisticsInventory implements Listener {
                                           "\n "
                             ).build()
             );
+            totalGamesPlayed += stats.getPlayed();
             index++;
         }
+
+        TimeStats timeStats = statisticsManager.getTimeStatistic(playerData);
+        this.inventory.setItem(8, new ItemBuilder(Material.PLAYER_HEAD)
+                .headOptions(this.playerData.toBukkit())
+                .name(ServerConstants.PRIMARY_COLOR + "Your Stats")
+                .lore(ChatColor.GRAY + "Total games played: " + ChatColor.WHITE + totalGamesPlayed + " games\n" +
+                        ChatColor.GRAY + "Online time: \n" +
+                        ChatColor.WHITE + SPACER + TimeUtil.format(timeStats.getCurrentOnline(), ", \n" + ChatColor.WHITE + SPACER) +
+                        "\n")
+                .build());
 
         this.playerData.toBukkit().openInventory(this.inventory);
     }

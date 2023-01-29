@@ -1,8 +1,11 @@
 package com.noah.smg.command.commands;
 
+import com.google.common.collect.ImmutableList;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.game.map.MapPoint;
+import com.noah.smg.hub.parkour.Parkour;
+import com.noah.smg.hub.parkour.ParkourManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
@@ -13,22 +16,21 @@ import java.util.*;
 
 public class ParkourCommand extends Command {
 
-    private Map<String, MapPoint> parkours = new HashMap<String, MapPoint>(){{
-        put("Castle", new MapPoint(78.5, 78, 70.5));
-    }};
+    private ParkourManager parkourManager;
 
-    public ParkourCommand() {
+    public ParkourCommand(ParkourManager parkourManager) {
         super("parkour", Lang.helpMenu("Parkour",
                 "/parkour list",
                 "/parkour start <parkour name>",
                 "/parkour leave"));
+        this.parkourManager = parkourManager;
     }
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
-                player.sendMessage(Lang.regMenu("Parkour", "These are the parkour courses:", new ArrayList<>(this.parkours.keySet())));
+                player.sendMessage(Lang.regMenu("Parkour", "These are the parkour courses:", this.parkourManager.getNames()));
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("leave")) {
@@ -39,17 +41,25 @@ public class ParkourCommand extends Command {
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("start")) {
                 String name = args[1];
-                if (!this.parkours.containsKey(name)) {
+                Parkour parkour = this.parkourManager.find(name);
+                if (parkour == null) {
                     player.sendMessage(Lang.wrong("Parkour", "%s is not a parkour course!", name));
                     return CommandReturn.EXIT;
                 }
-                MapPoint point = this.parkours.get(name);
+
                 World hubWorld = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-                player.toBukkit().teleport(point.toLocation(hubWorld));
+                player.toBukkit().teleport(parkour.getLocation(hubWorld));
                 player.sendMessage(Lang.get("Parkour", "Sent you to: %s", name));
                 return CommandReturn.EXIT;
             }
         }
         return CommandReturn.HELP;
+    }
+
+    @Override
+    public List<String> tabComplete(PlayerData data, String[] args) {
+        if (args.length == 1) return Arrays.asList("list", "start", "leave");
+        if (args.length == 2) return this.parkourManager.getNames();
+        return ImmutableList.of();
     }
 }

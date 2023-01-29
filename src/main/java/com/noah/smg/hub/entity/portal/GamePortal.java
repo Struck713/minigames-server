@@ -70,23 +70,9 @@ public class GamePortal extends Portal {
         World world = location.getWorld();
         Location stands = location.clone().add(0.0, 0.5, 0.0);
 
-        this.header = world.spawn(stands, ArmorStand.class);
-        this.header.setVisible(false);
-        this.header.setGravity(false);
-        this.header.setCustomNameVisible(true);
-        this.header.setCustomName(ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + gameItem.getName());
-
-        this.rightClick = world.spawn(stands.subtract(0.0, 0.21, 0.0), ArmorStand.class);
-        this.rightClick.setVisible(false);
-        this.rightClick.setGravity(false);
-        this.rightClick.setCustomNameVisible(true);
-        this.rightClick.setCustomName(ChatColor.GRAY + "Right-click to open server menu");
-
-        this.hopIn = world.spawn(stands.subtract(0.0, 0.21, 0.0), ArmorStand.class);
-        this.hopIn.setVisible(false);
-        this.hopIn.setGravity(false);
-        this.hopIn.setCustomNameVisible(true);
-        this.hopIn.setCustomName(ChatColor.GRAY + "Hop in to join a game");
+        this.header = EntityUtil.spawnStand(stands, ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + gameItem.getName());
+        this.rightClick = EntityUtil.spawnStand(stands.subtract(0.0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0.0), ChatColor.GRAY + "Right-click to open server menu");
+        this.hopIn = EntityUtil.spawnStand(stands.subtract(0.0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0.0), ChatColor.GRAY + "Hop in to join a game");
 
         this.entity = world.spawn(location, Skeleton.class);
         Skeleton skeleton = (Skeleton) this.entity;
