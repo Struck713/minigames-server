@@ -10,15 +10,21 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.RandomUtil;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
+import com.noah.smg.util.item.ItemUtil;
 import com.noah.smg.util.player.PlayerUtil;
+import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
 import com.noah.smg.util.world.Cuboid;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -55,6 +61,10 @@ public class Dogfight extends Game {
         }
 
     }
+
+    private static final ItemStack SUPER_HOE = new ItemBuilder(Material.WOODEN_HOE)
+            .name(ServerConstants.PRIMARY_COLOR + "Super Hoe")
+            .build();
 
     private static final ItemStack ELYTRA = new ItemBuilder(Material.ELYTRA)
             .name(ServerConstants.PRIMARY_COLOR + "Wings")
@@ -123,7 +133,8 @@ public class Dogfight extends Game {
 
             PlayerInventory inventory = bukkitPlayer.getInventory();
             inventory.setHeldItemSlot(0);
-            inventory.setItem(0, ROCKETS);
+            inventory.setItem(0, SUPER_HOE);
+            inventory.setItem(1, ROCKETS);
             inventory.setChestplate(ELYTRA);
         }
 
@@ -165,12 +176,61 @@ public class Dogfight extends Game {
     }
 
     @Override
+    public boolean playerDamage(PlayerData player) {
+        return false;
+    }
+
+    @Override
     public boolean playerDeath(PlayerData player, PlayerData killer) {
+        return false;
+    }
+
+    @Override
+    public boolean playerInteractWithItem(PlayerData playerData, ItemStack itemStack) {
+        String name = ItemUtil.getName(itemStack);
+        if (name == null) return false;
+        if (!name.equalsIgnoreCase("Super Hoe")) return false;
+
+        shoot(playerData.toBukkit(), 20, 4);
         return false;
     }
 
     public java.util.Map<PlayerData, Team> getTeams() {
         return this.teams;
+    }
+
+    private void shoot(Player player, int blocks, double damage) {
+        World world = player.getWorld();
+        Location start = player.getEyeLocation();
+        Vector direction = start.getDirection();
+        Vector scaledDir = direction.clone().normalize().multiply(blocks);
+
+        double x = scaledDir.getX() + start.getX();
+        double y = scaledDir.getY() + start.getY();
+        double z = scaledDir.getZ() + start.getZ();
+        Location end = new Location(world, x, y, z);
+
+        double space = 0.25;
+
+        double distance = start.distance(end);
+        Vector p1 = start.toVector();
+        Vector p2 = end.toVector();
+        Vector vector = p2.clone().subtract(p1).normalize().multiply(space);
+        double length = 0;
+        for (; length < distance; p1.add(vector)) {
+            world.spawnParticle(Particle.FIREWORKS_SPARK, p1.getX(), p1.getY(), p1.getZ(), 1, 0, 0, 0, 0);
+            length += space;
+        }
+
+        SoundUtil.send(player, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 2f, 1f);
+
+        RayTraceResult result = world.rayTraceEntities(start, direction, blocks, entity -> !entity.equals(player));
+        if (result == null) return;
+
+        Entity entity = result.getHitEntity();
+        if (!(entity instanceof LivingEntity)) return;
+        LivingEntity living = (LivingEntity) entity;
+        living.damage(damage);
     }
 
     private void generatePlatform(Team team, Location location) {

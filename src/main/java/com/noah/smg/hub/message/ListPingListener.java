@@ -23,7 +23,7 @@ public class ListPingListener implements Listener {
     private MessageManager messageManager;
 
     @EventHandler
-    public void onServerListPing(final ServerListPingEvent event) {
+    public void onServerListPing(ServerListPingEvent event) {
         String message = this.messageManager.get(MessageManager.MessageType.MOTD);
         event.setMaxPlayers(event.getNumPlayers() + 1);
         event.setMotd(HEADER + ChatColor.GRAY + message);

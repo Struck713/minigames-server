@@ -126,7 +126,10 @@ public class GameListener implements Listener {
             return;
         }
 
-        boolean cancelled = game.playerDamage(playerData, null);
+        EntityDamageEvent.DamageCause cause = event.getCause();
+        if (cause == EntityDamageEvent.DamageCause.CONTACT || cause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+
+        boolean cancelled = game.playerDamage(playerData);
         event.setCancelled(cancelled);
     }
 
@@ -184,12 +187,20 @@ public class GameListener implements Listener {
 
         if (state == Game.State.STARTED) {
             Action action = event.getAction();
-            if (action == Action.LEFT_CLICK_AIR || action == Action.RIGHT_CLICK_AIR) return;
-            Block block = event.getClickedBlock();
-            if (block == null) return;
 
-            boolean cancelled = game.playerInteractAtBlock(playerData, block);
-            event.setCancelled(cancelled);
+            ItemStack hand = event.getItem();
+            if (hand != null) {
+                boolean cancelled = game.playerInteractWithItem(playerData, hand);
+                event.setCancelled(cancelled);
+            }
+
+            if (action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK) {
+                Block block = event.getClickedBlock();
+                if (block == null) return;
+
+                boolean cancelled = game.playerInteractAtBlock(playerData, block);
+                event.setCancelled(cancelled);
+            }
             return;
         }
 

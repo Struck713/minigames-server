@@ -1,6 +1,6 @@
 package com.noah.smg.game;
 
-import com.noah.smg.game.games.TestGame;
+import com.noah.smg.game.games.Limbo;
 import com.noah.smg.game.games.boatrace.BoatRace;
 import com.noah.smg.game.games.dogfight.Dogfight;
 import com.noah.smg.game.games.tnttag.TNTTag;
@@ -20,6 +20,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -32,7 +33,7 @@ public abstract class Game {
             case "TNT Tag": return new TNTTag(playerDataManager);
             case "Boat Race": return new BoatRace(playerDataManager);
             case "Dogfight": return new Dogfight(playerDataManager);
-            case "Test": return new TestGame();
+            case "Test": return new Limbo();
             default: return null;
         }
     }
@@ -100,11 +101,15 @@ public abstract class Game {
      * This event is called when a player takes damage
      *
      * @param player The player who got attacked
-     * @param attacker The attacker (could be null)
+     * @param attacker The attacker
      * @return True to cancel the event, false to not
      */
     public boolean playerDamage(PlayerData player, PlayerData attacker) {
         return false;
+    }
+
+    public boolean playerDamage(PlayerData player) {
+        return true;
     }
 
     public boolean playerMove(PlayerData playerData) {
@@ -112,6 +117,10 @@ public abstract class Game {
     }
 
     public boolean playerInteractAtBlock(PlayerData playerData, Block block) {
+        return false;
+    }
+
+    public boolean playerInteractWithItem(PlayerData playerData, ItemStack itemStack) {
         return false;
     }
 

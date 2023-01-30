@@ -1,7 +1,6 @@
 package com.noah.smg.game.games;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.game.games.tnttag.TNTTagScoreboard;
 import com.noah.smg.game.games.tnttag.kit.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.player.data.PlayerData;
@@ -11,11 +10,11 @@ import com.noah.smg.scoreboard.boards.GameScoreboard;
 import java.util.Arrays;
 import java.util.List;
 
-public class TestGame extends Game {
+public class Limbo extends Game {
     @Override
     public void load() {
-        this.setName("Test");
-        this.setShortName("TST");
+        this.setName("Limbo");
+        this.setShortName("LB");
 
         this.setMinPlayers(2);
         this.setMaxPlayers(16);
