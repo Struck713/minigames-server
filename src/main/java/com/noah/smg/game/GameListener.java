@@ -95,6 +95,7 @@ public class GameListener implements Listener {
             game.playerDeath(damagedPlayerData, damagerPlayerData);
             game.kill(damagedPlayerData, "died by the hand of " + ChatColor.WHITE + damager.getName() + ChatColor.GRAY + ".");
             event.setCancelled(true);
+            return;
         }
 
         boolean cancelled = game.playerDamage(damagedPlayerData, damagerPlayerData);
@@ -121,6 +122,8 @@ public class GameListener implements Listener {
         if (player.getHealth() - event.getDamage() <= 0) {
             game.playerDeath(playerData, null);
             game.kill(playerData, "died.");
+            event.setCancelled(true);
+            return;
         }
 
         boolean cancelled = game.playerDamage(playerData, null);

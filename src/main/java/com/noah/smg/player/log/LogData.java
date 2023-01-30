@@ -1,4 +1,4 @@
-package com.noah.smg.hub.log;
+package com.noah.smg.player.log;
 
 import com.noah.smg.database.Serializable;
 import lombok.AllArgsConstructor;
@@ -9,16 +9,20 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Getter
 public class LogData implements Serializable<LogData> {
 
     public static LogData from(Document document) {
+        List<String> flags = document.getList("flags", String.class);
         return new LogData(
                 UUID.fromString(document.getString("uuid")),
                 document.getDate("date"),
                 document.getString("message"),
-                document.getList("flags", Flags.class)
+                flags.stream()
+                        .map(Flags::valueOf)
+                        .collect(Collectors.toList())
         );
     }
 

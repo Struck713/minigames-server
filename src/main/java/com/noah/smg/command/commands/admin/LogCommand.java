@@ -1,17 +1,20 @@
 package com.noah.smg.command.commands.admin;
 
+import com.google.common.collect.ImmutableList;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.hub.log.LogData;
-import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.log.LogData;
+import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.Pair;
+import com.noah.smg.util.player.PlayerUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -73,25 +76,30 @@ public class LogCommand extends Command {
                 return CommandReturn.EXIT;
             }
 
-            List<LogData> data;
+            player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
+            player.sendMessage(Lang.important("Log", "Opening thread..", name, uuid.toString()));
             if (DATE_PATTERN.matcher(args[1]).matches()) {
-                String[] date = args[1].split("-");
-                int parsedMonth = Integer.parseInt(date[0]) - 1;
-                int parsedDay = Integer.parseInt(date[1]);
-                int parsedYear = Integer.parseInt(date[2]);
-                data = logManager.getByDate(uuid, parsedDay, parsedMonth, parsedYear);
+                logManager.getByDate(uuid, args[1], data -> display(player, data));
             } else {
                 StringBuilder message = new StringBuilder();
                 for (int i = 1; i < args.length; i++) message.append(args[i] + " ");
-                data = logManager.getByMessage(uuid, message.substring(0, message.length() - 1));
+                logManager.getByMessage(uuid, message.substring(0, message.length() - 1), data -> display(player, data));
             }
 
-            player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
-            display(player, data);
             return CommandReturn.EXIT;
         }
 
         return CommandReturn.HELP;
+    }
+
+    @Override
+    public List<String> tabComplete(PlayerData data, String[] args) {
+        if (args.length == 1) {
+            List<String> online = PlayerUtil.getOnlinePlayersNames();
+            online.addAll(Arrays.asList("force", "queue"));
+            return online;
+        }
+        return ImmutableList.of();
     }
 
     private void display(PlayerData player, List<LogData> datas) {

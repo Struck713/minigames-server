@@ -38,6 +38,48 @@ import java.util.stream.Collectors;
 
 public class GameLobby {
 
+    private static class Fireworks extends BukkitRunnable {
+
+        private int timer;
+
+        public Fireworks() {
+            this.timer = 3;
+        }
+
+        @Override
+        public void run() {
+            new BukkitRunnable() {
+                @Override
+                public void run() {
+                    Random random = new Random();
+                    World gameLobbyWorld = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
+                    for (MapPoint fireworkPoint : ServerConstants.GAMELOBBY_FIREWORK_SPAWNS) {
+                        Location location = fireworkPoint.toLocation(gameLobbyWorld);
+                        Firework firework = gameLobbyWorld.spawn(location, Firework.class);
+                        FireworkMeta meta = firework.getFireworkMeta();
+                        meta.setPower(random.nextInt(2));
+                        meta.addEffect(FireworkEffect.builder()
+                                .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
+                                .with(random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE)
+                                .withTrail()
+                                .withFlicker()
+                                .build()
+                        );
+                        firework.setFireworkMeta(meta);
+                    }
+
+                    if (timer <= 0) {
+                        timer = 5;
+                        this.cancel();
+                        return;
+                    }
+                    timer--;
+                }
+            };
+        }
+
+    }
+
     public static ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ServerConstants.PRIMARY_COLOR + "Vote");
     public static ItemBuilder KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ServerConstants.PRIMARY_COLOR + "Kits");
 
@@ -48,7 +90,9 @@ public class GameLobby {
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
     private GameHandler gameHandler;
+
     private BukkitTask loop;
+
     private int lobbyTime;
     private int gameTime;
     private int pregameTime;
@@ -188,25 +232,7 @@ public class GameLobby {
                     }
 
                     game.setState(Game.State.LOBBY);
-
-                    Random random = new Random();
-                    World gameLobbyWorld = gameLobby.getWorld();
-                    for (MapPoint fireworkPoint : ServerConstants.GAMELOBBY_FIREWORK_SPAWNS) {
-                        Location location = fireworkPoint.toLocation(gameLobbyWorld);
-                        for (int amount = 0; amount < 3; amount++) {
-                            Firework firework = gameLobbyWorld.spawn(location, Firework.class);
-                            FireworkMeta meta = firework.getFireworkMeta();
-                            meta.setPower(random.nextInt(2));
-                            meta.addEffect(FireworkEffect.builder()
-                                    .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
-                                    .with(random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE)
-                                    .withTrail()
-                                    .withFlicker()
-                                    .build()
-                            );
-                            firework.setFireworkMeta(meta);
-                        }
-                    }
+                    new Fireworks().runTaskTimer(hub, 0l, 20l);
 
                     Map map = game.getSelectedMap();
                     map.unload();

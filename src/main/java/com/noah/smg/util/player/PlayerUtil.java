@@ -61,7 +61,9 @@ public class PlayerUtil {
     }
 
     public static List<String> getOnlinePlayersNames() {
-        return Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
+        return Bukkit.getOnlinePlayers().stream()
+                .map(Player::getName)
+                .collect(Collectors.toList());
     }
 
 

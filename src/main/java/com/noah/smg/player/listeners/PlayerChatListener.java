@@ -2,8 +2,8 @@ package com.noah.smg.player.listeners;
 
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.hub.log.LogData;
-import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.log.LogData;
+import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;

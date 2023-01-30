@@ -10,6 +10,7 @@ import org.bukkit.ChatColor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 public class DogfightScoreboard extends GameScoreboard {
 
@@ -23,27 +24,36 @@ public class DogfightScoreboard extends GameScoreboard {
     @Override
     public List<String> init() {
         return Arrays.asList(
-                ChatColor.WHITE + "Currently fighting:",
-                ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None",
-                ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + "None",
-                ScoreboardWrapper.BLANK,
-                ChatColor.WHITE + "It's the gulags comrade!",
-                ChatColor.WHITE + "Last man standing wins!",
-                ScoreboardWrapper.BLANK,
-                ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL
+
         );
     }
 
     @Override
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
 
-        if (dogfight.getState() == Game.State.STARTED) {
-            PlayerData redPlayer = this.dogfight.getRedPlayer();
-            PlayerData bluePlayer = this.dogfight.getBluePlayer();
+        if (dogfight.getState() == Game.State.PRESTARTED) {
+            wrapper.setLine(8, ChatColor.WHITE + "The game has not started yet.");
+            wrapper.setBlank(7);
+            wrapper.setLine(6,ChatColor.WHITE + "It's time to test your");
+            wrapper.setLine(5, ChatColor.WHITE + "flight skills! Who will");
+            wrapper.setLine(4, ChatColor.WHITE + "win the dogfight?");
+            wrapper.setBlank(3);
+            wrapper.setBlank(2);
+            wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL);
+        }
 
-            wrapper.setLine(6, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (redPlayer == null ? "None" : redPlayer.getName()));
-            wrapper.setLine(7, ChatColor.WHITE + " - " + ServerConstants.PRIMARY_COLOR + (bluePlayer == null ? "None" : bluePlayer.getName()));
-            //this.setLine(7, ChatColor.WHITE + "Currently fighting:");
+        if (dogfight.getState() == Game.State.STARTED) {
+            Map<PlayerData, Dogfight.Team> teams = dogfight.getTeams();
+            int i = teams.size() + 2;
+            for (Map.Entry<PlayerData, Dogfight.Team> entry : teams.entrySet()) {
+                PlayerData playerData = entry.getKey();
+                Dogfight.Team team = entry.getValue();
+                if (dogfight.getAlive().contains(playerData)) wrapper.setLine(i, team.getColor() + playerData.getName());
+                else wrapper.setLine(i, ChatColor.GRAY.toString() + ChatColor.ITALIC + playerData.getName());
+                i--;
+            }
+            wrapper.setBlank(2);
+            wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL);
         }
 
         if (dogfight.getState() == Game.State.ENDED) {

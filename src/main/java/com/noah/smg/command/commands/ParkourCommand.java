@@ -28,18 +28,35 @@ public class ParkourCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
+        if (player.getFlag(PlayerData.Flags.GAME)) {
+            player.sendMessage(Lang.wrong("Parkour", "You cannot use this command while in the game lobby. Use %s to get back to the Hub.", "/hub"));
+            return CommandReturn.EXIT;
+        }
+
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
                 player.sendMessage(Lang.regMenu("Parkour", "These are the parkour courses:", this.parkourManager.getNames()));
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("leave")) {
-                player.sendMessage(Lang.wrong("Parkour", "You are not in a parkour course!"));
+                Parkour parkour = player.getParkour();
+                if (parkour == null) {
+                    player.sendMessage(Lang.wrong("Parkour", "You are not in a parkour course!"));
+                    return CommandReturn.EXIT;
+                }
+
+                player.setParkour(null);
+                player.sendMessage(Lang.get("Parkour", "You left %s.", parkour.getName()));
                 return CommandReturn.EXIT;
             }
         }
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("start")) {
+                if (player.getParkour() != null) {
+                    player.sendMessage(Lang.wrong("Parkour", "You must leave your parkour before starting another!"));
+                    return CommandReturn.EXIT;
+                }
+
                 String name = args[1];
                 Parkour parkour = this.parkourManager.find(name);
                 if (parkour == null) {
@@ -49,7 +66,8 @@ public class ParkourCommand extends Command {
 
                 World hubWorld = Bukkit.getWorld(ServerConstants.HUB_WORLD);
                 player.toBukkit().teleport(parkour.getLocation(hubWorld));
-                player.sendMessage(Lang.get("Parkour", "Sent you to: %s", name));
+                player.setParkour(parkour);
+                player.sendMessage(Lang.get("Parkour", "Joined the parkour, %s.", name));
                 return CommandReturn.EXIT;
             }
         }

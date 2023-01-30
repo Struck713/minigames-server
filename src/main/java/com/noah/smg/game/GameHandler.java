@@ -3,8 +3,8 @@ package com.noah.smg.game;
 import com.noah.smg.Hub;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
-import com.noah.smg.hub.log.LogData;
-import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.log.LogData;
+import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.data.PlayerData;
@@ -41,6 +41,7 @@ public class GameHandler {
 
         this.createLobby("TNT Tag");
         this.createLobby("Boat Race");
+        this.createLobby("Dogfight");
         //this.createLobby("Gulag");
     }
 

@@ -1,6 +1,7 @@
 package com.noah.smg.player.data;
 
 import com.noah.smg.database.Serializable;
+import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.scoreboard.ScoreboardType;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import lombok.AllArgsConstructor;
@@ -32,7 +33,9 @@ public class PlayerData implements Serializable<PlayerData> {
 
         public static List<Flags> defaults() {
             List<Flags> flags = new ArrayList<>();
-            for (Flags flag : values()) if (flag.getDefault()) flags.add(flag);
+            for (Flags flag : values()) {
+                if (flag.getDefault()) flags.add(flag);
+            }
             return flags;
         }
 
@@ -46,6 +49,7 @@ public class PlayerData implements Serializable<PlayerData> {
     private LevelData levels;
 
     @Setter private transient List<Flags> flags;
+    @Setter private transient Parkour parkour;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
     public PlayerData(UUID uuid) {
@@ -64,7 +68,7 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     public void setDefaultFlag(Flags... flags) {
-        Arrays.stream(flags).forEach(flag -> this.setFlag(flag, flag.getDefault()));
+        for (Flags flag : flags) this.setFlag(flag, flag.getDefault());
     }
 
     public boolean getFlag(Flags flag) {
@@ -72,8 +76,12 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     public void setFlag(Flags flag, boolean value) {
-        if (value) this.flags.add(flag);
-        else this.flags.remove(flag);
+        if (value) {
+            if (!this.flags.contains(flag)) this.flags.add(flag);
+            return;
+        }
+
+        this.flags.remove(flag);
     }
 
     public Player toBukkit() {

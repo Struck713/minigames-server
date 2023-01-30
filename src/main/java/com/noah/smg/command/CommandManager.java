@@ -1,8 +1,8 @@
 package com.noah.smg.command;
 
 import com.noah.smg.Hub;
-import com.noah.smg.hub.log.LogData;
-import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.log.LogData;
+import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.Bukkit;

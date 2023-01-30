@@ -3,6 +3,7 @@ package com.noah.smg.player.listeners;
 import com.noah.smg.Hub;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.StatisticsInventory;
+import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.hub.pets.PetInventory;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
@@ -24,6 +25,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.Arrays;
 
 public class PlayerHubListener implements Listener {
 
@@ -96,6 +99,8 @@ public class PlayerHubListener implements Listener {
 
         Player player = (Player) entity;
         PlayerData playerData = this.playerManager.getByPlayer(player);
+//        System.out.println(playerData.getName() + ": ");
+//        playerData.getFlags().forEach(flag -> System.out.println("   - " + flag.getName()));
         if (!playerData.getFlag(PlayerData.Flags.HEAL)) return;
 
         event.setDamage(0.0);
@@ -110,6 +115,13 @@ public class PlayerHubListener implements Listener {
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
         if (playerData.getFlag(PlayerData.Flags.GAME)) return;
+
+        Parkour parkour = playerData.getParkour();
+        if (parkour != null) {
+            player.teleport(playerData.getParkour().getLocation(player.getWorld()));
+            return;
+        }
+
         player.teleport(ServerConstants.getSpawnLocation());
     }
 

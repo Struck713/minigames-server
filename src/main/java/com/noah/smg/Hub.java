@@ -17,7 +17,7 @@ import com.noah.smg.hub.entity.entities.Marty;
 import com.noah.smg.hub.entity.portal.GameLeavePortal;
 import com.noah.smg.hub.entity.portal.GamePortal;
 import com.noah.smg.hub.message.ListPingListener;
-import com.noah.smg.hub.log.LogManager;
+import com.noah.smg.player.log.LogManager;
 import com.noah.smg.hub.message.MessageManager;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.hub.parkour.ParkourManager;
@@ -25,7 +25,6 @@ import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.listeners.PlayerChatListener;
 import com.noah.smg.player.listeners.PlayerEditListener;
 import com.noah.smg.player.listeners.PlayerHubListener;
@@ -43,8 +42,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.Iterator;
-import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -90,9 +87,9 @@ public class Hub extends JavaPlugin {
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
         //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
 
+        this.registerInteractables();
         this.registerCommands();
         this.registerListeners();
-        this.registerInteractables();
 
         final PluginManager pluginManager = Bukkit.getPluginManager();
         for (final Player player : Bukkit.getOnlinePlayers()) {

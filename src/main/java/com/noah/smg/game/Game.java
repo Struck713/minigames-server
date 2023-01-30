@@ -1,5 +1,6 @@
 package com.noah.smg.game;
 
+import com.noah.smg.game.games.TestGame;
 import com.noah.smg.game.games.boatrace.BoatRace;
 import com.noah.smg.game.games.dogfight.Dogfight;
 import com.noah.smg.game.games.tnttag.TNTTag;
@@ -31,6 +32,7 @@ public abstract class Game {
             case "TNT Tag": return new TNTTag(playerDataManager);
             case "Boat Race": return new BoatRace(playerDataManager);
             case "Dogfight": return new Dogfight(playerDataManager);
+            case "Test": return new TestGame();
             default: return null;
         }
     }

@@ -64,6 +64,13 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder unbreakable(boolean unbreakable) {
+        ItemMeta meta = this.is.getItemMeta();
+        meta.setUnbreakable(unbreakable);
+        this.is.setItemMeta(meta);
+        return this;
+    }
+
     public ItemBuilder data(final int data) {
         this.is.setData(new MaterialData(this.is.getType(), (byte) data));
         return this;
