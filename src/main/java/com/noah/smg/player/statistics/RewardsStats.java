@@ -22,7 +22,7 @@ public class RewardsStats implements Serializable<RewardsStats> {
 
     public void setNextDailyReward() {
         long currentTime = System.currentTimeMillis();
-        if (currentTime - this.lastDailyReward <= TWO_DAY_IN_MILLIS || this.lastDailyReward == 0) this.streakDailyReward++;
+        if (currentTime - this.lastDailyReward >= TWO_DAY_IN_MILLIS || this.lastDailyReward == 0) this.streakDailyReward++;
         else this.streakDailyReward = 0;
 
         this.lastDailyReward = currentTime;
