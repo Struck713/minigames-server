@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 public class GameHandler {
 
-    private Hub hub;
+    private Hub plugin;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
     @Setter private PlayerVisibilityManager visibilityManager;
@@ -30,14 +30,14 @@ public class GameHandler {
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
 
-    public GameHandler(Hub hub, PlayerManager playerManager, StatisticsManager statisticsManager, LogManager logManager) {
-        this.hub = hub;
+    public GameHandler(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager, LogManager logManager) {
+        this.plugin = plugin;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
         this.logManager = logManager;
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
-        new GameListener(hub, playerManager, this);
+        new GameListener(plugin, playerManager, this);
 
         this.createLobby("TNT Tag");
         this.createLobby("Boat Race");
@@ -89,11 +89,16 @@ public class GameHandler {
 
     public GameLobby createLobby(String gameName) {
         int currentId = (int)this.lobbies.stream().filter(gameLobby -> gameLobby.getGame().getName().equalsIgnoreCase(gameName)).count();
+
         Game game = Game.newInstance(gameName, this.playerManager);
         if (game == null) return null;
 
-        GameLobby newLobby = new GameLobby(hub, this, this.playerManager, this.statisticsManager, currentId, game);
+        GameLobby newLobby = new GameLobby(plugin, this, this.playerManager, this.statisticsManager, currentId, game);
         newLobby.loop();
+
+        game.setPlugin(this.plugin);
+        game.setLobby(newLobby);
+
         this.lobbies.add(newLobby);
 
         return newLobby;

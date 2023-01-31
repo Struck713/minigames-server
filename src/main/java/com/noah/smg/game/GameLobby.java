@@ -38,44 +38,39 @@ import java.util.stream.Collectors;
 
 public class GameLobby {
 
-    private static class Fireworks extends BukkitRunnable {
+    public static class Fireworks extends BukkitRunnable {
 
         private int timer;
 
         public Fireworks() {
-            this.timer = 3;
+            this.timer = 4;
         }
 
         @Override
         public void run() {
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    Random random = new Random();
-                    World gameLobbyWorld = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
-                    for (MapPoint fireworkPoint : ServerConstants.GAMELOBBY_FIREWORK_SPAWNS) {
-                        Location location = fireworkPoint.toLocation(gameLobbyWorld);
-                        Firework firework = gameLobbyWorld.spawn(location, Firework.class);
-                        FireworkMeta meta = firework.getFireworkMeta();
-                        meta.setPower(random.nextInt(2));
-                        meta.addEffect(FireworkEffect.builder()
-                                .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
-                                .with(random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE)
-                                .withTrail()
-                                .withFlicker()
-                                .build()
-                        );
-                        firework.setFireworkMeta(meta);
-                    }
+            Random random = new Random();
+            World gameLobbyWorld = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
+            for (MapPoint fireworkPoint : ServerConstants.GAMELOBBY_FIREWORK_SPAWNS) {
+                Location location = fireworkPoint.toLocation(gameLobbyWorld);
+                Firework firework = gameLobbyWorld.spawn(location, Firework.class);
+                FireworkMeta meta = firework.getFireworkMeta();
+                meta.setPower(random.nextInt(2));
+                meta.addEffect(FireworkEffect.builder()
+                        .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
+                        .with(random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE)
+                        .withTrail()
+                        .withFlicker()
+                        .build()
+                );
+                firework.setFireworkMeta(meta);
+            }
 
-                    if (timer <= 0) {
-                        timer = 5;
-                        this.cancel();
-                        return;
-                    }
-                    timer--;
-                }
-            };
+            if (timer <= 0) {
+                timer = 4;
+                this.cancel();
+                return;
+            }
+            timer--;
         }
 
     }
@@ -83,7 +78,7 @@ public class GameLobby {
     public static ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ServerConstants.PRIMARY_COLOR + "Vote");
     public static ItemBuilder KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ServerConstants.PRIMARY_COLOR + "Kits");
 
-    private Hub hub;
+    private Hub plugin;
     @Getter private int id;
     @Getter private Game game;
     @Getter private MapManager mapManager;
@@ -103,15 +98,15 @@ public class GameLobby {
 
     private boolean forced = false;
 
-    public GameLobby(Hub hub, GameHandler gameHandler, PlayerManager playerManager, StatisticsManager statisticsManager, int id, Game game) {
+    public GameLobby(Hub plugin, GameHandler gameHandler, PlayerManager playerManager, StatisticsManager statisticsManager, int id, Game game) {
         this.endTime = 10;
         this.id = id;
         this.game = game;
-        this.hub = hub;
+        this.plugin = plugin;
         this.gameHandler = gameHandler;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
-        this.mapManager = new MapManager(hub, gameHandler, playerManager, this);
+        this.mapManager = new MapManager(plugin, gameHandler, playerManager, this);
     }
 
     public void loop() {
@@ -178,11 +173,10 @@ public class GameLobby {
 
                 if (state == Game.State.ENDED) {
                     if (endTime == 10) {
-                        PlayerData winner = null;
-                        if (game.getWinner() == null) {
+                        PlayerData winner = game.getWinner();
+                        if (winner == null) {
                             if (!game.getAlive().isEmpty()) winner = game.getAlive().get(0);
-                        } else {
-                            winner = getPlayer(game.getWinner());
+                            game.setWinner(winner);
                         }
 
                         for (PlayerData player : game.getPlayers()) {
@@ -232,14 +226,14 @@ public class GameLobby {
                     }
 
                     game.setState(Game.State.LOBBY);
-                    new Fireworks().runTaskTimer(hub, 0l, 20l);
+                    new Fireworks().runTaskTimer(plugin, 0l, 20l);
 
                     Map map = game.getSelectedMap();
                     map.unload();
                     mapManager.reset();
                 }
             }
-        }.runTaskTimer(this.hub, 20L, 20L);
+        }.runTaskTimer(this.plugin, 20L, 20L);
     }
 
     public void join(PlayerData player) {

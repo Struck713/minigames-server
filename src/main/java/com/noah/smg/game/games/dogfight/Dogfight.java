@@ -1,5 +1,6 @@
 package com.noah.smg.game.games.dogfight;
 
+import com.noah.smg.Hub;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.games.dogfight.kits.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
@@ -18,18 +19,18 @@ import com.noah.smg.util.world.Cuboid;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 public class Dogfight extends Game {
 
@@ -104,6 +105,7 @@ public class Dogfight extends Game {
     private Cuboid region;
     private List<Block> created;
     private java.util.Map<PlayerData, Team> teams;
+    private BukkitTask flightCheckTask;
 
     @Override
     public void start() {
@@ -145,6 +147,7 @@ public class Dogfight extends Game {
     @Override
     public void preUpdate() {
         for (PlayerData data : this.getPlayers()) data.getScoreboardWrapper().reset();
+        this.flightCheckTask = new DogfightFlightCheck(this).runTaskTimer(this.getPlugin(), 100l, 10l);
     }
 
     @Override
@@ -152,6 +155,7 @@ public class Dogfight extends Game {
 
         if (this.getAlive().size() <= 1) {
             setState(State.ENDED);
+            return;
         }
 
         if (this.beginningWait > 0) {
@@ -168,6 +172,8 @@ public class Dogfight extends Game {
     public void stop() {
         this.created = null;
         this.teams = null;
+        this.flightCheckTask.cancel();
+        this.flightCheckTask = null;
     }
 
     @Override

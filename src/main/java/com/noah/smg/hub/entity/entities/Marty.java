@@ -18,8 +18,8 @@ public class Marty implements Interactable {
     private Frog frog;
     private Random random;
 
-    public Marty(Location location) {
-        this.location = location;
+    public Marty(World world) {
+        this.location = new Location(world, 83.5, 65, 13.5, 10f, 0.5f);
     }
 
     @Override

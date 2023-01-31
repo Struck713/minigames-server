@@ -43,17 +43,16 @@ public class BoatRaceScoreboard extends GameScoreboard {
         if (this.boatRace.getState() == Game.State.PRESTARTED) return;
 
         if (this.boatRace.getState() == Game.State.ENDED) {
-            UUID uuid = this.boatRace.getWinner();
+            PlayerData winner = this.boatRace.getWinner();
             wrapper.setBlank(6);
             wrapper.setLine(7, "The game has ended.");
 
-            if (uuid == null) {
+            if (winner == null) {
                 wrapper.setLine(8, "Nobody won.");
                 return;
             }
 
-            PlayerData lastAlive = this.playerManager.getByUUID(uuid);
-            wrapper.setLine(8, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
+            wrapper.setLine(8, ServerConstants.PRIMARY_COLOR + winner.getName() + ChatColor.WHITE + " won.");
             return;
         }
 

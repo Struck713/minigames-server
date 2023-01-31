@@ -13,6 +13,7 @@ import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.entity.InteractableManager;
+import com.noah.smg.hub.entity.entities.Bubba;
 import com.noah.smg.hub.entity.entities.Marty;
 import com.noah.smg.hub.entity.portal.GameLeavePortal;
 import com.noah.smg.hub.entity.portal.GamePortal;
@@ -163,7 +164,8 @@ public class Hub extends JavaPlugin {
         this.registerEvents(this.interactableManager);
 
         World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-        this.interactableManager.create(new Marty(new Location(world, 83.5, 65, 13.5, 10f, 0.5f)));
+        this.interactableManager.create(new Marty(world));
+        this.interactableManager.create(new Bubba(this, this.statisticsManager, world));
         this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 64.5, 67, 0.5, -90.0f, 0.0f), this.gameHandler, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 82.5, 67, 0.5, 90f, 0f), this.gameHandler, this.gameInventory));

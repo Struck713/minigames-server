@@ -48,13 +48,17 @@ public class ItemBuilder {
         return this;
     }
 
-    public ItemBuilder lore(final String name) {
-        final ItemMeta meta = this.is.getItemMeta();
-        List<String> lore = meta.getLore();
-        if (lore == null) lore = new ArrayList<String>();
-        final String[] loreSplit = name.split("\n");
-        lore = Arrays.asList(loreSplit);
-        meta.setLore((List) lore);
+    public ItemBuilder lore(String... lines) {
+        ItemMeta meta = this.is.getItemMeta();
+        List<String> lore = Arrays.asList(lines);
+
+        String firstLine = lore.isEmpty() ? "" : lore.get(0);
+        if (firstLine.contains("\n")) {
+            final String[] loreSplit = firstLine.split("\n");
+            lore = Arrays.asList(loreSplit);
+        }
+
+        meta.setLore(lore);
         this.is.setItemMeta(meta);
         return this;
     }

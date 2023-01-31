@@ -125,4 +125,10 @@ public class InteractableManager implements Listener {
         event.getEntity().setVelocity(new Vector(0, 0, 0));
     };
 
+    @EventHandler
+    public void onSplit(SlimeSplitEvent event) {
+        event.setCancelled(true);
+        event.setCount(0);
+    }
+
 }

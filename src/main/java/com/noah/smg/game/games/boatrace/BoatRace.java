@@ -150,7 +150,7 @@ public class BoatRace extends Game {
         if (region.containsLocation(location)) {
             if (nextLapState == 0) {
                 int lap = this.laps.getOrDefault(uuid, 1) + 1;
-                if (lap == 4) this.setWinner(uuid);
+                if (lap == 4) this.setWinner(playerData);
                 this.laps.put(uuid, lap);
             }
             this.lapStates.put(uuid, nextLapState);

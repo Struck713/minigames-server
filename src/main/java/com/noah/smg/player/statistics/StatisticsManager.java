@@ -20,6 +20,7 @@ public class StatisticsManager {
 
     private static final String GAME_KEY = "game";
     private static final String TIME_KEY = "time";
+    private static final String REWARDS_KEY = "rewards";
 
     private Database database;
 
@@ -48,6 +49,16 @@ public class StatisticsManager {
         return Serializable.from(timeStatsDocument, new TimeStats(0, 0));
     }
 
+    public void setRewardStatistics(PlayerData playerData, RewardsStats rewardsStats) {
+        this.save(playerData, StatisticsManager.REWARDS_KEY, rewardsStats);
+    }
+
+    public RewardsStats getRewardStatistic(PlayerData player) {
+        Document document = this.load(player);
+        Document rewardsStatsDocument = document.get(StatisticsManager.REWARDS_KEY, Document.class);
+        return Serializable.from(rewardsStatsDocument, new RewardsStats(0, 0, 0));
+    }
+
     private Document load(PlayerData data) {
         UUID uuid = data.getUUID();
         MongoCollection<Document> statisticsCollection = this.database.get("statistics");
@@ -66,5 +77,4 @@ public class StatisticsManager {
         Document update = new Document("$set", new Document(key, data.serialize()));
         statisticsCollection.updateOne(Filters.eq("uuid", uuid.toString()), update);
     }
-
 }

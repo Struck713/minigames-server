@@ -23,9 +23,7 @@ public class DogfightScoreboard extends GameScoreboard {
 
     @Override
     public List<String> init() {
-        return Arrays.asList(
-
-        );
+        return Arrays.asList();
     }
 
     @Override

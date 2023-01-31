@@ -3,6 +3,7 @@ package com.noah.smg.command.commands.test;
 import com.noah.smg.Hub;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
+import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.RankData;
 import com.noah.smg.util.Lang;
@@ -58,6 +59,9 @@ public class TestCommand extends Command implements Listener {
             }
             if (args[0].equalsIgnoreCase("quake")) {
                 player.toBukkit().getInventory().addItem(new ItemBuilder(Material.WOODEN_HOE).name("Quake").build());
+            }
+            if (args[0].equalsIgnoreCase("fireworks")) {
+                new GameLobby.Fireworks().runTaskTimer(this.plugin, 0l, 20l);
             }
         }
 

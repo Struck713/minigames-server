@@ -1,5 +1,6 @@
 package com.noah.smg.game;
 
+import com.noah.smg.Hub;
 import com.noah.smg.game.games.Limbo;
 import com.noah.smg.game.games.boatrace.BoatRace;
 import com.noah.smg.game.games.dogfight.Dogfight;
@@ -67,6 +68,10 @@ public abstract class Game {
 
     }
 
+    // some references
+    private Hub plugin;
+    private GameLobby lobby;
+
     private String name;
     private String shortName;
     private Game.State state;
@@ -82,7 +87,7 @@ public abstract class Game {
 
     private boolean canDropItems = false;
 
-    private UUID winner;
+    private PlayerData winner;
     private GameScoreboard gameScoreboard;
 
     private KitManager kitManager;

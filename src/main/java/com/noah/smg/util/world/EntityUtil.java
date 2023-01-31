@@ -3,7 +3,10 @@ package com.noah.smg.util.world;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
+
+import java.util.List;
 
 public class EntityUtil {
 
@@ -15,6 +18,10 @@ public class EntityUtil {
             entity.damage(100.0);
             entity.remove();
         }
+    }
+
+    public static void clearDrops(World world) {
+        world.getEntitiesByClass(Item.class).forEach(Item::remove);
     }
 
     public static ArmorStand spawnStand(Location location, String name) {
