@@ -2,6 +2,7 @@ package com.noah.smg.util.player;
 
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
@@ -36,6 +37,10 @@ public class PlayerUtil {
         PlayerInventory playerInventory = player.getInventory();
         playerInventory.clear();
         playerInventory.setArmorContents(null);
+    }
+
+    public static void clearChat(Player player) {
+        player.sendMessage(StringUtils.repeat("\n ", 10));
     }
 
 

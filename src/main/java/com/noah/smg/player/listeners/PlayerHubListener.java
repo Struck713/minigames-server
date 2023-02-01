@@ -110,19 +110,21 @@ public class PlayerHubListener implements Listener {
     @EventHandler
     public void onMove(PlayerMoveEvent event) {
         Location to = event.getTo();
-        if (!(to.getY() < 10)) return;
-
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
         if (playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        Parkour parkour = playerData.getParkour();
-        if (parkour != null) {
-            player.teleport(playerData.getParkour().getLocation(player.getWorld()));
+        int y = (int) to.getY();
+        if (y < 10) {
+            player.teleport(ServerConstants.getSpawnLocation());
             return;
         }
 
-        player.teleport(ServerConstants.getSpawnLocation());
+        Parkour parkour = playerData.getParkour();
+        if (parkour == null) return;
+
+        if (!(y < parkour.getLowBound())) return;
+        player.teleport(playerData.getParkour().getLocation(player.getWorld()));
     }
 
     @EventHandler

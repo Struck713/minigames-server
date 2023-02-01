@@ -4,11 +4,13 @@ import com.noah.smg.Hub;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.kit.KitSelectInventory;
 import com.noah.smg.game.map.MapVoteInventory;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
+import com.noah.smg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -26,6 +28,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -153,6 +156,8 @@ public class GameListener implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+
         Player player = event.getPlayer();
         PlayerData playerData = this.manager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
@@ -180,6 +185,17 @@ public class GameListener implements Listener {
                         break;
                     }
                     new KitSelectInventory(this.hub, kitManager, playerData);
+                    break;
+                case "How To Play":
+                    PlayerUtil.clearChat(player);
+                    player.sendMessage(
+                            Lang.DIVIDER,
+                            ChatColor.GREEN.toString() + ChatColor.BOLD + game.getName(),
+                            GameItems.from(game.getName()).getDescription(),
+                            " ",
+                            game.getInformation(),
+                            " ",
+                            Lang.DIVIDER);
                     break;
             }
             return;

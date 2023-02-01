@@ -14,15 +14,17 @@ public class Parkour {
     private String name;
     private MapPoint point;
     private int prize;
+    private int lowBound;
 
     private ArmorStand header;
     private ArmorStand command;
     private ArmorStand prizeHeader;
 
-    public Parkour(String name, MapPoint point, int prize) {
+    public Parkour(String name, MapPoint point, int prize, int lowBound) {
         this.name = name;
         this.point = point;
         this.prize = prize;
+        this.lowBound = lowBound;
 
         World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         Location location = point.toLocation(world);
@@ -37,6 +39,10 @@ public class Parkour {
 
     public int getPrize() {
         return this.prize;
+    }
+
+    public int getLowBound() {
+        return lowBound;
     }
 
     public Location getLocation(World world) {

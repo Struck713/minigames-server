@@ -1,6 +1,5 @@
 package com.noah.smg.game.games.dogfight;
 
-import com.noah.smg.Hub;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.games.dogfight.kits.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
@@ -12,45 +11,45 @@ import com.noah.smg.util.RandomUtil;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
-import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.SoundUtil;
-import com.noah.smg.util.player.TitleUtil;
 import com.noah.smg.util.world.Cuboid;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Firework;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 
 public class Dogfight extends Game {
 
     public enum Team {
 
-        RED(Material.RED_STAINED_GLASS, ChatColor.RED),
-        BLUE(Material.BLUE_STAINED_GLASS, ChatColor.BLUE),
-        GREEN(Material.GREEN_STAINED_GLASS, ChatColor.GREEN),
-        ORANGE(Material.ORANGE_STAINED_GLASS, ChatColor.GOLD),
-        MAGENTA(Material.MAGENTA_STAINED_GLASS, ChatColor.DARK_PURPLE),
-        PINK(Material.PINK_STAINED_GLASS, ChatColor.LIGHT_PURPLE),
-        YELLOW(Material.YELLOW_STAINED_GLASS, ChatColor.YELLOW),
-        CYAN(Material.CYAN_STAINED_GLASS, ChatColor.DARK_AQUA);
+        RED(Material.RED_STAINED_GLASS, ChatColor.RED, Color.RED),
+        BLUE(Material.BLUE_STAINED_GLASS, ChatColor.BLUE, Color.BLUE),
+        GREEN(Material.GREEN_STAINED_GLASS, ChatColor.GREEN, Color.GREEN),
+        ORANGE(Material.ORANGE_STAINED_GLASS, ChatColor.GOLD, Color.ORANGE),
+        MAGENTA(Material.MAGENTA_STAINED_GLASS, ChatColor.DARK_PURPLE, Color.FUCHSIA),
+        PINK(Material.PINK_STAINED_GLASS, ChatColor.LIGHT_PURPLE, Color.PURPLE),
+        YELLOW(Material.YELLOW_STAINED_GLASS, ChatColor.YELLOW, Color.YELLOW),
+        CYAN(Material.CYAN_STAINED_GLASS, ChatColor.DARK_AQUA, Color.AQUA);
 
         private Material material;
         private ChatColor color;
+        private Particle.DustOptions dustOptions;
 
-        Team(Material material, ChatColor color) {
+        Team(Material material, ChatColor color, Color dustColor) {
             this.material = material;
             this.color = color;
+            this.dustOptions = new Particle.DustOptions(dustColor, 1);
         }
 
         public Material getMaterial() {
@@ -61,6 +60,9 @@ public class Dogfight extends Game {
             return this.color;
         }
 
+        public Particle.DustOptions getDustOptions() {
+            return dustOptions;
+        }
     }
 
     private static final ItemStack SUPER_HOE = new ItemBuilder(Material.WOODEN_HOE)
@@ -84,6 +86,13 @@ public class Dogfight extends Game {
 
         this.setName("Dogfight");
         this.setShortName("DF");
+        this.setInformation(
+                ServerConstants.PRIMARY_COLOR + "Super Hoe: ",
+                " - " + ChatColor.GRAY + "Right-click" + ChatColor.RESET + " to shoot a beam of energy at your enemies.",
+                " - " + ChatColor.GRAY + "Left-click" + ChatColor.RESET + " to super boost your Elytra!",
+                ChatColor.WHITE + "Don't touch the ground. If you touch the ground, you will slowly lose hunger and health!"
+        );
+
         this.setMinPlayers(2);
         this.setMaxPlayers(8);
         this.setLobbyTime(60);
@@ -105,6 +114,7 @@ public class Dogfight extends Game {
     private Cuboid region;
     private List<Block> created;
     private java.util.Map<PlayerData, Team> teams;
+    private List<LivingEntity> glowing;
     private BukkitTask flightCheckTask;
 
     @Override
@@ -119,6 +129,7 @@ public class Dogfight extends Game {
 
         this.teams = new HashMap<>();
         this.created = new ArrayList<>();
+        this.glowing = new ArrayList<>();
         this.beginningWait = 10;
 
         List<Team> teams = new ArrayList<>(Arrays.asList(Team.values()));
@@ -136,7 +147,7 @@ public class Dogfight extends Game {
             PlayerInventory inventory = bukkitPlayer.getInventory();
             inventory.setHeldItemSlot(0);
             inventory.setItem(0, SUPER_HOE);
-            inventory.setItem(1, ROCKETS);
+            inventory.setItemInOffHand(ROCKETS);
             inventory.setChestplate(ELYTRA);
         }
 
@@ -152,6 +163,9 @@ public class Dogfight extends Game {
 
     @Override
     public void update() {
+
+        for (LivingEntity glow : this.glowing) glow.setGlowing(false);
+        this.glowing.clear();
 
         if (this.getAlive().size() <= 1) {
             setState(State.ENDED);
@@ -174,6 +188,10 @@ public class Dogfight extends Game {
         this.teams = null;
         this.flightCheckTask.cancel();
         this.flightCheckTask = null;
+
+        for (LivingEntity glow : this.glowing) glow.setGlowing(false);
+        this.glowing.clear();
+        this.glowing = null;
     }
 
     @Override
@@ -197,7 +215,7 @@ public class Dogfight extends Game {
         if (name == null) return false;
         if (!name.equalsIgnoreCase("Super Hoe")) return false;
 
-        shoot(playerData.toBukkit(), 20, 4);
+        shoot(playerData, 20, 4);
         return false;
     }
 
@@ -205,38 +223,45 @@ public class Dogfight extends Game {
         return this.teams;
     }
 
-    private void shoot(Player player, int blocks, double damage) {
+    private void shoot(PlayerData playerData, int blocks, double damage) {
+        Team team = this.teams.get(playerData);
+        Player player = playerData.toBukkit();
         World world = player.getWorld();
+
         Location start = player.getEyeLocation();
         Vector direction = start.getDirection();
         Vector scaledDir = direction.clone().normalize().multiply(blocks);
-
         double x = scaledDir.getX() + start.getX();
         double y = scaledDir.getY() + start.getY();
         double z = scaledDir.getZ() + start.getZ();
         Location end = new Location(world, x, y, z);
 
         double space = 0.25;
-
         double distance = start.distance(end);
         Vector p1 = start.toVector();
         Vector p2 = end.toVector();
         Vector vector = p2.clone().subtract(p1).normalize().multiply(space);
         double length = 0;
+
+        Particle.DustOptions dustOptions = team.getDustOptions();
         for (; length < distance; p1.add(vector)) {
-            world.spawnParticle(Particle.FIREWORKS_SPARK, p1.getX(), p1.getY(), p1.getZ(), 1, 0, 0, 0, 0);
+            world.spawnParticle(Particle.REDSTONE, p1.getX(), p1.getY(), p1.getZ(), 1, 0, 0, 0, 0, dustOptions);
             length += space;
         }
 
-        SoundUtil.send(player, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 2f, 1f);
-
+        SoundUtil.send(player, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 2f, 0.5f);
         RayTraceResult result = world.rayTraceEntities(start, direction, blocks, entity -> !entity.equals(player));
         if (result == null) return;
 
         Entity entity = result.getHitEntity();
         if (!(entity instanceof LivingEntity)) return;
+
         LivingEntity living = (LivingEntity) entity;
-        living.damage(damage);
+        living.damage(damage, player);
+        SoundUtil.send(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1, 1);
+
+        living.setGlowing(true);
+        this.glowing.add(living);
     }
 
     private void generatePlatform(Team team, Location location) {

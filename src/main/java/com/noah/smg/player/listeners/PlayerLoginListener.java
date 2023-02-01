@@ -68,7 +68,7 @@ public class PlayerLoginListener implements Listener {
         // set tablist
         player.setPlayerListHeaderFooter(
                 "\n" +  ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME + "\n",
-                "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.getStringList() + "\n");
+                "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.listNames() + "\n");
 
         this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
         this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[JOINED]", LogData.Flags.STATUS));
@@ -90,9 +90,7 @@ public class PlayerLoginListener implements Listener {
         GameLobby gameLobby = this.gameHandler.getLobby(playerData);
         if (gameLobby != null) {
             final Game game = gameLobby.getGame();
-            if (game.getState() == Game.State.STARTED) {
-                game.kill(playerData, "died");
-            }
+            if (game.getState() == Game.State.STARTED) game.kill(playerData, "died");
             gameLobby.leave(playerData);
         }
 

@@ -3,6 +3,7 @@ package com.noah.smg.game.payout;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -14,7 +15,7 @@ public class Payout {
     private PlayerData player;
     private ArrayList<PayoutItem> items;
 
-    public Payout(final PlayerData player) { //------------------------------
+    public Payout(final PlayerData player) {
         this.items = new ArrayList<>();
         this.player = player;
     }
@@ -24,11 +25,12 @@ public class Payout {
     }
 
     public void payout() {
-        final Player bukkitPlayer = this.player.toBukkit();
+        Player bukkitPlayer = this.player.toBukkit();
+        PlayerUtil.clearChat(bukkitPlayer);
         bukkitPlayer.sendMessage(Lang.DIVIDER);
         bukkitPlayer.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
         bukkitPlayer.sendMessage(" ");
-        for (final PayoutItem item : this.items) {
+        for (PayoutItem item : this.items) {
             bukkitPlayer.sendMessage(item.message());
             switch (item.getType()) {
                 case COIN: {

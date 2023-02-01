@@ -9,6 +9,7 @@ import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.RandomUtil;
+import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.world.Cuboid;
@@ -23,6 +24,7 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -87,6 +89,11 @@ public class TNTTag extends Game {
 
         this.setName("TNT Tag");
         this.setShortName("TNT");
+        this.setInformation(
+                ChatColor.WHITE + "At the beginning of the game, a random tagger will be chosen.",
+                ServerConstants.PRIMARY_COLOR + "As the tagger: " + ChatColor.RESET + "Don't blow up! Punch players to tag them.",
+                ServerConstants.PRIMARY_COLOR + "As a runner: " + ChatColor.RESET + "Run from the tagger. Don't get tagged."
+        );
 
         this.setMinPlayers(2);
         this.setMaxPlayers(16);

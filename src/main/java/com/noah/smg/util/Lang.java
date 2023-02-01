@@ -67,6 +67,22 @@ public class Lang {
         );
     }
 
+    public static String separate(String string, int limit, String separator) {
+        StringBuilder builder = new StringBuilder();
+        int charactersLeft = string.length();
+
+        int lastIndex = 0;
+        int nextSpace = string.indexOf(' ', limit);
+        for (; charactersLeft > 0; charactersLeft -= limit) {
+            String line = string.substring(lastIndex, (nextSpace == -1) ? string.length() : nextSpace);
+            builder.append(line + separator);
+            lastIndex += line.length() + 1;
+            nextSpace = string.indexOf(' ', lastIndex + limit);
+        }
+
+        return builder.substring(0, builder.length() - separator.length());
+    }
+
     public static String capitalizeFirst(String string) {
         string = string.toLowerCase();
         return Character.toUpperCase(string.charAt(0)) + string.substring(1);

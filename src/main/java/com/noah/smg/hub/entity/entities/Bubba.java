@@ -43,6 +43,7 @@ public class Bubba implements Interactable {
         this.slime = world.spawn(location, Slime.class);
         this.slime.setCollidable(false);
         this.slime.setSize(2);
+        this.slime.setRemoveWhenFarAway(false);
         this.slime.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
 
         EntityEquipment entityEquipment = this.slime.getEquipment();

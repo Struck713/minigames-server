@@ -158,7 +158,7 @@ public class Hub extends JavaPlugin {
     public void registerInteractables() {
 
         this.parkourManager = new ParkourManager();
-        this.parkourManager.add(new Parkour("Castle", new MapPoint(78.5, 78, 70.5), 1000));
+        this.parkourManager.add(new Parkour("Castle", new MapPoint(78.5, 78, 70.5, 95f, 0f), 1000, 72));
 
         this.interactableManager = new InteractableManager(this, this.playerManager);
         this.registerEvents(this.interactableManager);

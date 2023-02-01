@@ -17,6 +17,8 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BookMeta;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -34,6 +36,11 @@ public class BoatRace extends Game {
 
         this.setName("Boat Race");
         this.setShortName("BR");
+        this.setInformation(
+                "Lap the course " + ChatColor.GRAY + "3 times" + ChatColor.RESET + " to win!",
+                "Hit " + ChatColor.GRAY + "pressure plates" + ChatColor.RESET + " to get a jump boost!"
+        );
+
         this.setMinPlayers(1);
         this.setMaxPlayers(16);
         this.setLobbyTime(60);

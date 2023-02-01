@@ -17,6 +17,7 @@ import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.TitleUtil;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
@@ -24,6 +25,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 @Getter @Setter
@@ -34,7 +37,7 @@ public abstract class Game {
             case "TNT Tag": return new TNTTag(playerDataManager);
             case "Boat Race": return new BoatRace(playerDataManager);
             case "Dogfight": return new Dogfight(playerDataManager);
-            case "Test": return new Limbo();
+            case "Limbo": return new Limbo();
             default: return null;
         }
     }
@@ -74,12 +77,14 @@ public abstract class Game {
 
     private String name;
     private String shortName;
+    private List<String> information;
     private Game.State state;
     private int maxPlayers;
     private int minPlayers;
     private int gameTime;
     private int lobbyTime;
     private int pregameTime = 10;
+
     private ArrayList<PlayerData> players;
     private ArrayList<PlayerData> alive;
     private ArrayList<PlayerData> dead;
@@ -138,6 +143,8 @@ public abstract class Game {
     }
 
     public void kill(PlayerData player, String reason) {
+        if (!this.getAlive().contains(player)) return;
+
         Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
         bukkitPlayer.getInventory().clear();
@@ -174,6 +181,14 @@ public abstract class Game {
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }
-    public boolean isWinner(PlayerData player) { return player.getUUID().equals(this.winner); }
+    public boolean isWinner(PlayerData player) { return player.equals(this.winner); }
 
+    public void setInformation(String... information) {
+        this.information = Arrays.asList(information);
+    }
+
+    public String getInformation() {
+        if (this.information == null || this.information.isEmpty()) return "There is no information for this game.";
+        return ChatColor.GRAY + StringUtils.join(this.information, "\n" + ChatColor.GRAY);
+    }
 }

@@ -3,6 +3,7 @@ package com.noah.smg.hub;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
+import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.ChatColor;
@@ -15,10 +16,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public enum GameItems {
-    TNTTAG("TNT Tag", "Tag", "Blow up your friends in this\n" + ChatColor.GRAY + "fast paced game of tag!", Material.TNT),
-    MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time?\n" + ChatColor.GRAY + "Find out in this new gamemode!", Material.STONE_BRICKS),
-    //EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game.\n" + ChatColor.GRAY + "Find eggs as fast as you can!", Material.EGG),
-    DOGFIGHT("Dogfight", "Combat", "This game will make you feel\n" + ChatColor.GRAY + "like Tom Cruise.", Material.ELYTRA),
+    TNTTAG("TNT Tag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
+    MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time? Find out in this new game mode!", Material.STONE_BRICKS),
+    //EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game. Find eggs as fast as you can!", Material.EGG),
+    DOGFIGHT("Dogfight", "Combat", "This game will make you feel like Tom Cruise.", Material.ELYTRA),
     BOAT_RACE("Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT);
 
 
@@ -52,9 +53,10 @@ public enum GameItems {
 
     public ItemStack getItem(final GameHandler handler) {
         final List<GameLobby> lobbies = handler.search(this.name);
+        String description = Lang.separate(this.description, 30, "\n" + ChatColor.GRAY);
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name)
-                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.description + "\n \n" + ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ServerConstants.PRIMARY_COLOR + "Click to select a lobby.")
+                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + description + "\n \n" + ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ServerConstants.PRIMARY_COLOR + "Click to select a lobby.")
                 .flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
         return ib.build();
@@ -98,7 +100,14 @@ public enum GameItems {
         }
     }
 
-    public static String getStringList() {
+    public static GameItems from(String name) {
+        return Arrays.stream(GameItems.values())
+                .filter(item -> item.getName().equalsIgnoreCase(name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public static String listNames() {
         StringBuilder builder = new StringBuilder();
         GameItems.asList().forEach(name -> builder.append(ServerConstants.PRIMARY_COLOR + name + ChatColor.GRAY + ", "));
         return builder.substring(0, builder.length() - 2);

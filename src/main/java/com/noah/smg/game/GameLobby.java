@@ -6,6 +6,7 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.map.MapPoint;
+import com.noah.smg.game.objects.Fireworks;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
@@ -17,6 +18,7 @@ import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
+import com.noah.smg.util.item.ItemUtil;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
@@ -25,6 +27,7 @@ import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -38,45 +41,9 @@ import java.util.stream.Collectors;
 
 public class GameLobby {
 
-    public static class Fireworks extends BukkitRunnable {
-
-        private int timer;
-
-        public Fireworks() {
-            this.timer = 4;
-        }
-
-        @Override
-        public void run() {
-            Random random = new Random();
-            World gameLobbyWorld = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
-            for (MapPoint fireworkPoint : ServerConstants.GAMELOBBY_FIREWORK_SPAWNS) {
-                Location location = fireworkPoint.toLocation(gameLobbyWorld);
-                Firework firework = gameLobbyWorld.spawn(location, Firework.class);
-                FireworkMeta meta = firework.getFireworkMeta();
-                meta.setPower(random.nextInt(2));
-                meta.addEffect(FireworkEffect.builder()
-                        .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
-                        .with(random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE)
-                        .withTrail()
-                        .withFlicker()
-                        .build()
-                );
-                firework.setFireworkMeta(meta);
-            }
-
-            if (timer <= 0) {
-                timer = 4;
-                this.cancel();
-                return;
-            }
-            timer--;
-        }
-
-    }
-
-    public static ItemBuilder VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ServerConstants.PRIMARY_COLOR + "Vote");
-    public static ItemBuilder KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ServerConstants.PRIMARY_COLOR + "Kits");
+    private static ItemStack VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ServerConstants.PRIMARY_COLOR + "Vote").build();
+    private static ItemStack KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ServerConstants.PRIMARY_COLOR + "Kits").build();
+    //private static ItemStack INFO_ITEM = new ItemBuilder(Material.BOOK).name(ServerConstants.PRIMARY_COLOR + "How To Play").build();
 
     private Hub plugin;
     @Getter private int id;
@@ -210,8 +177,13 @@ public class GameLobby {
                         PlayerUtil.reset(bukkitPlayer);
 
                         PlayerInventory inventory = bukkitPlayer.getInventory();
-                        inventory.setItem(0, GameLobby.VOTING_ITEM.build());
-                        inventory.setItem(1, GameLobby.KIT_ITEM.build());
+                        inventory.setItem(0, GameLobby.VOTING_ITEM);
+                        inventory.setItem(1, GameLobby.KIT_ITEM);
+                        inventory.setItem(8, ItemUtil.createBook(
+                                ServerConstants.PRIMARY_COLOR + "How To Play",
+                                game.getName(),
+                                ""
+                        ));
 
                         player.setFlag(PlayerData.Flags.FEED, PlayerData.Flags.FEED.getDefault());
                         player.setFlag(PlayerData.Flags.HEAL, PlayerData.Flags.HEAL.getDefault());
@@ -226,6 +198,7 @@ public class GameLobby {
                     }
 
                     game.setState(Game.State.LOBBY);
+                    game.setWinner(null);
                     new Fireworks().runTaskTimer(plugin, 0l, 20l);
 
                     Map map = game.getSelectedMap();
@@ -258,8 +231,13 @@ public class GameLobby {
         bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
 
         PlayerInventory inventory = bukkitPlayer.getInventory();
-        inventory.setItem(0, GameLobby.VOTING_ITEM.build());
-        inventory.setItem(1, GameLobby.KIT_ITEM.build());
+        inventory.setItem(0, GameLobby.VOTING_ITEM);
+        inventory.setItem(1, GameLobby.KIT_ITEM);
+        inventory.setItem(8, ItemUtil.createBook(
+                ServerConstants.PRIMARY_COLOR + "How To Play",
+                game.getName(),
+                ""
+        ));
 
         if (this.game.hasKitManager()) {
             KitManager kitManager = this.game.getKitManager();
