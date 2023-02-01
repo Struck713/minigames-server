@@ -31,11 +31,13 @@ public class KitSelectInventory implements Listener {
 
         int i = 0;
         for (Kit kit : kitManager.getKits()) {
+            int price = kit.getPrice();
             ItemBuilder itemBuilder = new ItemBuilder(kit.getMaterial())
                     .name(ServerConstants.PRIMARY_COLOR + kit.getName())
-                    .lore(ChatColor.GRAY + kit.getDescription() + "\n" +
-                          "\n" +
-                          (!kitManager.hasSelected(connectedPlayer, kit) ? ChatColor.GREEN + "Click to select!" : ChatColor.RED + "You have selected this kit."));
+                    .lore(ChatColor.GRAY + kit.getDescription(),
+                          " ",
+                          ChatColor.GRAY + "This kit cost " + ChatColor.WHITE + price + " coins" + ChatColor.GRAY + ".",
+                          (!kitManager.hasSelected(connectedPlayer, kit) ? ChatColor.GREEN + "Click to select!" : ChatColor.RED + "Click to purchase."));
             this.inventory.setItem(i, itemBuilder.build());
             i++;
         }
@@ -55,8 +57,10 @@ public class KitSelectInventory implements Listener {
             if (itemName == null) return;
 
             Player bukkitPlayer = playerData.toBukkit();
+            int coins = playerData.getCoins();
             Kit kit = kitManager.getKitByName(itemName);
-            if (kitManager.select(playerData, kit)) bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
+            if (coins < kit.getPrice()) playerData.sendMessage(Lang.wrong("Kit", "You need %s to purchase this kit!", (kit.getPrice() - coins) + " more coins"));
+                else if (kitManager.select(playerData, kit)) bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
             else bukkitPlayer.sendMessage(Lang.get("Kit", "You already selected " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "!"));
             bukkitPlayer.closeInventory();
         }

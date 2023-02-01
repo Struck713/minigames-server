@@ -2,6 +2,8 @@ package com.noah.smg.game.games.tnttag;
 
 import com.noah.smg.game.Game;
 import com.noah.smg.game.games.tnttag.kit.DefaultKit;
+import com.noah.smg.game.games.tnttag.kit.JumperKit;
+import com.noah.smg.game.games.tnttag.kit.SpeedDemonKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
@@ -103,7 +105,9 @@ public class TNTTag extends Game {
         this.setGameScoreboard(new TNTTagScoreboard(this));
         this.setKitManager(new KitManager(
                 this,
-                new DefaultKit()
+                new DefaultKit(),
+                new SpeedDemonKit(),
+                new JumperKit()
         ));
     }
 
