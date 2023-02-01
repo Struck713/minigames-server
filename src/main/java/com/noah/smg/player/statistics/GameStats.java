@@ -22,7 +22,7 @@ public class GameStats implements Serializable<GameStats> {
 
     public double getWinPercentage() {
         if (this.played == 0) return 0;
-        return (this.won / (this.played)) * 100D;
+        return (this.won / (double)(this.played)) * 100D;
     }
 
     public double getLosePercentage() {
