@@ -1,7 +1,7 @@
 package com.noah.smg.hub.entity.entities;
 
 import com.noah.smg.Hub;
-import com.noah.smg.event.PlayerDataEvent;
+import com.noah.smg.player.listeners.PlayerDataEvent;
 import com.noah.smg.hub.RewardsInventory;
 import com.noah.smg.hub.entity.Interactable;
 import com.noah.smg.player.PlayerManager;
@@ -19,7 +19,6 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Slime;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;

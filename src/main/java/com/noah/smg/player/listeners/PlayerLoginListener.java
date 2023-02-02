@@ -1,11 +1,10 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.event.Events;
+import com.noah.smg.util.Events;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameHandler;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.hub.GameItems;
-import com.noah.smg.event.PlayerDataEvent;
 import com.noah.smg.player.log.LogData;
 import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.PlayerManager;
@@ -17,11 +16,9 @@ import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;

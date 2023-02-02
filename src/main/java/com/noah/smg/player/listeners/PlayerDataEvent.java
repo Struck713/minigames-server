@@ -1,4 +1,4 @@
-package com.noah.smg.event;
+package com.noah.smg.player.listeners;
 
 import com.noah.smg.player.data.PlayerData;
 import lombok.AllArgsConstructor;

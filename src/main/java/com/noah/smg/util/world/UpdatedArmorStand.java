@@ -69,7 +69,6 @@ public class UpdatedArmorStand {
         }
 
         packet.getDataValueCollectionModifier().write(0, wrappedDataValueList);
-
         protocolManager.sendServerPacket(player, packet);
     }
 

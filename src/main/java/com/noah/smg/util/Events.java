@@ -1,4 +1,4 @@
-package com.noah.smg.event;
+package com.noah.smg.util;
 
 import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
