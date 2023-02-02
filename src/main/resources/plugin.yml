@@ -3,6 +3,7 @@ name: StrucksMinigames
 version: 1.0
 api-version: 1.13
 author: Struck713
+depend: [ ProtocolLib ]
 
 commands:
   maze:

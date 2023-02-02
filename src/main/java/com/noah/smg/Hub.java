@@ -34,9 +34,11 @@ import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.updater.LevelUpdater;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import com.noah.smg.util.ServerConstants;
+import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -87,6 +89,9 @@ public class Hub extends JavaPlugin {
         new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
         //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
+
+        World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+        EntityUtil.clearDrops(hub);
 
         this.registerInteractables();
         this.registerCommands();
@@ -165,7 +170,7 @@ public class Hub extends JavaPlugin {
 
         World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         this.interactableManager.create(new Marty(world));
-        this.interactableManager.create(new Bubba(this, this.statisticsManager, world));
+        this.interactableManager.create(new Bubba(this, this.playerManager, this.statisticsManager, world));
         this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 64.5, 67, 0.5, -90.0f, 0.0f), this.gameHandler, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 82.5, 67, 0.5, 90f, 0f), this.gameHandler, this.gameInventory));
