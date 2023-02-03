@@ -7,7 +7,7 @@ import com.noah.smg.game.objects.Fireworks;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.apache.commons.io.IOUtils;

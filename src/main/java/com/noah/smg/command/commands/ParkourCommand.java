@@ -3,12 +3,11 @@ package com.noah.smg.command.commands;
 import com.google.common.collect.ImmutableList;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.hub.parkour.ParkourManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 

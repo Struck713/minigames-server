@@ -8,7 +8,7 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
 import com.noah.smg.util.world.Cuboid;
@@ -17,8 +17,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.BookMeta;
 
 import java.util.*;
 import java.util.stream.Collectors;

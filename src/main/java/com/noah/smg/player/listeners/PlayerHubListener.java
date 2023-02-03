@@ -8,7 +8,7 @@ import com.noah.smg.hub.pets.PetInventory;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.StatisticsManager;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -25,8 +25,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.Arrays;
 
 public class PlayerHubListener implements Listener {
 

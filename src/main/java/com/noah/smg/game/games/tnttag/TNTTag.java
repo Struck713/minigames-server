@@ -11,7 +11,7 @@ import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.RandomUtil;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.world.Cuboid;
@@ -26,7 +26,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;

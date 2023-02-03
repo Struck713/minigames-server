@@ -13,7 +13,7 @@ import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
 import org.bukkit.ChatColor;

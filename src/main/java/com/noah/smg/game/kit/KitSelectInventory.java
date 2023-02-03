@@ -6,7 +6,7 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;

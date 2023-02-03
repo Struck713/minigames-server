@@ -20,6 +20,7 @@ public class MessageManager {
     public enum MessageType {
 
         MOTD("motd"),
+        CHANGELOG("changelog"),
         ANNOUNCEMENTS("announcements");
 
         private String name;
@@ -75,9 +76,13 @@ public class MessageManager {
     }
 
     public String get(MessageType type) {
-        List<String> items = this.messages.get(type);
+        List<String> items = this.getAll(type);
         if (items.isEmpty()) return "";
         return items.get(this.random.nextInt(items.size()));
+    }
+
+    public List<String> getAll(MessageType type) {
+        return this.messages.get(type);
     }
 
     private void updateDatabase(MessageType type, String message) {

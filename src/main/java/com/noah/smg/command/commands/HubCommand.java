@@ -6,7 +6,7 @@ import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import org.bukkit.entity.Player;
 
 public class HubCommand extends Command {

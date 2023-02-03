@@ -1,4 +1,4 @@
-package com.noah.smg.util;
+package com.noah.smg;
 
 import com.noah.smg.game.map.MapPoint;
 import org.bukkit.Bukkit;
@@ -7,10 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.io.File;
-import java.util.Enumeration;
 import java.util.Locale;
-import java.util.TimeZone;
-import java.util.function.Consumer;
 
 public class ServerConstants {
 
@@ -20,7 +17,7 @@ public class ServerConstants {
     public static final Locale LOCALE = Locale.ENGLISH;
 
     public static final String HUB_WORLD = "world";
-    public static final MapPoint SPAWN_POINT = new MapPoint(73.5, 80, 0.5);
+    public static final MapPoint SPAWN_POINT = new MapPoint(73.5, 80, 0.5, -90, 0);
 
     public static final File MAP_DIRECTORY = new File("maps/");
 

@@ -57,9 +57,9 @@ public class MapPoint {
      */
     public Location toLocation(final World world, boolean highestY) {
         if (highestY) {
-            return new Location(world, this.x, world.getHighestBlockYAt((int)x, (int)z), this.z, this.yaw, this.pitch);
+            return new Location(world, this.x, world.getHighestBlockYAt((int)x, (int)z), this.z, this.pitch, this.yaw);
         }
-        return new Location(world, this.x, this.y, this.z, this.yaw, this.pitch);
+        return new Location(world, this.x, this.y, this.z, this.pitch, this.yaw);
     }
 
 }

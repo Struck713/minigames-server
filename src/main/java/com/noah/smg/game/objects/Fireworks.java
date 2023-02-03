@@ -1,7 +1,7 @@
 package com.noah.smg.game.objects;
 
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import org.bukkit.*;
 import org.bukkit.entity.Firework;
 import org.bukkit.inventory.meta.FireworkMeta;

@@ -2,7 +2,7 @@ package com.noah.smg.scoreboard.boards;
 
 import com.noah.smg.game.Game;
 import com.noah.smg.scoreboard.ScoreboardType;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import org.bukkit.ChatColor;
 
 // wrap scoreboard code for games

@@ -5,7 +5,7 @@ import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.player.TitleUtil;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.Bukkit;

@@ -1,13 +1,11 @@
 package com.noah.smg.hub;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.map.Map;
-import com.noah.smg.hub.pets.Pet;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
@@ -25,9 +23,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class StatisticsInventory implements Listener {
 

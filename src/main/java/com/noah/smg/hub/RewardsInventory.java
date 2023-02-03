@@ -3,26 +3,22 @@ package com.noah.smg.hub;
 import com.noah.smg.Hub;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.RewardsStats;
 import com.noah.smg.player.statistics.StatisticsManager;
-import com.noah.smg.player.statistics.TimeStats;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 public class RewardsInventory implements Listener {

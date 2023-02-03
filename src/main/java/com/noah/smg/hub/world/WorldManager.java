@@ -6,7 +6,7 @@ import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.util.FileUtil;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;

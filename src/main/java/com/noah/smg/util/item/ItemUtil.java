@@ -1,12 +1,10 @@
 package com.noah.smg.util.item;
 
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
-
-import java.util.Arrays;
 
 public class ItemUtil {
 

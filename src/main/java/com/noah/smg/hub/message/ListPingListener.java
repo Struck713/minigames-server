@@ -1,19 +1,11 @@
 package com.noah.smg.hub.message;
 
-import com.mongodb.client.MongoCollection;
-import com.noah.smg.database.Database;
-import com.noah.smg.hub.message.MessageManager;
-import com.noah.smg.util.RandomUtil;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import lombok.AllArgsConstructor;
-import org.bson.Document;
 import org.bukkit.ChatColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerListPingEvent;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @AllArgsConstructor
 public class ListPingListener implements Listener {

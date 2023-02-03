@@ -4,7 +4,7 @@ import com.noah.smg.game.Game;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.ServerConstants;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
