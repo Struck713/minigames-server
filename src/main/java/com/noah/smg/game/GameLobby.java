@@ -5,7 +5,6 @@ import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapManager;
-import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.game.objects.Fireworks;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.player.PlayerManager;
@@ -25,17 +24,14 @@ import com.noah.smg.util.player.TitleUtil;
 import lombok.Getter;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
-import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -51,7 +47,7 @@ public class GameLobby {
     @Getter private MapManager mapManager;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
-    private GameHandler gameHandler;
+    private GameManager gameManager;
 
     private BukkitTask loop;
 
@@ -65,15 +61,15 @@ public class GameLobby {
 
     private boolean forced = false;
 
-    public GameLobby(Hub plugin, GameHandler gameHandler, PlayerManager playerManager, StatisticsManager statisticsManager, int id, Game game) {
+    public GameLobby(Hub plugin, GameManager gameManager, PlayerManager playerManager, StatisticsManager statisticsManager, int id, Game game) {
         this.endTime = 10;
         this.id = id;
         this.game = game;
         this.plugin = plugin;
-        this.gameHandler = gameHandler;
+        this.gameManager = gameManager;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
-        this.mapManager = new MapManager(plugin, gameHandler, playerManager, this);
+        this.mapManager = new MapManager(plugin, gameManager, playerManager, this);
     }
 
     public void loop() {

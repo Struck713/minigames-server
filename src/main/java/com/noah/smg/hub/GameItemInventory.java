@@ -1,7 +1,7 @@
 package com.noah.smg.hub;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
@@ -27,17 +27,17 @@ public class GameItemInventory implements Listener {
     private GameInventory gameInventory;
     private GameItems gameItem;
     private String inventoryName;
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private PlayerManager playerManager;
     private Inventory mainInventory;
     private BukkitTask task;
 
     public GameItemInventory(Hub hub, 
-                             GameHandler gameHandler, 
+                             GameManager gameManager,
                              PlayerManager playerManager,
                              GameInventory gameInventory,
                              GameItems gameItem) {
-        this.gameHandler = gameHandler;
+        this.gameManager = gameManager;
         this.playerManager = playerManager;
         this.gameItem = gameItem;
         this.inventoryName = "Game Selector > " + gameItem.getName();
@@ -51,8 +51,8 @@ public class GameItemInventory implements Listener {
 
                 mainInventory.setItem(8, back.build());
 
-                List<GameLobby> gameLobbies = gameHandler.search(gameItem.getName());
-                for (int j = 0; j < gameLobbies.size(); ++j) GameItemInventory.this.mainInventory.setItem(j, gameItem.getLobbyItem(gameHandler, j));
+                List<GameLobby> gameLobbies = gameManager.search(gameItem.getName());
+                for (int j = 0; j < gameLobbies.size(); ++j) GameItemInventory.this.mainInventory.setItem(j, gameItem.getLobbyItem(gameManager, j));
             }
         }.runTaskTimer(hub, 0L, 20L);
         hub.registerEvents(this);
@@ -85,10 +85,10 @@ public class GameItemInventory implements Listener {
 
             int clickedSlot = event.getSlot();
             if (clickedSlot < 0) return;
-            List<GameLobby> lobbies = this.gameHandler.search(this.gameItem.getName());
+            List<GameLobby> lobbies = this.gameManager.search(this.gameItem.getName());
             if (lobbies.size() <= clickedSlot) return;
             PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
-            this.gameHandler.join(connectedPlayer, lobbies.get(clickedSlot));
+            this.gameManager.join(connectedPlayer, lobbies.get(clickedSlot));
         }
     }
 

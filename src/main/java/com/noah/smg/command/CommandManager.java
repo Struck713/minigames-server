@@ -68,6 +68,12 @@ public class CommandManager implements Listener {
         Player player = event.getPlayer();
         PlayerData data = playerManager.getByPlayer(player);
         String string = event.getMessage();
+
+//        this.playerManager.sendFlaggedMessage(
+//                PlayerData.Flags.ADMIN_COMMANDS,
+//                "Chat",
+//                ChatColor.WHITE + data.getName() + ChatColor.GRAY + " used the command: " + ChatColor.WHITE + string,
+//                Arrays.asList(data));
         this.logManager.log(new LogData(data.getUUID(), new Date(), string)); // log command
     }
 

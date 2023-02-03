@@ -1,7 +1,7 @@
 package com.noah.smg.game.map;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
@@ -21,12 +21,12 @@ import org.bukkit.inventory.ItemStack;
 public class MapVoteInventory implements Listener {
 
     private MapManager mapManager;
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private PlayerManager playerManager;
     private Inventory mainInventory;
 
-    public MapVoteInventory(Hub hub, GameHandler gameHandler, PlayerManager playerManager, MapManager mapManager) {
-        this.gameHandler = gameHandler;
+    public MapVoteInventory(Hub hub, GameManager gameManager, PlayerManager playerManager, MapManager mapManager) {
+        this.gameManager = gameManager;
         this.playerManager = playerManager;
         this.mapManager = mapManager;
         this.mainInventory = Bukkit.createInventory(null, 9, "Vote");

@@ -4,7 +4,7 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 
@@ -17,7 +17,7 @@ public class MessageCommand extends Command {
     public MessageCommand(PlayerManager playerManager) {
         super("message",
                 Arrays.asList("msg", "tell", "say"),
-                RankData.MEMBER.getPower(),
+                Ranks.MEMBER.getPower(),
                 Lang.get("Message", "/message <player> <message>")
         );
         this.playerManager = playerManager;

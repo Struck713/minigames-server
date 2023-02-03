@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-public enum RankData {
+public enum Ranks {
 
     MEMBER("Member", "", 0),
     BUILDER("Builder", ChatColor.AQUA + "Builder", 30),
@@ -21,23 +21,23 @@ public enum RankData {
     private String prefix;
     private int power;
 
-    RankData(String name, String prefix, int power) {
+    Ranks(String name, String prefix, int power) {
         this.name = name;
         this.prefix = prefix;
         this.power = power;
     }
 
-    public static RankData getByPower(final int power) {
-        for (final RankData rank : values()) {
+    public static Ranks getByPower(final int power) {
+        for (final Ranks rank : values()) {
             if (rank.getPower() == power) {
                 return rank;
             }
         }
-        return RankData.MEMBER;
+        return Ranks.MEMBER;
     }
 
-    public static RankData getByName(final String name) {
-        for (final RankData rank : values()) {
+    public static Ranks getByName(final String name) {
+        for (final Ranks rank : values()) {
             if (rank.getName().equalsIgnoreCase(name)) {
                 return rank;
             }
@@ -46,11 +46,11 @@ public enum RankData {
     }
 
     public static List<String> getRankNames() {
-        return Arrays.stream(RankData.values()).map(RankData::getName).collect(Collectors.toList());
+        return Arrays.stream(Ranks.values()).map(Ranks::getName).collect(Collectors.toList());
     }
 
     public static List<String> getPrefixes() {
-        return Arrays.stream(RankData.values()).map(RankData::getPrefix).collect(Collectors.toList());
+        return Arrays.stream(Ranks.values()).map(Ranks::getPrefix).collect(Collectors.toList());
     }
 
     public String getName() {
@@ -65,8 +65,8 @@ public enum RankData {
         return this.power;
     }
 
-    public static void forEach(Consumer<RankData> dataConsumer) {
-        for (RankData data : RankData.values()) dataConsumer.accept(data);
+    public static void forEach(Consumer<Ranks> dataConsumer) {
+        for (Ranks data : Ranks.values()) dataConsumer.accept(data);
     }
 
 }

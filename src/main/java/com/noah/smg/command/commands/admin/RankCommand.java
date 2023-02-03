@@ -5,7 +5,7 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.PlayerUtil;
 
@@ -17,7 +17,7 @@ public class RankCommand extends Command {
     private PlayerManager playerManager;
 
     public RankCommand(PlayerManager playerManager) {
-        super("rank", RankData.ADMIN.getPower(),
+        super("rank", Ranks.ADMIN.getPower(),
                 Lang.helpMenu("Rank",
                     "/rank <name> view",
                     "/rank <name> set <rank>",
@@ -32,7 +32,7 @@ public class RankCommand extends Command {
             if (args[0].equalsIgnoreCase("list")) {
                 player.sendMessage(Lang.regMenu("Rank",
                         "Listing ranks:",
-                        RankData.getRankNames().toArray(new String[] {})
+                        Ranks.getRankNames().toArray(new String[] {})
                 ));
                 return CommandReturn.EXIT;
             }
@@ -46,7 +46,7 @@ public class RankCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
-                RankData data = target.getRank();
+                Ranks data = target.getRank();
                 player.sendMessage(Lang.get("Rank", "%s's rank is %s.", target.getName(), data.getName()));
                 return CommandReturn.EXIT;
             }
@@ -55,7 +55,7 @@ public class RankCommand extends Command {
         if (args.length == 3) {
             if (args[1].equalsIgnoreCase("set")) {
 
-                RankData rank = RankData.getByName(args[2]);
+                Ranks rank = Ranks.getByName(args[2]);
                 if (rank == null) {
                     player.sendMessage(Lang.wrong("Rank", "Unknown rank, %s.", args[2]));
                     return CommandReturn.EXIT;
@@ -67,8 +67,8 @@ public class RankCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
-                RankData playerRank = player.getRank();
-                RankData selectedRank = target.getRank();
+                Ranks playerRank = player.getRank();
+                Ranks selectedRank = target.getRank();
 
                 if (playerRank.getPower() < selectedRank.getPower()) {
                     player.sendMessage(Lang.wrong("Rank", "You cannot modify this player's rank."));
@@ -93,7 +93,7 @@ public class RankCommand extends Command {
     public List<String> tabComplete(PlayerData data, String[] args) {
         if (args.length == 1) return PlayerUtil.getOnlinePlayersNames();
         if (args.length == 2) return Arrays.asList("view", "set");
-        if (args.length == 3) return RankData.getRankNames();
+        if (args.length == 3) return Ranks.getRankNames();
         return ImmutableList.of();
     }
 }

@@ -7,6 +7,7 @@ import com.noah.smg.game.map.MapVoteInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
@@ -36,13 +37,15 @@ import java.util.List;
 public class GameListener implements Listener {
 
     private Hub hub;
-    private PlayerManager manager;
-    private GameHandler handler;
+    private PlayerManager playerManager;
+    private GameManager gameManager;
+    private StatisticsManager statisticsManager;
 
-    public GameListener(Hub hub, final PlayerManager manager, final GameHandler handler) {
+    public GameListener(Hub hub, PlayerManager playerManager, GameManager gameManager, StatisticsManager statisticsManager) {
         this.hub = hub;
-        this.manager = manager;
-        this.handler = handler;
+        this.playerManager = playerManager;
+        this.gameManager = gameManager;
+        this.statisticsManager = statisticsManager;
         hub.registerEvents(this);
     }
 
@@ -51,10 +54,10 @@ public class GameListener implements Listener {
         Player player = event.getPlayer();
         Location from = event.getFrom();
         Location to = event.getTo();
-        PlayerData playerData = this.manager.getByPlayer(player);
+        PlayerData playerData = this.playerManager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = this.handler.getLobby(playerData);
+        GameLobby lobby = this.gameManager.getLobby(playerData);
         Game game = lobby.getGame();
         Game.State state = game.getState();
         if (state == Game.State.LOBBY) {
@@ -79,12 +82,12 @@ public class GameListener implements Listener {
 
         final Player damaged = (Player) damagedEntity;
         final Player damager = (Player) damagerEntity;
-        final PlayerData damagedPlayerData = this.manager.getByPlayer(damaged);
-        final PlayerData damagerPlayerData = this.manager.getByPlayer(damager);
+        final PlayerData damagedPlayerData = this.playerManager.getByPlayer(damaged);
+        final PlayerData damagerPlayerData = this.playerManager.getByPlayer(damager);
         if (!(damagerPlayerData.getFlag(PlayerData.Flags.GAME) && damagedPlayerData.getFlag(PlayerData.Flags.GAME))) return;
 
-        GameLobby damagedLobby = this.handler.getLobby(damagedPlayerData);
-        GameLobby damagerLobby = this.handler.getLobby(damagerPlayerData);
+        GameLobby damagedLobby = this.gameManager.getLobby(damagedPlayerData);
+        GameLobby damagerLobby = this.gameManager.getLobby(damagerPlayerData);
         if (damagedLobby == null || damagerLobby == null) return;
         if (!damagedLobby.equals(damagerLobby)) return;
 
@@ -110,9 +113,9 @@ public class GameListener implements Listener {
         Entity entity = event.getEntity();
         if (!(entity instanceof Player)) return;
 
-        PlayerData playerData = this.manager.getByPlayer((Player) entity);
+        PlayerData playerData = this.playerManager.getByPlayer((Player) entity);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
-        GameLobby lobby = this.handler.getLobby(playerData);
+        GameLobby lobby = this.gameManager.getLobby(playerData);
         if (lobby == null) return;
 
         Game game = lobby.getGame();
@@ -139,10 +142,10 @@ public class GameListener implements Listener {
     @EventHandler
     public void onDrop(final PlayerDropItemEvent event) {
         final Player player = event.getPlayer();
-        final PlayerData playerData = this.manager.getByPlayer(player);
+        final PlayerData playerData = this.playerManager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = handler.getLobby(playerData);
+        GameLobby lobby = gameManager.getLobby(playerData);
         if (lobby == null) return;
         Game game = lobby.getGame();
 
@@ -159,10 +162,10 @@ public class GameListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
 
         Player player = event.getPlayer();
-        PlayerData playerData = this.manager.getByPlayer(player);
+        PlayerData playerData = this.playerManager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = handler.getLobby(playerData);
+        GameLobby lobby = gameManager.getLobby(playerData);
         if (lobby == null) return;
 
         Game game = lobby.getGame();
@@ -179,24 +182,14 @@ public class GameListener implements Listener {
                     inventory.openInventory(player);
                     break;
                 case "Kits":
-                    KitManager kitManager = game.getKitManager();
-                    if (kitManager == null) {
+                    if (!game.hasKitManager()) {
                         player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
                         break;
                     }
-                    new KitSelectInventory(this.hub, kitManager, playerData);
+                    KitManager kitManager = game.getKitManager();
+                    new KitSelectInventory(this.hub, game, kitManager, this.statisticsManager, playerData);
                     break;
-                case "How To Play":
-                    PlayerUtil.clearChat(player);
-                    player.sendMessage(
-                            Lang.DIVIDER,
-                            ChatColor.GREEN.toString() + ChatColor.BOLD + game.getName(),
-                            GameItems.from(game.getName()).getDescription(),
-                            " ",
-                            game.getInformation(),
-                            " ",
-                            Lang.DIVIDER);
-                    break;
+                case "How To Play": game.showInformation(playerData); break;
             }
             return;
         }
@@ -241,10 +234,10 @@ public class GameListener implements Listener {
         if (!(passenger instanceof Player)) return;
 
         Player player = (Player) passenger;
-        PlayerData playerData = this.manager.getByPlayer(player);
+        PlayerData playerData = this.playerManager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = this.handler.getLobby(playerData);
+        GameLobby lobby = this.gameManager.getLobby(playerData);
         if (lobby == null) return;
         Game game = lobby.getGame();
         if (game.getState() != Game.State.STARTED) return;
@@ -280,10 +273,10 @@ public class GameListener implements Listener {
         LivingEntity whoExited = event.getExited();
         if (!(whoExited instanceof Player)) return;
         Player player = (Player) whoExited;
-        PlayerData playerData = this.manager.getByPlayer(player);
+        PlayerData playerData = this.playerManager.getByPlayer(player);
         if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = this.handler.getLobby(playerData);
+        GameLobby lobby = this.gameManager.getLobby(playerData);
         if (lobby == null) return;
 
         Game game = lobby.getGame();

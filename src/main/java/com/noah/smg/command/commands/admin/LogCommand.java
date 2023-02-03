@@ -7,16 +7,13 @@ import com.noah.smg.player.log.LogData;
 import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.Pair;
 import com.noah.smg.util.player.PlayerUtil;
+import org.apache.commons.lang.StringUtils;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -24,14 +21,12 @@ import java.util.stream.Collectors;
 public class LogCommand extends Command {
 
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MM-dd-yyyy HH:mm:ss");
-    private static final Pattern DATE_PATTERN = Pattern.compile("^\\d{2}-\\d{2}-\\d{4}$");
-    private static final Pattern UUID_PATTERN = Pattern.compile("[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}");
 
     private LogManager logManager;
     private UUIDManager uuidManager;
 
     public LogCommand(LogManager logManager, UUIDManager uuidManager) {
-        super("log", RankData.ADMIN.getPower(),
+        super("log", Ranks.ADMIN.getPower(),
                 Lang.helpMenu("Log",
                         "/log <name|uuid> <date>",
                               "/log <name|uuid> <message>",
@@ -57,10 +52,10 @@ public class LogCommand extends Command {
         }
 
         if (args.length >= 2) {
-            String name = args[0];
 
+            String name = args[0];
             UUID uuid;
-            if (!UUID_PATTERN.matcher(name).matches()) uuid = uuidManager.getUUID(name);
+            if (!UUIDManager.UUID_PATTERN.matcher(name).matches()) uuid = uuidManager.getUUID(name);
             else {
                 uuid = UUID.fromString(name);
                 name = uuidManager.getName(uuid);
@@ -78,13 +73,9 @@ public class LogCommand extends Command {
 
             player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
             player.sendMessage(Lang.important("Log", "Opening thread..", name, uuid.toString()));
-            if (DATE_PATTERN.matcher(args[1]).matches()) {
-                logManager.getByDate(uuid, args[1], data -> display(player, data));
-            } else {
-                StringBuilder message = new StringBuilder();
-                for (int i = 1; i < args.length; i++) message.append(args[i] + " ");
-                logManager.getByMessage(uuid, message.substring(0, message.length() - 1), data -> display(player, data));
-            }
+
+            Map<String, String> flags = getFlags(StringUtils.join(args, ' ', 1, args.length));
+            this.logManager.search(uuid, flags, callback -> display(player, callback));
 
             return CommandReturn.EXIT;
         }
@@ -117,23 +108,12 @@ public class LogCommand extends Command {
         player.sendMessage(Lang.important("Log", "Done."));
     }
 
-    private final Pattern TAG_PATTERN = Pattern.compile("-(.+?)=(.+?)\\b", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    public static final Pattern TAGS = Pattern.compile("(--(?<option>.+?)\\s+(?<value>.(?:[^-].+?)?(?:(?=--)|$))?)+?");
 
-    private List<Pair<String, String>> findTags(String text) {
-        List<Pair<String, String>> pairs = new ArrayList<>();
-        Matcher matcher = TAG_PATTERN.matcher(text);
-        if (!matcher.matches()) return pairs;
-        int groupCount = matcher.groupCount();
-        if (groupCount % 2 != 0) return null;
-
-        matcher.group("asd");
-
-        for (int groupIndex = 0; groupIndex < groupCount; groupIndex += 2) {
-            String key = matcher.group(groupIndex);
-            String value = matcher.group(groupIndex + 1);
-            pairs.add(Pair.of(key, value));
-        }
-
+    private Map<String, String> getFlags(String text) {
+        Map<String, String> pairs = new HashMap<>();
+        Matcher matcher = TAGS.matcher(text);
+        while (matcher.find()) pairs.put(matcher.group("option").trim(), matcher.group("value").trim());
         return pairs;
     }
 

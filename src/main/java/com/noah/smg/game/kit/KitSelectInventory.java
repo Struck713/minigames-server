@@ -1,7 +1,10 @@
 package com.noah.smg.game.kit;
 
 import com.noah.smg.Hub;
+import com.noah.smg.game.Game;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.statistics.GameStats;
+import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
@@ -19,26 +22,39 @@ import org.bukkit.inventory.ItemStack;
 
 public class KitSelectInventory implements Listener {
 
+    private Game game;
     private KitManager kitManager;
+    private StatisticsManager statisticsManager;
     private PlayerData playerData;
+    private GameStats gameStats;
     private Inventory inventory;
 
-    public KitSelectInventory(Hub hub, KitManager kitManager, PlayerData connectedPlayer) {
+    public KitSelectInventory(Hub hub, Game game, KitManager kitManager, StatisticsManager statisticsManager, PlayerData playerData) {
+        this.game = game;
         this.kitManager = kitManager;
-        this.playerData = connectedPlayer;
+        this.statisticsManager = statisticsManager;
+        this.playerData = playerData;
         this.inventory = Bukkit.createInventory(null, 9, "Kits");
         hub.registerEvents(this);
+
+        this.gameStats = this.statisticsManager.getGameStatistic(playerData, game.getName());
 
         int i = 0;
         for (Kit kit : kitManager.getKits()) {
             int price = kit.getPrice();
-            ItemBuilder itemBuilder = new ItemBuilder(kit.getMaterial())
-                    .name(ServerConstants.PRIMARY_COLOR + kit.getName())
-                    .lore(ChatColor.GRAY + kit.getDescription(),
-                          " ",
-                          ChatColor.GRAY + "This kit cost " + ChatColor.WHITE + price + " coins" + ChatColor.GRAY + ".",
-                          (!kitManager.hasSelected(connectedPlayer, kit) ? ChatColor.GREEN + "Click to select!" : ChatColor.RED + "Click to purchase."));
-            this.inventory.setItem(i, itemBuilder.build());
+            boolean owns = this.gameStats.has(kit);
+            ItemBuilder builder = new ItemBuilder(kit.getMaterial()).name(ServerConstants.PRIMARY_COLOR + kit.getName());
+            if (owns) builder.lore(
+                    ChatColor.GRAY + kit.getDescription(),
+                    " ",
+                    (!kitManager.hasSelected(playerData, kit) ? ChatColor.GREEN + "Click to select!" : ChatColor.RED + "You have selected this kit!"));
+            else builder.lore(
+                    ChatColor.GRAY + kit.getDescription(),
+                    " ",
+                    ChatColor.GRAY + "This kit cost " + ChatColor.WHITE + price + " coins" + ChatColor.GRAY + ".",
+                    ChatColor.RED + "Click to purchase."
+            );
+            this.inventory.setItem(i, builder.build());
             i++;
         }
 
@@ -56,12 +72,30 @@ public class KitSelectInventory implements Listener {
             String itemName = ItemUtil.getName(clicked);
             if (itemName == null) return;
 
-            Player bukkitPlayer = playerData.toBukkit();
-            int coins = playerData.getCoins();
-            Kit kit = kitManager.getKitByName(itemName);
-            if (coins < kit.getPrice()) playerData.sendMessage(Lang.wrong("Kit", "You need %s to purchase this kit!", (kit.getPrice() - coins) + " more coins"));
-                else if (kitManager.select(playerData, kit)) bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
-            else bukkitPlayer.sendMessage(Lang.get("Kit", "You already selected " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "!"));
+            Player bukkitPlayer = this.playerData.toBukkit();
+            int coins = this.playerData.getCoins();
+            Kit kit = this.kitManager.getKitByName(itemName);
+            int price = kit.getPrice();
+
+            boolean owns = this.gameStats.has(kit);
+            if (owns) {
+                if (this.kitManager.select(this.playerData, kit)) bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, %s", kit.getName()));
+                else bukkitPlayer.sendMessage(Lang.wrong("Kit", "You already selected %s!", kit.getName()));
+                bukkitPlayer.closeInventory();
+                return;
+            }
+
+            if (coins < price) {
+                this.playerData.sendMessage(Lang.wrong("Kit", "You need %s to purchase this kit!", (kit.getPrice() - coins) + " more coins"));
+                bukkitPlayer.closeInventory();
+                return;
+            }
+
+            this.statisticsManager.addKit(this.playerData, this.game.getName(), kit);
+            this.kitManager.select(this.playerData, kit);
+
+            this.playerData.setCoins(coins - price);
+            this.playerData.sendMessage(Lang.get("Kit", "You bought the kit, %s.", kit.getName()));
             bukkitPlayer.closeInventory();
         }
     }
@@ -74,6 +108,10 @@ public class KitSelectInventory implements Listener {
         this.inventory = null;
         this.playerData = null;
         this.kitManager = null;
+        this.gameStats = null;
+        this.game = null;
+        this.statisticsManager = null;
+
         HandlerList.unregisterAll(this);
     }
 

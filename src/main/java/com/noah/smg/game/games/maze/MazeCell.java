@@ -5,7 +5,6 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
-@RequiredArgsConstructor
 public class MazeCell {
 
     public static final int TOP = 0;
@@ -15,8 +14,13 @@ public class MazeCell {
 
     private boolean[] walls = { true, true, true, true }; // top, right, bottom, left
     @Getter @Setter private boolean visited = false;
-    @Getter @NonNull private int x;
-    @Getter @NonNull private int y;
+    @Getter private int x;
+    @Getter private int y;
+
+    public MazeCell(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
 
     public boolean has(int wall) {
         return this.walls[wall];

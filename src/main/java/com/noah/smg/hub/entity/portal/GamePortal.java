@@ -1,7 +1,7 @@
 package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.GameItemInventory;
 import com.noah.smg.hub.GameItems;
@@ -24,7 +24,7 @@ import java.util.ArrayList;
 public class GamePortal extends Portal {
 
     private GameItems gameItem;
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private GameInventory gameInventory;
     private BukkitTask task;
 
@@ -37,11 +37,11 @@ public class GamePortal extends Portal {
     public GamePortal(Hub plugin,
                       GameItems gameItem,
                       Location location,
-                      GameHandler gameHandler,
+                      GameManager gameManager,
                       GameInventory gameInventory) {
         super(plugin, location);
         this.gameItem = gameItem;
-        this.gameHandler = gameHandler;
+        this.gameManager = gameManager;
         this.gameInventory = gameInventory;
     }
 
@@ -61,7 +61,7 @@ public class GamePortal extends Portal {
 
     @Override
     public void activate(PlayerData playerData) {
-        gameHandler.join(playerData, this.gameItem.getName());
+        gameManager.join(playerData, this.gameItem.getName());
     }
 
     @Override
@@ -83,7 +83,7 @@ public class GamePortal extends Portal {
         skeleton.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
 
         EntityEquipment entityEquipment = skeleton.getEquipment();
-        entityEquipment.setItemInMainHand(this.gameItem.getItem(this.gameHandler));
+        entityEquipment.setItemInMainHand(this.gameItem.getItem(this.gameManager));
 
         this.particles = new ArrayList<>();
         Particle effect = Particle.FIREWORKS_SPARK;

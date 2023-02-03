@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 
 public class LogManager {
 
+    private static final Pattern DATE_PATTERN = Pattern.compile("^\\d{2}-\\d{2}-\\d{4}$");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy", ServerConstants.LOCALE);
 
     private Logger logger = Logger.getLogger("Message Log");
@@ -60,7 +61,40 @@ public class LogManager {
         list.add(logData);
     }
 
+    public void search(UUID uuid, Map<String, String> flags, Consumer<List<LogData>> callback) {
+        MongoCollection<Document> collection = database.get("logs");
+        List<Bson> filters = new ArrayList<>();
+
+        int limit = 20;
+        if (flags.containsKey("message")) filters.add(Filters.regex("message", "^(?i)" + Pattern.quote(flags.get("message"))));
+        if (flags.containsKey("limit")) limit = Integer.parseInt(flags.get("limit"));
+
+        if (flags.containsKey("date")) {
+            String date = flags.get("date");
+            if (DATE_PATTERN.matcher(date).matches()) {
+                LocalDate localDate = LocalDate.parse(date, LogManager.DATE_FORMAT);
+                LocalDateTime lower = localDate.atStartOfDay();
+                LocalDateTime upper = localDate.atTime(23, 59);
+                filters.add(Filters.gte("date", lower));
+                filters.add(Filters.lt("date", upper));
+            }
+        }
+
+        if (filters.isEmpty()) callback.accept(Arrays.asList());
+
+        filters.add(new Document("uuid", uuid.toString()));
+
+        List<LogData> ret = new ArrayList<>();
+        Bson search = Filters.and(filters);
+        collection.find(search)
+                .limit(limit)
+                .map(LogData::from)
+                .into(ret);
+        callback.accept(ret);
+    }
+
     // ASYNC WITH CALLBACK
+    @Deprecated
     public void getByDate(UUID uuid, String dateString, Consumer<List<LogData>> callback) {
         new BukkitRunnable() {
             @Override
@@ -80,7 +114,7 @@ public class LogManager {
         }.runTaskAsynchronously(this.plugin);
     }
 
-
+    @Deprecated
     public void getByMessage(UUID uuid, String message, Consumer<List<LogData>> callback) {
         new BukkitRunnable() {
             @Override

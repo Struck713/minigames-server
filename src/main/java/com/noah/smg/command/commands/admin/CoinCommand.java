@@ -5,7 +5,7 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
@@ -18,7 +18,7 @@ public class CoinCommand extends Command {
     private PlayerManager playerManager;
 
     public CoinCommand(final PlayerManager playerManager) {
-        super("coin", RankData.ADMIN.getPower(), Lang.get("Coin", "/coin <player> <add|remove|set> <amount>"));
+        super("coin", Ranks.ADMIN.getPower(), Lang.get("Coin", "/coin <player> <add|remove|set> <amount>"));
         this.playerManager = playerManager;
     }
 

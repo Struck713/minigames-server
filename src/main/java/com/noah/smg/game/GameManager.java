@@ -20,7 +20,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class GameHandler {
+public class GameManager {
 
     private Hub plugin;
     private PlayerManager playerManager;
@@ -30,14 +30,14 @@ public class GameHandler {
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
 
-    public GameHandler(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager, LogManager logManager) {
+    public GameManager(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager, LogManager logManager) {
         this.plugin = plugin;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
         this.logManager = logManager;
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
-        new GameListener(plugin, playerManager, this);
+        new GameListener(this.plugin, this.playerManager, this, this.statisticsManager);
 
         this.createLobby("TNT Tag");
         this.createLobby("Boat Race");

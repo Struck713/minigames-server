@@ -10,10 +10,12 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.game.payout.PayoutItem;
 import com.noah.smg.game.payout.PayoutType;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
 import lombok.Getter;
 import lombok.Setter;
@@ -185,6 +187,19 @@ public abstract class Game {
 
     public void setInformation(String... information) {
         this.information = Arrays.asList(information);
+    }
+
+    public void showInformation(PlayerData playerData) {
+        Player player = playerData.toBukkit();
+        PlayerUtil.clearChat(player);
+        player.sendMessage(
+                Lang.DIVIDER,
+                ChatColor.GREEN.toString() + ChatColor.BOLD + this.name,
+                GameItems.from(this.name).getDescription(),
+                " ",
+                this.getInformation(),
+                " ",
+                Lang.DIVIDER);
     }
 
     public String getInformation() {

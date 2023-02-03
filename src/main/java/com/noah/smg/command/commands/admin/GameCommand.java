@@ -3,12 +3,12 @@ package com.noah.smg.command.commands.admin;
 import com.google.common.collect.ImmutableList;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
@@ -18,15 +18,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class GameCommand extends Command {
-    private GameHandler gameHandler;
+    private GameManager gameManager;
 
-    public GameCommand(GameHandler gameHandler) {
-        super("game", RankData.ADMIN.getPower(), Lang.helpMenu("Game",
+    public GameCommand(GameManager gameManager) {
+        super("game", Ranks.ADMIN.getPower(), Lang.helpMenu("Game",
                 "/game list",
                     "/game force",
                     "/game map <map>",
                     "/game create <game>"));
-        this.gameHandler = gameHandler;
+        this.gameManager = gameManager;
     }
 
     @Override
@@ -48,7 +48,7 @@ public class GameCommand extends Command {
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("list")) {
-                List<GameLobby> lobbies = this.gameHandler.getLobbies();
+                List<GameLobby> lobbies = this.gameManager.getLobbies();
                 player.sendMessage(Lang.regMenu(
                         "Game",
                         "Listing games:",
@@ -63,7 +63,7 @@ public class GameCommand extends Command {
 
             if (args[0].equalsIgnoreCase("create")) {
                 String gameName = StringUtils.join(args, " ", 1, args.length);
-                GameLobby lobby = this.gameHandler.createLobby(gameName);
+                GameLobby lobby = this.gameManager.createLobby(gameName);
                 if (lobby == null) {
                     player.sendMessage(Lang.wrong("Game", "The game, %s, does not exist.", gameName));
                     return CommandReturn.EXIT;
@@ -99,7 +99,7 @@ public class GameCommand extends Command {
         if (args.length == 1) return Arrays.asList("map", "force", "create", "list");
         if (args.length >= 2) {
             if (args[0].equalsIgnoreCase("map")) {
-                GameLobby lobby = this.gameHandler.getLobby(data);
+                GameLobby lobby = this.gameManager.getLobby(data);
                 if (lobby == null) return ImmutableList.of();
                 return lobby.getMapManager()
                         .getMaps()
@@ -114,7 +114,7 @@ public class GameCommand extends Command {
     }
 
     private GameLobby getLobby(PlayerData player) {
-        GameLobby lobby = gameHandler.getLobby(player);
+        GameLobby lobby = gameManager.getLobby(player);
         if (lobby == null) {
             player.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
             return null;

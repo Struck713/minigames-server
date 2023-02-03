@@ -26,6 +26,8 @@ import org.bukkit.inventory.ItemStack;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.HashMap;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class StatisticsInventory implements Listener {
 
@@ -45,16 +47,21 @@ public class StatisticsInventory implements Listener {
         for (GameItems item : GameItems.values()) {
             String name = item.getName();
             GameStats stats = statisticsManager.getGameStatistic(playerData, name);
+
+            List<String> kits = stats.getKits();
+            String kitNames = makeKitList(kits);
             this.inventory.setItem(
                     index,
                     new ItemBuilder(item.getMaterial())
                             .name(ServerConstants.PRIMARY_COLOR + name)
                             .lore(
-                                          ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed() + "\n" +
-                                          "\n" +
-                                          ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)\n" +
-                                          ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)\n" +
-                                          "\n "
+                                  ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed(),
+                                  " ",
+                                  ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)",
+                                  ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
+                                  " ",
+                                  ChatColor.GRAY + "Kits: " + ChatColor.WHITE + kitNames,
+                                  " "
                             ).build()
             );
             totalGamesPlayed += stats.getPlayed();
@@ -101,6 +108,15 @@ public class StatisticsInventory implements Listener {
         this.inventory = null;
         this.playerData = null;
         HandlerList.unregisterAll(this);
+    }
+
+    private String makeKitList(List<String> kits) {
+        if (kits == null || kits.isEmpty()) return "None";
+        StringBuilder builder = new StringBuilder("\n");
+        kits.stream()
+                .map(kitName -> ChatColor.GRAY + " - " + ChatColor.WHITE + kitName + "\n")
+                .forEach(builder::append);
+        return builder.toString();
     }
 
 }

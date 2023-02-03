@@ -1,8 +1,12 @@
 package com.noah.smg.player.statistics;
 
 import com.noah.smg.database.Serializable;
+import com.noah.smg.game.kit.Kit;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @AllArgsConstructor
@@ -10,10 +14,22 @@ public class GameStats implements Serializable<GameStats> {
 
     private int played;
     private int won;
+    private List<String> kits;
 
     public void add(boolean won) {
         if (won) this.won++;
         this.played++;
+    }
+
+    public boolean has(Kit kit) {
+        if (kit.getPrice() == 0) return true;
+        if (this.kits == null) return false;
+        return this.kits.contains(kit.getName());
+    }
+
+    public void add(Kit kit) {
+        if (this.kits == null) this.kits = new ArrayList<>();
+        this.kits.add(kit.getName());
     }
 
     public int getLosses() {

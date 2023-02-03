@@ -1,7 +1,7 @@
 package com.noah.smg.game.map;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
@@ -19,7 +19,7 @@ public class MapManager {
     private HashMap<UUID, String> votes;
     private ArrayList<Map> maps;
 
-    public MapManager(Hub hub, GameHandler gameHandler, PlayerManager playerManager, GameLobby gameLobby) {
+    public MapManager(Hub hub, GameManager gameManager, PlayerManager playerManager, GameLobby gameLobby) {
         this.votes = new HashMap<>();
         this.maps = new ArrayList<>();
 
@@ -30,7 +30,7 @@ public class MapManager {
         if (!directory.exists()) directory.mkdirs();
 
         for (final File file : directory.listFiles()) this.load(file);
-        this.mapVoteInventory = new MapVoteInventory(hub, gameHandler, playerManager, this);
+        this.mapVoteInventory = new MapVoteInventory(hub, gameManager, playerManager, this);
 
     }
 

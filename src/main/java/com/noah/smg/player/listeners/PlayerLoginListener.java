@@ -2,7 +2,7 @@ package com.noah.smg.player.listeners;
 
 import com.noah.smg.util.Events;
 import com.noah.smg.game.Game;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.log.LogData;
@@ -11,7 +11,7 @@ import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.player.PlayerUtil;
@@ -31,18 +31,18 @@ public class PlayerLoginListener implements Listener {
 
     private PlayerManager playerManager;
     private UUIDManager uuidManager;
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private LogManager logManager;
     private PlayerVisibilityManager visibilityManager;
 
     public PlayerLoginListener(PlayerManager playerManager,
                                UUIDManager uuidManager,
-                               GameHandler gameHandler,
+                               GameManager gameManager,
                                LogManager logManager,
                                PlayerVisibilityManager visibilityManager) {
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
-        this.gameHandler = gameHandler;
+        this.gameManager = gameManager;
         this.logManager = logManager;
         this.visibilityManager = visibilityManager;
     }
@@ -92,7 +92,7 @@ public class PlayerLoginListener implements Listener {
                     "\n" +  ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME + "\n",
                     "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.listNames() + "\n");
 
-            this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
+            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[JOINED]", LogData.Flags.STATUS));
 
             TitleUtil.sendTitle(player,
@@ -102,7 +102,7 @@ public class PlayerLoginListener implements Listener {
         }
 
         if (status == PlayerDataEvent.Status.QUIT_SERVER) {
-            GameLobby gameLobby = this.gameHandler.getLobby(playerData);
+            GameLobby gameLobby = this.gameManager.getLobby(playerData);
             if (gameLobby != null) {
                 final Game game = gameLobby.getGame();
                 if (game.getState() == Game.State.STARTED) game.kill(playerData, "died");
@@ -112,7 +112,7 @@ public class PlayerLoginListener implements Listener {
             this.visibilityManager.update(playerData);
 
             this.playerManager.save(playerData);
-            this.playerManager.sendStaffMessage(RankData.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
+            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
             return;
         }

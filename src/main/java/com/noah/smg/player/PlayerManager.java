@@ -5,7 +5,7 @@ import com.mongodb.client.model.Filters;
 import com.noah.smg.database.Database;
 import com.noah.smg.database.Serializable;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
 import com.noah.smg.util.Lang;
@@ -76,12 +76,18 @@ public class PlayerManager {
         this.players.remove(playerData);
     }
 
-    public void sendStaffMessage(final RankData lowest, final String module, final String message) {
+    public void sendStaffMessage(Ranks lowest, String module, String message) {
         String staffMessage = Lang.important(module, message);
         for (final PlayerData player : this.players) {
-            if (player.getRank().getPower() >= lowest.getPower()) {
-                player.toBukkit().sendMessage(staffMessage);
-            }
+            if (player.getRank().getPower() >= lowest.getPower()) player.sendMessage(staffMessage);
+        }
+    }
+
+    public void sendFlaggedMessage(PlayerData.Flags flag, String module, String message, List<PlayerData> exemptions) {
+        String staffMessage = Lang.important(module, message);
+        for (final PlayerData player : this.players) {
+            if (exemptions.contains(player)) continue;
+            if (player.getFlag(flag)) player.sendMessage(staffMessage);
         }
     }
 

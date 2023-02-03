@@ -4,7 +4,7 @@ import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
@@ -18,7 +18,7 @@ public class StaffChatCommand extends Command {
     public StaffChatCommand(PlayerManager playerManager) {
         super("staffchat",
                 Arrays.asList("sc"),
-                RankData.HELPER.getPower(),
+                Ranks.HELPER.getPower(),
                 Lang.important("Staff Chat", "/staffchat <message>"));
         this.playerManager = playerManager;
     }
@@ -29,7 +29,7 @@ public class StaffChatCommand extends Command {
         if (args.length == 0) return CommandReturn.HELP;
         String message = StringUtils.join(args, " ");
         this.playerManager.sendStaffMessage(
-                RankData.HELPER,
+                Ranks.HELPER,
                 "Staff Chat",
                 ChatColor.RESET + data.getDisplayName() + ChatColor.GRAY + ": " + ChatColor.WHITE + message
         );

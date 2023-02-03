@@ -8,7 +8,7 @@ import com.noah.smg.command.commands.admin.*;
 import com.noah.smg.command.commands.test.ParseCommand;
 import com.noah.smg.command.commands.test.TestCommand;
 import com.noah.smg.database.Database;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.hub.GameInventory;
 import com.noah.smg.hub.GameItems;
@@ -38,7 +38,6 @@ import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -55,7 +54,7 @@ public class Hub extends JavaPlugin {
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
     private PlayerVisibilityManager visibilityManager;
-    private GameHandler gameHandler;
+    private GameManager gameManager;
 
     private CommandManager commandManager;
     private WorldManager worldManager;
@@ -80,18 +79,15 @@ public class Hub extends JavaPlugin {
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
         this.messageManager = new MessageManager(this.database);
 
-        this.gameHandler = new GameHandler(this, this.playerManager, this.statisticsManager, this.logManager);
-        this.visibilityManager = new PlayerVisibilityManager(this, this.gameHandler, this.playerManager);
-        this.gameHandler.setVisibilityManager(this.visibilityManager);
+        this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager, this.logManager);
+        this.visibilityManager = new PlayerVisibilityManager(this, this.gameManager, this.playerManager);
+        this.gameManager.setVisibilityManager(this.visibilityManager);
 
-        this.gameInventory = new GameInventory(this, this.gameHandler, this.playerManager);
+        this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
 
-        new ScoreboardUpdater(this.gameHandler, this.playerManager).runTaskTimer(this, 0L, 20L);
+        new ScoreboardUpdater(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
         //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
-
-        World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-        EntityUtil.clearDrops(hub);
 
         this.registerInteractables();
         this.registerCommands();
@@ -106,6 +102,9 @@ public class Hub extends JavaPlugin {
     @Override
     public void onDisable() {
 
+        World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+        EntityUtil.clear(hub);
+
         // avoid concurrent modification
         this.playerManager.getPlayers().stream()
                 .filter(Objects::nonNull)
@@ -113,8 +112,8 @@ public class Hub extends JavaPlugin {
                 .forEach(this.playerManager::save);
 
         this.parkourManager.clean();
-        this.gameHandler.cleanMaps();
-        this.gameHandler.cleanEntities();
+        this.gameManager.cleanMaps();
+        this.gameManager.cleanEntities();
         this.interactableManager.clean();
         this.worldManager.saveWorlds();
         this.database.close();
@@ -124,22 +123,23 @@ public class Hub extends JavaPlugin {
 
         //admin
         this.commandManager.register(new EditCommand());
-        this.commandManager.register(new GameCommand(this.gameHandler));
+        this.commandManager.register(new GameCommand(this.gameManager));
         this.commandManager.register(new CoinCommand(this.playerManager));
         this.commandManager.register(new WorldCommand(this.worldManager));
         this.commandManager.register(new RankCommand(this.playerManager));
         //this.commandManager.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         //this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
+        this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager));
         this.commandManager.register(new GameModeCommands());
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());
-        this.commandManager.register(new UptimeCommand());
+        this.commandManager.register(new ServerCommand());
 
         //player
         //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
         this.commandManager.register(new HelpCommand());
-        this.commandManager.register(new HubCommand(this.gameHandler));
+        this.commandManager.register(new HubCommand(this.gameManager));
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
@@ -151,8 +151,8 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerListeners() {
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameHandler, this.logManager, this.visibilityManager));
-        this.registerEvents(new PlayerChatListener(this.gameHandler, this.playerManager, this.logManager));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameManager, this.logManager, this.visibilityManager));
+        this.registerEvents(new PlayerChatListener(this.gameManager, this.playerManager, this.logManager));
         this.registerEvents(new PlayerHubListener(this, this.playerManager, this.statisticsManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
@@ -171,12 +171,12 @@ public class Hub extends JavaPlugin {
         World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         this.interactableManager.create(new Marty(world));
         this.interactableManager.create(new Bubba(this, this.playerManager, this.statisticsManager, world));
-        this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 64.5, 67, 0.5, -90.0f, 0.0f), this.gameHandler, this.gameInventory));
-        this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 67, -8.5, 0f, 0f), this.gameHandler, this.gameInventory));
-        this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 82.5, 67, 0.5, 90f, 0f), this.gameHandler, this.gameInventory));
+        this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 50.5, 65, 0.5, -90.0f, 0.0f), this.gameManager, this.gameInventory));
+        this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 65, -22.5, 0f, 0f), this.gameManager, this.gameInventory));
+        this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 96.5, 65, 0.5, 90f, 0f), this.gameManager, this.gameInventory));
 
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
-        this.interactableManager.create(new GameLeavePortal(this, this.gameHandler, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
+        this.interactableManager.create(new GameLeavePortal(this, this.gameManager, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
     }
 
     public void registerEvents(final Listener listener) {

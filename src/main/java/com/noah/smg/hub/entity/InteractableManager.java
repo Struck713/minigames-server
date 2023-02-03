@@ -123,12 +123,6 @@ public class InteractableManager implements Listener {
     public void onVelocity(EntityPoseChangeEvent event) {
         if (event.getPose() != Pose.LONG_JUMPING) return;
         event.getEntity().setVelocity(new Vector(0, 0, 0));
-    };
-
-    @EventHandler
-    public void onSplit(SlimeSplitEvent event) {
-        event.setCancelled(true);
-        event.setCount(0);
     }
 
 }

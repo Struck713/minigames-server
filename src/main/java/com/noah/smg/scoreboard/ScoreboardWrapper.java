@@ -1,7 +1,7 @@
 package com.noah.smg.scoreboard;
 
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -88,7 +88,7 @@ public class ScoreboardWrapper {
                 .orElse(null);
     }
 
-    public Team registerTeam(RankData data) {
+    public Team registerTeam(Ranks data) {
         Team team = this.scoreboard.registerNewTeam(data.getName());
         String prefix = data.getPrefix();
         team.setPrefix(prefix.isEmpty() ? "" : prefix + " ");
@@ -97,7 +97,7 @@ public class ScoreboardWrapper {
 
     public void updateTeam(PlayerData playerData) {
         String name = playerData.getName();
-        RankData rank = playerData.getRank();
+        Ranks rank = playerData.getRank();
 
         // check if they're on the right team
         Team team = this.scoreboard.getTeam(rank.getName());

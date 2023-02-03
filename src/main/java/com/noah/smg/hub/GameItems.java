@@ -1,7 +1,7 @@
 package com.noah.smg.hub;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
@@ -51,52 +51,55 @@ public enum GameItems {
         return this.material;
     }
 
-    public ItemStack getItem(final GameHandler handler) {
+    public ItemStack getItem(final GameManager handler) {
         final List<GameLobby> lobbies = handler.search(this.name);
         String description = Lang.separate(this.description, 30, "\n" + ChatColor.GRAY);
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name)
-                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + description + "\n \n" + ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + lobbies.size() + ChatColor.GRAY + " lobbies available.\n" + ServerConstants.PRIMARY_COLOR + "Click to select a lobby.")
-                .flags(ItemFlag.HIDE_ATTRIBUTES);
+                .lore(ChatColor.DARK_GRAY + this.category,
+                        " ",
+                        ChatColor.GRAY + description,
+                        " ",
+                        ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + lobbies.size() + ChatColor.GRAY + " lobbies available.",
+                        ServerConstants.PRIMARY_COLOR + "Click to select a lobby."
+                ).flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
         return ib.build();
     }
 
-    public ItemStack getLobbyItem(GameHandler handler, int lobbySerial) {
+    public ItemStack getLobbyItem(GameManager handler, int lobbySerial) {
         final List<GameLobby> lobbies = handler.search(this.name);
         if (lobbySerial >= lobbies.size()) return null;
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final int playersAmount = gameLobby.getGame().getPlayers().size();
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + gameLobby.getId() + ")")
-                .lore(ChatColor.DARK_GRAY + this.category + "\n \n" + ChatColor.GRAY + this.getInfo(gameLobby) + "\n \n" + ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.\n" + ServerConstants.PRIMARY_COLOR + "Click to select this lobby.")
-                .flags(ItemFlag.HIDE_ATTRIBUTES);
+                .lore(ChatColor.DARK_GRAY + this.category,
+                        " ",
+                        ChatColor.GRAY + this.getInfo(gameLobby),
+                        " ",
+                        ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.",
+                        ServerConstants.PRIMARY_COLOR + "Click to select this lobby."
+                ).flags(ItemFlag.HIDE_ATTRIBUTES);
         lobbies.clear();
 
         return ib.build();
     }
 
-    public String getInfo(final GameLobby gameLobby) {
+    public String getInfo(GameLobby gameLobby) {
         final Game game = gameLobby.getGame();
         final Game.State state = game.getState();
         switch (state) {
             case STARTED:
-            case PRESTARTED: {
-                return "This game has already " + ServerConstants.PRIMARY_COLOR + "started" + ChatColor.GRAY + ".";
-            }
+            case PRESTARTED: return "This game has already " + ServerConstants.PRIMARY_COLOR + "started" + ChatColor.GRAY + ".";
             case LOBBY: {
-                final int players = game.getPlayers().size();
-                if (players < game.getMinPlayers()) {
-                    return "Waiting for players...";
-                }
+                int players = game.getPlayers().size();
+                if (players < game.getMinPlayers()) return "Waiting for players...";
                 return "Starting in " + ServerConstants.PRIMARY_COLOR + game.getLobbyTime() + ChatColor.GRAY + " seconds.";
             }
-            case ENDED: {
-                return "This game is " + ServerConstants.PRIMARY_COLOR + "ending" + ChatColor.GRAY + ".";
-            }
-            default: {
-                return "This lobby is " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".";
-            }
+            case ENDED: return "This game is " + ServerConstants.PRIMARY_COLOR + "ending" + ChatColor.GRAY + ".";
+            default: return "This lobby is " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".";
+
         }
     }
 

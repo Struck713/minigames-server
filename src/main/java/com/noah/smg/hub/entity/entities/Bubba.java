@@ -20,8 +20,10 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Slime;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.SlimeSplitEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitRunnable;
 
 public class Bubba implements Interactable, Listener {
 
@@ -86,7 +88,20 @@ public class Bubba implements Interactable, Listener {
     @EventHandler
     public void onJoin(PlayerDataEvent event) {
         if (event.getStatus() != PlayerDataEvent.Status.JOIN_SERVER) return;
-        this.playerName.update(event.getPlayerData());
+        new BukkitRunnable() {
+
+            @Override
+            public void run() {
+                playerName.update(event.getPlayerData());
+            }
+
+        }.runTaskLater(this.plugin, 2l);
+    }
+
+    @EventHandler
+    public void onSplit(SlimeSplitEvent event) {
+        if (!event.getEntity().equals(this.slime)) return;
+        event.setCancelled(true);
     }
 
 }

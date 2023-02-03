@@ -3,34 +3,24 @@ package com.noah.smg.command.commands.test;
 import com.noah.smg.Hub;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.objects.Fireworks;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.data.RankData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
-import com.noah.smg.util.particle.ParticleEffect;
-import com.noah.smg.util.player.SoundUtil;
 import org.apache.commons.io.IOUtils;
 import org.bukkit.*;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.RayTraceResult;
-import org.bukkit.util.Vector;
 
 import java.io.*;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -39,7 +29,7 @@ public class TestCommand extends Command implements Listener {
     private Hub plugin;
 
     public TestCommand(final Hub plugin) {
-        super("test", RankData.ADMIN.getPower(), Lang.get("Test", "/test"));
+        super("test", Ranks.ADMIN.getPower(), Lang.get("Test", "/test"));
         this.plugin = plugin;
         this.plugin.registerEvents(this);
     }

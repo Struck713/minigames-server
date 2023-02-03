@@ -1,6 +1,6 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.log.LogData;
 import com.noah.smg.player.log.LogManager;
@@ -17,12 +17,12 @@ import java.util.Date;
 
 public class PlayerChatListener implements Listener {
 
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private PlayerManager playerManager;
     private LogManager logManager;
 
-    public PlayerChatListener(GameHandler gameHandler, PlayerManager playerManager, LogManager logManager) {
-        this.gameHandler = gameHandler;
+    public PlayerChatListener(GameManager gameManager, PlayerManager playerManager, LogManager logManager) {
+        this.gameManager = gameManager;
         this.playerManager = playerManager;
         this.logManager = logManager;
     }
@@ -43,7 +43,7 @@ public class PlayerChatListener implements Listener {
         this.logManager.log(new LogData(player.getUniqueId(), new Date(), message));
 
         if (sender.getFlag(PlayerData.Flags.GAME)) {
-            GameLobby lobby = this.gameHandler.getLobby(sender);
+            GameLobby lobby = this.gameManager.getLobby(sender);
             if (lobby == null) return;
             for (PlayerData data : lobby.getGame().getPlayers()) data.sendMessage(format);
             return;

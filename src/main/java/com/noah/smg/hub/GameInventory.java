@@ -1,7 +1,7 @@
 package com.noah.smg.hub;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
@@ -19,37 +19,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GameInventory implements Listener {
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private PlayerManager playerManager;
     private Inventory mainInventory;
     private List<GameItemInventory> gameItemInventories;
     private BukkitTask task;
 
-    public GameInventory(Hub hub, GameHandler gameHandler, PlayerManager playerManager) {
-        this.gameHandler = gameHandler;
+    public GameInventory(Hub hub, GameManager gameManager, PlayerManager playerManager) {
+        this.gameManager = gameManager;
         this.playerManager = playerManager;
         this.mainInventory = Bukkit.createInventory(null, 36, "Game Selector");
         this.gameItemInventories = new ArrayList<GameItemInventory>() {
             {
-                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.TNTTAG));
-                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.MAZE_RUNNER));
-                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.DOGFIGHT));
-                this.add(new GameItemInventory(hub, gameHandler, playerManager, GameInventory.this, GameItems.BOAT_RACE));
+                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.TNTTAG));
+                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.MAZE_RUNNER));
+                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.DOGFIGHT));
+                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.BOAT_RACE));
             }
         };
         this.task = new BukkitRunnable() {
 
             public void run() {
-                ItemStack tntTagItem = GameItems.TNTTAG.getItem(gameHandler);
+                ItemStack tntTagItem = GameItems.TNTTAG.getItem(gameManager);
                 GameInventory.this.mainInventory.setItem(12, tntTagItem);
 
-                ItemStack gulagItem = GameItems.DOGFIGHT.getItem(gameHandler);
+                ItemStack gulagItem = GameItems.DOGFIGHT.getItem(gameManager);
                 GameInventory.this.mainInventory.setItem(13, gulagItem);
 
-                ItemStack egghuntItem = GameItems.BOAT_RACE.getItem(gameHandler);
+                ItemStack egghuntItem = GameItems.BOAT_RACE.getItem(gameManager);
                 GameInventory.this.mainInventory.setItem(14, egghuntItem);
 
-                ItemStack mazeRunnerItem = GameItems.MAZE_RUNNER.getItem(gameHandler);
+                ItemStack mazeRunnerItem = GameItems.MAZE_RUNNER.getItem(gameManager);
                 GameInventory.this.mainInventory.setItem(22, mazeRunnerItem);
             }
         }.runTaskTimer(hub, 0L, 5L);

@@ -5,6 +5,7 @@ import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Slime;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ public class EntityUtil {
         }
     }
 
-    public static void clearDrops(World world) {
+    public static void clear(World world) {
         world.getEntitiesByClass(Item.class).forEach(Item::remove);
     }
 

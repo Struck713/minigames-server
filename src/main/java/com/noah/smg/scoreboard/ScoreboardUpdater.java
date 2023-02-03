@@ -1,17 +1,17 @@
 package com.noah.smg.scoreboard;
 
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.player.PlayerManager;
 import org.bukkit.ChatColor;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class ScoreboardUpdater extends BukkitRunnable {
 
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private PlayerManager playerManager;
 
-    public ScoreboardUpdater(GameHandler gameHandler, PlayerManager playerManager) {
-        this.gameHandler = gameHandler;
+    public ScoreboardUpdater(GameManager gameManager, PlayerManager playerManager) {
+        this.gameManager = gameManager;
         this.playerManager = playerManager;
     }
 

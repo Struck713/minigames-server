@@ -16,6 +16,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.profile.PlayerProfile;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ItemBuilder {
     private static final HashMap<String, PotionEffect> effects;
@@ -51,14 +52,11 @@ public class ItemBuilder {
     public ItemBuilder lore(String... lines) {
         ItemMeta meta = this.is.getItemMeta();
         List<String> lore = Arrays.asList(lines);
-
-        String firstLine = lore.isEmpty() ? "" : lore.get(0);
-        if (firstLine.contains("\n")) {
-            final String[] loreSplit = firstLine.split("\n");
-            lore = Arrays.asList(loreSplit);
-        }
-
-        meta.setLore(lore);
+        meta.setLore(lore.stream()
+                .map(item -> item.split("\n"))
+                .flatMap(Arrays::stream)
+                .collect(Collectors.toList())
+        );
         this.is.setItemMeta(meta);
         return this;
     }

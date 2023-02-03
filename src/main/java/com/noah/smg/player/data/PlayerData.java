@@ -13,7 +13,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,7 +22,13 @@ public class PlayerData implements Serializable<PlayerData> {
     @AllArgsConstructor
     public enum Flags {
 
-        EDIT("edit", false), HEAL("heal", true), FEED("feed", true), GAME("game", false);
+        EDIT("edit", false),
+        HEAL("heal", true),
+        FEED("feed", true),
+        GAME("game", false);
+
+//        ADMIN_MESSAGES("messages", false),
+//        ADMIN_COMMANDS("commands", false);
 
         private String name;
         private boolean defaultValue;
@@ -42,7 +47,7 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     @Accessors(fluent = true) private UUID uuid;
-    private RankData rank;
+    private Ranks rank;
     @Setter private int coins;
 
     private FriendData friends;
@@ -54,7 +59,7 @@ public class PlayerData implements Serializable<PlayerData> {
 
     public PlayerData(UUID uuid) {
         this.uuid = uuid;
-        this.rank = RankData.MEMBER;
+        this.rank = Ranks.MEMBER;
         this.coins = 0;
         this.levels = new LevelData(0, 0);
     }
@@ -62,7 +67,7 @@ public class PlayerData implements Serializable<PlayerData> {
     public UUID getUUID() { return this.uuid; }
     public LevelData getLevels() { return this.levels; }
 
-    public void setRank(RankData rank) {
+    public void setRank(Ranks rank) {
         this.rank = rank;
         this.toBukkit().updateCommands();
     }
@@ -97,7 +102,7 @@ public class PlayerData implements Serializable<PlayerData> {
     }
     public String getDisplayName(ChatColor seperator) {
         String name = this.getName();
-        if (this.rank == RankData.MEMBER) return ChatColor.GRAY + name;
+        if (this.rank == Ranks.MEMBER) return ChatColor.GRAY + name;
         return this.rank.getPrefix() + seperator.toString() + " " + name;
     }
 

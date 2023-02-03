@@ -2,7 +2,7 @@ package com.noah.smg.command.commands;
 
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.game.GameHandler;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
@@ -12,19 +12,19 @@ import java.util.List;
 
 public class GameJoinCommand extends Command {
 
-    private GameHandler gameHandler;
+    private GameManager gameManager;
     private String gameName;
 
-    public GameJoinCommand(GameHandler gameHandler, String gameName) {
+    public GameJoinCommand(GameManager gameManager, String gameName) {
         super(gameName);
-        this.gameHandler = gameHandler;
+        this.gameManager = gameManager;
         this.gameName = gameName;
     }
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
         Player bukkitPlayer = player.toBukkit();
-        List<GameLobby> found = gameHandler.search(gameName);
+        List<GameLobby> found = gameManager.search(gameName);
         if (found.isEmpty()) {
             bukkitPlayer.sendMessage(Lang.wrong("Game", "There are no available lobbies for this game!"));
             return CommandReturn.EXIT;
