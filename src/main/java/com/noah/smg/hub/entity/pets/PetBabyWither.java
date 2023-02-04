@@ -12,4 +12,8 @@ public class PetBabyWither extends Pet {
 
     }
 
+    @Override
+    public void destroy() {
+
+    }
 }

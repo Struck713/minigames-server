@@ -5,11 +5,14 @@ import com.noah.smg.ServerConstants;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.game.objects.Fireworks;
+import com.noah.smg.hub.entity.pets.Pet;
+import com.noah.smg.hub.entity.pets.PetBalloon;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import org.apache.commons.io.IOUtils;
 import org.bukkit.ChatColor;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.event.Listener;
 
 import java.io.File;
@@ -47,6 +50,12 @@ public class TestCommand extends Command implements Listener {
             }
             if (args[0].equalsIgnoreCase("fireworks")) {
                 new Fireworks().runTaskTimer(this.plugin, 0l, 20l);
+            }
+            if (args[0].equalsIgnoreCase("balloon")) {
+                PetBalloon balloon = (PetBalloon) Pet.Type.BALLOON.newInstance();
+                balloon.setOwner(player);
+                balloon.spawn();
+                player.setPet(balloon);
             }
         }
 

@@ -61,5 +61,6 @@ public abstract class Pet {
 
     public abstract void spawn();
     public abstract void update();
+    public abstract void destroy();
 
 }

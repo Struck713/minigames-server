@@ -12,4 +12,8 @@ public class PetFrog extends Pet {
 
     }
 
+    @Override
+    public void destroy() {
+
+    }
 }

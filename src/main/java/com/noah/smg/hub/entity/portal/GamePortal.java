@@ -16,6 +16,7 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -83,7 +84,10 @@ public class GamePortal extends Portal {
         skeleton.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
 
         EntityEquipment entityEquipment = skeleton.getEquipment();
-        entityEquipment.setItemInMainHand(this.gameItem.getItem(this.gameManager));
+        entityEquipment.setItemInMainHand(null);
+        ItemStack itemStack = this.gameItem.getItem(this.gameManager);
+        if (itemStack.getType().isBlock()) entityEquipment.setHelmet(itemStack);
+        else entityEquipment.setItemInMainHand(itemStack);
 
         this.particles = new ArrayList<>();
         Particle effect = Particle.FIREWORKS_SPARK;

@@ -27,4 +27,12 @@ public class PetManager extends BukkitRunnable {
             pet.update();
         }
     }
+
+    public void clean() {
+        for (PlayerData player : this.playerManager.getPlayers()) {
+            Pet pet = player.getPet();
+            if (pet == null) continue;
+            pet.destroy();
+        }
+    }
 }

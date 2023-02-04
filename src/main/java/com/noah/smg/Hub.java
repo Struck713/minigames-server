@@ -15,6 +15,7 @@ import com.noah.smg.hub.entity.InteractableManager;
 import com.noah.smg.hub.entity.entities.Bubba;
 import com.noah.smg.hub.entity.entities.ChangeLog;
 import com.noah.smg.hub.entity.entities.Marty;
+import com.noah.smg.hub.entity.pets.PetManager;
 import com.noah.smg.hub.entity.portal.GameLeavePortal;
 import com.noah.smg.hub.entity.portal.GamePortal;
 import com.noah.smg.hub.inventory.GameInventory;
@@ -62,6 +63,7 @@ public class Hub extends JavaPlugin {
     private UUIDManager uuidManager;
     private MessageManager messageManager;
 
+    private PetManager petManager;
     private ParkourManager parkourManager;
     private InteractableManager interactableManager;
     private GameInventory gameInventory;
@@ -114,11 +116,15 @@ public class Hub extends JavaPlugin {
                 .collect(Collectors.toList())
                 .forEach(this.playerManager::save);
 
+        this.petManager.clean();
         this.parkourManager.clean();
+        this.interactableManager.clean();
+
         this.gameManager.cleanMaps();
         this.gameManager.cleanEntities();
-        this.interactableManager.clean();
+
         this.worldManager.saveWorlds();
+
         this.database.close();
     }
 
@@ -164,6 +170,9 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerInteractables() {
+
+        this.petManager = new PetManager(this.playerManager);
+        this.petManager.runTaskTimer(this, 0l, 2l);
 
         this.parkourManager = new ParkourManager();
         this.parkourManager.add(new Parkour("Castle", new MapPoint(78.5, 78, 70.5, 95f, 0f), 1000, 72));
