@@ -71,10 +71,10 @@ public class LogCommand extends Command {
                 return CommandReturn.EXIT;
             }
 
+            Map<String, String> flags = getFlags(StringUtils.join(args, ' ', 1, args.length));
+            player.sendMessage(Lang.important("Log", "Using flags %s..", "[" + StringUtils.join(flags.entrySet(), ", ") + "]"));
             player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
             player.sendMessage(Lang.important("Log", "Opening thread..", name, uuid.toString()));
-
-            Map<String, String> flags = getFlags(StringUtils.join(args, ' ', 1, args.length));
             this.logManager.search(uuid, flags, callback -> display(player, callback));
 
             return CommandReturn.EXIT;

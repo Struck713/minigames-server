@@ -2,10 +2,7 @@ package com.noah.smg.util.world;
 
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Slime;
+import org.bukkit.entity.*;
 
 import java.util.List;
 
@@ -22,6 +19,11 @@ public class EntityUtil {
     }
 
     public static void clear(World world) {
+        world.getEntities().stream()
+                .filter(entity -> entity instanceof LivingEntity)
+                .map(entity -> (LivingEntity) entity)
+                .filter(entity -> entity.getType() != EntityType.PLAYER)
+                .forEach(EntityUtil::kill);
         world.getEntitiesByClass(Item.class).forEach(Item::remove);
     }
 

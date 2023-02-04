@@ -33,29 +33,20 @@ public class Payout {
         for (PayoutItem item : this.items) {
             bukkitPlayer.sendMessage(item.message());
             switch (item.getType()) {
-                case COIN: {
-                    this.player.setCoins(this.player.getCoins() + item.getValue());
-                    continue;
-                }
-                case CRATE: {
-                    break;
-                }
-                case EXPERIENCE: {
+                case COIN: this.player.setCoins(this.player.getCoins() + item.getValue()); continue;
+                case EXPERIENCE:
                     LevelData levelManager = player.getLevels();
                     levelManager.setExp(levelManager.getExp() + item.getValue());
                     break;
-                }
-                default:
-                    break;
+                case CRATE:
+                default: break;
             }
         }
         bukkitPlayer.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");
         bukkitPlayer.sendMessage(PayoutType.COIN.getColor() + "+" + this.total(PayoutType.COIN) + " coins" + ChatColor.GRAY + " total");
         bukkitPlayer.sendMessage(PayoutType.EXPERIENCE.getColor() + "+" + this.total(PayoutType.EXPERIENCE) + " exp" + ChatColor.GRAY + " total");
-        final int crates = this.total(PayoutType.CRATE);
-        if (crates > 0) {
-            bukkitPlayer.sendMessage(PayoutType.CRATE.getColor() + "+" + crates + " crates" + ChatColor.GRAY + " total");
-        }
+        int crates = this.total(PayoutType.CRATE);
+        if (crates > 0) bukkitPlayer.sendMessage(PayoutType.CRATE.getColor() + "+" + crates + " crates" + ChatColor.GRAY + " total");
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins" + ChatColor.GRAY + ".");
         bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp" + ChatColor.GRAY + ".");

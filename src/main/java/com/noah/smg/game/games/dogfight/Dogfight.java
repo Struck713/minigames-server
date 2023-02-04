@@ -67,11 +67,7 @@ public class Dogfight extends Game {
         }
     }
 
-    private PlayerManager playerManager;
-
-    public Dogfight(PlayerManager playerManager) {
-        this.playerManager = playerManager;
-
+    public Dogfight() {
         this.setName("Dogfight");
         this.setShortName("DF");
         this.setInformation(

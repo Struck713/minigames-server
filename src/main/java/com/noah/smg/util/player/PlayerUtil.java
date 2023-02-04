@@ -21,9 +21,14 @@ public class PlayerUtil {
             .lore(ChatColor.GRAY + "Use this magical item to select games!")
             .build();
 
-    private static ItemStack PETS = new ItemBuilder(Material.LEAD)
-            .name(ServerConstants.PRIMARY_COLOR + "Pets")
-            .lore(ChatColor.GRAY + "Spawn in a pet or buy new ones!")
+    private static ItemStack COSMETICS = new ItemBuilder(Material.CHEST)
+            .name(ServerConstants.PRIMARY_COLOR + "Cosmetics")
+            .lore(ChatColor.GRAY + "Select your cosmetics here!")
+            .build();
+
+    private static ItemStack FRIENDS = new ItemBuilder(Material.BOOK)
+            .name(ServerConstants.PRIMARY_COLOR + "Friends")
+            .lore(ChatColor.GRAY + "Make new friends or connect with old ones.")
             .build();
 
     public static void reset(Player player) {
@@ -43,7 +48,6 @@ public class PlayerUtil {
         player.sendMessage(StringUtils.repeat("\n ", 10));
     }
 
-
     public static void giveJoinItems(Player player) {
         PlayerInventory inventory = player.getInventory();
         inventory.setHeldItemSlot(4);
@@ -54,9 +58,10 @@ public class PlayerUtil {
                 .lore(ChatColor.GRAY + "View your statistics and more!")
                 .build();
 
-        inventory.setItem(3, profile);
+        inventory.setItem(3, PlayerUtil.COSMETICS);
         inventory.setItem(4, PlayerUtil.GAME_SELECTOR);
-        inventory.setItem(5, PlayerUtil.PETS);
+        inventory.setItem(5, PlayerUtil.FRIENDS);
+        inventory.setItem(8, profile);
     }
 
     public static void broadcast(String message) {

@@ -130,7 +130,7 @@ public class GameLobby {
 
                 if (state == Game.State.STARTED) {
                     if (isEmpty() || gameTime <= 0) game.setState(Game.State.ENDED);
-                    gameTime--;
+                    if (!game.isUnending()) gameTime--;
                     game.update();
                 }
 
@@ -273,6 +273,8 @@ public class GameLobby {
     }
 
     public void forceMap(Map map) {
+        if (mapVoting) return;
+
         MapData mapData = map.getData();
         String mapName = mapData.getName();
         this.game.setSelectedMap(map);
@@ -281,6 +283,7 @@ public class GameLobby {
         updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapName);
 
         this.mapVoting = true;
+        this.votingTime = 0;
         map.load(this);
     }
 
@@ -341,11 +344,6 @@ public class GameLobby {
 
     public boolean isFull() {
         return this.game.getPlayers().size() >= this.game.getMaxPlayers();
-    }
-
-    public String getPlayerList() {
-        List<String> players = this.game.getPlayers().stream().map(PlayerData::getName).collect(Collectors.toList());
-        return players.isEmpty() ? "None" : StringUtils.join(players, ", ");
     }
 
     public String getName() {

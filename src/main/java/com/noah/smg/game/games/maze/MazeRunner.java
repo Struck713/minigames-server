@@ -13,10 +13,7 @@ public class MazeRunner extends Game {
 
     private static final Material MAZE_MATERIAL = Material.OAK_PLANKS;
 
-    private PlayerManager playerManager;
-
-    public MazeRunner(final PlayerManager playerManager) {
-        this.playerManager = playerManager;
+    public MazeRunner() {
         this.setName("Maze Runner");
         this.setShortName("MZR");
         this.setMinPlayers(2);

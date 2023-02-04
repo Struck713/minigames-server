@@ -5,6 +5,8 @@ import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.player.PlayerUtil;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 
 public class ParseCommand extends Command {
@@ -15,10 +17,12 @@ public class ParseCommand extends Command {
 
     @Override
     public CommandReturn execute(final PlayerData player, final String[] args) {
-        StringBuilder stringBuilder = new StringBuilder();
-        for (String arg : args) stringBuilder.append(arg + " ");
-        stringBuilder.trimToSize();
-        player.sendMessage(ChatColor.translateAlternateColorCodes('&', stringBuilder.toString()));
+        String message = ChatColor.translateAlternateColorCodes('&', StringUtils.join(args, " "));
+        if (message.startsWith("-")) {
+            PlayerUtil.broadcast(message.substring(1));
+            return CommandReturn.EXIT;
+        }
+        player.sendMessage(message);
         return CommandReturn.EXIT;
     }
 }

@@ -23,14 +23,12 @@ import java.util.stream.Collectors;
 
 public class BoatRace extends Game {
 
-    private PlayerManager playerManager;
     private java.util.Map<UUID, Integer> lapStates;
     private List<Cuboid> states;
     private java.util.Map<UUID, Integer> laps;
     private List<String> topPlayers;
 
-    public BoatRace(PlayerManager playerManager) {
-        this.playerManager = playerManager;
+    public BoatRace() {
 
         this.setName("Boat Race");
         this.setShortName("BR");
@@ -43,7 +41,7 @@ public class BoatRace extends Game {
         this.setMaxPlayers(16);
         this.setLobbyTime(60);
         this.setGameTime(600);
-        this.setGameScoreboard(new BoatRaceScoreboard(this, this.playerManager));
+        this.setGameScoreboard(new BoatRaceScoreboard(this, this.getPlayerManager()));
 
         this.setKitManager(new KitManager(
                 this,
@@ -224,7 +222,7 @@ public class BoatRace extends Game {
         World world = this.getSelectedMap().getWorld();
         Location location = player.getLocation();
 
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        PlayerData playerData = this.getPlayerManager().getByPlayer(player);
         final KitManager kitManager = this.getKitManager();
         BoatKit kit = (BoatKit) kitManager.get(playerData);
 
@@ -243,7 +241,7 @@ public class BoatRace extends Game {
                 .sorted(java.util.Map.Entry.<UUID, Integer>comparingByValue().reversed())
                 .limit(3)
                 .map(java.util.Map.Entry::getKey)
-                .map(uuid -> this.playerManager.getByUUID(uuid))
+                .map(uuid -> this.getPlayerManager().getByUUID(uuid))
                 .map(PlayerData::getName)
                 .collect(Collectors.toList());
     }

@@ -3,6 +3,7 @@ package com.noah.smg.game;
 import com.noah.smg.Hub;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.log.LogData;
 import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.PlayerManager;
@@ -90,13 +91,15 @@ public class GameManager {
     public GameLobby createLobby(String gameName) {
         int currentId = (int)this.lobbies.stream().filter(gameLobby -> gameLobby.getGame().getName().equalsIgnoreCase(gameName)).count();
 
-        Game game = Game.newInstance(gameName, this.playerManager);
+        GameItems item = GameItems.from(gameName);
+        Game game = item.newInstance();
         if (game == null) return null;
 
-        GameLobby newLobby = new GameLobby(plugin, this, this.playerManager, this.statisticsManager, currentId, game);
+        GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, currentId, game);
         newLobby.loop();
 
         game.setPlugin(this.plugin);
+        game.setPlayerManager(this.playerManager);
         game.setLobby(newLobby);
 
         this.lobbies.add(newLobby);

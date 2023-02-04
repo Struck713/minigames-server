@@ -77,7 +77,6 @@ public class TNTTag extends Game {
 
     public static final ItemBuilder TNT = new ItemBuilder(Material.TNT).name(ChatColor.RED + ChatColor.BOLD.toString() + "You are it.");
 
-    private PlayerManager playerManager;
     private PlayerData tagged;
     private int tagTime;
     private int cutoff;
@@ -85,9 +84,7 @@ public class TNTTag extends Game {
     private int explodeTimeMax;
     private int powerup;
 
-    public TNTTag(PlayerManager playerManager) {
-        this.playerManager = playerManager;
-
+    public TNTTag() {
         this.setName("TNT Tag");
         this.setShortName("TNT");
         this.setInformation(

@@ -1,6 +1,7 @@
 package com.noah.smg.player.data;
 
 import com.noah.smg.database.Serializable;
+import com.noah.smg.hub.entity.pets.Pet;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.scoreboard.ScoreboardType;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
@@ -53,8 +54,11 @@ public class PlayerData implements Serializable<PlayerData> {
     private FriendData friends;
     private LevelData levels;
 
-    @Setter private transient List<Flags> flags;
+    // refs
     @Setter private transient Parkour parkour;
+    @Setter private transient Pet pet;
+
+    @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
     public PlayerData(UUID uuid) {

@@ -35,17 +35,6 @@ import java.util.UUID;
 @Getter @Setter
 public abstract class Game {
 
-    public static Game newInstance(String name, PlayerManager playerDataManager) {
-        switch (name) {
-            case "TNT Tag": return new TNTTag(playerDataManager);
-            case "Boat Race": return new BoatRace(playerDataManager);
-            case "Dogfight": return new Dogfight(playerDataManager);
-            case "Zombie Survival": return new ZombieSurvival();
-            case "Limbo": return new Limbo();
-            default: return null;
-        }
-    }
-
     public enum State {
         LOBBY("Lobby", ChatColor.YELLOW),
         PRESTARTED("Prestarted", ChatColor.BLUE),
@@ -77,6 +66,7 @@ public abstract class Game {
 
     // some references
     private Hub plugin;
+    private PlayerManager playerManager;
     private GameLobby lobby;
 
     private String name;
@@ -88,6 +78,8 @@ public abstract class Game {
     private int gameTime;
     private int lobbyTime;
     private int pregameTime = 10;
+
+    private boolean unending;
 
     private ArrayList<PlayerData> players;
     private ArrayList<PlayerData> alive;

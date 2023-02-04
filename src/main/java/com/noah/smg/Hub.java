@@ -38,6 +38,8 @@ import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -88,6 +90,9 @@ public class Hub extends JavaPlugin {
         new ScoreboardUpdater(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
         //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
+
+        World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+        EntityUtil.clear(hub);
 
         this.registerInteractables();
         this.registerCommands();
