@@ -1,7 +1,7 @@
 package com.noah.smg.game.games.boatrace;
 
 import com.noah.smg.game.Game;
-import com.noah.smg.game.games.boatrace.kits.DefaultKit;
+import com.noah.smg.game.games.boatrace.kits.BoatKit;
 import com.noah.smg.game.kit.Kit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
@@ -47,9 +47,10 @@ public class BoatRace extends Game {
 
         this.setKitManager(new KitManager(
                 this,
-                Arrays.stream(Boat.Type.values())
-                        .map(DefaultKit::new)
-                        .toArray(Kit[]::new)
+                new BoatKit(Boat.Type.OAK, Material.OAK_BOAT, "Oak Boat", "Beats walking..", 0),
+                new BoatKit(Boat.Type.JUNGLE, Material.JUNGLE_BOAT, "Jungle Boat", "Monkey certified!", 2500),
+                new BoatKit(Boat.Type.MANGROVE, Material.MANGROVE_BOAT, "Mangrove Boat", "What the hell even is Mangrove?", 5000),
+                new BoatKit(Boat.Type.BAMBOO, Material.BAMBOO_BLOCK, "Bamboo Boat", "This can't be real.", 10000)
         ));
     }
 
@@ -181,7 +182,7 @@ public class BoatRace extends Game {
         if (vehicle == null || !(vehicle instanceof Boat)) return true;
 
         Boat boat = (Boat) vehicle;
-        boat.setVelocity(boat.getVelocity().setY(.85));
+        boat.setVelocity(boat.getVelocity().setY(.95));
         return false;
     }
 
@@ -225,7 +226,7 @@ public class BoatRace extends Game {
 
         PlayerData playerData = this.playerManager.getByPlayer(player);
         final KitManager kitManager = this.getKitManager();
-        DefaultKit kit = (DefaultKit) kitManager.get(playerData);
+        BoatKit kit = (BoatKit) kitManager.get(playerData);
 
         Boat boat = world.spawn(location, Boat.class);
         boat.setBoatType(kit.getBoatType());

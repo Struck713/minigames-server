@@ -20,6 +20,6 @@ public abstract class Kit {
 
     public abstract void apply(PlayerData player);
     public abstract void activate(PlayerData player);
-    public abstract void update();
+    public abstract void update(PlayerData player);
 
 }

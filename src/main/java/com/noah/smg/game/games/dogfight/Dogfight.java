@@ -1,6 +1,8 @@
 package com.noah.smg.game.games.dogfight;
 
 import com.noah.smg.game.Game;
+import com.noah.smg.game.GameListener;
+import com.noah.smg.game.games.dogfight.kits.BomberKit;
 import com.noah.smg.game.games.dogfight.kits.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
@@ -9,7 +11,6 @@ import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.RandomUtil;
 import com.noah.smg.ServerConstants;
-import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.world.Cuboid;
@@ -18,6 +19,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TNTPrimed;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitTask;
@@ -65,20 +67,6 @@ public class Dogfight extends Game {
         }
     }
 
-    private static final ItemStack SUPER_HOE = new ItemBuilder(Material.WOODEN_HOE)
-            .name(ServerConstants.PRIMARY_COLOR + "Super Hoe")
-            .build();
-
-    private static final ItemStack ELYTRA = new ItemBuilder(Material.ELYTRA)
-            .name(ServerConstants.PRIMARY_COLOR + "Wings")
-            .unbreakable(true)
-            .build();
-
-    private static final ItemStack ROCKETS = new ItemBuilder(Material.FIREWORK_ROCKET)
-            .name(ServerConstants.PRIMARY_COLOR + "Fuel")
-            .amount(64)
-            .build();
-
     private PlayerManager playerManager;
 
     public Dogfight(PlayerManager playerManager) {
@@ -90,6 +78,11 @@ public class Dogfight extends Game {
                 ServerConstants.PRIMARY_COLOR + "Super Hoe: ",
                 " - " + ChatColor.GRAY + "Right-click" + ChatColor.RESET + " to shoot a beam of energy at your enemies.",
                 " - " + ChatColor.GRAY + "Left-click" + ChatColor.RESET + " to super boost your Elytra!",
+                " ",
+                ServerConstants.PRIMARY_COLOR + "Bomb: ",
+                " - " + ChatColor.GRAY + "Right-click" + ChatColor.RESET + " throw the bomb.",
+                " - " + ChatColor.GRAY + "Left-click" + ChatColor.RESET + " to drop it at your position.",
+                " ",
                 ChatColor.WHITE + "Don't touch the ground. If you touch the ground, you will slowly lose hunger and health!"
         );
 
@@ -101,7 +94,8 @@ public class Dogfight extends Game {
 
         this.setKitManager(new KitManager(
                 this,
-                new DefaultKit()
+                new DefaultKit(),
+                new BomberKit()
         ));
 
     }
@@ -143,14 +137,9 @@ public class Dogfight extends Game {
             teams.remove(team);
 
             bukkitPlayer.teleport(location);
-
-            PlayerInventory inventory = bukkitPlayer.getInventory();
-            inventory.setHeldItemSlot(0);
-            inventory.setItem(0, SUPER_HOE);
-            inventory.setItemInOffHand(ROCKETS);
-            inventory.setChestplate(ELYTRA);
         }
 
+        this.getKitManager().applyAll();
     }
 
     private int beginningWait;
@@ -160,6 +149,8 @@ public class Dogfight extends Game {
         for (PlayerData data : this.getPlayers()) data.getScoreboardWrapper().reset();
         this.flightCheckTask = new DogfightFlightCheck(this).runTaskTimer(this.getPlugin(), 100l, 10l);
     }
+
+    private int kitUpdate = 0;
 
     @Override
     public void update() {
@@ -179,6 +170,9 @@ public class Dogfight extends Game {
                 this.created.clear();
             }
         }
+
+        this.kitUpdate++;
+        if (this.kitUpdate % 3 == 0) getKitManager().updateAll();
 
     }
 
@@ -210,12 +204,30 @@ public class Dogfight extends Game {
     }
 
     @Override
-    public boolean playerInteractWithItem(PlayerData playerData, ItemStack itemStack) {
+    public boolean playerInteractWithItem(PlayerData playerData, GameListener.ClickType type, ItemStack itemStack) {
         String name = ItemUtil.getName(itemStack);
         if (name == null) return false;
-        if (!name.equalsIgnoreCase("Super Hoe")) return false;
 
-        shoot(playerData, 20, 4);
+        if (name.equalsIgnoreCase("Bomb")) {
+            Player bukkitPlayer = playerData.toBukkit();
+            PlayerInventory inventory = bukkitPlayer.getInventory();
+            itemStack.setAmount(itemStack.getAmount() - 1);
+            if (itemStack.getAmount() <= 0) inventory.remove(itemStack);
+
+            SoundUtil.send(bukkitPlayer, Sound.ENTITY_GHAST_SHOOT, 2f, 1f);
+            TNTPrimed primed = bukkitPlayer.getWorld().spawn(bukkitPlayer.getEyeLocation(), TNTPrimed.class);
+            primed.setSource(bukkitPlayer);
+            primed.setFuseTicks(25);
+
+            if (type == GameListener.ClickType.LEFT) primed.setVelocity(bukkitPlayer.getLocation().getDirection().clone().multiply(1.5));
+            return true;
+        }
+
+        if (name.equalsIgnoreCase("Super Hoe")) {
+            if (type == GameListener.ClickType.LEFT) shoot(playerData, 30, 5);
+            return true;
+        }
+
         return false;
     }
 

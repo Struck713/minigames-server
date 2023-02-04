@@ -1,8 +1,9 @@
-package com.noah.smg.hub;
+package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.ServerConstants;

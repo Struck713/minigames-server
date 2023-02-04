@@ -21,7 +21,7 @@ public class SpeedDemonKit extends Kit {
     }
 
     @Override
-    public void update() {
+    public void update(PlayerData player) {
 
     }
 }

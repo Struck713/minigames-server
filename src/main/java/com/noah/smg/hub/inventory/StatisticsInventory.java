@@ -1,6 +1,7 @@
-package com.noah.smg.hub;
+package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.StatisticsManager;

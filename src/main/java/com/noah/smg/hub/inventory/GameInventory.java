@@ -1,7 +1,8 @@
-package com.noah.smg.hub;
+package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameManager;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
@@ -32,7 +33,7 @@ public class GameInventory implements Listener {
         this.gameItemInventories = new ArrayList<GameItemInventory>() {
             {
                 this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.TNTTAG));
-                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.MAZE_RUNNER));
+                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.ZOMBIE_SURVIVAL));
                 this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.DOGFIGHT));
                 this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.BOAT_RACE));
             }
@@ -49,8 +50,8 @@ public class GameInventory implements Listener {
                 ItemStack egghuntItem = GameItems.BOAT_RACE.getItem(gameManager);
                 GameInventory.this.mainInventory.setItem(14, egghuntItem);
 
-                ItemStack mazeRunnerItem = GameItems.MAZE_RUNNER.getItem(gameManager);
-                GameInventory.this.mainInventory.setItem(22, mazeRunnerItem);
+                ItemStack zombieSurvivalItem = GameItems.ZOMBIE_SURVIVAL.getItem(gameManager);
+                GameInventory.this.mainInventory.setItem(22, zombieSurvivalItem);
             }
         }.runTaskTimer(hub, 0L, 5L);
         hub.registerEvents( this);

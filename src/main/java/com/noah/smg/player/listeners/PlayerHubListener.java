@@ -1,10 +1,10 @@
 package com.noah.smg.player.listeners;
 
 import com.noah.smg.Hub;
-import com.noah.smg.hub.GameInventory;
-import com.noah.smg.hub.StatisticsInventory;
+import com.noah.smg.hub.inventory.GameInventory;
+import com.noah.smg.hub.inventory.StatisticsInventory;
 import com.noah.smg.hub.parkour.Parkour;
-import com.noah.smg.hub.pets.PetInventory;
+import com.noah.smg.hub.inventory.PetInventory;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.StatisticsManager;
@@ -123,11 +123,6 @@ public class PlayerHubListener implements Listener {
 
         if (!(y < parkour.getLowBound())) return;
         player.teleport(playerData.getParkour().getLocation(player.getWorld()));
-    }
-
-    @EventHandler
-    public void onExplode(ExplosionPrimeEvent event) {
-        event.setCancelled(true);
     }
 
     @EventHandler

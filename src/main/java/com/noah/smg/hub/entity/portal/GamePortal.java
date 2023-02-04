@@ -2,8 +2,8 @@ package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameManager;
-import com.noah.smg.hub.GameInventory;
-import com.noah.smg.hub.GameItemInventory;
+import com.noah.smg.hub.inventory.GameInventory;
+import com.noah.smg.hub.inventory.GameItemInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.ServerConstants;

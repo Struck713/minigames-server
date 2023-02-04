@@ -10,7 +10,7 @@ import com.noah.smg.command.commands.test.TestCommand;
 import com.noah.smg.database.Database;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.hub.GameInventory;
+import com.noah.smg.hub.inventory.GameInventory;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.entity.InteractableManager;
 import com.noah.smg.hub.entity.entities.Bubba;
@@ -175,9 +175,12 @@ public class Hub extends JavaPlugin {
         this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 50.5, 65, 0.5, -90.0f, 0.0f), this.gameManager, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 65, -22.5, 0f, 0f), this.gameManager, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 96.5, 65, 0.5, 90f, 0f), this.gameManager, this.gameInventory));
+        this.interactableManager.create(new GamePortal(this, GameItems.ZOMBIE_SURVIVAL, new Location(world, 73.5, 65, 23.5, 180f, 0f), this.gameManager, this.gameInventory));
 
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
         this.interactableManager.create(new GameLeavePortal(this, this.gameManager, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
+
+        getLogger().info("LOADED!");
     }
 
     public void registerEvents(final Listener listener) {

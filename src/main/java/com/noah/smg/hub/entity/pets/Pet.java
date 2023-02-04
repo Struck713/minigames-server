@@ -1,4 +1,4 @@
-package com.noah.smg.hub.pets;
+package com.noah.smg.hub.entity.pets;
 
 import org.bukkit.ChatColor;
 import org.bukkit.Material;

@@ -10,9 +10,7 @@ import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -20,6 +18,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -29,10 +28,16 @@ import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkMeta;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class GameListener implements Listener {
+
+    public enum ClickType {
+        LEFT, RIGHT;
+    }
 
     private Hub hub;
     private PlayerManager playerManager;
@@ -197,7 +202,9 @@ public class GameListener implements Listener {
 
             ItemStack hand = event.getItem();
             if (hand != null) {
-                boolean cancelled = game.playerInteractWithItem(playerData, hand);
+                ClickType type = ClickType.LEFT;
+                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = ClickType.RIGHT;
+                boolean cancelled = game.playerInteractWithItem(playerData, type, hand);
                 event.setCancelled(cancelled);
             }
 
@@ -244,27 +251,45 @@ public class GameListener implements Listener {
         event.setCancelled(cancelled);
     }
 
-//    @EventHandler
-//    public void onVehicleMove(VehicleMoveEvent event) {
-//        Vehicle vehicle = event.getVehicle();
-//        List<Entity> passengers = vehicle.getPassengers();
-//        if (passengers.isEmpty()) return;
-//
-//        for (Entity passenger : passengers) {
-//            if (!(passenger instanceof Player)) continue;
-//            Player player = (Player) passenger;
-//            PlayerData playerData = this.manager.getByPlayer(player);
-//            if (!playerData.getFlag(PlayerData.Flags.GAME)) continue;
-//
-//            GameLobby lobby = this.handler.getLobby(playerData);
-//            Game game = lobby.getGame();
-//            if (game.getGameState() != GameState.STARTED) continue;
-//            if (!game.playerMove(playerData)) continue;
-//            vehicle.setVelocity(new Vector(0, 0, 0));
-//            break;
-//        }
-//
-//    }
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(EntityExplodeEvent event) {
+        Entity entity = event.getEntity();
+        if (!(entity instanceof TNTPrimed)) return;
+        TNTPrimed tntPrimed = (TNTPrimed) entity;
+        event.setCancelled(true);
+
+        Entity sourceEntity = tntPrimed.getSource();
+        if (!(sourceEntity instanceof Player)) return;
+
+        Player player = (Player) sourceEntity;
+        PlayerData data = this.playerManager.getByPlayer(player);
+        if (!data.getFlag(PlayerData.Flags.GAME)) return;
+
+        GameLobby gameLobby = this.gameManager.getLobby(data);
+        if (gameLobby == null) return; // some how?
+        Game game = gameLobby.getGame();
+        if (game.getState() != Game.State.STARTED) return;
+
+        Location location = entity.getLocation();
+        Firework firework = location.getWorld().spawn(location, Firework.class);
+        FireworkMeta meta = firework.getFireworkMeta();
+        meta.setPower(0);
+        meta.addEffect(FireworkEffect.builder()
+                .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
+                .with(FireworkEffect.Type.BALL_LARGE)
+                .withTrail()
+                .withFlicker()
+                .build()
+        );
+        firework.setFireworkMeta(meta);
+        firework.detonate();
+
+        tntPrimed.getNearbyEntities(4, 4, 4).stream()
+                .filter(ent -> ent instanceof Player)
+                .map(ent -> (Player)ent)
+                .forEach(ent -> ent.damage(4, player));
+
+    }
 
     @EventHandler
     public void onVehicleExit(VehicleExitEvent event) {

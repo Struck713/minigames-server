@@ -5,6 +5,7 @@ import com.noah.smg.game.games.Limbo;
 import com.noah.smg.game.games.boatrace.BoatRace;
 import com.noah.smg.game.games.dogfight.Dogfight;
 import com.noah.smg.game.games.tnttag.TNTTag;
+import com.noah.smg.game.games.zombie.ZombieSurvival;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.payout.Payout;
@@ -39,6 +40,7 @@ public abstract class Game {
             case "TNT Tag": return new TNTTag(playerDataManager);
             case "Boat Race": return new BoatRace(playerDataManager);
             case "Dogfight": return new Dogfight(playerDataManager);
+            case "Zombie Survival": return new ZombieSurvival();
             case "Limbo": return new Limbo();
             default: return null;
         }
@@ -132,7 +134,7 @@ public abstract class Game {
         return false;
     }
 
-    public boolean playerInteractWithItem(PlayerData playerData, ItemStack itemStack) {
+    public boolean playerInteractWithItem(PlayerData playerData, GameListener.ClickType type, ItemStack itemStack) {
         return false;
     }
 

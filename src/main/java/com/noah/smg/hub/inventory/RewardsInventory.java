@@ -1,4 +1,4 @@
-package com.noah.smg.hub;
+package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.player.data.LevelData;

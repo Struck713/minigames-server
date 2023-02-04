@@ -3,6 +3,7 @@ package com.noah.smg.command.commands.test;
 import com.noah.smg.Hub;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
+import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.game.objects.Fireworks;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
@@ -12,15 +13,19 @@ import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.apache.commons.io.IOUtils;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.FireworkMeta;
 
 import java.io.*;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Random;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -29,7 +34,7 @@ public class TestCommand extends Command implements Listener {
     private Hub plugin;
 
     public TestCommand(final Hub plugin) {
-        super("test", Ranks.ADMIN.getPower(), Lang.get("Test", "/test"));
+        super("test", Ranks.ADMIN.getPower(), Lang.get("Test", "/test <testable object>"));
         this.plugin = plugin;
         this.plugin.registerEvents(this);
     }
@@ -47,9 +52,6 @@ public class TestCommand extends Command implements Listener {
                     e.printStackTrace();
                 }
                 return CommandReturn.EXIT;
-            }
-            if (args[0].equalsIgnoreCase("quake")) {
-                player.toBukkit().getInventory().addItem(new ItemBuilder(Material.WOODEN_HOE).name("Quake").build());
             }
             if (args[0].equalsIgnoreCase("fireworks")) {
                 new Fireworks().runTaskTimer(this.plugin, 0l, 20l);
@@ -82,15 +84,17 @@ public class TestCommand extends Command implements Listener {
         }
     }
 
-    @EventHandler
-    public void onItemClick(PlayerInteractEvent event) {
-        ItemStack itemStack = event.getItem();
-        if (itemStack == null) return;
-
-        Player player = event.getPlayer();
-        String name = ItemUtil.getName(itemStack);
-        if (name.equalsIgnoreCase("Quake")) {
-        }
-    }
+//    @EventHandler
+//    public void onItemClick(PlayerInteractEvent event) {
+//        ItemStack itemStack = event.getItem();
+//        if (itemStack == null) return;
+//
+//        Player player = event.getPlayer();
+//        Location location = player.getLocation();
+//        World world = location.getWorld();
+//        PlayerInventory inventory = player.getInventory();
+//        String name = ItemUtil.getName(itemStack);
+//        if (name == null) return;
+//    }
 
 }

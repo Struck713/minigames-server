@@ -18,10 +18,6 @@ public class KitManager {
         this.selectedKit = new HashMap<>();
     }
 
-//    private void register(Kit kit) {
-//        kits.add(kit);
-//    }
-
     public void activate(PlayerData player) {
         Kit kit = this.get(player);
         if (kit == null) {
@@ -32,21 +28,22 @@ public class KitManager {
 
     public void applyAll() {
         for (Map.Entry<PlayerData, Kit> entries : selectedKit.entrySet()) {
-            PlayerData player = entries.getKey();
+            PlayerData data = entries.getKey();
             Kit kit = entries.getValue();
-            kit.apply(player);
+            kit.apply(data);
         }
     }
 
     public void updateAll() {
         for (Map.Entry<PlayerData, Kit> entries : selectedKit.entrySet()) {
+            PlayerData data = entries.getKey();
             Kit kit = entries.getValue();
-            kit.update();
+            kit.update(data);
         }
     }
 
     public boolean select(PlayerData player, Kit kit) {
-        if (this.get(player).equals(kit)) return false;
+        if (hasSelected(player, kit)) return false;
         this.selectedKit.put(player, kit);
         return true;
     }
@@ -61,7 +58,7 @@ public class KitManager {
     }
 
     public Kit get(PlayerData player) {
-        return this.selectedKit.getOrDefault(player, this.getDefaultKit());
+        return this.selectedKit.get(player);
     }
 
     public Kit getDefaultKit() {

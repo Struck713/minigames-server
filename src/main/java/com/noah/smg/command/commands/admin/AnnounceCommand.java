@@ -14,7 +14,7 @@ import org.bukkit.ChatColor;
 public class AnnounceCommand extends Command {
 
     public AnnounceCommand() {
-        super("announce", Ranks.OWNER.getPower(), Lang.get("Announce", "/announce <message>"));
+        super("announce", Ranks.ADMIN.getPower(), Lang.get("Announce", "/announce <message>"));
     }
 
     @Override

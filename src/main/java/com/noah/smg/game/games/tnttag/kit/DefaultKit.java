@@ -21,7 +21,7 @@ public class DefaultKit extends Kit {
     }
 
     @Override
-    public void update() {
+    public void update(PlayerData player) {
 
     }
 }

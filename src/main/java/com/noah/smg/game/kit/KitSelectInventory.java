@@ -9,8 +9,10 @@ import com.noah.smg.util.Lang;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
+import com.noah.smg.util.player.SoundUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
@@ -87,6 +89,7 @@ public class KitSelectInventory implements Listener {
 
             if (coins < price) {
                 this.playerData.sendMessage(Lang.wrong("Kit", "You need %s to purchase this kit!", (kit.getPrice() - coins) + " more coins"));
+                SoundUtil.send(this.playerData, Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
                 bukkitPlayer.closeInventory();
                 return;
             }
@@ -96,6 +99,7 @@ public class KitSelectInventory implements Listener {
 
             this.playerData.setCoins(coins - price);
             this.playerData.sendMessage(Lang.get("Kit", "You bought the kit, %s.", kit.getName()));
+            SoundUtil.send(this.playerData, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
             bukkitPlayer.closeInventory();
         }
     }

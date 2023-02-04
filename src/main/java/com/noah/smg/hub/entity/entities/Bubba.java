@@ -2,7 +2,7 @@ package com.noah.smg.hub.entity.entities;
 
 import com.noah.smg.Hub;
 import com.noah.smg.player.listeners.PlayerDataEvent;
-import com.noah.smg.hub.RewardsInventory;
+import com.noah.smg.hub.inventory.RewardsInventory;
 import com.noah.smg.hub.entity.Interactable;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;

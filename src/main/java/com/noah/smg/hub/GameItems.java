@@ -17,8 +17,9 @@ import java.util.stream.Collectors;
 
 public enum GameItems {
     TNTTAG("TNT Tag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
-    MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time? Find out in this new game mode!", Material.STONE_BRICKS),
+    //MAZE_RUNNER("Maze Runner", "Puzzle", "Can you solve the maze in enough time? Find out in this new game mode!", Material.STONE_BRICKS),
     //EGG_HUNT("Egg Hunt", "Puzzle", "Be the king of the crop with this egg-celent game. Find eggs as fast as you can!", Material.EGG),
+    ZOMBIE_SURVIVAL("Zombie Survival", "Survival", "You vs 50 waves of zombies. Do you think you can survive?", Material.ZOMBIE_HEAD),
     DOGFIGHT("Dogfight", "Combat", "This game will make you feel like Tom Cruise.", Material.ELYTRA),
     BOAT_RACE("Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT);
 

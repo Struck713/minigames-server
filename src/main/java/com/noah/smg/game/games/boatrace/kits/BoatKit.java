@@ -3,14 +3,15 @@ package com.noah.smg.game.games.boatrace.kits;
 import com.noah.smg.game.kit.Kit;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
+import org.bukkit.Material;
 import org.bukkit.entity.Boat;
 
-public class DefaultKit extends Kit {
+public class BoatKit extends Kit {
 
     private Boat.Type boatType;
 
-    public DefaultKit(Boat.Type boatType) {
-        super(Lang.capitalizeFirst(boatType.name()) + " Boat", "Beats walking", boatType.getMaterial());
+    public BoatKit(Boat.Type boatType, Material material, String name, String description, int price) {
+        super(name, description, material, price);
         this.boatType = boatType;
     }
 
@@ -25,7 +26,7 @@ public class DefaultKit extends Kit {
     }
 
     @Override
-    public void update() {
+    public void update(PlayerData player) {
 
     }
 
