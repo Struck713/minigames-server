@@ -1,7 +1,7 @@
 package com.noah.smg.scoreboard;
 
-import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.ServerConstants;
+import com.noah.smg.player.data.PlayerData;
 
 import java.util.List;
 

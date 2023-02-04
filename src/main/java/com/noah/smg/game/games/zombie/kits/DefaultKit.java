@@ -2,9 +2,7 @@ package com.noah.smg.game.games.zombie.kits;
 
 import com.noah.smg.game.kit.Kit;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.util.Lang;
 import org.bukkit.Material;
-import org.bukkit.entity.Boat;
 
 public class DefaultKit extends Kit {
 

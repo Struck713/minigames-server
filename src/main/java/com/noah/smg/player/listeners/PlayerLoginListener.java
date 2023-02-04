@@ -1,19 +1,19 @@
 package com.noah.smg.player.listeners;
 
-import com.noah.smg.util.Events;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
-import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameLobby;
+import com.noah.smg.game.GameManager;
 import com.noah.smg.hub.GameItems;
-import com.noah.smg.player.log.LogData;
-import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
+import com.noah.smg.player.log.LogData;
+import com.noah.smg.player.log.LogManager;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
-import com.noah.smg.ServerConstants;
+import com.noah.smg.util.Events;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.TitleUtil;
 import org.bukkit.ChatColor;

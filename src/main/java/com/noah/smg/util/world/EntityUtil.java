@@ -2,9 +2,10 @@ package com.noah.smg.util.world;
 
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.*;
-
-import java.util.List;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
 
 public class EntityUtil {
 

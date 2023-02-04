@@ -2,7 +2,6 @@ package com.noah.smg.game.games.maze;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.Game;
-import com.noah.smg.player.PlayerManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;

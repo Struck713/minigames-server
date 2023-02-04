@@ -1,5 +1,6 @@
 package com.noah.smg.scoreboard.boards;
 
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.kit.Kit;
 import com.noah.smg.game.kit.KitManager;
@@ -7,7 +8,6 @@ import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardType;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
-import com.noah.smg.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 

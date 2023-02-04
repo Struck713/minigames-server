@@ -3,7 +3,6 @@ package com.noah.smg.player.statistics;
 import com.noah.smg.database.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.Setter;
 
 @AllArgsConstructor
 @Getter

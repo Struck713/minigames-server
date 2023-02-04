@@ -1,9 +1,9 @@
 package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.hub.entity.pets.Pet;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;

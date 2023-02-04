@@ -1,9 +1,9 @@
 package com.noah.smg.hub.entity.entities;
 
+import com.noah.smg.ServerConstants;
 import com.noah.smg.hub.entity.Interactable;
 import com.noah.smg.hub.message.MessageManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;

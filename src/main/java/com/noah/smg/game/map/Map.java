@@ -1,7 +1,7 @@
 package com.noah.smg.game.map;
 
-import com.noah.smg.game.GameLobby;
 import com.noah.smg.ServerConstants;
+import com.noah.smg.game.GameLobby;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;

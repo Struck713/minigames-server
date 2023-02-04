@@ -1,12 +1,12 @@
 package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.GameManager;
+import com.noah.smg.hub.GameItems;
 import com.noah.smg.hub.inventory.GameInventory;
 import com.noah.smg.hub.inventory.GameItemInventory;
-import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;

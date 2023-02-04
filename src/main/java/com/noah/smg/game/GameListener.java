@@ -1,6 +1,7 @@
 package com.noah.smg.game;
 
 import com.noah.smg.Hub;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.kit.KitSelectInventory;
 import com.noah.smg.game.map.MapVoteInventory;
@@ -8,7 +9,6 @@ import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -31,7 +31,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class GameListener implements Listener {
 

@@ -1,7 +1,7 @@
 package com.noah.smg.hub.parkour;
 
-import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.ServerConstants;
+import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;

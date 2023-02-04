@@ -1,10 +1,10 @@
 package com.noah.smg.game.games.tnttag;
 
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
-import com.noah.smg.ServerConstants;
 import org.bukkit.ChatColor;
 
 import java.util.ArrayList;

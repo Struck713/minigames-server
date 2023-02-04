@@ -1,5 +1,6 @@
 package com.noah.smg.game.games.dogfight;
 
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameListener;
 import com.noah.smg.game.games.dogfight.kits.BomberKit;
@@ -7,10 +8,8 @@ import com.noah.smg.game.games.dogfight.kits.DefaultKit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.RandomUtil;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.world.Cuboid;

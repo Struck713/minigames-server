@@ -1,6 +1,7 @@
 package com.noah.smg.game;
 
 import com.noah.smg.Hub;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapData;
@@ -15,14 +16,12 @@ import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.Lang;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import com.noah.smg.util.player.PlayerUtil;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
 import lombok.Getter;
-import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -31,9 +30,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public class GameLobby {
 

@@ -1,8 +1,6 @@
 package com.noah.smg.game.games.maze;
 
 import lombok.Getter;
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 public class MazeCell {

@@ -1,14 +1,12 @@
 package com.noah.smg.game.games.boatrace;
 
+import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.games.boatrace.kits.BoatKit;
-import com.noah.smg.game.kit.Kit;
 import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.player.SoundUtil;
 import com.noah.smg.util.player.TitleUtil;
 import com.noah.smg.util.world.Cuboid;

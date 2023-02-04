@@ -4,9 +4,6 @@ import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class PetManager extends BukkitRunnable {
 
     private PlayerManager playerManager;

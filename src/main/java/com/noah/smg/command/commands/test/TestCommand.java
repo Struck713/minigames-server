@@ -1,31 +1,23 @@
 package com.noah.smg.command.commands.test;
 
 import com.noah.smg.Hub;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.game.map.MapPoint;
 import com.noah.smg.game.objects.Fireworks;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
-import com.noah.smg.ServerConstants;
-import com.noah.smg.util.item.ItemBuilder;
-import com.noah.smg.util.item.ItemUtil;
 import org.apache.commons.io.IOUtils;
-import org.bukkit.*;
-import org.bukkit.entity.*;
-import org.bukkit.event.EventHandler;
+import org.bukkit.ChatColor;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.FireworkMeta;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Random;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 

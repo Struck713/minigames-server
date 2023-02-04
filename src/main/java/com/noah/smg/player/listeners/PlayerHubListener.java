@@ -1,14 +1,14 @@
 package com.noah.smg.player.listeners;
 
 import com.noah.smg.Hub;
+import com.noah.smg.ServerConstants;
+import com.noah.smg.hub.inventory.CosmeticsInventory;
 import com.noah.smg.hub.inventory.GameInventory;
 import com.noah.smg.hub.inventory.StatisticsInventory;
 import com.noah.smg.hub.parkour.Parkour;
-import com.noah.smg.hub.inventory.CosmeticsInventory;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.StatisticsManager;
-import com.noah.smg.ServerConstants;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Location;

@@ -10,8 +10,6 @@ import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.TimeUtil;
-import org.bukkit.Bukkit;
-import org.bukkit.inventory.Inventory;
 
 import java.util.UUID;
 
