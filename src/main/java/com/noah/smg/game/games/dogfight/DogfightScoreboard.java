@@ -29,7 +29,7 @@ public class DogfightScoreboard extends GameScoreboard {
     @Override
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
 
-        if (dogfight.getState() == Game.State.PRESTARTED) {
+        if (dogfight.getState() == Game.State.PRE_STARTED) {
             wrapper.setLine(8, ChatColor.WHITE + "The game has not started yet.");
             wrapper.setBlank(7);
             wrapper.setLine(6,ChatColor.WHITE + "It's time to test your");

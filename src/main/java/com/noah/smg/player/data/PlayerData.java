@@ -1,6 +1,7 @@
 package com.noah.smg.player.data;
 
 import com.noah.smg.database.Serializable;
+import com.noah.smg.game.Game;
 import com.noah.smg.hub.entity.pets.Pet;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.scoreboard.ScoreboardType;
@@ -11,6 +12,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -25,8 +27,7 @@ public class PlayerData implements Serializable<PlayerData> {
 
         EDIT("edit", false),
         HEAL("heal", true),
-        FEED("feed", true),
-        GAME("game", false);
+        FEED("feed", true);
 
 //        ADMIN_MESSAGES("messages", false),
 //        ADMIN_COMMANDS("commands", false);
@@ -55,6 +56,8 @@ public class PlayerData implements Serializable<PlayerData> {
     private LevelData levels;
 
     // refs
+    @Setter private transient Player player;
+    @Setter private transient Game game;
     @Setter private transient Parkour parkour;
     @Setter private transient Pet pet;
 
@@ -66,6 +69,15 @@ public class PlayerData implements Serializable<PlayerData> {
         this.rank = Ranks.MEMBER;
         this.coins = 0;
         this.levels = new LevelData(0, 0);
+    }
+
+    public void destroy() {
+        this.player = null;
+        this.game = null;
+        this.parkour = null;
+        this.pet = null;
+        this.scoreboardWrapper = null;
+        this.flags.clear();
     }
 
     public UUID getUUID() { return this.uuid; }
@@ -94,11 +106,14 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     public Player toBukkit() {
-        return Bukkit.getPlayer(this.uuid);
+        return this.player;
     }
-    public String getName() { return this.toBukkit().getName(); }
+    public String getName() { return this.player.getName(); }
     public void sendMessage(String message) {
-        this.toBukkit().sendMessage(message);
+        this.player.sendMessage(message);
+    }
+    public void teleport(Location location) {
+        this.player.teleport(location);
     }
 
     public String getDisplayName() {
@@ -108,6 +123,10 @@ public class PlayerData implements Serializable<PlayerData> {
         String name = this.getName();
         if (this.rank == Ranks.MEMBER) return ChatColor.GRAY + name;
         return this.rank.getPrefix() + seperator.toString() + " " + name;
+    }
+
+    public boolean isGame() {
+        return this.game != null;
     }
 
     public void setScoreboard(ScoreboardType type) {

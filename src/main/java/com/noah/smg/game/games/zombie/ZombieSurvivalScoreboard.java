@@ -28,7 +28,7 @@ public class ZombieSurvivalScoreboard extends GameScoreboard {
     @Override
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
 
-        if (this.zombieSurvival.getState() == Game.State.PRESTARTED) return;
+        if (this.zombieSurvival.getState() == Game.State.PRE_STARTED) return;
 
     }
 }

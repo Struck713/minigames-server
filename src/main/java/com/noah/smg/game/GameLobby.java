@@ -110,12 +110,12 @@ public class GameLobby {
                         broadcast(" ");
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcastFormatted("Freeze", "You cannot move.");
-                        game.setState(Game.State.PRESTARTED);
+                        game.setState(Game.State.PRE_STARTED);
                         game.start();
                     }
                 }
 
-                if (state == Game.State.PRESTARTED) {
+                if (state == Game.State.PRE_STARTED) {
                     pregameTime--;
                     actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + pregameTime + ChatColor.GRAY + " seconds");
                     if (pregameTime <= 0) {
@@ -203,12 +203,12 @@ public class GameLobby {
     }
 
     public void join(PlayerData player) {
-        Player bukkitPlayer = player.toBukkit();
+        player.setGame(this.getGame());
 
+        Player bukkitPlayer = player.toBukkit();
         player.setScoreboard(new GameLobbyScoreboard(game, id));
 
         PlayerUtil.reset(bukkitPlayer);
-        player.setFlag(PlayerData.Flags.GAME, true);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
         game.getPlayers().add(player);
@@ -251,7 +251,7 @@ public class GameLobby {
         Player bukkitPlayer = player.toBukkit();
         player.setScoreboard(new LobbyScoreboard());
 
-        player.setFlag(PlayerData.Flags.GAME, false);
+        player.setGame(null);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
         bukkitPlayer.teleport(ServerConstants.getSpawnLocation());

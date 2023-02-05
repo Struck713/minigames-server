@@ -39,7 +39,7 @@ public class BoatRaceScoreboard extends GameScoreboard {
     @Override
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
 
-        if (this.boatRace.getState() == Game.State.PRESTARTED) return;
+        if (this.boatRace.getState() == Game.State.PRE_STARTED) return;
 
         if (this.boatRace.getState() == Game.State.ENDED) {
             PlayerData winner = this.boatRace.getWinner();

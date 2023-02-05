@@ -83,7 +83,7 @@ public enum GameItems {
         final Game.State state = game.getState();
         switch (state) {
             case STARTED:
-            case PRESTARTED: return "This game has already " + ServerConstants.PRIMARY_COLOR + "started" + ChatColor.GRAY + ".";
+            case PRE_STARTED: return "This game has already " + ServerConstants.PRIMARY_COLOR + "started" + ChatColor.GRAY + ".";
             case LOBBY: {
                 int players = game.getPlayers().size();
                 if (players < game.getMinPlayers()) return "Waiting for players...";

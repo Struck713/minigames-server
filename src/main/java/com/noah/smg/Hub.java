@@ -148,7 +148,7 @@ public class Hub extends JavaPlugin {
         //player
         //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
         this.commandManager.register(new HelpCommand());
-        this.commandManager.register(new HubCommand(this.gameManager));
+        this.commandManager.register(new HubCommand());
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
@@ -161,7 +161,7 @@ public class Hub extends JavaPlugin {
 
     public void registerListeners() {
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameManager, this.logManager, this.visibilityManager));
-        this.registerEvents(new PlayerChatListener(this.gameManager, this.playerManager, this.logManager));
+        this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
         this.registerEvents(new PlayerHubListener(this, this.playerManager, this.statisticsManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 

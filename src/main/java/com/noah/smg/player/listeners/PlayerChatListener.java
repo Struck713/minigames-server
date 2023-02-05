@@ -17,12 +17,10 @@ import java.util.Date;
 
 public class PlayerChatListener implements Listener {
 
-    private GameManager gameManager;
     private PlayerManager playerManager;
     private LogManager logManager;
 
-    public PlayerChatListener(GameManager gameManager, PlayerManager playerManager, LogManager logManager) {
-        this.gameManager = gameManager;
+    public PlayerChatListener(PlayerManager playerManager, LogManager logManager) {
         this.playerManager = playerManager;
         this.logManager = logManager;
     }
@@ -42,15 +40,14 @@ public class PlayerChatListener implements Listener {
 
         this.logManager.log(new LogData(player.getUniqueId(), new Date(), message));
 
-        if (sender.getFlag(PlayerData.Flags.GAME)) {
-            GameLobby lobby = this.gameManager.getLobby(sender);
-            if (lobby == null) return;
+        if (sender.isGame()) {
+            GameLobby lobby = sender.getGame().getLobby();
             for (PlayerData data : lobby.getGame().getPlayers()) data.sendMessage(format);
             return;
         }
 
         for (PlayerData playerData : this.playerManager.getPlayers()) {
-            if (playerData.getFlag(PlayerData.Flags.GAME)) continue;
+            if (playerData.isGame()) continue;
             playerData.sendMessage(format);
         }
     }

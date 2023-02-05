@@ -3,6 +3,7 @@ package com.noah.smg.command.commands;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
+import com.noah.smg.game.Game;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.player.data.PlayerData;
@@ -11,20 +12,16 @@ import org.bukkit.entity.Player;
 
 public class HubCommand extends Command {
 
-    private GameManager gameManager;
-
-    public HubCommand(GameManager gameManager) {
+    public HubCommand() {
         super("hub", Lang.get("Hub", "/hub"));
-        this.gameManager = gameManager;
     }
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
         Player bukkitPlayer = player.toBukkit();
-        if (player.getFlag(PlayerData.Flags.GAME)) {
-            GameLobby lobby = gameManager.getLobby(player);
+        if (player.isGame()) {
+            GameLobby lobby = player.getGame().getLobby();
             if (lobby == null) {
-                player.setFlag(PlayerData.Flags.GAME, false);
                 send(bukkitPlayer);
                 return CommandReturn.EXIT;
             }

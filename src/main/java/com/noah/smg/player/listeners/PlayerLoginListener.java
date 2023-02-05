@@ -58,7 +58,7 @@ public class PlayerLoginListener implements Listener {
         player.teleport(spawn);
         this.uuidManager.record(uuid, player.getName());
 
-        PlayerData playerData = this.playerManager.load(uuid);
+        PlayerData playerData = this.playerManager.load(player);
         Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
     }
 

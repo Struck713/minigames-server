@@ -28,7 +28,7 @@ public class ParkourCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        if (player.getFlag(PlayerData.Flags.GAME)) {
+        if (player.isGame()) {
             player.sendMessage(Lang.wrong("Parkour", "You cannot use this command while in the game lobby. Use %s to get back to the Hub.", "/hub"));
             return CommandReturn.EXIT;
         }

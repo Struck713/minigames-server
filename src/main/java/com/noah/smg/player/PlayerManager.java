@@ -51,11 +51,13 @@ public class PlayerManager {
         return null;
     }
 
-    public PlayerData load(UUID uuid) {
+    public PlayerData load(Player player) {
+        UUID uuid = player.getUniqueId();
         final MongoCollection<Document> playersCollection = this.database.get("players");
         Document playerDataDocument = playersCollection.find(new Document("uuid", uuid.toString())).first();
         PlayerData playerData = Serializable.from(playersCollection, playerDataDocument, new PlayerData(uuid));
 
+        playerData.setPlayer(player);
         playerData.setFlags(PlayerData.Flags.defaults());
 
         TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
@@ -73,7 +75,9 @@ public class PlayerManager {
 
         final MongoCollection<Document> collection = this.database.get("players");
         collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));
+
         this.players.remove(playerData);
+        playerData.destroy();
     }
 
     public void sendStaffMessage(Ranks lowest, String module, String message) {

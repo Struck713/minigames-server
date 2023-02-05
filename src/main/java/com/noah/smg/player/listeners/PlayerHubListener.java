@@ -45,8 +45,8 @@ public class PlayerHubListener implements Listener {
     public void onItemClick(PlayerInteractEvent event) {
         ItemStack hand = event.getItem();
         Player player = event.getPlayer();
-        PlayerData playerData = playerManager.getByPlayer(player);
-        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData.isGame()) return;
 
         String name = ItemUtil.getName(hand);
         if (name == null) return;
@@ -64,7 +64,7 @@ public class PlayerHubListener implements Listener {
     public void onItemDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
-        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
+        if (playerData.isGame()) return;
 
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
@@ -73,7 +73,7 @@ public class PlayerHubListener implements Listener {
     public void onSwap(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
-        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
+        if (playerData.isGame()) return;
 
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
@@ -82,7 +82,7 @@ public class PlayerHubListener implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
         PlayerData playerData = playerManager.getByPlayer(player);
-        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
+        if (playerData.isGame()) return;
 
         final Inventory inventory = event.getClickedInventory();
         if (inventory == null) return;
@@ -121,7 +121,7 @@ public class PlayerHubListener implements Listener {
         Location to = event.getTo();
         Player player = event.getPlayer();
         PlayerData playerData = playerManager.getByPlayer(player);
-        if (playerData.getFlag(PlayerData.Flags.GAME)) return;
+        if (playerData.isGame()) return;
 
         int y = (int) to.getY();
         if (y < 10) {

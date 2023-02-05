@@ -56,15 +56,15 @@ public class GameListener implements Listener {
         Player player = event.getPlayer();
         Location from = event.getFrom();
         Location to = event.getTo();
-        PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
 
-        GameLobby lobby = this.gameManager.getLobby(playerData);
-        Game game = lobby.getGame();
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData.isGame()) return;
+
+        Game game = playerData.getGame();
         Game.State state = game.getState();
         if (state == Game.State.LOBBY) {
             if (to.getY() <= 15) player.teleport(ServerConstants.getGameLobbyLocation());
-        } else if (state == Game.State.PRESTARTED) {
+        } else if (state == Game.State.PRE_STARTED) {
             if (to.getWorld() != from.getWorld()) return;
             if (to.getX() != from.getX() || to.getZ() != from.getZ()) event.setCancelled(true);
         } else if (state == Game.State.STARTED) {
@@ -82,18 +82,17 @@ public class GameListener implements Listener {
         Entity damagerEntity = event.getDamager();
         if (!(damagedEntity instanceof Player) || !(damagerEntity instanceof Player)) return;
 
-        final Player damaged = (Player) damagedEntity;
-        final Player damager = (Player) damagerEntity;
-        final PlayerData damagedPlayerData = this.playerManager.getByPlayer(damaged);
-        final PlayerData damagerPlayerData = this.playerManager.getByPlayer(damager);
-        if (!(damagerPlayerData.getFlag(PlayerData.Flags.GAME) && damagedPlayerData.getFlag(PlayerData.Flags.GAME))) return;
+        Player damaged = (Player) damagedEntity;
+        Player damager = (Player) damagerEntity;
+        PlayerData damagedPlayerData = this.playerManager.getByPlayer(damaged);
+        PlayerData damagerPlayerData = this.playerManager.getByPlayer(damager);
+        if (damagedPlayerData == null || damagerPlayerData == null) return;
+        if (!(damagedPlayerData.isGame() && damagerPlayerData.isGame())) return;
 
-        GameLobby damagedLobby = this.gameManager.getLobby(damagedPlayerData);
-        GameLobby damagerLobby = this.gameManager.getLobby(damagerPlayerData);
-        if (damagedLobby == null || damagerLobby == null) return;
-        if (!damagedLobby.equals(damagerLobby)) return;
+        Game game = damagedPlayerData.getGame();
+        Game damagerGame = damagerPlayerData.getGame();
+        if (!game.equals(damagerGame)) return;
 
-        Game game = damagedLobby.getGame();
         if (game.getState() != Game.State.STARTED) {
             event.setCancelled(true);
             return;
@@ -116,11 +115,9 @@ public class GameListener implements Listener {
         if (!(entity instanceof Player)) return;
 
         PlayerData playerData = this.playerManager.getByPlayer((Player) entity);
-        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
-        GameLobby lobby = this.gameManager.getLobby(playerData);
-        if (lobby == null) return;
+        if (playerData.isGame()) return;
 
-        Game game = lobby.getGame();
+        Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) {
             event.setCancelled(true);
             return;
@@ -142,15 +139,12 @@ public class GameListener implements Listener {
     }
 
     @EventHandler
-    public void onDrop(final PlayerDropItemEvent event) {
-        final Player player = event.getPlayer();
-        final PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
+    public void onDrop(PlayerDropItemEvent event) {
+        Player player = event.getPlayer();
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData.isGame()) return;
 
-        GameLobby lobby = gameManager.getLobby(playerData);
-        if (lobby == null) return;
-        Game game = lobby.getGame();
-
+        Game game = playerData.getGame();
         if (game.getState() == Game.State.STARTED) {
             event.setCancelled(!game.isCanDropItems());
             return;
@@ -165,12 +159,10 @@ public class GameListener implements Listener {
 
         Player player = event.getPlayer();
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
+        if (playerData.isGame()) return;
 
-        GameLobby lobby = gameManager.getLobby(playerData);
-        if (lobby == null) return;
-
-        Game game = lobby.getGame();
+        Game game = playerData.getGame();
+        GameLobby lobby = game.getLobby();
         Game.State state = game.getState();
         if (state == Game.State.LOBBY) {
             event.setCancelled(true);
@@ -239,13 +231,10 @@ public class GameListener implements Listener {
 
         Player player = (Player) passenger;
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
+        if (playerData.isGame()) return;
 
-        GameLobby lobby = this.gameManager.getLobby(playerData);
-        if (lobby == null) return;
-        Game game = lobby.getGame();
+        Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
-
         boolean cancelled = game.playerInteractAtBlock(playerData, block);
         event.setCancelled(cancelled);
     }
@@ -261,12 +250,10 @@ public class GameListener implements Listener {
         if (!(sourceEntity instanceof Player)) return;
 
         Player player = (Player) sourceEntity;
-        PlayerData data = this.playerManager.getByPlayer(player);
-        if (!data.getFlag(PlayerData.Flags.GAME)) return;
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData.isGame()) return;
 
-        GameLobby gameLobby = this.gameManager.getLobby(data);
-        if (gameLobby == null) return; // some how?
-        Game game = gameLobby.getGame();
+        Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
 
         Location location = entity.getLocation();
@@ -296,12 +283,9 @@ public class GameListener implements Listener {
         if (!(whoExited instanceof Player)) return;
         Player player = (Player) whoExited;
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.getFlag(PlayerData.Flags.GAME)) return;
+        if (playerData.isGame()) return;
 
-        GameLobby lobby = this.gameManager.getLobby(playerData);
-        if (lobby == null) return;
-
-        Game game = lobby.getGame();
+        Game game = playerData.getGame();
         boolean cancelled = game.vehicleExit(playerData);
         event.setCancelled(cancelled);
     }
@@ -315,7 +299,7 @@ public class GameListener implements Listener {
 
     @EventHandler
     public void onVelocity(PlayerVelocityEvent event) {
-        System.out.println(event.getPlayer().getName() + ": " + event.getVelocity());
+        // System.out.println(event.getPlayer().getName() + ": " + event.getVelocity());
     }
 
 }

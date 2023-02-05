@@ -27,7 +27,7 @@ public class PlayerVisibilityManager {
         if (lobby == null) {
             this.playerManager.getPlayers()
                     .stream()
-                    .filter(data -> !data.getFlag(PlayerData.Flags.GAME))
+                    .filter(PlayerData::isGame)
                     .map(PlayerData::toBukkit)
                     .forEach(player -> {
                         showPlayer(player, bukkitPlayer);

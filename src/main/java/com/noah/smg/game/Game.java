@@ -31,7 +31,7 @@ public abstract class Game {
 
     public enum State {
         LOBBY("Lobby", ChatColor.YELLOW),
-        PRESTARTED("Prestarted", ChatColor.BLUE),
+        PRE_STARTED("Prestarted", ChatColor.BLUE),
         STARTED("Started", ChatColor.GREEN),
         ENDED("Ended", ChatColor.RED),
         STOPPED("Stopped", ChatColor.DARK_RED);
