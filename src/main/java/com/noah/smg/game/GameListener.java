@@ -58,7 +58,7 @@ public class GameListener implements Listener {
         Location to = event.getTo();
 
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
         Game.State state = game.getState();
@@ -115,7 +115,7 @@ public class GameListener implements Listener {
         if (!(entity instanceof Player)) return;
 
         PlayerData playerData = this.playerManager.getByPlayer((Player) entity);
-        if (playerData.isGame()) return;
+        if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) {
@@ -142,7 +142,7 @@ public class GameListener implements Listener {
     public void onDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
         if (game.getState() == Game.State.STARTED) {
@@ -159,7 +159,7 @@ public class GameListener implements Listener {
 
         Player player = event.getPlayer();
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
         GameLobby lobby = game.getLobby();
@@ -231,7 +231,7 @@ public class GameListener implements Listener {
 
         Player player = (Player) passenger;
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
@@ -251,7 +251,7 @@ public class GameListener implements Listener {
 
         Player player = (Player) sourceEntity;
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
@@ -283,7 +283,7 @@ public class GameListener implements Listener {
         if (!(whoExited instanceof Player)) return;
         Player player = (Player) whoExited;
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
         boolean cancelled = game.vehicleExit(playerData);

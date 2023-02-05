@@ -81,7 +81,6 @@ public class PlayerLoginListener implements Listener {
         if (status == PlayerDataEvent.Status.JOIN_SERVER) {
 
             playerData.setScoreboard(new LobbyScoreboard());
-
             this.visibilityManager.update(playerData);
 
             PlayerUtil.reset(player);
