@@ -1,4 +1,4 @@
-package com.noah.smg.player.listeners;
+package com.noah.smg.hub.listeners;
 
 import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;

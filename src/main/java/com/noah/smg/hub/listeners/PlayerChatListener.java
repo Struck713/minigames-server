@@ -1,7 +1,6 @@
-package com.noah.smg.player.listeners;
+package com.noah.smg.hub.listeners;
 
 import com.noah.smg.game.GameLobby;
-import com.noah.smg.game.GameManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;

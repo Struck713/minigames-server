@@ -28,10 +28,10 @@ import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.friends.FriendManager;
-import com.noah.smg.player.listeners.PlayerChatListener;
-import com.noah.smg.player.listeners.PlayerEditListener;
-import com.noah.smg.player.listeners.PlayerHubListener;
-import com.noah.smg.player.listeners.PlayerLoginListener;
+import com.noah.smg.hub.listeners.PlayerChatListener;
+import com.noah.smg.hub.listeners.PlayerEditListener;
+import com.noah.smg.hub.listeners.PlayerHubListener;
+import com.noah.smg.hub.listeners.PlayerLoginListener;
 import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.updater.LevelUpdater;
@@ -166,7 +166,7 @@ public class Hub extends JavaPlugin {
     public void registerListeners() {
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.gameManager, this.logManager, this.visibilityManager));
         this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
-        this.registerEvents(new PlayerHubListener(this, this.playerManager, this.statisticsManager, this.gameInventory));
+        this.registerEvents(new PlayerHubListener(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
         this.registerEvents(this.commandManager);

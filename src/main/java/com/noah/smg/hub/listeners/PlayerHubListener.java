@@ -1,16 +1,20 @@
-package com.noah.smg.player.listeners;
+package com.noah.smg.hub.listeners;
 
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.hub.inventory.CosmeticsInventory;
+import com.noah.smg.hub.inventory.FriendInventory;
 import com.noah.smg.hub.inventory.GameInventory;
 import com.noah.smg.hub.inventory.StatisticsInventory;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.player.PlayerManager;
+import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.friends.FriendManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.item.ItemUtil;
+import lombok.AllArgsConstructor;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -27,19 +31,17 @@ import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.UUID;
+
+@AllArgsConstructor
 public class PlayerHubListener implements Listener {
 
     private Hub plugin;
     private PlayerManager playerManager;
+    private UUIDManager uuidManager;
+    private FriendManager friendManager;
     private StatisticsManager statisticsManager;
     private GameInventory gameInventory;
-
-    public PlayerHubListener(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager, GameInventory gameInventory) {
-        this.plugin = plugin;
-        this.playerManager = playerManager;
-        this.statisticsManager = statisticsManager;
-        this.gameInventory = gameInventory;
-    }
 
     @EventHandler
     public void onItemClick(PlayerInteractEvent event) {
@@ -53,7 +55,7 @@ public class PlayerHubListener implements Listener {
         switch (name) {
             case "Cosmetics": new CosmeticsInventory(this.plugin, playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
-            case "Friends": playerData.sendMessage(Lang.wrong("Friends", "This feature is currently unavailable.")); break;
+            case "Friends": new FriendInventory(this.plugin, playerData, this.uuidManager, this.friendManager); break;
             case "My Profile": new StatisticsInventory(this.plugin, playerData, this.statisticsManager); break;
         }
 

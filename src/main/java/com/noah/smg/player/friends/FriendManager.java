@@ -86,6 +86,16 @@ public class FriendManager {
         return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("requests", uuid.toString()))).first() != null;
     }
 
+    public boolean hasFriend(PlayerData player, PlayerData target) {
+        return this.hasFriend(player, target.getUUID());
+    }
+
+    public boolean hasFriend(PlayerData playerData, UUID uuid) {
+        UUID senderUUID = playerData.getUUID();
+        final MongoCollection<Document> friendsCollection = this.database.get("friends");
+        return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("friends", uuid.toString()))).first() != null;
+    }
+
     private Document push(UUID sender, UUID target, String list) {
         Document update = new Document();
         update.put("$setOnInsert", new Document("uuid", sender.toString()));

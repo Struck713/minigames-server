@@ -6,7 +6,7 @@ import com.noah.smg.hub.entity.Interactable;
 import com.noah.smg.hub.inventory.RewardsInventory;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.listeners.PlayerDataEvent;
+import com.noah.smg.hub.listeners.PlayerDataEvent;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.world.EntityUtil;
 import com.noah.smg.util.world.UpdatedArmorStand;

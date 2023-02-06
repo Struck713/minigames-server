@@ -44,7 +44,7 @@ public class FriendCommand extends Command {
                 if (target == null) {
                     UUID uuid = this.uuidManager.getUUID(targetName);
                     if (uuid == null) {
-                        player.sendMessage(Lang.wrong("Friend", "%s has never played on this server.", targetName));
+                        player.sendMessage(Lang.wrong("Friend", "%s does not exist.", targetName));
                         return CommandReturn.EXIT;
                     }
 
@@ -71,6 +71,35 @@ public class FriendCommand extends Command {
                 return CommandReturn.EXIT;
             }
             if (args[0].equalsIgnoreCase("remove")) {
+                PlayerData target = this.playerManager.getByName(targetName);
+
+                if (target == null) {
+                    UUID uuid = this.uuidManager.getUUID(targetName);
+                    if (uuid == null) {
+                        player.sendMessage(Lang.wrong("Friend", "%s does not exist.", targetName));
+                        return CommandReturn.EXIT;
+                    }
+
+                    if (!this.friendManager.hasFriend(player, uuid)) {
+                        player.sendMessage(Lang.wrong("Friend", "You are not friends with %s!", targetName));
+                        return CommandReturn.EXIT;
+                    }
+
+                    this.friendManager.removeFriend(player, uuid, targetName);
+                    return CommandReturn.EXIT;
+                }
+
+                if (target.equals(player)) {
+                    player.sendMessage(Lang.wrong("Friend", "You can't unfriend yourself."));
+                    return CommandReturn.EXIT;
+                }
+
+                if (this.friendManager.hasFriend(player, target)) {
+                    this.friendManager.removeFriend(player, target);
+                    return CommandReturn.EXIT;
+                }
+
+                this.friendManager.removeFriend(player, target);
                 return CommandReturn.EXIT;
             }
         }
