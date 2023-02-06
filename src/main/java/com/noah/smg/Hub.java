@@ -27,6 +27,7 @@ import com.noah.smg.hub.world.WorldManager;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
+import com.noah.smg.player.friends.FriendManager;
 import com.noah.smg.player.listeners.PlayerChatListener;
 import com.noah.smg.player.listeners.PlayerEditListener;
 import com.noah.smg.player.listeners.PlayerHubListener;
@@ -55,6 +56,7 @@ public class Hub extends JavaPlugin {
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
     private PlayerVisibilityManager visibilityManager;
+    private FriendManager friendManager;
     private GameManager gameManager;
 
     private CommandManager commandManager;
@@ -75,6 +77,7 @@ public class Hub extends JavaPlugin {
         this.database = new Database(this, "database", "06Kzgl3qLFbcVCXS");
 
         this.playerManager = new PlayerManager(this.database, this.statisticsManager = new StatisticsManager(this.database));
+        this.friendManager = new FriendManager(this.database);
         this.logManager = new LogManager(this, this.database);
         this.worldManager = new WorldManager(this);
         this.uuidManager = new UUIDManager(this.database);
@@ -152,6 +155,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
+        this.commandManager.register(new FriendCommand(this, this.playerManager, this.uuidManager, this.friendManager));
 
         //test
         this.commandManager.register(new TestCommand(this));

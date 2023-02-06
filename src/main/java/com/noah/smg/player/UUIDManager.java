@@ -5,7 +5,10 @@ import com.google.common.cache.CacheBuilder;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.smg.database.Database;
+import com.noah.smg.hub.entity.entities.Bubba;
 import org.bson.Document;
+import org.bukkit.Bukkit;
+import org.bukkit.profile.PlayerProfile;
 
 import java.util.Collections;
 import java.util.Map;
@@ -53,7 +56,6 @@ public class UUIDManager {
     }
 
     public String getName(UUID uuid) {
-
         Map<UUID, String> uuidMap = uuidCache.asMap();
         if (uuidMap.containsKey(uuid)) {
             return uuidMap.get(uuid);
@@ -82,6 +84,19 @@ public class UUIDManager {
         Document document = collection.find(new Document("name", name)).first();
         if (document == null) return null;
         return UUID.fromString(document.getString("uuid"));
+    }
+
+    public PlayerProfile getPlayerProfile(UUID uuid) {
+        Map<UUID, String> uuidMap = uuidCache.asMap();
+        if (uuidMap.containsKey(uuid)) {
+            String name = uuidMap.get(uuid);
+            return Bukkit.createPlayerProfile(uuid, name);
+        }
+
+        final MongoCollection<Document> collection = this.database.get("names");
+        Document document = collection.find(new Document("uuid", uuid.toString())).first();
+        if (document == null) return null;
+        return Bukkit.createPlayerProfile(UUID.fromString(document.getString("uuid")), document.getString("name"));
     }
 
 }

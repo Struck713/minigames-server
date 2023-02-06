@@ -52,7 +52,6 @@ public class PlayerData implements Serializable<PlayerData> {
     private Ranks rank;
     @Setter private int coins;
 
-    private FriendData friends;
     private LevelData levels;
 
     // refs
