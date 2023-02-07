@@ -52,7 +52,7 @@ public class StatisticsInventory extends Menu {
     private static final NumberFormat NUMBER_FORMAT = new DecimalFormat("#.##");
 
     public StatisticsInventory(PlayerData playerData, StatisticsManager statisticsManager) {
-        super("My Profile", 9);
+        super(playerData, "My Profile", 9);
 
         int index = 0;
         int totalGamesPlayed = 0;
@@ -74,7 +74,7 @@ public class StatisticsInventory extends Menu {
                 .build())
         );
 
-        this.create(playerData);
+        this.create();
     }
 
     private String makeKitList(List<String> kits) {
