@@ -28,7 +28,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 public class Bubba implements Interactable, Listener {
 
     private Hub plugin;
-    private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
     private Location location;
 
@@ -38,9 +37,8 @@ public class Bubba implements Interactable, Listener {
     private UpdatedArmorStand playerName;
     private ArmorStand info;
 
-    public Bubba(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager, World world) {
+    public Bubba(Hub plugin, StatisticsManager statisticsManager, World world) {
         this.plugin = plugin;
-        this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
         this.location = new Location(world, 76.5, 67, -2.5, 45f, 0f);
 
@@ -71,7 +69,7 @@ public class Bubba implements Interactable, Listener {
     @Override
     public void onClick(PlayerData playerData) {
         this.playerName.update(playerData);
-        new RewardsInventory(this.plugin, playerData, this.statisticsManager);
+        new RewardsInventory(playerData, this.statisticsManager);
     }
 
     @Override

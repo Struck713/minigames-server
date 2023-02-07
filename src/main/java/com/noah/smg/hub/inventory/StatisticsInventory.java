@@ -3,6 +3,8 @@ package com.noah.smg.hub.inventory;
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.hub.GameItems;
+import com.noah.smg.menu.Button;
+import com.noah.smg.menu.Menu;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.StatisticsManager;
@@ -26,85 +28,53 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.List;
 
-public class StatisticsInventory implements Listener {
+public class StatisticsInventory extends Menu {
+
+    public class GameStatButton extends Button {
+
+        public GameStatButton(GameItems item, GameStats stats) {
+            super(new ItemBuilder(item.getMaterial())
+                    .name(ServerConstants.PRIMARY_COLOR + item.getName())
+                    .lore(
+                            ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed(),
+                            " ",
+                            ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)",
+                            ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
+                            " ",
+                            ChatColor.GRAY + "Kits: " + ChatColor.WHITE + makeKitList(stats.getKits()),
+                            " "
+                    ).build());
+        }
+
+    }
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
     private static final NumberFormat NUMBER_FORMAT = new DecimalFormat("#.##");
 
-    private PlayerData playerData;
-    private Inventory inventory;
-
-    public StatisticsInventory(Hub hub, PlayerData playerData, StatisticsManager statisticsManager) {
-        this.playerData = playerData;
-        this.inventory = Bukkit.createInventory(null, 9, "My Profile");
-        hub.registerEvents(this);
+    public StatisticsInventory(PlayerData playerData, StatisticsManager statisticsManager) {
+        super("My Profile", 9);
 
         int index = 0;
         int totalGamesPlayed = 0;
         for (GameItems item : GameItems.values()) {
-            String name = item.getName();
-            GameStats stats = statisticsManager.getGameStatistic(playerData, name);
-
-            List<String> kits = stats.getKits();
-            String kitNames = makeKitList(kits);
-            this.inventory.setItem(
-                    index,
-                    new ItemBuilder(item.getMaterial())
-                            .name(ServerConstants.PRIMARY_COLOR + name)
-                            .lore(
-                                  ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed(),
-                                  " ",
-                                  ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)",
-                                  ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
-                                  " ",
-                                  ChatColor.GRAY + "Kits: " + ChatColor.WHITE + kitNames,
-                                  " "
-                            ).build()
-            );
+            GameStats stats = statisticsManager.getGameStatistic(playerData, item.getName());
+            this.addButton(index, new GameStatButton(item, stats));
             totalGamesPlayed += stats.getPlayed();
             index++;
         }
 
         TimeStats timeStats = statisticsManager.getTimeStatistic(playerData);
-        this.inventory.setItem(8, new ItemBuilder(Material.PLAYER_HEAD)
-                .headOptions(this.playerData.toBukkit())
+        this.addButton(8, new Button(new ItemBuilder(Material.PLAYER_HEAD)
+                .headOptions(playerData.toBukkit())
                 .name(ServerConstants.PRIMARY_COLOR + "Your Stats")
-                .lore(ChatColor.GRAY + "Total games played: " + ChatColor.WHITE + totalGamesPlayed + " games\n" +
-                        ChatColor.GRAY + "Online time: \n" +
-                        ChatColor.WHITE + SPACER + TimeUtil.format(timeStats.getCurrentOnline(), ", \n" + ChatColor.WHITE + SPACER) +
-                        "\n")
-                .build());
+                .lore(
+                        ChatColor.GRAY + "Total games played: " + ChatColor.WHITE + totalGamesPlayed + " games",
+                        ChatColor.GRAY + "Online time:",
+                        ChatColor.WHITE + SPACER + TimeUtil.format(timeStats.getCurrentOnline(), ", \n" + ChatColor.WHITE + SPACER))
+                .build())
+        );
 
-        this.playerData.toBukkit().openInventory(this.inventory);
-    }
-
-    @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        Inventory inventory = event.getClickedInventory();
-        if (inventory == null) return;
-        if (inventory.equals(this.inventory)) {
-            event.setCancelled(true);
-
-            ItemStack clicked = event.getCurrentItem();
-            String itemName = ItemUtil.getName(clicked);
-            if (itemName == null) return;
-
-//            Player bukkitPlayer = playerData.toBukkit();
-//            Kit kit = kitManager.getKitByName(itemName);
-//            if (kitManager.select(playerData, kit)) bukkitPlayer.sendMessage(Lang.get("Kit", "Selected the kit, " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "."));
-//            else bukkitPlayer.sendMessage(Lang.get("Kit", "You already selected " + ChatColor.WHITE + kit.getName() + ChatColor.GRAY + "!"));
-//            bukkitPlayer.closeInventory();
-        }
-    }
-
-    @EventHandler
-    public void onClick(InventoryCloseEvent event) { //destroy on close
-        final Inventory inventory = event.getInventory();
-        if (!inventory.equals(this.inventory)) return;
-
-        this.inventory = null;
-        this.playerData = null;
-        HandlerList.unregisterAll(this);
+        this.create(playerData);
     }
 
     private String makeKitList(List<String> kits) {

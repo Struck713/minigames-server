@@ -55,8 +55,8 @@ public class PlayerHubListener implements Listener {
         switch (name) {
             case "Cosmetics": new CosmeticsInventory(this.plugin, playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
-            case "Friends": new FriendInventory(this.plugin, playerData, this.uuidManager, this.friendManager); break;
-            case "My Profile": new StatisticsInventory(this.plugin, playerData, this.statisticsManager); break;
+            case "Friends": new FriendInventory(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
+            case "My Profile": new StatisticsInventory(playerData, this.statisticsManager); break;
         }
 
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));

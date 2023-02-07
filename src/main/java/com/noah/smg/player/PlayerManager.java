@@ -53,9 +53,7 @@ public class PlayerManager {
 
     public PlayerData load(Player player) {
         UUID uuid = player.getUniqueId();
-        final MongoCollection<Document> playersCollection = this.database.get("players");
-        Document playerDataDocument = playersCollection.find(new Document("uuid", uuid.toString())).first();
-        PlayerData playerData = Serializable.from(playersCollection, playerDataDocument, new PlayerData(uuid));
+        PlayerData playerData = this.loadOfflinePlayer(uuid);
 
         playerData.setPlayer(player);
         playerData.setFlags(PlayerData.Flags.defaults());
@@ -66,6 +64,12 @@ public class PlayerManager {
 
         this.players.add(playerData);
         return playerData;
+    }
+
+    public PlayerData loadOfflinePlayer(UUID uuid) {
+        final MongoCollection<Document> playersCollection = this.database.get("players");
+        Document playerDataDocument = playersCollection.find(new Document("uuid", uuid.toString())).first();
+        return Serializable.from(playersCollection, playerDataDocument, new PlayerData(uuid));
     }
 
     public void save(PlayerData playerData) {

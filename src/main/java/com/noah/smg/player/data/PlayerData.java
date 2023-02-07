@@ -118,10 +118,8 @@ public class PlayerData implements Serializable<PlayerData> {
     public String getDisplayName() {
         return getDisplayName(ChatColor.WHITE);
     }
-    public String getDisplayName(ChatColor seperator) {
-        String name = this.getName();
-        if (this.rank == Ranks.MEMBER) return ChatColor.GRAY + name;
-        return this.rank.getPrefix() + seperator.toString() + " " + name;
+    public String getDisplayName(ChatColor separator) {
+        return this.rank.getDisplayName(this.getName(), separator);
     }
 
     public boolean isGame() {

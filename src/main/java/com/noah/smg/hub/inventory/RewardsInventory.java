@@ -2,6 +2,8 @@ package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
+import com.noah.smg.menu.Button;
+import com.noah.smg.menu.Menu;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.RewardsStats;
@@ -21,37 +23,25 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-public class RewardsInventory implements Listener {
+public class RewardsInventory extends Menu {
 
-    private PlayerData playerData;
-    private StatisticsManager statisticsManager;
-    private RewardsStats rewardsStats;
-    private Inventory inventory;
-
-    private int coins;
-    private int exp;
-
-    public RewardsInventory(Hub hub, PlayerData playerData, StatisticsManager statisticsManager) {
-        this.playerData = playerData;
-        this.statisticsManager = statisticsManager;
-        this.rewardsStats = statisticsManager.getRewardStatistic(playerData);
-        this.inventory = Bukkit.createInventory(null, 27, "Bubba The Slime");
-        hub.registerEvents(this);
-
-        long compute = this.rewardsStats.getNextDailyReward() - System.currentTimeMillis();
-        int dailyRewardStreak = this.rewardsStats.getStreakDailyReward();
+    public RewardsInventory(PlayerData playerData, StatisticsManager statisticsManager) {
+        super("Bubba The Slime", 27);
+        RewardsStats rewardsStats = statisticsManager.getRewardStatistic(playerData);
+        long compute = rewardsStats.getNextDailyReward() - System.currentTimeMillis();
+        int dailyRewardStreak = rewardsStats.getStreakDailyReward();
         int dailyRewardBonus = (dailyRewardStreak != 0 ? (dailyRewardStreak * 5) : 1);
-        boolean dailyReward = this.rewardsStats.canGetDailyReward();
+        boolean dailyReward = rewardsStats.canGetDailyReward();
 
         double bonusPercent = (dailyRewardBonus / 100D);
-        this.coins = 1000 + (int) (1000 * bonusPercent);
-        this.exp = 10 + (int) (10 * bonusPercent);
+        int coins = 1000 + (int) (1000 * bonusPercent);
+        int exp = 10 + (int) (10 * bonusPercent);
 
         Material material = dailyReward ? Material.CHEST_MINECART : Material.MINECART;
         String streakBonus = (dailyRewardStreak != 0 ? "+" + dailyRewardBonus + "% (" + Lang.number(dailyRewardStreak, "day") + ")" : "None");
         String claimString = ChatColor.GRAY + (dailyReward ? "Click to claim!" : "You can claim this in " + ChatColor.WHITE + TimeUtil.format(compute) + ChatColor.WHITE + "!");
 
-        ItemBuilder dailyRewardItem = new ItemBuilder(material)
+        ItemStack dailyRewardItem = new ItemBuilder(material)
                 .name(ServerConstants.PRIMARY_COLOR + "Daily Reward")
                 .lore(ChatColor.GRAY + "Claim this to get:",
                         ServerConstants.PRIMARY_COLOR + "   +1000 coins",
@@ -60,52 +50,30 @@ public class RewardsInventory implements Listener {
                         ChatColor.GRAY + "Bonuses:",
                         "   " + ServerConstants.PRIMARY_COLOR + streakBonus,
                         "",
-                        claimString);
+                        claimString)
+                .build();
 
-        this.inventory.setItem(13, dailyRewardItem.build());
-        this.playerData.toBukkit().openInventory(this.inventory);
-    }
-
-    @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        Inventory inventory = event.getClickedInventory();
-        if (inventory == null) return;
-        if (inventory.equals(this.inventory)) {
-            event.setCancelled(true);
-
-            ItemStack clicked = event.getCurrentItem();
-            String itemName = ItemUtil.getName(clicked);
-            if (itemName == null) return;
-
-            if (itemName.equalsIgnoreCase("Daily Reward")) {
-                if (!this.rewardsStats.canGetDailyReward()) {
+        this.addButton(13, new Button(dailyRewardItem) {
+            @Override
+            public void click() {
+                if (!rewardsStats.canGetDailyReward()) {
                     playerData.sendMessage(Lang.wrong("Bubba", "Please wait till tomorrow to claim this!"));
                     return;
                 }
 
-                this.playerData.setCoins(this.playerData.getCoins() + this.coins);
-                LevelData data = this.playerData.getLevels();
-                data.setExp(data.getExp() + this.exp);
+                playerData.setCoins(playerData.getCoins() + coins);
+                LevelData data = playerData.getLevels();
+                data.setExp(data.getExp() + exp);
 
-                this.rewardsStats.setNextDailyReward();
-                this.statisticsManager.setRewardStatistics(playerData, this.rewardsStats);
+                rewardsStats.setNextDailyReward();
+                statisticsManager.setRewardStatistics(playerData, rewardsStats);
 
-                this.playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
-                this.playerData.toBukkit().closeInventory();
+                playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
+                playerData.toBukkit().closeInventory();
             }
+        });
 
-        }
+        this.create(playerData);
     }
-
-    @EventHandler
-    public void onClick(InventoryCloseEvent event) { //destroy on close
-        final Inventory inventory = event.getInventory();
-        if (!inventory.equals(this.inventory)) return;
-
-        this.inventory = null;
-        this.playerData = null;
-        HandlerList.unregisterAll(this);
-    }
-
 
 }

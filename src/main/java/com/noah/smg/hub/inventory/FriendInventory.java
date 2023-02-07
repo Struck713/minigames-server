@@ -2,15 +2,21 @@ package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.UUIDManager;
+import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.friends.FriendData;
 import com.noah.smg.player.friends.FriendManager;
+import com.noah.smg.player.statistics.StatisticsManager;
+import com.noah.smg.player.statistics.TimeStats;
+import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -20,10 +26,19 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.profile.PlayerProfile;
 
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.UUID;
 
-public class FriendInventory  implements Listener {
+public class FriendInventory implements Listener {
+
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MM-dd-yyyy HH:mm:ss", ServerConstants.LOCALE);
 
     private static final ItemBuilder REMOVE = new ItemBuilder(Material.RED_DYE)
             .name(ChatColor.RED + "Remove")
@@ -45,16 +60,26 @@ public class FriendInventory  implements Listener {
             .lore(ChatColor.GRAY + "Use " + ChatColor.WHITE + "/friend add" + ChatColor.GRAY + " to add some!")
             .build();
 
+    private PlayerManager playerManager;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
+    private StatisticsManager statisticsManager;
+
     private PlayerData playerData;
     private FriendData friendData;
     private int current;
     private Inventory inventory;
 
-    public FriendInventory(Hub hub, PlayerData playerData, UUIDManager uuidManager, FriendManager friendManager) {
+    public FriendInventory(Hub hub,
+                           PlayerData playerData,
+                           PlayerManager playerManager,
+                           UUIDManager uuidManager,
+                           FriendManager friendManager,
+                           StatisticsManager statisticsManager) {
+        this.playerManager = playerManager;
         this.uuidManager = uuidManager;
         this.friendManager = friendManager;
+        this.statisticsManager = statisticsManager;
         this.playerData = playerData;
         this.inventory = Bukkit.createInventory(null, 36, "Friends");
         this.current = 0;
@@ -71,12 +96,41 @@ public class FriendInventory  implements Listener {
         this.reset();
 
         int index = 9;
-        for (UUID request : this.friendData.getFriends()) {
-            String name = this.uuidManager.getName(request);
-            this.inventory.setItem(index, new ItemBuilder(Material.PLAYER_HEAD)
-                    .name(ServerConstants.PRIMARY_COLOR + name)
-                    .headOptions(this.uuidManager.getPlayerProfile(request))
-                    .build());
+        for (UUID friendUUID : this.friendData.getFriends()) {
+            PlayerData friend = this.playerManager.getByUUID(friendUUID);
+            TimeStats timeStats = this.statisticsManager.getTimeStatistic(friendUUID);
+
+            PlayerProfile profile;
+            long lastOnline = 0;
+            if (friend == null) {
+                friend = this.playerManager.loadOfflinePlayer(friendUUID);
+                lastOnline = timeStats.getLast();
+                profile = this.uuidManager.getPlayerProfile(friendUUID);
+            } else profile = friend.toBukkit().getPlayerProfile();
+
+            ItemBuilder item = new ItemBuilder(Material.PLAYER_HEAD)
+                    .headOptions(profile);
+
+            String displayName = friend.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
+            String playTime = "   " + ChatColor.GRAY + TimeUtil.format(lastOnline == 0 ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
+            String status = lastOnline == 0 ? ChatColor.GREEN + "Online" : ChatColor.RED + "Offline";
+            String lastLogin = lastOnline == 0 ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(Date.from(Instant.ofEpochMilli(lastOnline)));
+
+            LevelData levelData = friend.getLevels();
+            this.inventory.setItem(index,
+                    item.name(displayName)
+                            .lore(
+                                    status,
+                                    " ",
+                                    ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + friend.getCoins(),
+                                    ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + levelData.getLevel(),
+                                    ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData.getExp(),
+                                    " ",
+                                    ChatColor.WHITE + "Last Online: " + lastLogin,
+                                    ChatColor.WHITE + "Time Played:",
+                                    ChatColor.GRAY + playTime
+                            ).build()
+            );
             index++;
         }
 

@@ -53,6 +53,11 @@ public enum Ranks {
         return Arrays.stream(Ranks.values()).map(Ranks::getPrefix).collect(Collectors.toList());
     }
 
+    public String getDisplayName(String name, ChatColor separator) {
+        if (this == Ranks.MEMBER) return separator + name;
+        return this.getPrefix() + separator.toString() + " " + name;
+    }
+
     public String getName() {
         return this.name;
     }

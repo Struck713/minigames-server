@@ -24,6 +24,7 @@ import com.noah.smg.hub.message.MessageManager;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.hub.parkour.ParkourManager;
 import com.noah.smg.hub.world.WorldManager;
+import com.noah.smg.menu.MenuListener;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
@@ -155,7 +156,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
-        this.commandManager.register(new FriendCommand(this, this.playerManager, this.uuidManager, this.friendManager));
+        this.commandManager.register(new FriendCommand(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager));
 
         //test
         this.commandManager.register(new TestCommand(this));
@@ -171,6 +172,8 @@ public class Hub extends JavaPlugin {
 
         this.registerEvents(this.commandManager);
         this.registerEvents(new ListPingListener(this.messageManager));
+
+        this.registerEvents(new MenuListener(this.playerManager));
     }
 
     public void registerInteractables() {
@@ -186,7 +189,7 @@ public class Hub extends JavaPlugin {
 
         World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         this.interactableManager.create(new Marty(world));
-        this.interactableManager.create(new Bubba(this, this.playerManager, this.statisticsManager, world));
+        this.interactableManager.create(new Bubba(this, this.statisticsManager, world));
         this.interactableManager.create(new ChangeLog(this.messageManager, world));
         this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 50.5, 65, 0.5, -90.0f, 0.0f), this.gameManager, this.gameInventory));
         this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 65, -22.5, 0f, 0f), this.gameManager, this.gameInventory));
