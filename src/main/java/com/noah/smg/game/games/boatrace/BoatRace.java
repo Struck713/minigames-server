@@ -202,13 +202,9 @@ public class BoatRace extends Game {
 
         this.freeze = true;
         this.countdownIndex = 0;
-        this.topPlayers.clear();
         this.topPlayers = null;
-        this.laps.clear();
         this.laps = null;
-        this.states.clear();
         this.states = null;
-        this.lapStates.clear();
         this.lapStates = null;
     }
 

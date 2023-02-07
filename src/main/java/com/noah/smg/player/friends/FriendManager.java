@@ -76,35 +76,35 @@ public class FriendManager {
         player.sendMessage(Lang.get("Friends", "You removed %s from your friends list.", name));
     }
 
-    public boolean hasSentRequest(PlayerData player, PlayerData target) {
-        return this.hasSentRequest(player, target.getUUID());
-    }
-
-    public boolean hasSentRequest(PlayerData playerData, UUID uuid) {
-        UUID senderUUID = playerData.getUUID();
-        final MongoCollection<Document> friendsCollection = this.database.get("friends");
-        return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("sentRequests", uuid.toString()))).first() != null;
-    }
-
-    public boolean hasRequest(PlayerData player, PlayerData target) {
-        return this.hasRequest(player, target.getUUID());
-    }
-
-    public boolean hasRequest(PlayerData playerData, UUID uuid) {
-        UUID senderUUID = playerData.getUUID();
-        final MongoCollection<Document> friendsCollection = this.database.get("friends");
-        return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("requests", uuid.toString()))).first() != null;
-    }
-
-    public boolean hasFriend(PlayerData player, PlayerData target) {
-        return this.hasFriend(player, target.getUUID());
-    }
-
-    public boolean hasFriend(PlayerData playerData, UUID uuid) {
-        UUID senderUUID = playerData.getUUID();
-        final MongoCollection<Document> friendsCollection = this.database.get("friends");
-        return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("friends", uuid.toString()))).first() != null;
-    }
+//    public boolean hasSentRequest(PlayerData player, PlayerData target) {
+//        return this.hasSentRequest(player, target.getUUID());
+//    }
+//
+//    public boolean hasSentRequest(PlayerData playerData, UUID uuid) {
+//        UUID senderUUID = playerData.getUUID();
+//        final MongoCollection<Document> friendsCollection = this.database.get("friends");
+//        return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("sentRequests", uuid.toString()))).first() != null;
+//    }
+//
+//    public boolean hasRequest(PlayerData player, PlayerData target) {
+//        return this.hasRequest(player, target.getUUID());
+//    }
+//
+//    public boolean hasRequest(PlayerData playerData, UUID uuid) {
+//        UUID senderUUID = playerData.getUUID();
+//        final MongoCollection<Document> friendsCollection = this.database.get("friends");
+//        return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("requests", uuid.toString()))).first() != null;
+//    }
+//
+//    public boolean hasFriend(PlayerData player, PlayerData target) {
+//        return this.hasFriend(player, target.getUUID());
+//    }
+//
+//    public boolean hasFriend(PlayerData playerData, UUID uuid) {
+//        UUID senderUUID = playerData.getUUID();
+//        final MongoCollection<Document> friendsCollection = this.database.get("friends");
+//        return friendsCollection.find(Filters.and(Filters.eq("uuid", senderUUID.toString()), Filters.eq("friends", uuid.toString()))).first() != null;
+//    }
 
     private Document push(UUID sender, UUID target, String list) {
         Document update = new Document();

@@ -26,7 +26,6 @@ public class GameManager {
     private Hub plugin;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
-    @Setter private PlayerVisibilityManager visibilityManager;
     private LogManager logManager;
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
@@ -48,14 +47,12 @@ public class GameManager {
 
     public void join(PlayerData player, GameLobby lobby) {
         if (this.hasLobby(player)) {
-            player.sendMessage(Lang.get("Game", ChatColor.RED + "You are already in a lobby!"));
+            player.sendMessage(Lang.wrong("Game", "You are already in a lobby!"));
             return;
         }
 
         player.sendMessage(Lang.get("Game", "Joining " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + ".."));
         lobby.join(player);
-
-        this.visibilityManager.update(player);
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
@@ -82,9 +79,8 @@ public class GameManager {
             return;
         }
 
-        lobby.leave(player);
+        lobby.leave(player, true);
         player.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
-        this.visibilityManager.update(player);
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 

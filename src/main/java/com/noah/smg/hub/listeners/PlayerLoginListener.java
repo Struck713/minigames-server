@@ -33,7 +33,6 @@ public class PlayerLoginListener implements Listener {
     private UUIDManager uuidManager;
     private GameManager gameManager;
     private LogManager logManager;
-    private PlayerVisibilityManager visibilityManager;
 
     public PlayerLoginListener(PlayerManager playerManager,
                                UUIDManager uuidManager,
@@ -44,7 +43,6 @@ public class PlayerLoginListener implements Listener {
         this.uuidManager = uuidManager;
         this.gameManager = gameManager;
         this.logManager = logManager;
-        this.visibilityManager = visibilityManager;
     }
 
     @EventHandler
@@ -81,7 +79,6 @@ public class PlayerLoginListener implements Listener {
         if (status == PlayerDataEvent.Status.JOIN_SERVER) {
 
             playerData.setScoreboard(new LobbyScoreboard());
-            this.visibilityManager.update(playerData);
 
             PlayerUtil.reset(player);
             PlayerUtil.giveJoinItems(player);
@@ -105,10 +102,8 @@ public class PlayerLoginListener implements Listener {
             if (gameLobby != null) {
                 final Game game = gameLobby.getGame();
                 if (game.getState() == Game.State.STARTED) game.kill(playerData, "died");
-                gameLobby.leave(playerData);
+                gameLobby.leave(playerData, false);
             }
-
-            this.visibilityManager.update(playerData);
 
             this.playerManager.save(playerData);
             this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");

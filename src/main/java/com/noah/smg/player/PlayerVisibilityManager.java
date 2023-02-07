@@ -1,21 +1,31 @@
 package com.noah.smg.player;
 
+import com.noah.smg.Hub;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameManager;
+import com.noah.smg.hub.listeners.PlayerDataEvent;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class PlayerVisibilityManager {
+public class PlayerVisibilityManager implements Listener {
 
-    private JavaPlugin plugin;
+    private Hub plugin;
     private PlayerManager playerManager;
 
-    public PlayerVisibilityManager(JavaPlugin plugin, PlayerManager playerManager) {
+    public PlayerVisibilityManager(Hub plugin, PlayerManager playerManager) {
         this.plugin = plugin;
         this.playerManager = playerManager;
+        plugin.registerEvents(this);
+    }
+
+    @EventHandler
+    public void onPlayerDataEvent(PlayerDataEvent event) {
+        this.update(event.getPlayerData());
     }
 
     public void update(PlayerData playerData) {

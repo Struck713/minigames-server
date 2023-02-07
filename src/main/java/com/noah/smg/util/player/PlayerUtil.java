@@ -1,6 +1,9 @@
 package com.noah.smg.util.player;
 
 import com.noah.smg.ServerConstants;
+import com.noah.smg.game.Game;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.util.Lang;
 import com.noah.smg.util.item.ItemBuilder;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.Bukkit;
@@ -68,6 +71,29 @@ public class PlayerUtil {
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendMessage(message);
         }
+    }
+
+    public static void transport(PlayerData player, PlayerData target) {
+        Player bukkitPlayer = player.toBukkit();
+
+        if (player.isGame()) {
+            Game game = player.getGame();
+            game.getLobby().leave(player, false);
+        }
+
+        if (target == null) player.sendMessage(Lang.get("Transport", "Returned you to the hub."));
+        else {
+            player.sendMessage(Lang.get("Transport", "Sent you to %s.", target.getName()));
+            if (target.isGame()) {
+                Game game = target.getGame();
+                game.getLobby().join(player);
+                return;
+            }
+        }
+
+        PlayerUtil.reset(bukkitPlayer);
+        PlayerUtil.giveJoinItems(bukkitPlayer);
+        player.teleport(ServerConstants.getSpawnLocation());
     }
 
     public static List<String> getOnlinePlayersNames() {

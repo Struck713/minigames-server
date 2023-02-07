@@ -26,7 +26,7 @@ public class FriendCommand extends Command {
     private StatisticsManager statisticsManager;
 
     public FriendCommand(Hub plugin, PlayerManager playerManager, UUIDManager uuidManager, FriendManager friendManager, StatisticsManager statisticsManager) {
-        super("friend", Lang.helpMenu("Friend", "Listing commands:", "/friend list", "/friend add <name>", "/friend remove <name>"));
+        super("friend", Lang.helpMenu("Friend", "/friend list", "/friend add <name>", "/friend remove <name>"));
         this.plugin = plugin;
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
@@ -54,6 +54,7 @@ public class FriendCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
+                FriendData data = this.friendManager.load(player);
                 if (target == null) {
                     UUID uuid = this.uuidManager.getUUID(targetName);
                     if (uuid == null) {
@@ -61,28 +62,32 @@ public class FriendCommand extends Command {
                         return CommandReturn.EXIT;
                     }
 
-                    if (this.friendManager.hasSentRequest(player, uuid)) {
-                        player.sendMessage(Lang.wrong("Friend", "You have already sent a request to %s.", targetName));
-                        return CommandReturn.EXIT;
-                    }
-
-                    if (this.friendManager.hasRequest(player, uuid)) {
-                        this.friendManager.acceptFriendRequest(player, uuid, targetName);
-                        return CommandReturn.EXIT;
+                    switch (data.evaluate(uuid)) {
+                        case FriendData.FRIEND:
+                            player.sendMessage(Lang.wrong("Friend", "You are already friends with %s.", targetName));
+                            return CommandReturn.EXIT;
+                        case FriendData.REQUEST:
+                            this.friendManager.acceptFriendRequest(player, uuid, targetName);
+                            return CommandReturn.EXIT;
+                        case FriendData.SENT_REQUEST:
+                            player.sendMessage(Lang.wrong("Friend", "You have already sent a request to %s.", targetName));
+                            return CommandReturn.EXIT;
                     }
 
                     this.friendManager.sendFriendRequest(player, uuid, targetName);
                     return CommandReturn.EXIT;
                 }
 
-                if (this.friendManager.hasSentRequest(player, target)) {
-                    player.sendMessage(Lang.wrong("Friend", "You have already sent a request to %s.", targetName));
-                    return CommandReturn.EXIT;
-                }
-
-                if (this.friendManager.hasRequest(player, target)) {
-                    this.friendManager.acceptFriendRequest(player, target);
-                    return CommandReturn.EXIT;
+                switch (data.evaluate(target)) {
+                    case FriendData.FRIEND:
+                        player.sendMessage(Lang.wrong("Friend", "You are already friends with %s.", targetName));
+                        return CommandReturn.EXIT;
+                    case FriendData.REQUEST:
+                        this.friendManager.acceptFriendRequest(player, target);
+                        return CommandReturn.EXIT;
+                    case FriendData.SENT_REQUEST:
+                        player.sendMessage(Lang.wrong("Friend", "You have already sent a request to %s.", targetName));
+                        return CommandReturn.EXIT;
                 }
 
                 this.friendManager.sendFriendRequest(player, target);
@@ -97,6 +102,7 @@ public class FriendCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
+                FriendData data = this.friendManager.load(player);
                 if (target == null) {
                     UUID uuid = this.uuidManager.getUUID(targetName);
                     if (uuid == null) {
@@ -104,7 +110,7 @@ public class FriendCommand extends Command {
                         return CommandReturn.EXIT;
                     }
 
-                    if (!this.friendManager.hasFriend(player, uuid)) {
+                    if (data.evaluate(uuid) != FriendData.FRIEND) {
                         player.sendMessage(Lang.wrong("Friend", "You are not friends with %s!", targetName));
                         return CommandReturn.EXIT;
                     }
@@ -113,8 +119,8 @@ public class FriendCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
-                if (this.friendManager.hasFriend(player, target)) {
-                    this.friendManager.removeFriend(player, target);
+                if (data.evaluate(target) != FriendData.FRIEND) {
+                    player.sendMessage(Lang.wrong("Friend", "You are not friends with %s!", targetName));
                     return CommandReturn.EXIT;
                 }
 

@@ -87,7 +87,6 @@ public class Hub extends JavaPlugin {
 
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager, this.logManager);
         this.visibilityManager = new PlayerVisibilityManager(this, this.playerManager);
-        this.gameManager.setVisibilityManager(this.visibilityManager);
 
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
 
@@ -148,6 +147,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());
         this.commandManager.register(new ServerCommand());
+        this.commandManager.register(new KickCommand(this.playerManager));
 
         //player
         //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));

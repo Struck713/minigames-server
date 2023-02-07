@@ -2,6 +2,7 @@ package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
+import com.noah.smg.game.Game;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.LevelData;
@@ -10,9 +11,11 @@ import com.noah.smg.player.friends.FriendData;
 import com.noah.smg.player.friends.FriendManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
+import com.noah.smg.util.Lang;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
+import com.noah.smg.util.player.PlayerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -46,7 +49,7 @@ public class FriendInventory implements Listener {
             .lore(ChatColor.GRAY + "Click to view.");
 
     private static final ItemBuilder REQUESTS = new ItemBuilder(Material.BONE_MEAL)
-            .name(ChatColor.GREEN + "Requests")
+            .name(ChatColor.WHITE + "Requests")
             .flags(ItemFlag.HIDE_ENCHANTS)
             .lore(ChatColor.GRAY + "Click to view.");
 
@@ -111,22 +114,23 @@ public class FriendInventory implements Listener {
             ItemBuilder item = new ItemBuilder(Material.PLAYER_HEAD)
                     .headOptions(profile);
 
+            Game game = friend.getGame();
+            String gameLocation = ChatColor.BLUE + (game == null ?  "In Hub" : "Playing " + game.getName());
             String displayName = friend.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
             String playTime = "   " + ChatColor.GRAY + TimeUtil.format(lastOnline == 0 ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
-            String status = lastOnline == 0 ? ChatColor.GREEN + "Online" : ChatColor.RED + "Offline";
-            String lastLogin = lastOnline == 0 ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(Date.from(Instant.ofEpochMilli(lastOnline)));
+            String status = lastOnline == 0 ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(Date.from(Instant.ofEpochMilli(lastOnline)));
 
             LevelData levelData = friend.getLevels();
             this.inventory.setItem(index,
                     item.name(displayName)
                             .lore(
-                                    status,
+                                    lastOnline == 0 ? gameLocation : ChatColor.RED + "Offline",
                                     " ",
                                     ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + friend.getCoins(),
                                     ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + levelData.getLevel(),
                                     ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData.getExp(),
                                     " ",
-                                    ChatColor.WHITE + "Last Online: " + lastLogin,
+                                    ChatColor.WHITE + "Last Online: " + status,
                                     ChatColor.WHITE + "Time Played:",
                                     ChatColor.GRAY + playTime
                             ).build()
@@ -198,6 +202,14 @@ public class FriendInventory implements Listener {
 
             // main menu
             if (this.current == 0) {
+                int index = event.getSlot() - 9; // index
+                if (index < 0) return;
+
+                UUID uuid = this.friendData.getFriends().get(index);
+                PlayerData target = this.playerManager.getByUUID(uuid);
+                if (target == null) return;
+
+                PlayerUtil.transport(this.playerData, target);
                 return;
             }
 

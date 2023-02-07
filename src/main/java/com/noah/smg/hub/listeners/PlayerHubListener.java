@@ -48,7 +48,8 @@ public class PlayerHubListener implements Listener {
         ItemStack hand = event.getItem();
         Player player = event.getPlayer();
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        // this works in game too!
+        //if (playerData.isGame()) return;
 
         String name = ItemUtil.getName(hand);
         if (name == null) return;

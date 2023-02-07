@@ -8,6 +8,7 @@ import com.noah.smg.game.map.MapData;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.game.objects.Fireworks;
 import com.noah.smg.game.payout.Payout;
+import com.noah.smg.hub.listeners.PlayerDataEvent;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.StatisticsManager;
@@ -15,6 +16,7 @@ import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.scoreboard.boards.LobbyScoreboard;
+import com.noah.smg.util.Events;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
@@ -209,6 +211,7 @@ public class GameLobby {
         player.setScoreboard(new GameLobbyScoreboard(game, id));
 
         PlayerUtil.reset(bukkitPlayer);
+        PlayerUtil.giveJoinItems(bukkitPlayer);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
         game.getPlayers().add(player);
@@ -226,11 +229,7 @@ public class GameLobby {
         PlayerInventory inventory = bukkitPlayer.getInventory();
         inventory.setItem(0, GameLobby.VOTING_ITEM);
         inventory.setItem(1, GameLobby.KIT_ITEM);
-        inventory.setItem(8, ItemUtil.createBook(
-                ServerConstants.PRIMARY_COLOR + "How To Play",
-                game.getName(),
-                ""
-        ));
+        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", game.getName()));
 
         if (this.game.hasKitManager()) {
             KitManager kitManager = this.game.getKitManager();
@@ -238,9 +237,10 @@ public class GameLobby {
         }
 
         this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " joined the lobby.");
+        Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
     }
 
-    public void leave(PlayerData player) {
+    public void leave(PlayerData player, boolean transport) {
         this.game.getDead().remove(player);
         this.game.getAlive().remove(player);
         this.game.getPlayers().remove(player);
@@ -248,15 +248,12 @@ public class GameLobby {
         if (this.game.hasKitManager()) this.game.getKitManager().clear(player); //clear active kit
         this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " left the lobby.");
 
-        Player bukkitPlayer = player.toBukkit();
         player.setScoreboard(new LobbyScoreboard());
-
         player.setGame(null);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
-        bukkitPlayer.teleport(ServerConstants.getSpawnLocation());
-        PlayerUtil.reset(bukkitPlayer);
-        PlayerUtil.giveJoinItems(bukkitPlayer);
+        if (transport) PlayerUtil.transport(player, null);
+        Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
     }
 
     public boolean force(int time) {
