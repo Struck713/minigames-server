@@ -86,7 +86,7 @@ public class Hub extends JavaPlugin {
         this.messageManager = new MessageManager(this.database);
 
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager, this.logManager);
-        this.visibilityManager = new PlayerVisibilityManager(this, this.gameManager, this.playerManager);
+        this.visibilityManager = new PlayerVisibilityManager(this, this.playerManager);
         this.gameManager.setVisibilityManager(this.visibilityManager);
 
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);

@@ -1,5 +1,6 @@
 package com.noah.smg.player;
 
+import com.noah.smg.game.Game;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.player.data.PlayerData;
@@ -10,12 +11,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class PlayerVisibilityManager {
 
     private JavaPlugin plugin;
-    private GameManager gameManager;
     private PlayerManager playerManager;
 
-    public PlayerVisibilityManager(JavaPlugin plugin, GameManager gameManager, PlayerManager playerManager) {
+    public PlayerVisibilityManager(JavaPlugin plugin, PlayerManager playerManager) {
         this.plugin = plugin;
-        this.gameManager = gameManager;
         this.playerManager = playerManager;
     }
 
@@ -23,11 +22,11 @@ public class PlayerVisibilityManager {
         Player bukkitPlayer = playerData.toBukkit();
         initialHide(bukkitPlayer);
 
-        GameLobby lobby = this.gameManager.getLobby(playerData);
-        if (lobby == null) {
+        Game game = playerData.getGame();
+        if (game == null) {
             this.playerManager.getPlayers()
                     .stream()
-                    .filter(PlayerData::isGame)
+                    .filter(player -> !player.isGame())
                     .map(PlayerData::toBukkit)
                     .forEach(player -> {
                         showPlayer(player, bukkitPlayer);
@@ -36,7 +35,7 @@ public class PlayerVisibilityManager {
             return;
         }
 
-        lobby.getGame().getPlayers()
+        game.getPlayers()
                 .stream()
                 .map(PlayerData::toBukkit)
                 .forEach(player -> {
