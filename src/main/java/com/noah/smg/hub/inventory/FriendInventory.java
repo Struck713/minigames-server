@@ -3,6 +3,7 @@ package com.noah.smg.hub.inventory;
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
+import com.noah.smg.menu.Menu;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.LevelData;
@@ -11,29 +12,29 @@ import com.noah.smg.player.friends.FriendData;
 import com.noah.smg.player.friends.FriendManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
+import com.noah.smg.util.Lang;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.profile.PlayerProfile;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
-public class FriendInventory implements Listener {
+public class FriendInventory extends Menu {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy hh:mm:ss a", ServerConstants.LOCALE);
 
@@ -57,6 +58,7 @@ public class FriendInventory implements Listener {
             .lore(ChatColor.GRAY + "Use " + ChatColor.WHITE + "/friend add" + ChatColor.GRAY + " to add some!")
             .build();
 
+    private Hub plugin;
     private PlayerManager playerManager;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
@@ -64,191 +66,141 @@ public class FriendInventory implements Listener {
 
     private PlayerData playerData;
     private FriendData friendData;
-    private int current;
-    private Inventory inventory;
 
-    public FriendInventory(Hub hub,
+    public FriendInventory(Hub plugin,
                            PlayerData playerData,
                            PlayerManager playerManager,
                            UUIDManager uuidManager,
                            FriendManager friendManager,
                            StatisticsManager statisticsManager) {
+        super(playerData, "Friends", 36);
+        this.plugin = plugin;
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
         this.friendManager = friendManager;
         this.statisticsManager = statisticsManager;
         this.playerData = playerData;
-        this.inventory = Bukkit.createInventory(null, 36, "Friends");
-        this.current = 0;
-        hub.registerEvents(this);
-
-        this.friendData = friendManager.load(playerData);
-        this.playerData.toBukkit().openInventory(this.inventory);
 
         this.openFriends();
+        this.open();
     }
 
     public void openFriends() {
-        this.current = 0;
         this.reset();
+        this.runAsync(() -> {
+            int index = 9;
+            for (UUID friendUUID : friendData.getFriends()) {
+                PlayerData friend = playerManager.getByUUID(friendUUID);
+                TimeStats timeStats = statisticsManager.getTimeStatistic(friendUUID);
 
-        int index = 9;
-        for (UUID friendUUID : this.friendData.getFriends()) {
-            PlayerData friend = this.playerManager.getByUUID(friendUUID);
-            TimeStats timeStats = this.statisticsManager.getTimeStatistic(friendUUID);
+                PlayerProfile profile;
+                long lastOnline = 0;
+                if (friend == null) {
+                    friend = playerManager.loadOfflinePlayer(friendUUID);
+                    lastOnline = timeStats.getLast();
+                    profile = uuidManager.getPlayerProfile(friendUUID);
+                } else profile = friend.toBukkit().getPlayerProfile();
 
-            PlayerProfile profile;
-            long lastOnline = 0;
-            if (friend == null) {
-                friend = this.playerManager.loadOfflinePlayer(friendUUID);
-                lastOnline = timeStats.getLast();
-                profile = this.uuidManager.getPlayerProfile(friendUUID);
-            } else profile = friend.toBukkit().getPlayerProfile();
+                ItemBuilder item = new ItemBuilder(Material.PLAYER_HEAD)
+                        .headOptions(profile);
 
-            ItemBuilder item = new ItemBuilder(Material.PLAYER_HEAD)
-                    .headOptions(profile);
+                boolean online = lastOnline == 0;
+                Game game = friend.getGame();
+                String gameLocation = ChatColor.BLUE + (game == null ? "In Hub" : "Playing " + game.getName());
+                String displayName = friend.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
+                String playTime = "   " + ChatColor.GRAY + TimeUtil.format(online ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
+                String status = online ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(lastOnline), ServerConstants.TIME_ZONE));
 
-            Game game = friend.getGame();
-            String gameLocation = ChatColor.BLUE + (game == null ?  "In Hub" : "Playing " + game.getName());
-            String displayName = friend.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
-            String playTime = "   " + ChatColor.GRAY + TimeUtil.format(lastOnline == 0 ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
-            String status = lastOnline == 0 ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(lastOnline), ServerConstants.TIME_ZONE));
-
-            LevelData levelData = friend.getLevels();
-            this.inventory.setItem(index,
-                    item.name(displayName)
-                            .lore(
-                                    lastOnline == 0 ? gameLocation : ChatColor.RED + "Offline",
-                                    " ",
-                                    ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + friend.getCoins(),
-                                    ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + levelData.getLevel(),
-                                    ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData.getExp(),
-                                    " ",
-                                    ChatColor.WHITE + "Last Online: " + status,
-                                    ChatColor.WHITE + "Time Played:",
-                                    ChatColor.GRAY + playTime
-                            ).build()
-            );
-            index++;
-        }
-
-        if (index == 9) this.inventory.setItem(22, NO_FRIENDS);
+                LevelData levelData = friend.getLevels();
+                final PlayerData finalFriend = friend;
+                FriendInventory.this.addButton(index++,
+                        item.name(displayName)
+                                .lore(
+                                        lastOnline == 0 ? gameLocation : ChatColor.RED + "Offline",
+                                        " ",
+                                        ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + friend.getCoins(),
+                                        ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + levelData.getLevel(),
+                                        ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData.getExp(),
+                                        " ",
+                                        ChatColor.WHITE + "Last Online: " + status,
+                                        ChatColor.WHITE + "Time Played:",
+                                        ChatColor.GRAY + playTime
+                                ).build(),
+                        type -> {
+                            if (online) {
+                                playerManager.transport(playerData, finalFriend);
+                                return;
+                            }
+                            playerData.sendMessage(Lang.get("Friends", "%s is not online!", displayName));
+                        }
+                );
+            }
+        });
     }
 
     public void openRemove() {
-        this.current = 1;
         this.reset();
-
-        int index = 9;
-        for (UUID request : this.friendData.getFriends()) {
-            String name = this.uuidManager.getName(request);
-            this.inventory.setItem(index, new ItemBuilder(Material.PLAYER_HEAD)
-                    .name(ServerConstants.PRIMARY_COLOR + name)
-                    .headOptions(uuidManager.getPlayerProfile(request))
-                    .lore(ChatColor.WHITE + "Shift-right" + ChatColor.RED + " click to remove.")
-                    .build());
-            index++;
-        }
+        this.runAsync(() -> {
+            int index = 9;
+            for (UUID request : this.friendData.getFriends()) {
+                String name = this.uuidManager.getName(request);
+                this.addButton(
+                        index,
+                        new ItemBuilder(Material.PLAYER_HEAD)
+                                .name(ServerConstants.PRIMARY_COLOR + name)
+                                .headOptions(uuidManager.getPlayerProfile(request))
+                                .lore(ChatColor.WHITE + "Shift-right" + ChatColor.RED + " click to remove.")
+                                .build(),
+                        type -> {
+                            if (type != ClickType.SHIFT_RIGHT) return;
+                            this.friendManager.removeFriend(this.playerData, request, name);
+                        });
+                index++;
+            }
+        });
 
     }
 
     public void openRequests() {
-        this.current = 2;
         this.reset();
-
-        int index = 9;
-        for (UUID request : this.friendData.getRequests()) {
-            String name = this.uuidManager.getName(request);
-            this.inventory.setItem(index, new ItemBuilder(Material.PLAYER_HEAD)
-                    .name(ServerConstants.PRIMARY_COLOR + name)
-                    .lore(ChatColor.WHITE + "Left click" + ChatColor.GRAY + " to accept.",
-                            ChatColor.WHITE + "Shift-right click" + ChatColor.GRAY + " to deny.")
-                    .headOptions(this.uuidManager.getPlayerProfile(request))
-                    .build());
-            index++;
-        }
-
+        this.runAsync(() -> {
+            int index = 9;
+            for (UUID request : this.friendData.getRequests()) {
+                String name = this.uuidManager.getName(request);
+                this.addButton(
+                        index,
+                        new ItemBuilder(Material.PLAYER_HEAD)
+                                .name(ServerConstants.PRIMARY_COLOR + name)
+                                .lore(ChatColor.WHITE + "Left click" + ChatColor.GRAY + " to accept.",
+                                        ChatColor.WHITE + "Shift-right click" + ChatColor.GRAY + " to deny.")
+                                .headOptions(this.uuidManager.getPlayerProfile(request))
+                                .build(),
+                        type -> {
+                            if (type == ClickType.SHIFT_RIGHT) return;
+                            this.friendManager.acceptFriendRequest(this.playerData, request, name);
+                        });
+                index++;
+            }
+        });
     }
 
+    private void runAsync(Runnable runnable) {
+        new BukkitRunnable() {
+
+            @Override
+            public void run() {
+                runnable.run();
+            }
+        }.runTaskAsynchronously(this.plugin);
+    }
+
+    @Override
     public void reset() {
-        this.inventory.clear();
-        this.inventory.setItem(3, REQUESTS.build());
-        this.inventory.setItem(4, FRIENDS.build());
-        this.inventory.setItem(5, REMOVE.build());
-    }
-
-    @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        Inventory inventory = event.getClickedInventory();
-        if (inventory == null) return;
-        if (inventory.equals(this.inventory)) {
-            event.setCancelled(true);
-
-            ClickType type = event.getClick();
-            ItemStack clicked = event.getCurrentItem();
-            String itemName = ItemUtil.getName(clicked);
-            if (itemName == null) return;
-            if (this.friendData == null) return;
-
-            if (itemName.equalsIgnoreCase("Friends")  && this.current != 0) this.openFriends();
-            if (itemName.equalsIgnoreCase("Remove") && this.current != 1) this.openRemove();
-            if (itemName.equalsIgnoreCase("Requests")  && this.current != 2) this.openRequests();
-
-            // main menu
-            if (this.current == 0) {
-                int index = event.getSlot() - 9; // index
-                if (index < 0) return;
-
-                UUID uuid = this.friendData.getFriends().get(index);
-                PlayerData target = this.playerManager.getByUUID(uuid);
-                if (target == null) return;
-
-                this.playerManager.transport(this.playerData, target);
-                return;
-            }
-
-            // remove
-            if (this.current == 1) {
-                if (type != ClickType.SHIFT_RIGHT) return;
-                int index = event.getSlot() - 9; // index
-                if (index < 0) return;
-
-                UUID uuid = this.friendData.getFriends().get(index);
-                this.friendManager.removeFriend(this.playerData, uuid, itemName);
-                this.friendData = this.friendManager.load(this.playerData);
-                this.reset();
-                return;
-            }
-
-            // requests
-            if (this.current == 2) {
-                int index = event.getSlot() - 9; // index
-                if (index < 0) return;
-
-                if (type == ClickType.SHIFT_RIGHT) {
-                    // deny
-                    return;
-                }
-
-                UUID uuid = this.friendData.getRequests().get(index);
-                this.friendManager.acceptFriendRequest(this.playerData, uuid, itemName);
-                this.friendData = this.friendManager.load(this.playerData);
-                this.reset();
-            }
-
-        }
-    }
-
-    @EventHandler
-    public void onClose(InventoryCloseEvent event) { //destroy on close
-        final Inventory inventory = event.getInventory();
-        if (!inventory.equals(this.inventory)) return;
-
-        this.inventory = null;
-        this.playerData = null;
-        this.friendData = null;
-        this.uuidManager = null;
-        HandlerList.unregisterAll(this);
+        super.reset();
+        this.friendData = this.friendManager.load(this.playerData);
+        this.addButton(3, REQUESTS.build(), type -> this.openRequests());
+        this.addButton(4, FRIENDS.build(), type -> this.openFriends());
+        this.addButton(5, REMOVE.build(), type -> this.openRemove());
     }
 
 }

@@ -2,7 +2,9 @@ package com.noah.smg.menu;
 
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.Bukkit;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -10,9 +12,11 @@ import java.util.function.Consumer;
 
 public class Menu {
 
+    public static final Consumer<ClickType> EMPTY = type -> {};
+
     private PlayerData player;
     private Inventory inventory;
-    private Map<Integer, Button> buttons;
+    private Map<Integer, Consumer<ClickType>> buttons;
 
     public Menu(PlayerData player, String name, int size) {
         this.player = player;
@@ -24,19 +28,28 @@ public class Menu {
         this.buttons = new HashMap<>();
     }
 
-    public void create() {
-        this.buttons.forEach((index, button) -> inventory.setItem(index, button.getItem()));
+    public void open() {
         this.player.toBukkit().openInventory(inventory);
     }
 
-    public void click(int index) {
+    public void click(int index, ClickType type) {
         if (!this.buttons.containsKey(index)) return;
-        this.buttons.get(index).click();
+        this.buttons.get(index).accept(type);
     }
 
-    public Menu addButton(int index, Button button) {
-        this.buttons.put(index, button);
+    public Menu addButton(int index, ItemStack itemStack, Consumer<ClickType> clickable) {
+        this.inventory.setItem(index, itemStack);
+        this.buttons.put(index, clickable);
         return this;
+    }
+
+    protected void close() {
+        this.player.toBukkit().closeInventory();
+    }
+
+    protected void reset() {
+        this.inventory.clear();
+        this.buttons.clear();
     }
 
     public void destroy() {
@@ -45,5 +58,4 @@ public class Menu {
         this.buttons = null;
         this.inventory = null;
     }
-
 }

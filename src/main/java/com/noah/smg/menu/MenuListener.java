@@ -31,7 +31,7 @@ public class MenuListener implements Listener {
 
         event.setCancelled(true);
         Menu menu = menuHolder.getMenu();
-        menu.click(event.getSlot());
+        menu.click(event.getSlot(), event.getClick());
     }
 
     @EventHandler

@@ -1,8 +1,6 @@
 package com.noah.smg.hub.inventory;
 
-import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
-import com.noah.smg.menu.Button;
 import com.noah.smg.menu.Menu;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
@@ -11,16 +9,8 @@ import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
-import com.noah.smg.util.item.ItemUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 public class RewardsInventory extends Menu {
@@ -53,9 +43,7 @@ public class RewardsInventory extends Menu {
                         claimString)
                 .build();
 
-        this.addButton(13, new Button(dailyRewardItem) {
-            @Override
-            public void click() {
+        this.addButton(13, dailyRewardItem, type -> {
                 if (!rewardsStats.canGetDailyReward()) {
                     playerData.sendMessage(Lang.wrong("Bubba", "Please wait till tomorrow to claim this!"));
                     return;
@@ -69,11 +57,10 @@ public class RewardsInventory extends Menu {
                 statisticsManager.setRewardStatistics(playerData, rewardsStats);
 
                 playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
-                playerData.toBukkit().closeInventory();
-            }
+                RewardsInventory.this.close();
         });
 
-        this.create();
+        this.open();
     }
 
 }
