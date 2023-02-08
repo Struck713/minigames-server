@@ -54,7 +54,7 @@ public class PlayerHubListener implements Listener {
         String name = ItemUtil.getName(hand);
         if (name == null) return;
         switch (name) {
-            case "Cosmetics": new CosmeticsInventory(this.plugin, playerData); break;
+            case "Cosmetics": new CosmeticsInventory(playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
             case "Friends": new FriendInventory(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
             case "My Profile": new StatisticsInventory(playerData, this.statisticsManager); break;
