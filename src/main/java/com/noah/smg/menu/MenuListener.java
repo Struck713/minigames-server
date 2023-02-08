@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
@@ -21,20 +22,30 @@ public class MenuListener implements Listener {
     public void onClick(InventoryClickEvent event) {
         Inventory inventory = event.getClickedInventory();
         if (inventory == null) return;
-        Player player = (Player) event.getWhoClicked();
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+
+        InventoryHolder holder = inventory.getHolder();
+        if (!(holder instanceof MenuHolder)) return;
+        MenuHolder menuHolder = (MenuHolder) holder;
+        PlayerData playerData = menuHolder.getViewer();
         if (playerData == null) return;
 
+        event.setCancelled(true);
+        Menu menu = menuHolder.getMenu();
+        menu.click(event.getSlot());
+    }
+
+    @EventHandler
+    public void onClose(InventoryCloseEvent event) {
+        Inventory inventory = event.getInventory();
         InventoryHolder holder = inventory.getHolder();
         if (!(holder instanceof MenuHolder)) return;
 
         MenuHolder menuHolder = (MenuHolder) holder;
-        if (!playerData.equals(menuHolder.getViewer())) return;
+        PlayerData playerData = menuHolder.getViewer();
+        if (playerData == null) return;
 
-        event.setCancelled(true);
         Menu menu = menuHolder.getMenu();
-
-        menu.click(event.getSlot());
+        menu.destroy();
     }
 
 }

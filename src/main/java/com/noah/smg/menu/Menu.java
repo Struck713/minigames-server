@@ -6,26 +6,27 @@ import org.bukkit.inventory.Inventory;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class Menu {
 
-    private String name;
-    private int size;
+    private PlayerData player;
+    private Inventory inventory;
     private Map<Integer, Button> buttons;
 
-    public Menu(String name, int size) {
-        this.name = name;
-        this.size = size;
+    public Menu(PlayerData player, String name, int size) {
+        this.player = player;
+
+        MenuHolder holder = new MenuHolder(player, this);
+        this.inventory = Bukkit.createInventory(holder, size, name);
+        holder.setInventory(this.inventory);
+
         this.buttons = new HashMap<>();
     }
 
-    public void create(PlayerData player) {
-        MenuHolder holder = new MenuHolder(player, this);
-        Inventory inventory = Bukkit.createInventory(holder, this.size, this.name);
-        holder.setInventory(inventory);
+    public void create() {
         this.buttons.forEach((index, button) -> inventory.setItem(index, button.getItem()));
-
-        player.toBukkit().openInventory(inventory);
+        this.player.toBukkit().openInventory(inventory);
     }
 
     public void click(int index) {
@@ -36,6 +37,13 @@ public class Menu {
     public Menu addButton(int index, Button button) {
         this.buttons.put(index, button);
         return this;
+    }
+
+    public void destroy() {
+        this.player = null;
+        this.buttons.clear();
+        this.buttons = null;
+        this.inventory = null;
     }
 
 }

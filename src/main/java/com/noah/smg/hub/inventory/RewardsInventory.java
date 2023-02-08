@@ -26,7 +26,7 @@ import org.bukkit.inventory.ItemStack;
 public class RewardsInventory extends Menu {
 
     public RewardsInventory(PlayerData playerData, StatisticsManager statisticsManager) {
-        super("Bubba The Slime", 27);
+        super(playerData, "Bubba The Slime", 27);
         RewardsStats rewardsStats = statisticsManager.getRewardStatistic(playerData);
         long compute = rewardsStats.getNextDailyReward() - System.currentTimeMillis();
         int dailyRewardStreak = rewardsStats.getStreakDailyReward();
@@ -73,7 +73,7 @@ public class RewardsInventory extends Menu {
             }
         });
 
-        this.create(playerData);
+        this.create();
     }
 
 }
