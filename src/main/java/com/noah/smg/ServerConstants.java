@@ -15,7 +15,7 @@ public class ServerConstants {
 
     public static final String SERVER_NAME = "SlimeCraft";
     public static final String SERVER_URL = "play.slimecraft.net";
-    public static final ChatColor PRIMARY_COLOR = ChatColor.GREEN;
+    public static final String PRIMARY_COLOR = ChatColor.translateAlternateColorCodes('&', "&x&0&B&E&7&3&6");
     public static final Locale LOCALE = Locale.ENGLISH;
     public static final ZoneId TIME_ZONE = ZoneId.of("US/Eastern");
 

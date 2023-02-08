@@ -36,6 +36,7 @@ import com.noah.smg.hub.listeners.PlayerLoginListener;
 import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.updater.LevelUpdater;
+import com.noah.smg.scoreboard.ScoreboardAnimator;
 import com.noah.smg.scoreboard.ScoreboardUpdater;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
@@ -93,6 +94,7 @@ public class Hub extends JavaPlugin {
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
 
         new ScoreboardUpdater(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 20L);
+        //new ScoreboardAnimator(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 3L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
         //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
 
@@ -141,7 +143,7 @@ public class Hub extends JavaPlugin {
         //this.commandManager.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         //this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
-        this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager));
+        this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager, this.friendManager));
         this.commandManager.register(new GameModeCommands());
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());

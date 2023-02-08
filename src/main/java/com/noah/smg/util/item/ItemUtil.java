@@ -1,11 +1,19 @@
 package com.noah.smg.util.item;
 
 import com.noah.smg.ServerConstants;
+import com.noah.smg.game.Game;
+import com.noah.smg.player.data.LevelData;
+import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.statistics.TimeStats;
+import com.noah.smg.util.TimeUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
+import org.bukkit.profile.PlayerProfile;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Random;
 
 public class ItemUtil {
@@ -42,6 +50,32 @@ public class ItemUtil {
         meta.setAuthor(ServerConstants.SERVER_NAME);
         stack.setItemMeta(meta);
         return stack;
+    }
+
+    public static ItemStack createHead(PlayerData player, PlayerProfile profile, TimeStats timeStats, boolean online) {
+        Game game = player.getGame();
+        LevelData levelData = player.getLevels();
+
+        long lastOnline = timeStats.getLast();
+        String gameLocation = ChatColor.BLUE + (game == null ? "In Hub" : "Playing " + game.getName());
+        String displayName = player.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
+        String playTime = "   " + ChatColor.GRAY + TimeUtil.format(online ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
+        String status = online ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + TimeUtil.DEFAULT_FORMAT_12.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(lastOnline), ServerConstants.TIME_ZONE));
+
+        return new ItemBuilder(Material.PLAYER_HEAD)
+                .headOptions(profile)
+                .name(displayName)
+                .lore(
+                        online ? gameLocation : ChatColor.RED + "Offline",
+                        " ",
+                        ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + player.getCoins(),
+                        ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + levelData.getLevel(),
+                        ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData.getExp(),
+                        " ",
+                        ChatColor.WHITE + "Last Online: " + status,
+                        ChatColor.WHITE + "Time Played:",
+                        ChatColor.GRAY + playTime
+                ).build();
     }
 
 }

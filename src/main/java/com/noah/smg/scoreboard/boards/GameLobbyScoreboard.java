@@ -71,6 +71,6 @@ public class GameLobbyScoreboard implements ScoreboardType {
 
     @Override
     public String getTitle() {
-        return ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + game.getName() + ChatColor.RESET + " - " + ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + "#" + id;
+        return this.game.getName() + ChatColor.RESET + ChatColor.GRAY + ChatColor.ITALIC + " (#" + this.id + ")";
     }
 }

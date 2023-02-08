@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class FriendInventory extends Menu {
 
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy hh:mm:ss a", ServerConstants.LOCALE);
+
 
     private static final ItemBuilder REMOVE = new ItemBuilder(Material.RED_DYE)
             .name(ChatColor.RED + "Remove")
@@ -96,37 +96,16 @@ public class FriendInventory extends Menu {
                     profile = uuidManager.getPlayerProfile(friendUUID);
                 } else profile = friend.toBukkit().getPlayerProfile();
 
-                ItemBuilder item = new ItemBuilder(Material.PLAYER_HEAD)
-                        .headOptions(profile);
-
                 boolean online = lastOnline == 0;
-                Game game = friend.getGame();
-                String gameLocation = ChatColor.BLUE + (game == null ? "In Hub" : "Playing " + game.getName());
-                String displayName = friend.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
-                String playTime = "   " + ChatColor.GRAY + TimeUtil.format(online ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
-                String status = online ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(lastOnline), ServerConstants.TIME_ZONE));
-
-                LevelData levelData = friend.getLevels();
                 final PlayerData finalFriend = friend;
                 FriendInventory.this.addButton(index++,
-                        item.name(displayName)
-                                .lore(
-                                        lastOnline == 0 ? gameLocation : ChatColor.RED + "Offline",
-                                        " ",
-                                        ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + friend.getCoins(),
-                                        ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + levelData.getLevel(),
-                                        ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData.getExp(),
-                                        " ",
-                                        ChatColor.WHITE + "Last Online: " + status,
-                                        ChatColor.WHITE + "Time Played:",
-                                        ChatColor.GRAY + playTime
-                                ).build(),
+                        ItemUtil.createHead(friend, profile, timeStats, lastOnline == 0),
                         type -> {
                             if (online) {
                                 playerManager.transport(playerData, finalFriend);
                                 return;
                             }
-                            playerData.sendMessage(Lang.get("Friends", "%s is not online!", displayName));
+                            playerData.sendMessage(Lang.get("Friends", "%s is not online!", profile.getName()));
                         }
                 );
             }

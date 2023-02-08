@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 public class TimeUtil {
 
     public static final DateTimeFormatter DEFAULT_FORMAT =  DateTimeFormatter.ofPattern("MM-dd-yyyy HH:mm:ss", ServerConstants.LOCALE);
+    public static final DateTimeFormatter DEFAULT_FORMAT_12 = DateTimeFormatter.ofPattern("MM-dd-yyyy hh:mm:ss a", ServerConstants.LOCALE);
 
     public static String format(long millis) {
         return format(millis, ", ");

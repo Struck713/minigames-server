@@ -37,6 +37,10 @@ public class Menu {
         this.buttons.get(index).accept(type);
     }
 
+    public Menu addButton(int index, ItemStack itemStack) {
+        return this.addButton(index, itemStack, Menu.EMPTY);
+    }
+
     public Menu addButton(int index, ItemStack itemStack, Consumer<ClickType> clickable) {
         this.inventory.setItem(index, itemStack);
         this.buttons.put(index, clickable);

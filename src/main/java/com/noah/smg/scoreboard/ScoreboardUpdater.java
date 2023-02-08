@@ -25,8 +25,4 @@ public class ScoreboardUpdater extends BukkitRunnable {
         });
     }
 
-    public String formatLine(final String label, final String value) {
-        return label + ": " + ChatColor.YELLOW + value;
-    }
-
 }

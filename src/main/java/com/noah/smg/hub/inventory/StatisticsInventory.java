@@ -7,6 +7,7 @@ import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
+import com.noah.smg.util.Lang;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import org.apache.commons.lang.StringUtils;
@@ -38,7 +39,7 @@ public class StatisticsInventory extends Menu {
                             ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)",
                             ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
                             " ",
-                            ChatColor.GRAY + "Kits: " + ChatColor.WHITE + makeKitList(stats.getKits()),
+                            ChatColor.GRAY + "Kits: " + ChatColor.WHITE + Lang.list(stats.getKits()),
                             " "
                         ).build(),
                     Menu.EMPTY
@@ -61,15 +62,6 @@ public class StatisticsInventory extends Menu {
         );
 
         this.open();
-    }
-
-    private String makeKitList(List<String> kits) {
-        if (kits == null || kits.isEmpty()) return "None";
-        StringBuilder builder = new StringBuilder("\n");
-        kits.stream()
-                .map(kitName -> ChatColor.GRAY + " - " + ChatColor.WHITE + kitName + "\n")
-                .forEach(builder::append);
-        return builder.toString();
     }
 
 }

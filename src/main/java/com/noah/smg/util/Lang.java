@@ -68,6 +68,13 @@ public class Lang {
         );
     }
 
+    public static <T extends Object> String list(List<T> objects) {
+        if (objects == null || objects.isEmpty()) return ChatColor.WHITE + "None";
+        StringBuilder sb = new StringBuilder();
+        objects.forEach(x -> sb.append(ChatColor.GRAY + " - " + ChatColor.WHITE + x + "\n"));
+        return sb.substring(0, sb.length() - 1);
+    }
+
     public static String separate(String string, int limit, String separator) {
         StringBuilder builder = new StringBuilder();
         int charactersLeft = string.length();

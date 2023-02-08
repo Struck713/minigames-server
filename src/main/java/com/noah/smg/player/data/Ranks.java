@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 public enum Ranks {
 
     MEMBER("Member", "", 0),
+    REAL("Real", ChatColor.GOLD + "Real", 20),
     BUILDER("Builder", ChatColor.AQUA + "Builder", 30),
     HELPER("Helper", ChatColor.DARK_AQUA + "Helper", 50),
     MOD("Mod", ChatColor.LIGHT_PURPLE + "Mod", 65),

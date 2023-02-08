@@ -3,6 +3,12 @@ plugins {
     id 'com.github.johnrengelman.shadow' version '4.0.0'
 }
 
+compileJava.options.encoding = 'UTF-8'
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
 group 'com.noah.smg'
 version '1.0-SNAPSHOT'
 

@@ -29,9 +29,6 @@ public class LevelData {
     }
 
     public ChatColor getLevelColor() {
-        if (level > 20 && level <= 40) {
-            return ChatColor.GOLD;
-        }
         if (level > 40 && level <= 60) {
             return ChatColor.LIGHT_PURPLE;
         }

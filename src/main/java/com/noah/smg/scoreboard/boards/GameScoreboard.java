@@ -16,7 +16,7 @@ public abstract class GameScoreboard implements ScoreboardType {
 
     @Override
     public String getTitle() {
-        return ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + game.getName();
+        return game.getName();
     }
 
     @Override
