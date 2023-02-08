@@ -3,9 +3,14 @@ package com.noah.smg.util;
 import com.noah.smg.ServerConstants;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 public class TimeUtil {
+
+    public static final DateTimeFormatter DEFAULT_FORMAT =  DateTimeFormatter.ofPattern("MM-dd-yyyy HH:mm:ss", ServerConstants.LOCALE);
 
     public static String format(long millis) {
         return format(millis, ", ");
@@ -25,6 +30,18 @@ public class TimeUtil {
 
         if (times.length() == 0) return "None";
         return times.substring(0, times.length() - separator.length());
+    }
+
+    public static String format(Date date) {
+        return DEFAULT_FORMAT.format(TimeUtil.convert(date));
+    }
+
+    public static String format(LocalDateTime date) {
+        return DEFAULT_FORMAT.format(date);
+    }
+
+    public static LocalDateTime convert(Date date) {
+        return LocalDateTime.ofInstant(date.toInstant(), ServerConstants.TIME_ZONE);
     }
 
 }

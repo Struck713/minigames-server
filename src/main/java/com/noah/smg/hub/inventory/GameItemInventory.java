@@ -18,61 +18,51 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.List;
 
 public class GameItemInventory implements Listener {
 
+    private static final ItemStack BACK = new ItemBuilder(Material.OAK_DOOR)
+            .name(ServerConstants.PRIMARY_COLOR + "Go Back")
+            .build();
+
     private GameInventory gameInventory;
     private GameItems gameItem;
-    private String inventoryName;
+    private Inventory inventory;
+
     private GameManager gameManager;
     private PlayerManager playerManager;
-    private Inventory mainInventory;
-    private BukkitTask task;
 
-    public GameItemInventory(Hub hub, 
-                             GameManager gameManager,
-                             PlayerManager playerManager,
+
+    public GameItemInventory(Hub hub,
                              GameInventory gameInventory,
-                             GameItems gameItem) {
+                             GameItems gameItem,
+                             GameManager gameManager,
+                             PlayerManager playerManager) {
         this.gameManager = gameManager;
         this.playerManager = playerManager;
+
         this.gameItem = gameItem;
-        this.inventoryName = "Game Selector > " + gameItem.getName();
-        this.mainInventory = Bukkit.createInventory(null, 9, this.inventoryName);
+        this.inventory = Bukkit.createInventory(null, 9, "Game Selector > " + gameItem.getName());
         this.gameInventory = gameInventory;
-        this.task = new BukkitRunnable() {
 
-            private ItemBuilder back = new ItemBuilder(Material.OAK_DOOR).name(ServerConstants.PRIMARY_COLOR + "Go Back");
-
-            public void run() {
-
-                mainInventory.setItem(8, back.build());
-
-                List<GameLobby> gameLobbies = gameManager.search(gameItem.getName());
-                for (int j = 0; j < gameLobbies.size(); ++j) GameItemInventory.this.mainInventory.setItem(j, gameItem.getLobbyItem(gameManager, j));
-            }
-        }.runTaskTimer(hub, 0L, 20L);
         hub.registerEvents(this);
     }
 
     public void openInventory(Player player) {
-        player.openInventory(this.mainInventory);
+        player.openInventory(this.inventory);
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
+        Player bukkitPlayer = (Player) event.getWhoClicked();
         InventoryView view = event.getView();
         if (view == null) return;
         Inventory inventory = view.getTopInventory();
         if (inventory == null) return;
 
-        String name = view.getTitle();
-        if (name.equalsIgnoreCase(this.inventoryName)) {
+        if (inventory.equals(this.inventory)) {
             event.setCancelled(true);
 
             ItemStack clicked = event.getCurrentItem();
@@ -80,20 +70,28 @@ public class GameItemInventory implements Listener {
             if (itemName == null) return;
 
             if (itemName.equalsIgnoreCase("Go Back")) {
-                gameInventory.openInventory(player);
+                gameInventory.openInventory(bukkitPlayer);
                 return;
             }
 
             int clickedSlot = event.getSlot();
             if (clickedSlot < 0) return;
+
             List<GameLobby> lobbies = this.gameManager.search(this.gameItem.getName());
             if (lobbies.size() <= clickedSlot) return;
-            PlayerData connectedPlayer = this.playerManager.getByPlayer(player);
-            this.gameManager.join(connectedPlayer, lobbies.get(clickedSlot));
+
+            PlayerData player = this.playerManager.getByPlayer(bukkitPlayer);
+            this.playerManager.transport(player, lobbies.get(clickedSlot));
         }
     }
 
     public GameItems getGameItem() {
         return this.gameItem;
+    }
+
+    public void update() {
+        this.inventory.setItem(8, GameItemInventory.BACK);
+        List<GameLobby> gameLobbies = gameManager.search(gameItem.getName());
+        for (int j = 0; j < gameLobbies.size(); ++j) this.inventory.setItem(j, this.gameItem.getLobbyItem(this.gameManager, j));
     }
 }

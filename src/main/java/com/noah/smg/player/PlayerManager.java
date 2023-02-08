@@ -2,28 +2,39 @@ package com.noah.smg.player;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.database.Database;
 import com.noah.smg.database.Serializable;
+import com.noah.smg.game.Game;
+import com.noah.smg.game.GameLobby;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
+import com.noah.smg.player.log.LogData;
+import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
+import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.player.PlayerUtil;
 import org.bson.Document;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
 public class PlayerManager {
 
     private Database database;
+    private LogManager logManager;
     private StatisticsManager statisticsManager;
     private ArrayList<PlayerData> players;
 
-    public PlayerManager(Database database, StatisticsManager statisticsManager) {
+    public PlayerManager(Database database, LogManager logManager, StatisticsManager statisticsManager) {
         this.database = database;
+        this.logManager = logManager;
         this.statisticsManager = statisticsManager;
         this.players = new ArrayList<>();
     }
@@ -97,6 +108,48 @@ public class PlayerManager {
             if (exemptions.contains(player)) continue;
             if (player.getFlag(flag)) player.sendMessage(staffMessage);
         }
+    }
+
+    public void transport(PlayerData player) {
+        this.leaveGame(player);
+
+        Player bukkitPlayer = player.toBukkit();
+        PlayerUtil.reset(bukkitPlayer);
+        PlayerUtil.giveJoinItems(bukkitPlayer);
+
+        player.setScoreboard(new LobbyScoreboard());
+        player.teleport(ServerConstants.getSpawnLocation());
+
+        player.sendMessage(Lang.get("Transport", "You returned to the hub."));
+    }
+
+    public void transport(PlayerData player, PlayerData target) {
+        player.sendMessage(Lang.get("Transport", "You were sent to %s.", target.getName()));
+
+        if (target.isGame()) {
+            this.transport(player, target.getGame().getLobby());
+            return;
+        }
+
+        this.transport(player);
+    }
+
+    public void transport(PlayerData player, GameLobby lobby) {
+        this.leaveGame(player);
+
+        player.sendMessage(Lang.get("Transport", "You are being sent to " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
+        lobby.join(player);
+        this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
+    }
+
+    private void leaveGame(PlayerData player) {
+        if (!player.isGame()) return;
+        Game game = player.getGame();
+        GameLobby lobby = game.getLobby();
+
+        lobby.leave(player);
+        player.sendMessage(Lang.get("Game", "You left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
+        this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
     public List<PlayerData> getPlayers() {

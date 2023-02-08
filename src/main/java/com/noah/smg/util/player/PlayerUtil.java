@@ -73,29 +73,6 @@ public class PlayerUtil {
         }
     }
 
-    public static void transport(PlayerData player, PlayerData target) {
-        Player bukkitPlayer = player.toBukkit();
-
-        if (player.isGame()) {
-            Game game = player.getGame();
-            game.getLobby().leave(player, false);
-        }
-
-        if (target == null) player.sendMessage(Lang.get("Transport", "Returned you to the hub."));
-        else {
-            player.sendMessage(Lang.get("Transport", "Sent you to %s.", target.getName()));
-            if (target.isGame()) {
-                Game game = target.getGame();
-                game.getLobby().join(player);
-                return;
-            }
-        }
-
-        PlayerUtil.reset(bukkitPlayer);
-        PlayerUtil.giveJoinItems(bukkitPlayer);
-        player.teleport(ServerConstants.getSpawnLocation());
-    }
-
     public static List<String> getOnlinePlayersNames() {
         return Bukkit.getOnlinePlayers().stream()
                 .map(Player::getName)

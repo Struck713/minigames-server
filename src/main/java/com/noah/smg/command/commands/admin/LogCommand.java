@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
 
 public class LogCommand extends Command {
 
-    private static final DateTimeFormatter DATE_FORMAT =  DateTimeFormatter.ofPattern("MM-dd-yyyy HH:mm:ss", ServerConstants.LOCALE);
-
     private LogManager logManager;
     private UUIDManager uuidManager;
 
@@ -106,9 +104,8 @@ public class LogCommand extends Command {
         player.sendMessage(Lang.important("Log", "Listing logging:"));
         for (LogData data : datas) {
             String name = uuidManager.getName(data.getUUID());
-            LocalDateTime localDateTime = LocalDateTime.ofInstant(data.getDate().toInstant(), ServerConstants.TIME_ZONE);
             player.sendMessage(Lang.important("Log",
-                    ":: [" + DATE_FORMAT.format(localDateTime) + "] " + name + ": " + data.getMessage()));
+                    ":: [" + TimeUtil.format(data.getDate()) + "] " + name + ": " + data.getMessage()));
         }
         player.sendMessage(Lang.important("Log", "Done."));
     }

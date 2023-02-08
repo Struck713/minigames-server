@@ -55,12 +55,13 @@ public class Hub extends JavaPlugin {
     public static final Gson GSON = new GsonBuilder().create();
 
     private PlayerManager playerManager;
+    private CommandManager commandManager;
     private StatisticsManager statisticsManager;
     private PlayerVisibilityManager visibilityManager;
     private FriendManager friendManager;
+
     private GameManager gameManager;
 
-    private CommandManager commandManager;
     private WorldManager worldManager;
     private LogManager logManager;
     private UUIDManager uuidManager;
@@ -77,15 +78,16 @@ public class Hub extends JavaPlugin {
     public void onEnable() {
         this.database = new Database(this, "database", "06Kzgl3qLFbcVCXS");
 
-        this.playerManager = new PlayerManager(this.database, this.statisticsManager = new StatisticsManager(this.database));
-        this.friendManager = new FriendManager(this.database);
-        this.logManager = new LogManager(this, this.database);
         this.worldManager = new WorldManager(this);
-        this.uuidManager = new UUIDManager(this.database);
-        this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
+        this.logManager = new LogManager(this, this.database);
         this.messageManager = new MessageManager(this.database);
 
-        this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager, this.logManager);
+        this.playerManager = new PlayerManager(this.database, this.logManager, this.statisticsManager = new StatisticsManager(this.database));
+        this.friendManager = new FriendManager(this.database);
+        this.uuidManager = new UUIDManager(this.database);
+        this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
+
+        this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
         this.visibilityManager = new PlayerVisibilityManager(this, this.playerManager);
 
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
@@ -149,7 +151,7 @@ public class Hub extends JavaPlugin {
         //player
         //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
         this.commandManager.register(new HelpCommand());
-        this.commandManager.register(new HubCommand());
+        this.commandManager.register(new HubCommand(this.playerManager));
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
@@ -194,7 +196,7 @@ public class Hub extends JavaPlugin {
         this.interactableManager.create(new GamePortal(this, GameItems.ZOMBIE_SURVIVAL, new Location(world, 73.5, 65, 23.5, 180f, 0f), this.gameManager, this.gameInventory));
 
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
-        this.interactableManager.create(new GameLeavePortal(this, this.gameManager, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
+        this.interactableManager.create(new GameLeavePortal(this, this.playerManager, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
 
         getLogger().info("LOADED!");
     }

@@ -25,7 +25,11 @@ public class FriendCommand extends Command {
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
 
-    public FriendCommand(Hub plugin, PlayerManager playerManager, UUIDManager uuidManager, FriendManager friendManager, StatisticsManager statisticsManager) {
+    public FriendCommand(Hub plugin,
+                         PlayerManager playerManager,
+                         UUIDManager uuidManager,
+                         FriendManager friendManager,
+                         StatisticsManager statisticsManager) {
         super("friend", Lang.helpMenu("Friend", "/friend list", "/friend add <name>", "/friend remove <name>"));
         this.plugin = plugin;
         this.playerManager = playerManager;

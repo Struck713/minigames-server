@@ -102,7 +102,7 @@ public class PlayerLoginListener implements Listener {
             if (gameLobby != null) {
                 final Game game = gameLobby.getGame();
                 if (game.getState() == Game.State.STARTED) game.kill(playerData, "died");
-                gameLobby.leave(playerData, false);
+                gameLobby.leave(playerData);
             }
 
             this.playerManager.save(playerData);

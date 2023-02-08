@@ -240,7 +240,7 @@ public class GameLobby {
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
     }
 
-    public void leave(PlayerData player, boolean transport) {
+    public void leave(PlayerData player) {
         this.game.getDead().remove(player);
         this.game.getAlive().remove(player);
         this.game.getPlayers().remove(player);
@@ -248,11 +248,9 @@ public class GameLobby {
         if (this.game.hasKitManager()) this.game.getKitManager().clear(player); //clear active kit
         this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " left the lobby.");
 
-        player.setScoreboard(new LobbyScoreboard());
         player.setGame(null);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
-        if (transport) PlayerUtil.transport(player, null);
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
     }
 
@@ -332,6 +330,18 @@ public class GameLobby {
         });
     }
 
+    public int getTime() {
+        Game.State state = this.game.getState();
+        switch (state) {
+            case PRE_STARTED: return this.pregameTime;
+            case STARTED: return this.gameTime;
+            case STOPPED:
+            case ENDED:
+            case LOBBY:
+            default: return this.lobbyTime;
+        }
+    }
+
     public boolean isEmpty() {
         return this.game.getPlayers().size() < this.game.getMinPlayers();
     }
@@ -343,5 +353,6 @@ public class GameLobby {
     public String getName() {
         return this.getGame().getName() + " #" + this.getId();
     }
+
 
 }

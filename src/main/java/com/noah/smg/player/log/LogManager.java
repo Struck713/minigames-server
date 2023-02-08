@@ -5,6 +5,7 @@ import com.mongodb.client.model.Filters;
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.database.Database;
+import com.noah.smg.util.TimeUtil;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -56,6 +57,7 @@ public class LogManager {
     }
 
     public void log(LogData logData) {
+        this.logger.info("[" + TimeUtil.format(logData.getDate()) + "] " + logData.getUUID() + ": " + logData.getMessage());
         list.add(logData);
     }
 

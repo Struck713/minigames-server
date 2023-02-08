@@ -11,15 +11,12 @@ import com.noah.smg.player.friends.FriendData;
 import com.noah.smg.player.friends.FriendManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
-import com.noah.smg.util.Lang;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
-import com.noah.smg.util.player.PlayerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -31,14 +28,9 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.profile.PlayerProfile;
 
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.UUID;
 
 public class FriendInventory implements Listener {
@@ -211,7 +203,7 @@ public class FriendInventory implements Listener {
                 PlayerData target = this.playerManager.getByUUID(uuid);
                 if (target == null) return;
 
-                PlayerUtil.transport(this.playerData, target);
+                this.playerManager.transport(this.playerData, target);
                 return;
             }
 

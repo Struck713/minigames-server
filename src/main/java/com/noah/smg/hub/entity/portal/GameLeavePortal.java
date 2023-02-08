@@ -1,7 +1,7 @@
 package com.noah.smg.hub.entity.portal;
 
 import com.noah.smg.Hub;
-import com.noah.smg.game.GameManager;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
@@ -23,15 +23,15 @@ import java.util.List;
 public class GameLeavePortal extends Portal {
 
     private List<ValuedParticle> particles;
-    private GameManager gameManager;
+    private PlayerManager playerManager;
     private BukkitTask task;
 
     private ArmorStand header;
     private LivingEntity entity;
 
-    public GameLeavePortal(Hub plugin, GameManager gameManager, Location location) {
+    public GameLeavePortal(Hub plugin, PlayerManager playerManager, Location location) {
         super(plugin, location);
-        this.gameManager = gameManager;
+        this.playerManager = playerManager;
     }
 
     @Override
@@ -74,7 +74,7 @@ public class GameLeavePortal extends Portal {
 
     @Override
     public void activate(PlayerData playerData) {
-        this.gameManager.leave(playerData);
+        this.playerManager.transport(playerData);
     }
 
     @Override

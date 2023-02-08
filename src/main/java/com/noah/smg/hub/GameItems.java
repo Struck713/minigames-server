@@ -87,7 +87,7 @@ public enum GameItems {
             case LOBBY: {
                 int players = game.getPlayers().size();
                 if (players < game.getMinPlayers()) return "Waiting for players...";
-                return "Starting in " + ServerConstants.PRIMARY_COLOR + game.getLobbyTime() + ChatColor.GRAY + " seconds.";
+                return "Starting in " + ServerConstants.PRIMARY_COLOR + gameLobby.getTime() + ChatColor.GRAY + " seconds.";
             }
             case ENDED: return "This game is " + ServerConstants.PRIMARY_COLOR + "ending" + ChatColor.GRAY + ".";
             default: return "This lobby is " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".";

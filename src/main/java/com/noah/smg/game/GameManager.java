@@ -6,8 +6,6 @@ import com.noah.smg.game.map.MapManager;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
-import com.noah.smg.player.log.LogData;
-import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.world.EntityUtil;
@@ -15,7 +13,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.LivingEntity;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,15 +21,13 @@ public class GameManager {
     private Hub plugin;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
-    private LogManager logManager;
     private ArrayList<GameLobby> lobbies;
     private ArrayList<LivingEntity> spawnedEntities;
 
-    public GameManager(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager, LogManager logManager) {
+    public GameManager(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager) {
         this.plugin = plugin;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
-        this.logManager = logManager;
         this.lobbies = new ArrayList<>();
         this.spawnedEntities = new ArrayList<>();
         new GameListener(this.plugin, this.playerManager, this, this.statisticsManager);
@@ -61,17 +56,6 @@ public class GameManager {
         return newLobby;
     }
 
-    public void join(PlayerData player, GameLobby lobby) {
-        if (this.hasLobby(player)) {
-            player.sendMessage(Lang.wrong("Game", "You are already in a lobby!"));
-            return;
-        }
-
-        player.sendMessage(Lang.get("Game", "Joining " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + ".."));
-        lobby.join(player);
-        this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
-    }
-
     public void join(PlayerData player, String gameName) {
         List<GameLobby> lobbies = this.search(gameName);
         GameLobby lobby = lobbies.stream()
@@ -84,20 +68,8 @@ public class GameManager {
             return;
         }
 
-        this.join(player, lobby);
+        this.playerManager.transport(player, lobby);
         lobbies.clear();
-    }
-
-    public void leave(PlayerData player) {
-        final GameLobby lobby = this.getLobby(player);
-        if (lobby == null) {
-            player.sendMessage(Lang.get("Game", ChatColor.RED + "You aren't currently in a game lobby."));
-            return;
-        }
-
-        lobby.leave(player, true);
-        player.sendMessage(Lang.get("Game", "Left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
-        this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
     public GameLobby getLobby(PlayerData player) {
@@ -107,19 +79,15 @@ public class GameManager {
                 .orElse(null);
     }
 
-    public boolean hasLobby(PlayerData player) {
-        return this.getLobby(player) != null;
-    }
-
-    public GameLobby findExact(String gameName, int id) {
-        final List<GameLobby> lobbies = this.search(gameName);
+    public GameLobby find(String gameName, int id) {
+        List<GameLobby> lobbies = this.search(gameName);
         return lobbies.stream()
                 .filter(lobby -> lobby.getId() == id)
                 .findFirst()
                 .orElse(null);
     }
 
-    public List<GameLobby> search(final String gameName) {
+    public List<GameLobby> search(String gameName) {
         return this.lobbies.stream().filter(lobby -> {
             String name = lobby.getGame().getName();
             return name.equalsIgnoreCase(gameName);

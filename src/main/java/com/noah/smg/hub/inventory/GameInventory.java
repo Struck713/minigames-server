@@ -11,66 +11,58 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class GameInventory implements Listener {
-    private GameManager gameManager;
-    private PlayerManager playerManager;
-    private Inventory mainInventory;
+
+    private Inventory inventory;
     private List<GameItemInventory> gameItemInventories;
-    private BukkitTask task;
 
     public GameInventory(Hub hub, GameManager gameManager, PlayerManager playerManager) {
-        this.gameManager = gameManager;
-        this.playerManager = playerManager;
-        this.mainInventory = Bukkit.createInventory(null, 36, "Game Selector");
-        this.gameItemInventories = new ArrayList<GameItemInventory>() {
-            {
-                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.TNTTAG));
-                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.ZOMBIE_SURVIVAL));
-                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.DOGFIGHT));
-                this.add(new GameItemInventory(hub, gameManager, playerManager, GameInventory.this, GameItems.BOAT_RACE));
-            }
-        };
-        this.task = new BukkitRunnable() {
+        this.inventory = Bukkit.createInventory(null, 36, "Game Selector");
+
+        this.gameItemInventories = new ArrayList<>();
+        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.TNTTAG, gameManager, playerManager));
+        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.ZOMBIE_SURVIVAL, gameManager, playerManager));
+        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.DOGFIGHT, gameManager, playerManager));
+        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.BOAT_RACE, gameManager, playerManager));
+
+        new BukkitRunnable() {
 
             public void run() {
                 ItemStack tntTagItem = GameItems.TNTTAG.getItem(gameManager);
-                GameInventory.this.mainInventory.setItem(12, tntTagItem);
+                GameInventory.this.inventory.setItem(12, tntTagItem);
 
                 ItemStack gulagItem = GameItems.DOGFIGHT.getItem(gameManager);
-                GameInventory.this.mainInventory.setItem(13, gulagItem);
+                GameInventory.this.inventory.setItem(13, gulagItem);
 
                 ItemStack egghuntItem = GameItems.BOAT_RACE.getItem(gameManager);
-                GameInventory.this.mainInventory.setItem(14, egghuntItem);
+                GameInventory.this.inventory.setItem(14, egghuntItem);
 
                 ItemStack zombieSurvivalItem = GameItems.ZOMBIE_SURVIVAL.getItem(gameManager);
-                GameInventory.this.mainInventory.setItem(22, zombieSurvivalItem);
+                GameInventory.this.inventory.setItem(22, zombieSurvivalItem);
+
+                gameItemInventories.forEach(GameItemInventory::update);
             }
-        }.runTaskTimer(hub, 0L, 5L);
+        }.runTaskTimer(hub, 0L, 20L);
         hub.registerEvents( this);
     }
 
     public void openInventory(Player player) {
-        player.openInventory(this.mainInventory);
+        player.openInventory(this.inventory);
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        InventoryView view = event.getView();
-        if (view == null) return;
-        Inventory inventory = view.getTopInventory();
+        Inventory inventory = event.getClickedInventory();
         if (inventory == null) return;
 
-        String name = view.getTitle();
-        if (!name.equalsIgnoreCase("Game Selector")) return;
+        if (!inventory.equals(this.inventory)) return;
         event.setCancelled(true);
 
         ItemStack clicked = event.getCurrentItem();
