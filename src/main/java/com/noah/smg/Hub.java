@@ -122,12 +122,9 @@ public class Hub extends JavaPlugin {
         this.petManager.clean();
         this.parkourManager.clean();
         this.interactableManager.clean();
-
-        this.gameManager.cleanMaps();
-        this.gameManager.cleanEntities();
+        this.gameManager.clean();
 
         this.worldManager.saveWorlds();
-
         this.database.close();
     }
 

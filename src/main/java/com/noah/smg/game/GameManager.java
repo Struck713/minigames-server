@@ -5,14 +5,12 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.map.MapManager;
 import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
-import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.log.LogData;
 import com.noah.smg.player.log.LogManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.world.EntityUtil;
-import lombok.Setter;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.LivingEntity;
 
@@ -39,10 +37,28 @@ public class GameManager {
         this.spawnedEntities = new ArrayList<>();
         new GameListener(this.plugin, this.playerManager, this, this.statisticsManager);
 
-        this.createLobby("TNT Tag");
-        this.createLobby("Boat Race");
-        this.createLobby("Dogfight");
+        this.create("TNT Tag");
+        this.create("Boat Race");
+        this.create("Dogfight");
         //this.createLobby("Gulag");
+    }
+
+    public GameLobby create(String gameName) {
+        int currentId = (int)this.lobbies.stream().filter(gameLobby -> gameLobby.getGame().getName().equalsIgnoreCase(gameName)).count();
+
+        GameItems item = GameItems.from(gameName);
+        Game game = item.newInstance();
+        if (game == null) return null;
+
+        GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, currentId, game);
+        newLobby.loop();
+
+        game.setPlugin(this.plugin);
+        game.setPlayerManager(this.playerManager);
+        game.setLobby(newLobby);
+
+        this.lobbies.add(newLobby);
+        return newLobby;
     }
 
     public void join(PlayerData player, GameLobby lobby) {
@@ -84,25 +100,6 @@ public class GameManager {
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
-    public GameLobby createLobby(String gameName) {
-        int currentId = (int)this.lobbies.stream().filter(gameLobby -> gameLobby.getGame().getName().equalsIgnoreCase(gameName)).count();
-
-        GameItems item = GameItems.from(gameName);
-        Game game = item.newInstance();
-        if (game == null) return null;
-
-        GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, currentId, game);
-        newLobby.loop();
-
-        game.setPlugin(this.plugin);
-        game.setPlayerManager(this.playerManager);
-        game.setLobby(newLobby);
-
-        this.lobbies.add(newLobby);
-
-        return newLobby;
-    }
-
     public GameLobby getLobby(PlayerData player) {
         return this.lobbies.stream()
                 .filter(lobby -> lobby.getGame().getPlayers().contains(player))
@@ -129,16 +126,13 @@ public class GameManager {
         }).collect(Collectors.toList());
     }
 
-    public void cleanMaps() {
+    public void clean() {
         this.lobbies.stream()
                 .map(GameLobby::getMapManager)
                 .map(MapManager::getMaps)
                 .flatMap(List::stream)
                 .filter(Map::isLoaded)
                 .forEach(Map::unload);
-    }
-
-    public void cleanEntities() {
         this.spawnedEntities.forEach(EntityUtil::kill);
         this.spawnedEntities.clear();
     }
@@ -147,7 +141,4 @@ public class GameManager {
         return this.lobbies;
     }
 
-    public ArrayList<LivingEntity> getSpawnedEntities() {
-        return this.spawnedEntities;
-    }
 }

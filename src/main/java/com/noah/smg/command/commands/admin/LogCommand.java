@@ -1,6 +1,7 @@
 package com.noah.smg.command.commands.admin;
 
 import com.google.common.collect.ImmutableList;
+import com.noah.smg.ServerConstants;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
 import com.noah.smg.player.UUIDManager;
@@ -9,10 +10,13 @@ import com.noah.smg.player.data.Ranks;
 import com.noah.smg.player.log.LogData;
 import com.noah.smg.player.log.LogManager;
 import com.noah.smg.util.Lang;
+import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -20,7 +24,7 @@ import java.util.stream.Collectors;
 
 public class LogCommand extends Command {
 
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MM-dd-yyyy HH:mm:ss");
+    private static final DateTimeFormatter DATE_FORMAT =  DateTimeFormatter.ofPattern("MM-dd-yyyy HH:mm:ss", ServerConstants.LOCALE);
 
     private LogManager logManager;
     private UUIDManager uuidManager;
@@ -102,8 +106,9 @@ public class LogCommand extends Command {
         player.sendMessage(Lang.important("Log", "Listing logging:"));
         for (LogData data : datas) {
             String name = uuidManager.getName(data.getUUID());
+            LocalDateTime localDateTime = LocalDateTime.ofInstant(data.getDate().toInstant(), ServerConstants.TIME_ZONE);
             player.sendMessage(Lang.important("Log",
-                    ":: [" + DATE_FORMAT.format(data.getDate()) + "] " + name + ": " + data.getMessage()));
+                    ":: [" + DATE_FORMAT.format(localDateTime) + "] " + name + ": " + data.getMessage()));
         }
         player.sendMessage(Lang.important("Log", "Done."));
     }

@@ -7,7 +7,9 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.io.File;
+import java.time.ZoneId;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class ServerConstants {
 
@@ -15,6 +17,7 @@ public class ServerConstants {
     public static final String SERVER_URL = "play.slimecraft.net";
     public static final ChatColor PRIMARY_COLOR = ChatColor.GREEN;
     public static final Locale LOCALE = Locale.ENGLISH;
+    public static final ZoneId TIME_ZONE = ZoneId.of("US/Eastern");
 
     public static final String HUB_WORLD = "world";
     public static final MapPoint SPAWN_POINT = new MapPoint(73.5, 80, 0.5, -90, 0);

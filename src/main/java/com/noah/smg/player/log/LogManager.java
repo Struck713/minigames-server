@@ -24,7 +24,7 @@ public class LogManager {
     private static final Pattern DATE_PATTERN = Pattern.compile("^\\d{2}-\\d{2}-\\d{4}$");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy", ServerConstants.LOCALE);
 
-    private Logger logger = Logger.getLogger("Message Log");
+    private Logger logger = Logger.getLogger("Log");
     private Hub plugin;
     private Database database;
     private BukkitTask task;

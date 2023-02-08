@@ -34,14 +34,16 @@ import org.bukkit.profile.PlayerProfile;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.UUID;
 
 public class FriendInventory implements Listener {
 
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MM-dd-yyyy HH:mm:ss", ServerConstants.LOCALE);
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy hh:mm:ss a", ServerConstants.LOCALE);
 
     private static final ItemBuilder REMOVE = new ItemBuilder(Material.RED_DYE)
             .name(ChatColor.RED + "Remove")
@@ -118,7 +120,7 @@ public class FriendInventory implements Listener {
             String gameLocation = ChatColor.BLUE + (game == null ?  "In Hub" : "Playing " + game.getName());
             String displayName = friend.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
             String playTime = "   " + ChatColor.GRAY + TimeUtil.format(lastOnline == 0 ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
-            String status = lastOnline == 0 ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(Date.from(Instant.ofEpochMilli(lastOnline)));
+            String status = lastOnline == 0 ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + DATE_FORMAT.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(lastOnline), ServerConstants.TIME_ZONE));
 
             LevelData levelData = friend.getLevels();
             this.inventory.setItem(index,

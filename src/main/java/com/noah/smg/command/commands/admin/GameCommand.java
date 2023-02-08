@@ -79,7 +79,7 @@ public class GameCommand extends Command {
         if (args.length >= 2) {
             if (args[0].equalsIgnoreCase("create")) {
                 String gameName = StringUtils.join(args, " ", 1, args.length);
-                GameLobby lobby = this.gameManager.createLobby(gameName);
+                GameLobby lobby = this.gameManager.create(gameName);
                 if (lobby == null) {
                     player.sendMessage(Lang.wrong("Game", "The game, %s, does not exist.", gameName));
                     return CommandReturn.EXIT;
