@@ -2,7 +2,6 @@ package com.noah.smg.util;
 
 import com.noah.smg.ServerConstants;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;

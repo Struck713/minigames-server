@@ -2,15 +2,12 @@ package com.noah.smg.player;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.Game;
-import com.noah.smg.game.GameLobby;
-import com.noah.smg.game.GameManager;
 import com.noah.smg.hub.listeners.PlayerDataEvent;
 import com.noah.smg.player.data.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.java.JavaPlugin;
 
 public class PlayerVisibilityManager implements Listener {
 

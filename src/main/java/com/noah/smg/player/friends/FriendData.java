@@ -3,7 +3,6 @@ package com.noah.smg.player.friends;
 import com.noah.smg.database.Serializable;
 import com.noah.smg.player.data.PlayerData;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 
 import java.util.Collections;
 import java.util.List;

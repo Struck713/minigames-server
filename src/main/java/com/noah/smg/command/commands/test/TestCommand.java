@@ -12,7 +12,6 @@ import com.noah.smg.player.data.Ranks;
 import com.noah.smg.util.Lang;
 import org.apache.commons.io.IOUtils;
 import org.bukkit.ChatColor;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.event.Listener;
 
 import java.io.File;

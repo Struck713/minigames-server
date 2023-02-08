@@ -15,7 +15,6 @@ import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
 import com.noah.smg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
-import com.noah.smg.scoreboard.boards.LobbyScoreboard;
 import com.noah.smg.util.Events;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.item.ItemBuilder;

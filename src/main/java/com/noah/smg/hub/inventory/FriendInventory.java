@@ -2,37 +2,25 @@ package com.noah.smg.hub.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
-import com.noah.smg.game.Game;
 import com.noah.smg.menu.Menu;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.UUIDManager;
-import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.friends.FriendData;
 import com.noah.smg.player.friends.FriendManager;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class FriendInventory extends Menu {
 

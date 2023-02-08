@@ -7,9 +7,7 @@ import com.noah.smg.database.Serializable;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import org.bson.Document;
-import org.bukkit.entity.Player;
 
-import java.util.List;
 import java.util.UUID;
 
 public class FriendManager {

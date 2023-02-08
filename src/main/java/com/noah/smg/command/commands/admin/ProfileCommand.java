@@ -3,12 +3,9 @@ package com.noah.smg.command.commands.admin;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.command.Command;
 import com.noah.smg.command.CommandReturn;
-import com.noah.smg.game.Game;
-import com.noah.smg.hub.inventory.StatisticsInventory;
 import com.noah.smg.menu.Menu;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.UUIDManager;
-import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.data.Ranks;
 import com.noah.smg.player.friends.FriendData;
@@ -17,7 +14,6 @@ import com.noah.smg.player.statistics.GameStats;
 import com.noah.smg.player.statistics.StatisticsManager;
 import com.noah.smg.player.statistics.TimeStats;
 import com.noah.smg.util.Lang;
-import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -26,12 +22,8 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.profile.PlayerProfile;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public class ProfileCommand extends Command {
 

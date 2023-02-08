@@ -1,9 +1,7 @@
 package com.noah.smg.scoreboard.boards;
 
-import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
 import com.noah.smg.scoreboard.ScoreboardType;
-import org.bukkit.ChatColor;
 
 // wrap scoreboard code for games
 public abstract class GameScoreboard implements ScoreboardType {

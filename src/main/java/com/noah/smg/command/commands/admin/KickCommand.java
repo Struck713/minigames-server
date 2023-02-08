@@ -9,8 +9,6 @@ import com.noah.smg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 
-import java.util.List;
-
 public class KickCommand extends Command {
 
     private static final String MESSAGE = " \n" +

@@ -5,13 +5,10 @@ import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.ScoreboardType;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class LobbyScoreboard implements ScoreboardType {
 

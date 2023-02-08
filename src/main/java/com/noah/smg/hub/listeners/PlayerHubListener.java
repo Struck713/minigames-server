@@ -12,7 +12,6 @@ import com.noah.smg.player.UUIDManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.friends.FriendManager;
 import com.noah.smg.player.statistics.StatisticsManager;
-import com.noah.smg.util.Lang;
 import com.noah.smg.util.item.ItemUtil;
 import lombok.AllArgsConstructor;
 import org.bukkit.Location;
@@ -30,8 +29,6 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.UUID;
 
 @AllArgsConstructor
 public class PlayerHubListener implements Listener {

@@ -14,10 +14,6 @@ import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
-import java.util.List;
-
 public class StatisticsInventory extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);

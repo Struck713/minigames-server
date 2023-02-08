@@ -1,7 +1,6 @@
 package com.noah.smg.menu;
 
 import com.noah.smg.player.data.PlayerData;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
