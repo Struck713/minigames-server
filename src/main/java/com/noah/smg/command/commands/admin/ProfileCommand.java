@@ -20,6 +20,8 @@ import com.noah.smg.util.Lang;
 import com.noah.smg.util.TimeUtil;
 import com.noah.smg.util.item.ItemBuilder;
 import com.noah.smg.util.item.ItemUtil;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.profile.PlayerProfile;
@@ -59,12 +61,12 @@ public class ProfileCommand extends Command {
             }
 
             if (uuid == null) {
-                player.sendMessage(Lang.important("Log", "Player with the name, %s, could not be found.", name));
+                player.sendMessage(Lang.important("Profile", "Player with the name, %s, could not be found.", name));
                 return CommandReturn.EXIT;
             }
 
             if (name == null) {
-                player.sendMessage(Lang.important("Log", "Player with the UUID, %s, could not be found.", uuid.toString()));
+                player.sendMessage(Lang.important("Profile", "Player with the UUID, %s, could not be found.", uuid.toString()));
                 return CommandReturn.EXIT;
             }
 
@@ -79,12 +81,12 @@ public class ProfileCommand extends Command {
                 profile = uuidManager.getPlayerProfile(uuid);
             } else profile = target.toBukkit().getPlayerProfile();
 
-            Menu menu = new Menu(player, "Profile: " + profile.getName(), 27);
+            Menu menu = new Menu(player, "Profile > " + profile.getName(), 27);
             menu.open();
 
             menu.addButton(11, ItemUtil.createHead(target, profile, timeStats, lastOnline == 0));
 
-            this.addGameStatistics(menu);
+            this.addGameStatistics(menu, target);
             this.addPunishmentButton(menu);
             this.addCosmeticsButton(menu);
             this.addFriendsButton(menu, target);
@@ -95,9 +97,23 @@ public class ProfileCommand extends Command {
         return CommandReturn.HELP;
     }
 
-    public void addGameStatistics(Menu menu) {
+    public void addGameStatistics(Menu menu, PlayerData target) {
+        List<Pair<String, GameStats>> gameStats = this.statisticsManager.getAllGameStatistics(target);
+        StringBuilder list = new StringBuilder();
+        for (Pair<String, GameStats> gameStat : gameStats) {
+            GameStats stats = gameStat.getValue();
+            List<String> kits = stats.getKits();
+            list.append(ChatColor.WHITE + gameStat.getKey() + ":\n");
+            list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed() + "\n");
+            list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)\n");
+            list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)\n");
+            list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Kits: " + ChatColor.WHITE + (kits == null || kits.isEmpty() ? "None" : StringUtils.join(kits, ", ")) + "\n");
+            list.append("\n");
+        }
+
         menu.addButton(12, new ItemBuilder(Material.MINECART)
                 .name(ServerConstants.PRIMARY_COLOR + "Game Statistics")
+                .lore(list.substring(0, list.length() - 1))
                 .build()
         );
     }
@@ -105,6 +121,7 @@ public class ProfileCommand extends Command {
     public void addPunishmentButton(Menu menu) {
         menu.addButton(13, new ItemBuilder(Material.BARRIER)
                 .name(ServerConstants.PRIMARY_COLOR + "Punishments")
+                .lore(ChatColor.WHITE + "This player has no punishments.")
                 .build()
         );
     }
@@ -112,7 +129,7 @@ public class ProfileCommand extends Command {
     public void addCosmeticsButton(Menu menu) {
         menu.addButton(14, new ItemBuilder(Material.CHEST)
                 .name(ServerConstants.PRIMARY_COLOR + "Cosmetics")
-                .lore("This player has no cosmetics.")
+                .lore(ChatColor.WHITE + "This player has no cosmetics.")
                 .build()
         );
     }

@@ -1,5 +1,6 @@
 package com.noah.smg.player.statistics;
 
+import com.google.common.collect.ImmutableList;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.smg.database.Database;
@@ -7,10 +8,12 @@ import com.noah.smg.database.Serializable;
 import com.noah.smg.game.kit.Kit;
 import com.noah.smg.player.data.PlayerData;
 import lombok.AllArgsConstructor;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bson.Document;
+import org.bukkit.entity.Player;
+import com.noah.smg.hub.GameItems;
 
-import java.util.ArrayList;
-import java.util.UUID;
+import java.util.*;
 
 @AllArgsConstructor
 public class StatisticsManager {
@@ -52,6 +55,22 @@ public class StatisticsManager {
 
     public GameStats getGameStatistic(PlayerData player, String gameName) {
         return this.getGameStatistic(player.getUUID(), gameName);
+    }
+
+    public List<Pair<String, GameStats>> getAllGameStatistics(PlayerData player) {
+        return this.getAllGameStatistics(player.getUUID());
+    }
+
+    public List<Pair<String, GameStats>> getAllGameStatistics(UUID uuid) {
+        Document document = this.load(uuid);
+        Document gameData = document.get(StatisticsManager.GAME_KEY, Document.class);
+        List<Pair<String, GameStats>> list = new ArrayList<>();
+        for (GameItems item : GameItems.values()) {
+            String name = item.getName();
+            GameStats stats = Serializable.from(gameData.get(name, Document.class), new GameStats(0, 0, new ArrayList<>()));
+            list.add(Pair.of(name, stats));
+        }
+        return list;
     }
 
     public TimeStats getTimeStatistic(UUID uuid) {

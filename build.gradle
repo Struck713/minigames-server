@@ -41,7 +41,7 @@ shadowJar {
     exclude "META-INF/*.DSA"
     exclude "META-INF/*.RSA"
 
-    destinationDir = file("C:/Users/Noah/Desktop/Servers/SlimeCraft/plugins/")
+    destinationDir = file("C:/Users/Noah/Desktop/minigames-server/plugins/")
     classifier = null
 
 }

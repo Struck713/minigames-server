@@ -4,11 +4,14 @@ import com.noah.smg.ServerConstants;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.List;
 
 public class Lang {
 
+    public static final NumberFormat NUMBER_FORMAT = new DecimalFormat("#.##");
     public static final String DIVIDER = ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD + "------------------------------";
     public static final String SPACER = ChatColor.DARK_GRAY + " - ";
 

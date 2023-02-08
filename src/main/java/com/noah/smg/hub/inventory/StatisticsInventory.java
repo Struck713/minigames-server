@@ -21,7 +21,6 @@ import java.util.List;
 public class StatisticsInventory extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
-    private static final NumberFormat NUMBER_FORMAT = new DecimalFormat("#.##");
 
     public StatisticsInventory(PlayerData playerData, StatisticsManager statisticsManager) {
         super(playerData, "My Profile", 9);
@@ -36,8 +35,8 @@ public class StatisticsInventory extends Menu {
                         .lore(
                             ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed(),
                             " ",
-                            ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)",
-                            ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
+                            ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)",
+                            ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
                             " ",
                             ChatColor.GRAY + "Kits: " + ChatColor.WHITE + Lang.list(stats.getKits()),
                             " "
