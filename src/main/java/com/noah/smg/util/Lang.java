@@ -85,6 +85,7 @@ public class Lang {
         int lastIndex = 0;
         int nextSpace = string.indexOf(' ', limit);
         for (; charactersLeft > 0; charactersLeft -= limit) {
+            if (lastIndex >= string.length()) break;
             String line = string.substring(lastIndex, (nextSpace == -1) ? string.length() : nextSpace);
             builder.append(line + separator);
             lastIndex += line.length() + 1;

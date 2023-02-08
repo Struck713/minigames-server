@@ -6,6 +6,7 @@ import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.game.games.boatrace.BoatRace;
 import com.noah.smg.game.games.dogfight.Dogfight;
+import com.noah.smg.game.games.iceball.IceBall;
 import com.noah.smg.game.games.tnttag.TNTTag;
 import com.noah.smg.game.games.zombie.ZombieSurvival;
 import com.noah.smg.util.Lang;
@@ -26,8 +27,8 @@ public enum GameItems {
     TNTTAG(TNTTag.class, "TNT Tag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
     ZOMBIE_SURVIVAL(ZombieSurvival.class, "Zombie Survival", "Survival", "You vs 50 waves of zombies. Do you think you can survive?", Material.ZOMBIE_HEAD),
     DOGFIGHT(Dogfight.class, "Dogfight", "Combat", "This game will make you feel like Tom Cruise.", Material.ELYTRA),
-    BOAT_RACE(BoatRace.class, "Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT);
-
+    BOAT_RACE(BoatRace.class, "Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT),
+    ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW);
 
     private Class<? extends Game> clazz;
     private String name;
