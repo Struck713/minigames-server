@@ -53,11 +53,6 @@ public class FriendInventory extends Menu {
             .flags(ItemFlag.HIDE_ENCHANTS)
             .lore(ChatColor.GRAY + "Click a friend to teleport to them!");
 
-    private static final ItemStack NO_FRIENDS = new ItemBuilder(Material.PAPER)
-            .name(ChatColor.RED + "You don't have any friends!")
-            .lore(ChatColor.GRAY + "Use " + ChatColor.WHITE + "/friend add" + ChatColor.GRAY + " to add some!")
-            .build();
-
     private Hub plugin;
     private PlayerManager playerManager;
     private UUIDManager uuidManager;

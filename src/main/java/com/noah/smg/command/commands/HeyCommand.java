@@ -14,7 +14,7 @@ public class HeyCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        PlayerUtil.broadcast(Lang.get("Hey", "%s said \"Hey\"", player.getName()));
+        player.toBukkit().chat("hey");
         return CommandReturn.EXIT;
     }
 }
