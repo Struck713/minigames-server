@@ -77,20 +77,18 @@ public class FriendInventory extends Menu {
                 TimeStats timeStats = statisticsManager.getTimeStatistic(friendUUID);
 
                 PlayerProfile profile;
-                long lastOnline = 0;
                 if (friend == null) {
                     friend = playerManager.loadOfflinePlayer(friendUUID);
-                    lastOnline = timeStats.getLast();
                     profile = uuidManager.getPlayerProfile(friendUUID);
                 } else profile = friend.toBukkit().getPlayerProfile();
 
-                boolean online = lastOnline == 0;
                 final PlayerData finalFriend = friend;
                 FriendInventory.this.addButton(index++,
-                        ItemUtil.createHead(friend, profile, timeStats, lastOnline == 0),
+                        ItemUtil.createHead(friend, profile, timeStats),
                         type -> {
-                            if (online) {
+                            if (finalFriend.isOnline()) {
                                 playerManager.transport(playerData, finalFriend);
+                                FriendInventory.this.close();
                                 return;
                             }
                             playerData.sendMessage(Lang.get("Friends", "%s is not online!", profile.getName()));

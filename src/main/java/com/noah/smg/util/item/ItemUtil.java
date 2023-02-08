@@ -52,10 +52,11 @@ public class ItemUtil {
         return stack;
     }
 
-    public static ItemStack createHead(PlayerData player, PlayerProfile profile, TimeStats timeStats, boolean online) {
+    public static ItemStack createHead(PlayerData player, PlayerProfile profile, TimeStats timeStats) {
         Game game = player.getGame();
         LevelData levelData = player.getLevels();
 
+        boolean online = player.isOnline();
         long lastOnline = timeStats.getLast();
         String gameLocation = ChatColor.BLUE + (game == null ? "In Hub" : "Playing " + game.getName());
         String displayName = player.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);

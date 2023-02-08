@@ -66,17 +66,15 @@ public class ProfileCommand extends Command {
             TimeStats timeStats = statisticsManager.getTimeStatistic(uuid);
 
             PlayerProfile profile;
-            long lastOnline = 0;
             if (target == null) {
                 target = playerManager.loadOfflinePlayer(uuid);
-                lastOnline = timeStats.getLast();
                 profile = uuidManager.getPlayerProfile(uuid);
             } else profile = target.toBukkit().getPlayerProfile();
 
             Menu menu = new Menu(player, "Profile > " + profile.getName(), 27);
             menu.open();
 
-            menu.addButton(11, ItemUtil.createHead(target, profile, timeStats, lastOnline == 0));
+            menu.addButton(11, ItemUtil.createHead(target, profile, timeStats));
 
             this.addGameStatistics(menu, target);
             this.addPunishmentButton(menu);

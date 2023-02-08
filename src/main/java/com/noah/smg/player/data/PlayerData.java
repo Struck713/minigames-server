@@ -6,6 +6,7 @@ import com.noah.smg.hub.entity.pets.Pet;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.scoreboard.ScoreboardType;
 import com.noah.smg.scoreboard.ScoreboardWrapper;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,7 +48,7 @@ public class PlayerData implements Serializable<PlayerData> {
 
     }
 
-    @Accessors(fluent = true) private UUID uuid;
+    private UUID uuid;
     private Ranks rank;
     @Setter private int coins;
 
@@ -123,6 +124,9 @@ public class PlayerData implements Serializable<PlayerData> {
 
     public boolean isGame() {
         return this.game != null;
+    }
+    public boolean isOnline() {
+        return this.player != null;
     }
 
     public void setScoreboard(ScoreboardType type) {
