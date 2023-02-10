@@ -31,6 +31,7 @@ public class Database {
         this.databaseName = databaseName;
         this.url = "mongodb+srv://user:" + password + "@main.vf7r7xt.mongodb.net/?retryWrites=true&w=majority";
 
+        System.setProperty("DEBUG.MONGO", "true");
         this.connect();
     }
 

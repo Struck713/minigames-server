@@ -48,6 +48,7 @@ public class Menu {
     }
 
     protected void close() {
+        if (this.player == null) return; // already destroyed
         this.player.toBukkit().closeInventory();
     }
 

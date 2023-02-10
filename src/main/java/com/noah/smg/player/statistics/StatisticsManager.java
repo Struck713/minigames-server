@@ -5,7 +5,7 @@ import com.mongodb.client.model.Filters;
 import com.noah.smg.database.Database;
 import com.noah.smg.database.Serializable;
 import com.noah.smg.game.kit.Kit;
-import com.noah.smg.hub.GameItems;
+import com.noah.smg.game.GameItems;
 import com.noah.smg.player.data.PlayerData;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.tuple.Pair;

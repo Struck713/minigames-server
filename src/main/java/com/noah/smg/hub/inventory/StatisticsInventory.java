@@ -1,7 +1,7 @@
 package com.noah.smg.hub.inventory;
 
 import com.noah.smg.ServerConstants;
-import com.noah.smg.hub.GameItems;
+import com.noah.smg.game.GameItems;
 import com.noah.smg.menu.Menu;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.player.statistics.GameStats;

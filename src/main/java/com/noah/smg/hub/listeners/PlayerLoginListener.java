@@ -4,7 +4,7 @@ import com.noah.smg.ServerConstants;
 import com.noah.smg.game.Game;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameManager;
-import com.noah.smg.hub.GameItems;
+import com.noah.smg.game.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.PlayerVisibilityManager;
 import com.noah.smg.player.UUIDManager;
@@ -98,17 +98,15 @@ public class PlayerLoginListener implements Listener {
         }
 
         if (status == PlayerDataEvent.Status.QUIT_SERVER) {
-            GameLobby gameLobby = this.gameManager.getLobby(playerData);
-            if (gameLobby != null) {
-                final Game game = gameLobby.getGame();
+            if (playerData.isGame()) {
+                Game game = playerData.getGame();
                 if (game.getState() == Game.State.STARTED) game.kill(playerData, "died");
-                gameLobby.leave(playerData);
+                game.getLobby().leave(playerData);
             }
 
             this.playerManager.save(playerData);
             this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
-            return;
         }
     }
 

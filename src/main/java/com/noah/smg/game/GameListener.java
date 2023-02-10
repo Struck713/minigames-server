@@ -16,19 +16,14 @@ import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.entity.EntityInteractEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerVelocityEvent;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.*;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.List;
 
@@ -68,7 +63,7 @@ public class GameListener implements Listener {
             if (to.getWorld() != from.getWorld()) return;
             if (to.getX() != from.getX() || to.getZ() != from.getZ()) event.setCancelled(true);
         } else if (state == Game.State.STARTED) {
-            if (to.getY() <= 15) {
+            if (to.getY() <= 5) {
                 game.kill(playerData, "fell into the void.");
                 return;
             }
@@ -213,6 +208,15 @@ public class GameListener implements Listener {
     }
 
     @EventHandler
+    public void onSwap(PlayerSwapHandItemsEvent event) {
+        Player player = event.getPlayer();
+        PlayerData playerData = playerManager.getByPlayer(player);
+        if (!playerData.isGame()) return;
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+    }
+
+    @EventHandler
     public void onEntityInteract(EntityInteractEvent event) {
         Block block = event.getBlock();
         if (block == null) return;
@@ -275,6 +279,43 @@ public class GameListener implements Listener {
                 .map(ent -> (Player)ent)
                 .forEach(ent -> ent.damage(4, player));
 
+    }
+
+
+    @EventHandler
+    public void onProjectile(ProjectileLaunchEvent event) {
+        Projectile projectile = event.getEntity();
+        ProjectileSource source = projectile.getShooter();
+        if (!(source instanceof Player)) return;
+
+        Player player = (Player)source;
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (!playerData.isGame()) return;
+
+        Game game = playerData.getGame();
+        boolean cancelled = game.playerLaunchProjectile(playerData, projectile);
+        event.setCancelled(cancelled);
+    }
+
+    @EventHandler
+    public void onProjectileHit(ProjectileHitEvent event) {
+        Projectile projectile = event.getEntity();
+        ProjectileSource source = projectile.getShooter();
+        if (!(source instanceof Player)) return;
+
+        Player player = (Player)source;
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (!playerData.isGame()) return;
+
+        Game game = playerData.getGame();
+        boolean cancelled;
+
+        Block blockHit = event.getHitBlock();
+        Entity entityHit = event.getHitEntity();
+        if (entityHit != null) cancelled = game.playerHitProjectile(playerData, projectile, entityHit, null);
+        else cancelled = game.playerHitProjectile(playerData, projectile,null, blockHit);
+
+        event.setCancelled(cancelled);
     }
 
     @EventHandler

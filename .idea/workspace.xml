@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameLobbyCollection.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/games/iceball/kits/DefaultKit.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/TrigUtil.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/world/BlockUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/jarRepositories.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries-with-intellij-classes.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/uiDesigner.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/uiDesigner.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradlew" beforeDir="false" afterPath="$PROJECT_DIR$/gradlew" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradlew.bat" beforeDir="false" afterPath="$PROJECT_DIR$/gradlew.bat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/Hub.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/Hub.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/GameJoinCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/GameJoinCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/admin/GameCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/admin/GameCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/database/Database.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/database/Database.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/Game.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameLobby.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameLobby.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/games/iceball/IceBall.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/games/iceball/IceBall.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/games/iceball/IceBallScoreboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/games/iceball/IceBallScoreboard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/games/tnttag/kit/DefaultKit.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/games/tnttag/kit/DefaultKit.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/kit/KitManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/kit/KitManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/Payout.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/Payout.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/PayoutItem.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/PayoutItem.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/PayoutType.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/PayoutType.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/GameItems.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameItems.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/entity/InteractableManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/entity/InteractableManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/entity/portal/GamePortal.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/entity/portal/GamePortal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/inventory/GameInventory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/inventory/GameInventory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/inventory/GameItemInventory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/inventory/GameItemInventory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/inventory/StatisticsInventory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/inventory/StatisticsInventory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/listeners/PlayerHubListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/listeners/PlayerHubListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/listeners/PlayerLoginListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/hub/listeners/PlayerLoginListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/menu/Menu.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/menu/Menu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/PlayerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/PlayerManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/statistics/StatisticsManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/statistics/StatisticsManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/Lang.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/Lang.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/RandomUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/RandomUtil.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <task path="$PROJECT_DIR$">
+          <activation />
+        </task>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="StrucksMinigames" type="f1a62948:ProjectNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="StrucksMinigames" type="f1a62948:ProjectNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="StrucksMinigames" type="f1a62948:ProjectNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="build" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="StrucksMinigames" type="f1a62948:ProjectNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="shadow" type="c8890929:TasksNode$1" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectId" id="2LTxAeowHHGMag3Vc3lWE3EL2kW" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showExcludedFiles" value="false" />
+    <option name="showLibraryContents" value="true" />
+    <option name="showMembers" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "last_opened_file_path": "C:/Users/Noah/Programming/Java/StrucksMinigames/libs",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\Noah\Programming\Java\StrucksMinigames\libs" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Gradle.StrucksMinigames [shadowJar]">
+    <configuration name="StrucksMinigames [build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="build" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="StrucksMinigames [shadowJar]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="shadowJar" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <method v="2" />
+    </configuration>
+    <list>
+      <item itemvalue="Gradle.StrucksMinigames [build]" />
+      <item itemvalue="Gradle.StrucksMinigames [shadowJar]" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Gradle.StrucksMinigames [shadowJar]" />
+        <item itemvalue="Gradle.StrucksMinigames [build]" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="" />
+      <created>1675908733027</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1675908733027</updated>
+      <workItem from="1675908734820" duration="383000" />
+      <workItem from="1675989283243" duration="986000" />
+      <workItem from="1675990281654" duration="20856000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

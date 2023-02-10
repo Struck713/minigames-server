@@ -1,8 +1,8 @@
-package com.noah.smg.hub.inventory;
+package com.noah.smg.game.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.game.GameManager;
-import com.noah.smg.hub.GameItems;
+import com.noah.smg.game.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
@@ -40,7 +40,6 @@ public class GameInventory implements Listener {
                 inventory.setItem(22, GameItems.BOAT_RACE.getItem(gameManager));
                 inventory.setItem(23, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
                 inventory.setItem(31, GameItems.ICE_BALL.getItem(gameManager));
-
                 gameItemInventories.forEach(GameItemInventory::update);
             }
         }.runTaskTimer(hub, 0L, 20L);

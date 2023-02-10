@@ -8,9 +8,10 @@ import com.noah.smg.command.commands.admin.*;
 import com.noah.smg.command.commands.test.ParseCommand;
 import com.noah.smg.command.commands.test.TestCommand;
 import com.noah.smg.database.Database;
+import com.noah.smg.game.GameLobbyCollection;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.game.map.MapPoint;
-import com.noah.smg.hub.GameItems;
+import com.noah.smg.game.GameItems;
 import com.noah.smg.hub.entity.InteractableManager;
 import com.noah.smg.hub.entity.entities.Bubba;
 import com.noah.smg.hub.entity.entities.ChangeLog;
@@ -18,7 +19,7 @@ import com.noah.smg.hub.entity.entities.Marty;
 import com.noah.smg.hub.entity.pets.PetManager;
 import com.noah.smg.hub.entity.portal.GameLeavePortal;
 import com.noah.smg.hub.entity.portal.GamePortal;
-import com.noah.smg.hub.inventory.GameInventory;
+import com.noah.smg.game.inventory.GameInventory;
 import com.noah.smg.hub.listeners.PlayerChatListener;
 import com.noah.smg.hub.listeners.PlayerEditListener;
 import com.noah.smg.hub.listeners.PlayerHubListener;
@@ -47,6 +48,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -107,7 +109,10 @@ public class Hub extends JavaPlugin {
         final PluginManager pluginManager = Bukkit.getPluginManager();
         for (final Player player : Bukkit.getOnlinePlayers()) {
             pluginManager.callEvent(new PlayerJoinEvent(player, ""));
+            getLogger().info("Reloaded the profile of: " + player.getName());
         }
+
+        getLogger().info("LOADED!");
     }
 
     @Override
@@ -157,6 +162,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
         this.commandManager.register(new FriendCommand(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager));
+        GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.gameManager, gameItem)));
 
         //test
         this.commandManager.register(new TestCommand(this));
@@ -187,19 +193,31 @@ public class Hub extends JavaPlugin {
         this.interactableManager = new InteractableManager(this, this.playerManager);
         this.registerEvents(this.interactableManager);
 
-        World world = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+        Location spawnLocation = ServerConstants.getSpawnLocation();
+        World world = spawnLocation.getWorld();
         this.interactableManager.create(new Marty(world));
         this.interactableManager.create(new Bubba(this, this.statisticsManager, world));
         this.interactableManager.create(new ChangeLog(this.messageManager, world));
-        this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 50.5, 65, 0.5, -90.0f, 0.0f), this.gameManager, this.gameInventory));
-        this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 65, -22.5, 0f, 0f), this.gameManager, this.gameInventory));
-        this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 96.5, 65, 0.5, 90f, 0f), this.gameManager, this.gameInventory));
-        this.interactableManager.create(new GamePortal(this, GameItems.ZOMBIE_SURVIVAL, new Location(world, 73.5, 65, 23.5, 180f, 0f), this.gameManager, this.gameInventory));
+
+        Map<GameItems, GameLobbyCollection> lobbies = this.gameManager.getLobbies(); // 23
+        int scalar = 23;
+        int index = 0;
+        for (GameItems item : lobbies.keySet()) {
+            double radians = index * ((2 * Math.PI) / lobbies.size());
+            double x = spawnLocation.getX() + Math.cos(radians) * scalar;
+            double z = spawnLocation.getZ() + Math.sin(radians) * scalar;
+            this.interactableManager.create(new GamePortal(this, item, new Location(world, x, 65, z, 0f, 0f), this.gameManager, this.gameInventory));
+            index++;
+        }
+        this.gameManager.startBoostRotator(this.interactableManager);
+
+//        this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 50.5, 65, 0.5, -90.0f, 0.0f), this.gameManager, this.gameInventory));
+//        this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 65, -22.5, 0f, 0f), this.gameManager, this.gameInventory));
+//        this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 96.5, 65, 0.5, 90f, 0f), this.gameManager, this.gameInventory));
+//        this.interactableManager.create(new GamePortal(this, GameItems.ZOMBIE_SURVIVAL, new Location(world, 73.5, 65, 23.5, 180f, 0f), this.gameManager, this.gameInventory));
 
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
         this.interactableManager.create(new GameLeavePortal(this, this.playerManager, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
-
-        getLogger().info("LOADED!");
     }
 
     public void registerEvents(final Listener listener) {

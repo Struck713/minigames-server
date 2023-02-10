@@ -2,9 +2,10 @@ package com.noah.smg.hub.listeners;
 
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
+import com.noah.smg.game.Game;
 import com.noah.smg.hub.inventory.CosmeticsInventory;
 import com.noah.smg.hub.inventory.FriendInventory;
-import com.noah.smg.hub.inventory.GameInventory;
+import com.noah.smg.game.inventory.GameInventory;
 import com.noah.smg.hub.inventory.StatisticsInventory;
 import com.noah.smg.hub.parkour.Parkour;
 import com.noah.smg.player.PlayerManager;
@@ -45,8 +46,11 @@ public class PlayerHubListener implements Listener {
         ItemStack hand = event.getItem();
         Player player = event.getPlayer();
         PlayerData playerData = this.playerManager.getByPlayer(player);
-        // this works in game too!
-        //if (playerData.isGame()) return;
+
+        if (playerData.isGame()) {
+            Game game = playerData.getGame();
+            if (game.getState() != Game.State.LOBBY) return;
+        }
 
         String name = ItemUtil.getName(hand);
         if (name == null) return;

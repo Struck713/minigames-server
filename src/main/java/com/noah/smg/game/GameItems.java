@@ -1,9 +1,6 @@
-package com.noah.smg.hub;
+package com.noah.smg.game;
 
 import com.noah.smg.ServerConstants;
-import com.noah.smg.game.Game;
-import com.noah.smg.game.GameLobby;
-import com.noah.smg.game.GameManager;
 import com.noah.smg.game.games.boatrace.BoatRace;
 import com.noah.smg.game.games.dogfight.Dogfight;
 import com.noah.smg.game.games.iceball.IceBall;
@@ -19,6 +16,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Getter
@@ -45,23 +43,22 @@ public enum GameItems {
     }
 
     public ItemStack getItem(final GameManager handler) {
-        final List<GameLobby> lobbies = handler.search(this.name);
+        GameLobbyCollection lobbies = handler.search(this);
         String description = Lang.separate(this.description, 30, "\n" + ChatColor.GRAY);
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name)
                 .lore(ChatColor.DARK_GRAY + this.category,
                         " ",
                         ChatColor.GRAY + description,
-                        " ",
+                        (lobbies.isBoosted() ? "\n" + Lang.DOUBLE_COINS + "\n " : " "),
                         ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + lobbies.size() + ChatColor.GRAY + " lobbies available.",
                         ServerConstants.PRIMARY_COLOR + "Click to select a lobby."
                 ).flags(ItemFlag.HIDE_ATTRIBUTES);
-        lobbies.clear();
         return ib.build();
     }
 
     public ItemStack getLobbyItem(GameManager handler, int lobbySerial) {
-        final List<GameLobby> lobbies = handler.search(this.name);
+        final List<GameLobby> lobbies = handler.search(this);
         if (lobbySerial >= lobbies.size()) return null;
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final int playersAmount = gameLobby.getGame().getPlayers().size();
@@ -74,8 +71,6 @@ public enum GameItems {
                         ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.",
                         ServerConstants.PRIMARY_COLOR + "Click to select this lobby."
                 ).flags(ItemFlag.HIDE_ATTRIBUTES);
-        lobbies.clear();
-
         return ib.build();
     }
 
@@ -114,12 +109,20 @@ public enum GameItems {
 
     public static String listNames() {
         StringBuilder builder = new StringBuilder();
-        GameItems.asList().forEach(name -> builder.append(ServerConstants.PRIMARY_COLOR + name + ChatColor.GRAY + ", "));
+        GameItems[] gameItems = GameItems.values();
+        for (int i = 0; i < gameItems.length; i++) {
+            if (i != 0 && i % 3 == 0) builder.append("\n");
+            builder.append(ServerConstants.PRIMARY_COLOR + gameItems[i].getName() + ChatColor.GRAY + ", ");
+        }
         return builder.substring(0, builder.length() - 2);
     }
 
     public static List<String> asList() {
         return Arrays.stream(GameItems.values()).map(GameItems::getName).collect(Collectors.toList());
+    }
+
+    public static void all(Consumer<GameItems> itemsConsumer) {
+        for (GameItems item : GameItems.values()) itemsConsumer.accept(item);
     }
 
 }

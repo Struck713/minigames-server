@@ -89,7 +89,7 @@ public class GameLobby {
                 Game.State state = game.getState();
                 if (state == Game.State.LOBBY) {
                     if (isEmpty()) {
-                        if (lobbyTime != game.getLobbyTime()) lobbyTime = game.getLobbyTime();
+                        if (lobbyTime != game.getLobbyTime()) reset();
                         updateScoreboardLine(14, ChatColor.WHITE + "Waiting for players...");
                         return;
                     }
@@ -168,16 +168,14 @@ public class GameLobby {
                     Location gameLobby = ServerConstants.getGameLobbyLocation();
                     for (PlayerData player : game.getPlayers()) {
                         Player bukkitPlayer = player.toBukkit();
+
                         PlayerUtil.reset(bukkitPlayer);
+                        PlayerUtil.giveJoinItems(bukkitPlayer);
 
                         PlayerInventory inventory = bukkitPlayer.getInventory();
                         inventory.setItem(0, GameLobby.VOTING_ITEM);
                         inventory.setItem(1, GameLobby.KIT_ITEM);
-                        inventory.setItem(8, ItemUtil.createBook(
-                                ServerConstants.PRIMARY_COLOR + "How To Play",
-                                game.getName(),
-                                ""
-                        ));
+                        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", game.getName()));
 
                         player.setFlag(PlayerData.Flags.FEED, PlayerData.Flags.FEED.getDefault());
                         player.setFlag(PlayerData.Flags.HEAL, PlayerData.Flags.HEAL.getDefault());
@@ -219,6 +217,9 @@ public class GameLobby {
             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
             bukkitPlayer.teleport(game.getPlayers().get(0).toBukkit().getLocation());
             this.game.getDead().add(player);
+
+            player.setScoreboard(game.getGameScoreboard());
+
             return;
         }
 
@@ -251,6 +252,15 @@ public class GameLobby {
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
+    }
+
+    public void reset() {
+        this.lobbyTime = this.game.getLobbyTime();
+        this.gameTime = this.game.getGameTime();
+        this.pregameTime = this.game.getPregameTime();
+        this.votingTime = this.game.getLobbyTime() - 10;
+        this.mapVoting = false;
+        this.forced = false;
     }
 
     public boolean force(int time) {

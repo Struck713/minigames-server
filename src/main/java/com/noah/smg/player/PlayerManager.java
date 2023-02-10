@@ -124,19 +124,26 @@ public class PlayerManager {
     }
 
     public void transport(PlayerData player, PlayerData target) {
-        player.sendMessage(Lang.get("Transport", "You were sent to %s.", target.getName()));
+        if (isSameLocation(player, target)) {
+            player.sendMessage(Lang.wrong("Transport", "You are already in the same lobby as %s!", target.getName()));
+            return;
+        }
 
+        player.sendMessage(Lang.get("Transport", "You were sent to %s.", target.getName()));
         if (target.isGame()) {
             this.transport(player, target.getGame().getLobby());
             return;
         }
-
         this.transport(player);
     }
 
     public void transport(PlayerData player, GameLobby lobby) {
-        this.leaveGame(player);
+        if (isSameLocation(player, lobby.getGame())) {
+            player.sendMessage(Lang.wrong("Transport", "You are already in that game lobby."));
+            return;
+        }
 
+        this.leaveGame(player);
         player.sendMessage(Lang.get("Transport", "You are being sent to " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
         lobby.join(player);
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
@@ -150,6 +157,15 @@ public class PlayerManager {
         lobby.leave(player);
         player.sendMessage(Lang.get("Game", "You left " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
+    }
+
+    public boolean isSameLocation(PlayerData player, PlayerData target) {
+        if (!(target.isGame() || player.isGame())) return true;
+        return isSameLocation(player, target.getGame());
+    }
+
+    public boolean isSameLocation(PlayerData player, Game game) {
+        return player.isGame() && player.getGame().equals(game);
     }
 
     public List<PlayerData> getPlayers() {

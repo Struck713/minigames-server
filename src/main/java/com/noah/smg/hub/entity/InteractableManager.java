@@ -20,8 +20,10 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class InteractableManager implements Listener {
 
@@ -123,6 +125,13 @@ public class InteractableManager implements Listener {
     public void onVelocity(EntityPoseChangeEvent event) {
         if (event.getPose() != Pose.LONG_JUMPING) return;
         event.getEntity().setVelocity(new Vector(0, 0, 0));
+    }
+
+    public <T extends Interactable> List<T> ofClass(Class<T> x) {
+        return this.interactables.stream()
+                .filter(interactable -> interactable.getClass().isAssignableFrom(x))
+                .map(interactable -> (T)interactable)
+                .collect(Collectors.toList());
     }
 
 }

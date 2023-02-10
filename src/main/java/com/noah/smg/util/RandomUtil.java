@@ -3,8 +3,7 @@ package com.noah.smg.util;
 import com.noah.smg.game.map.MapPoint;
 import org.bukkit.Location;
 
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class RandomUtil {
 
@@ -85,6 +84,10 @@ public class RandomUtil {
 
     public static <T> T random(List<T> list) {
         return list.get(random(0, list.size()));
+    }
+
+    public static <T> T random(T... list) {
+        return RandomUtil.random(Arrays.asList(list));
     }
 
 }

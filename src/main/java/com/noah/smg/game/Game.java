@@ -6,7 +6,6 @@ import com.noah.smg.game.map.Map;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.game.payout.PayoutItem;
 import com.noah.smg.game.payout.PayoutType;
-import com.noah.smg.hub.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
@@ -19,7 +18,9 @@ import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -61,7 +62,9 @@ public abstract class Game {
     // some references
     private Hub plugin;
     private PlayerManager playerManager;
+    private GameManager gameManager;
     private GameLobby lobby;
+    private GameItems gameItem;
 
     private String name;
     private String shortName;
@@ -97,36 +100,16 @@ public abstract class Game {
 
     public abstract void stop();
 
-    /**
-     * This event is called when a player takes damage
-     *
-     * @param player The player who got attacked
-     * @param attacker The attacker
-     * @return True to cancel the event, false to not
-     */
-    public boolean playerDamage(PlayerData player, PlayerData attacker) {
-        return false;
-    }
+    public boolean playerDamage(PlayerData player, PlayerData attacker) { return false; }
+    public boolean playerDamage(PlayerData player) { return true; }
+    public boolean playerDeath(PlayerData playerData, PlayerData killer) { return false; }
+    public boolean playerMove(PlayerData playerData) { return false; }
 
-    public boolean playerDamage(PlayerData player) {
-        return true;
-    }
+    public boolean playerInteractAtBlock(PlayerData playerData, Block block) { return false; }
+    public boolean playerInteractWithItem(PlayerData playerData, GameListener.ClickType type, ItemStack itemStack) { return false; }
 
-    public boolean playerMove(PlayerData playerData) {
-        return false;
-    }
-
-    public boolean playerInteractAtBlock(PlayerData playerData, Block block) {
-        return false;
-    }
-
-    public boolean playerInteractWithItem(PlayerData playerData, GameListener.ClickType type, ItemStack itemStack) {
-        return false;
-    }
-
-    public boolean playerDeath(PlayerData playerData, PlayerData killer) {
-        return false;
-    }
+    public boolean playerLaunchProjectile(PlayerData player, Projectile projectile) { return true; }
+    public boolean playerHitProjectile(PlayerData player, Projectile projectile, Entity target, Block block) { return true; }
 
     public boolean vehicleExit(PlayerData playerData) {
         return true;
@@ -147,7 +130,8 @@ public abstract class Game {
     }
 
     public Payout getPayout(PlayerData player) {
-        Payout payout = new Payout(player);
+        Payout payout = new Payout(this, player);
+
         if (isWinner(player)) {
             payout.add(new PayoutItem(PayoutType.COIN, 100, "Winning"));
             payout.add(new PayoutItem(PayoutType.EXPERIENCE, 20, "Winning"));
@@ -172,6 +156,7 @@ public abstract class Game {
 
     public boolean hasKitManager() { return this.kitManager != null; }
     public boolean isWinner(PlayerData player) { return player.equals(this.winner); }
+    public boolean isBoosted() { return this.gameManager.isBoosted(this.gameItem); }
 
     public void setInformation(String... information) {
         this.information = Arrays.asList(information);

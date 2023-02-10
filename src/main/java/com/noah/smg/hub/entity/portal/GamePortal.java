@@ -3,10 +3,11 @@ package com.noah.smg.hub.entity.portal;
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.game.GameManager;
-import com.noah.smg.hub.GameItems;
-import com.noah.smg.hub.inventory.GameInventory;
-import com.noah.smg.hub.inventory.GameItemInventory;
+import com.noah.smg.game.GameItems;
+import com.noah.smg.game.inventory.GameInventory;
+import com.noah.smg.game.inventory.GameItemInventory;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.util.Lang;
 import com.noah.smg.util.particle.ValuedParticle;
 import com.noah.smg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
@@ -30,6 +31,7 @@ public class GamePortal extends Portal {
     private BukkitTask task;
 
     private LivingEntity entity;
+    private ArmorStand doubleCoins;
     private ArmorStand header;
     private ArmorStand rightClick;
     private ArmorStand hopIn;
@@ -62,7 +64,7 @@ public class GamePortal extends Portal {
 
     @Override
     public void activate(PlayerData playerData) {
-        gameManager.join(playerData, this.gameItem.getName());
+        this.gameManager.join(playerData, this.gameItem);
     }
 
     @Override
@@ -71,9 +73,12 @@ public class GamePortal extends Portal {
         World world = location.getWorld();
         Location stands = location.clone().add(0.0, 0.5, 0.0);
 
-        this.header = EntityUtil.spawnStand(stands, ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + gameItem.getName());
-        this.rightClick = EntityUtil.spawnStand(stands.subtract(0.0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0.0), ChatColor.GRAY + "Right-click to open server menu");
-        this.hopIn = EntityUtil.spawnStand(stands.subtract(0.0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0.0), ChatColor.GRAY + "Hop in to join a game");
+        this.doubleCoins = EntityUtil.spawnStand(stands.add(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), Lang.DOUBLE_COINS);
+        this.doubleCoins.setCustomNameVisible(false);
+
+        this.header = EntityUtil.spawnStand(stands.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + gameItem.getName());
+        this.rightClick = EntityUtil.spawnStand(stands.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), ChatColor.GRAY + "Right-click to open server menu");
+        this.hopIn = EntityUtil.spawnStand(stands.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), ChatColor.GRAY + "Hop in to join a game");
 
         this.entity = world.spawn(location, Skeleton.class);
         Skeleton skeleton = (Skeleton) this.entity;
@@ -115,9 +120,13 @@ public class GamePortal extends Portal {
         }.runTaskTimer(this.getPlugin(), 0L, 1L);
     }
 
+    public void showDoubleCoins(GameItems gameItem) {
+        this.doubleCoins.setCustomNameVisible(gameItem == this.gameItem);
+    }
+
     @Override
     public void destroy() {
-        EntityUtil.kill(this.hopIn, this.rightClick, this.header, this.entity);
+        EntityUtil.kill(this.hopIn, this.rightClick, this.header, this.entity, this.doubleCoins);
         this.task.cancel();
     }
 

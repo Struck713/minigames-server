@@ -1,5 +1,6 @@
 package com.noah.smg.game.payout;
 
+import com.noah.smg.game.Game;
 import com.noah.smg.player.data.LevelData;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
@@ -8,45 +9,60 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Payout {
 
-    final String BLANK = " ";
+    private Game game;
     private PlayerData player;
-    private ArrayList<PayoutItem> items;
+    private List<PayoutItem> items;
 
-    public Payout(final PlayerData player) {
-        this.items = new ArrayList<>();
+    public Payout(Game game, PlayerData player) {
+        this.game = game;
         this.player = player;
+        this.items = new ArrayList<>();
     }
 
-    public void add(final PayoutItem item) {
+    public void add(PayoutItem item) {
         this.items.add(item);
     }
 
     public void payout() {
         Player bukkitPlayer = this.player.toBukkit();
         PlayerUtil.clearChat(bukkitPlayer);
+
         bukkitPlayer.sendMessage(Lang.DIVIDER);
         bukkitPlayer.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
         bukkitPlayer.sendMessage(" ");
+
+        if (this.game.isBoosted()) {
+            this.add(new PayoutItem(PayoutType.COIN, this.total(PayoutType.COIN) * 2, ChatColor.GOLD.toString() + ChatColor.BOLD + "⭐ DOUBLE COINS"));
+        }
+
         for (PayoutItem item : this.items) {
             bukkitPlayer.sendMessage(item.message());
             switch (item.getType()) {
                 case COIN: this.player.setCoins(this.player.getCoins() + item.getValue()); continue;
                 case EXPERIENCE:
-                    LevelData levelManager = player.getLevels();
+                    LevelData levelManager = this.player.getLevels();
                     levelManager.setExp(levelManager.getExp() + item.getValue());
                     break;
                 case CRATE:
                 default: break;
             }
         }
+
         bukkitPlayer.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");
-        bukkitPlayer.sendMessage(PayoutType.COIN.getColor() + "+" + this.total(PayoutType.COIN) + " coins" + ChatColor.GRAY + " total");
-        bukkitPlayer.sendMessage(PayoutType.EXPERIENCE.getColor() + "+" + this.total(PayoutType.EXPERIENCE) + " exp" + ChatColor.GRAY + " total");
+
+        int totalCoins = this.total(PayoutType.COIN);
+        bukkitPlayer.sendMessage(PayoutType.COIN.getText(totalCoins) + ChatColor.GRAY + " total");
+
+        int totalExp = this.total(PayoutType.EXPERIENCE);
+        bukkitPlayer.sendMessage(PayoutType.EXPERIENCE.getText(totalExp) + ChatColor.GRAY + " total");
+
         int crates = this.total(PayoutType.CRATE);
-        if (crates > 0) bukkitPlayer.sendMessage(PayoutType.CRATE.getColor() + "+" + crates + " crates" + ChatColor.GRAY + " total");
+        if (crates > 0) bukkitPlayer.sendMessage(PayoutType.CRATE.getText(crates) + ChatColor.GRAY + " total");
+
         bukkitPlayer.sendMessage(" ");
         bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins" + ChatColor.GRAY + ".");
         bukkitPlayer.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp" + ChatColor.GRAY + ".");
@@ -64,7 +80,7 @@ public class Payout {
         return ret;
     }
 
-    public ArrayList<PayoutItem> getItems() {
+    public List<PayoutItem> getItems() {
         return this.items;
     }
 }

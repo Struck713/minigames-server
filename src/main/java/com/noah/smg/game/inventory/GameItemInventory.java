@@ -1,10 +1,10 @@
-package com.noah.smg.hub.inventory;
+package com.noah.smg.game.inventory;
 
 import com.noah.smg.Hub;
 import com.noah.smg.ServerConstants;
 import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameManager;
-import com.noah.smg.hub.GameItems;
+import com.noah.smg.game.GameItems;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.item.ItemBuilder;
@@ -76,7 +76,7 @@ public class GameItemInventory implements Listener {
             int clickedSlot = event.getSlot();
             if (clickedSlot < 0) return;
 
-            List<GameLobby> lobbies = this.gameManager.search(this.gameItem.getName());
+            List<GameLobby> lobbies = this.gameManager.search(this.gameItem);
             if (lobbies.size() <= clickedSlot) return;
 
             PlayerData player = this.playerManager.getByPlayer(bukkitPlayer);
@@ -90,7 +90,7 @@ public class GameItemInventory implements Listener {
 
     public void update() {
         this.inventory.setItem(8, GameItemInventory.BACK);
-        List<GameLobby> gameLobbies = gameManager.search(gameItem.getName());
+        List<GameLobby> gameLobbies = this.gameManager.search(this.gameItem);
         for (int j = 0; j < gameLobbies.size(); ++j) this.inventory.setItem(j, this.gameItem.getLobbyItem(this.gameManager, j));
     }
 }

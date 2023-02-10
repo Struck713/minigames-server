@@ -1,29 +1,27 @@
 package com.noah.smg.game.payout;
 
+import com.noah.smg.util.Lang;
 import org.bukkit.ChatColor;
 
 public class PayoutItem {
+
     private PayoutType type;
     private int value;
     private String reason;
 
-    public PayoutItem(final PayoutType type, final int value, final String reason) {
+    public PayoutItem(PayoutType type, int value, String reason) {
         this.type = type;
         this.value = value;
         this.reason = reason;
     }
 
-    public PayoutItem(final PayoutType type, final int value) {
+    public PayoutItem(PayoutType type, int value) {
         this(type, value, null);
     }
 
     public String message() {
-        final ChatColor color = this.type.getColor();
-        final String base = color + "+" + this.value;
-        if (this.reason == null) {
-            return base;
-        }
-        return base + ChatColor.GRAY + " for " + ChatColor.WHITE + this.reason;
+        if (this.reason == null) return this.type.getText(this.value);
+        return this.type.getText(this.value) + ChatColor.GRAY + " for " + ChatColor.WHITE + this.reason;
     }
 
     public PayoutType getType() {
