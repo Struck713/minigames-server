@@ -5,21 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/PayoutMultiplier.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/Hub.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/Hub.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/GameJoinCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/GameJoinCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/admin/GameCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/command/commands/admin/GameCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/Game.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameItems.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameItems.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameLobby.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameLobby.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/GameManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/Payout.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/Payout.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/PayoutItem.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/game/payout/PayoutItem.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/PlayerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/PlayerManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/data/Ranks.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/player/data/Ranks.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/Lang.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/Lang.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/player/PlayerUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/smg/util/player/PlayerUtil.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -171,7 +158,7 @@
       <updated>1675908733027</updated>
       <workItem from="1675908734820" duration="383000" />
       <workItem from="1675989283243" duration="986000" />
-      <workItem from="1675990281654" duration="24771000" />
+      <workItem from="1675990281654" duration="24887000" />
     </task>
     <servers />
   </component>
