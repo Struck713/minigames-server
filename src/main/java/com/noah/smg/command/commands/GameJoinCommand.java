@@ -7,17 +7,20 @@ import com.noah.smg.game.GameLobby;
 import com.noah.smg.game.GameLobbyCollection;
 import com.noah.smg.game.GameManager;
 import com.noah.smg.game.GameItems;
+import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
 import com.noah.smg.util.Lang;
 import org.bukkit.entity.Player;
 
 public class GameJoinCommand extends Command {
 
+    private PlayerManager playerManager;
     private GameManager gameManager;
     private GameItems gameItem;
 
-    public GameJoinCommand(GameManager gameManager, GameItems gameItem) {
+    public GameJoinCommand(PlayerManager playerManager, GameManager gameManager, GameItems gameItem) {
         super(gameItem.getName().replaceAll(" ", "").toLowerCase(ServerConstants.LOCALE));
+        this.playerManager = playerManager;
         this.gameManager = gameManager;
         this.gameItem = gameItem;
     }
@@ -31,7 +34,7 @@ public class GameJoinCommand extends Command {
             return CommandReturn.EXIT;
         }
         GameLobby first = found.get(0);
-        first.join(player);
+        this.playerManager.transport(player, first);
         return CommandReturn.EXIT;
     }
 }

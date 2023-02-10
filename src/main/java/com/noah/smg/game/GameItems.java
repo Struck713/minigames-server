@@ -47,10 +47,10 @@ public enum GameItems {
         String description = Lang.separate(this.description, 30, "\n" + ChatColor.GRAY);
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name)
-                .lore(ChatColor.DARK_GRAY + this.category,
+                .lore((lobbies.isBoosted() ? Lang.DOUBLE_COINS : ChatColor.DARK_GRAY + this.category),
                         " ",
                         ChatColor.GRAY + description,
-                        (lobbies.isBoosted() ? "\n" + Lang.DOUBLE_COINS + "\n " : " "),
+                        " ",
                         ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + lobbies.size() + ChatColor.GRAY + " lobbies available.",
                         ServerConstants.PRIMARY_COLOR + "Click to select a lobby."
                 ).flags(ItemFlag.HIDE_ATTRIBUTES);
@@ -58,13 +58,13 @@ public enum GameItems {
     }
 
     public ItemStack getLobbyItem(GameManager handler, int lobbySerial) {
-        final List<GameLobby> lobbies = handler.search(this);
+        GameLobbyCollection lobbies = handler.search(this);
         if (lobbySerial >= lobbies.size()) return null;
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final int playersAmount = gameLobby.getGame().getPlayers().size();
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + gameLobby.getId() + ")")
-                .lore(ChatColor.DARK_GRAY + this.category,
+                .lore((lobbies.isBoosted() ? Lang.DOUBLE_COINS : ChatColor.DARK_GRAY + this.category),
                         " ",
                         ChatColor.GRAY + this.getInfo(gameLobby),
                         " ",

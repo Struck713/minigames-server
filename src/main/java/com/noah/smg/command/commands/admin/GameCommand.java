@@ -25,6 +25,7 @@ public class GameCommand extends Command {
         super("game", Ranks.MOD.getPower(), Lang.helpMenu("Game",
                 "/game list",
                     "/game force",
+                    "/game stop",
                     "/game map <map>",
                     "/game create <game>"));
         this.gameManager = gameManager;
@@ -43,11 +44,11 @@ public class GameCommand extends Command {
                     player.sendMessage(Lang.wrong("Game", "The game has already been forced."));
                     return CommandReturn.EXIT;
                 }
-                lobby.broadcast("%s force started the game.", player.getDisplayName());
+                lobby.broadcastFormatted("%s force started the game.", player.getDisplayName());
                 return CommandReturn.EXIT;
             }
 
-            if (args[0].equalsIgnoreCase("force")) {
+            if (args[0].equalsIgnoreCase("stop")) {
                 GameLobby lobby = this.getLobby(player);
                 if (lobby == null) return CommandReturn.EXIT;
 
@@ -108,7 +109,7 @@ public class GameCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
-                lobby.broadcast("%s force selected the map, %s.", player.getDisplayName(), map.getData().getName());
+                lobby.broadcastFormatted("%s force selected the map, %s.", player.getDisplayName(), map.getData().getName());
                 lobby.forceMap(map);
             }
         }

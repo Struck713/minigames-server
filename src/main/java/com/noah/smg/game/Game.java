@@ -5,9 +5,11 @@ import com.noah.smg.game.kit.KitManager;
 import com.noah.smg.game.map.Map;
 import com.noah.smg.game.payout.Payout;
 import com.noah.smg.game.payout.PayoutItem;
+import com.noah.smg.game.payout.PayoutMultiplier;
 import com.noah.smg.game.payout.PayoutType;
 import com.noah.smg.player.PlayerManager;
 import com.noah.smg.player.data.PlayerData;
+import com.noah.smg.player.data.Ranks;
 import com.noah.smg.scoreboard.boards.GameScoreboard;
 import com.noah.smg.util.Lang;
 import com.noah.smg.util.player.PlayerUtil;
@@ -77,6 +79,7 @@ public abstract class Game {
     private int pregameTime = 10;
 
     private boolean unending;
+    private boolean competitive;
 
     private ArrayList<PlayerData> players;
     private ArrayList<PlayerData> alive;
@@ -130,15 +133,31 @@ public abstract class Game {
     }
 
     public Payout getPayout(PlayerData player) {
-        Payout payout = new Payout(this, player);
+        Payout payout = new Payout(player);
 
-        if (isWinner(player)) {
-            payout.add(new PayoutItem(PayoutType.COIN, 100, "Winning"));
-            payout.add(new PayoutItem(PayoutType.EXPERIENCE, 20, "Winning"));
+        payout.add(new PayoutItem(PayoutType.COIN, 25, "Participation"));
+        payout.add(new PayoutItem(PayoutType.EXPERIENCE, 5, "Participation"));
+
+        // "⭐ DOUBLE COINS"
+        if (this.isBoosted()) {
+            payout.add(new PayoutMultiplier(PayoutType.COIN, 2, Lang.DOUBLE_COINS));
         }
 
-        payout.add(new PayoutItem(PayoutType.COIN, 50, "Participation"));
-        payout.add(new PayoutItem(PayoutType.EXPERIENCE, 5, "Participation"));
+        // competitive only!
+        if (this.isCompetitive()) {
+            if (isWinner(player)) {
+                payout.add(new PayoutItem(PayoutType.COIN, 100, "Winning"));
+                payout.add(new PayoutItem(PayoutType.EXPERIENCE, 20, "Winning"));
+            }
+
+            double multiplier = Ranks.getMultiplier(player.getRank());
+            if (multiplier > 0) {
+                String reason = player.getRank().getPrefix() + ChatColor.WHITE + " rank";
+                payout.add(new PayoutMultiplier(PayoutType.COIN, multiplier, reason));
+                payout.add(new PayoutMultiplier(PayoutType.EXPERIENCE, multiplier, reason));
+            }
+        }
+
         return payout;
     }
 
@@ -157,6 +176,7 @@ public abstract class Game {
     public boolean hasKitManager() { return this.kitManager != null; }
     public boolean isWinner(PlayerData player) { return player.equals(this.winner); }
     public boolean isBoosted() { return this.gameManager.isBoosted(this.gameItem); }
+    public boolean isCompetitive() { return this.competitive; }
 
     public void setInformation(String... information) {
         this.information = Arrays.asList(information);

@@ -15,10 +15,6 @@ public class PayoutItem {
         this.reason = reason;
     }
 
-    public PayoutItem(PayoutType type, int value) {
-        this(type, value, null);
-    }
-
     public String message() {
         if (this.reason == null) return this.type.getText(this.value);
         return this.type.getText(this.value) + ChatColor.GRAY + " for " + ChatColor.WHITE + this.reason;
@@ -31,4 +27,9 @@ public class PayoutItem {
     public int getValue() {
         return this.value;
     }
+
+    public String getReason() {
+        return this.reason;
+    }
+
 }

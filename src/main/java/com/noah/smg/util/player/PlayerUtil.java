@@ -26,7 +26,7 @@ public class PlayerUtil {
             .lore(ChatColor.GRAY + "Select your cosmetics here!")
             .build();
 
-    private static ItemStack FRIENDS = new ItemBuilder(Material.BOOK)
+    private static ItemStack FRIENDS = new ItemBuilder(Material.CAKE)
             .name(ServerConstants.PRIMARY_COLOR + "Friends")
             .lore(ChatColor.GRAY + "Make new friends or connect with old ones.")
             .build();

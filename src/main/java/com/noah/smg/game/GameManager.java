@@ -101,7 +101,7 @@ public class GameManager {
             @Override
             public void run() {
                 lobbies.values().forEach(collection -> collection.setBoosted(false));
-                GameItems item = GameItems.TNTTAG; //RandomUtil.random(GameItems.values());
+                GameItems item = GameItems.BOAT_RACE; //RandomUtil.random(GameItems.values());
                 if (!lobbies.containsKey(item)) return;
 
                 GameLobbyCollection collection = lobbies.get(item);

@@ -110,9 +110,11 @@ public class GameLobby {
                         broadcast(ChatColor.WHITE + mapData.getDescription());
                         broadcast(" ");
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
-                        broadcastFormatted("Freeze", "You cannot move.");
+                        broadcastFormatted("You cannot move.");
+
                         game.setState(Game.State.PRE_STARTED);
                         game.start();
+                        game.setCompetitive(game.getAlive().size() > 1); // if there is more than 1 player, competitive mode!
                     }
                 }
 
@@ -120,7 +122,7 @@ public class GameLobby {
                     pregameTime--;
                     actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + pregameTime + ChatColor.GRAY + " seconds");
                     if (pregameTime <= 0) {
-                        broadcastFormatted("Freeze", "You cannot move.");
+                        broadcastFormatted("You can now move.");
                         game.preUpdate();
                         game.setState(Game.State.STARTED);
                     }
@@ -184,7 +186,7 @@ public class GameLobby {
 
                         statisticsManager.addGameStatistic(player, game.getName(), game.isWinner(player));
                         Payout payout = game.getPayout(player);
-                        payout.payout();
+                        payout.payout(game.isCompetitive());
 
                         player.getScoreboardWrapper().setType(new GameLobbyScoreboard(game, id));
                     }
@@ -236,7 +238,7 @@ public class GameLobby {
             kitManager.select(player, kitManager.getDefaultKit());
         }
 
-        this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " joined the lobby.");
+        this.broadcastFormatted("%s joined the lobby.", player.getDisplayName());
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
     }
 
@@ -246,7 +248,7 @@ public class GameLobby {
         this.game.getPlayers().remove(player);
 
         if (this.game.hasKitManager()) this.game.getKitManager().clear(player); //clear active kit
-        this.broadcast(ChatColor.WHITE + player.getDisplayName() + ChatColor.GRAY + " left the lobby.");
+        this.broadcastFormatted("%s left the lobby.", player.getDisplayName());
 
         player.setGame(null);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
@@ -280,7 +282,7 @@ public class GameLobby {
         String mapName = mapData.getName();
         this.game.setSelectedMap(map);
 
-        broadcast("Selected the map: " + ChatColor.WHITE + mapName + ChatColor.GRAY + " by " + ChatColor.WHITE + mapData.authors());
+        broadcastFormatted("Selected the map: %s by %s", mapName, mapData.authors());
         updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapName);
 
         this.mapVoting = true;
@@ -316,12 +318,12 @@ public class GameLobby {
         return getPlayer(player.getUniqueId());
     }
 
-    public void broadcast(String message, String... args) {
-        this.broadcastFormatted(this.game.getName(), message, args);
+    public void broadcast(String message) {
+        this.game.getPlayers().forEach(player -> player.sendMessage(message));
     }
 
-    public void broadcastFormatted(String module, String message, String... args) {
-        this.game.getPlayers().forEach(data -> data.sendMessage(Lang.get(module, message, args)));
+    public void broadcastFormatted(String message, String... args) {
+        broadcast(Lang.get(this.game.getName(), message, args));
     }
 
     public void broadcastSound(Sound sound, float pitch) {

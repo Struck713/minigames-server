@@ -162,7 +162,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
         this.commandManager.register(new FriendCommand(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager));
-        GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.gameManager, gameItem)));
+        GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerManager, this.gameManager, gameItem)));
 
         //test
         this.commandManager.register(new TestCommand(this));

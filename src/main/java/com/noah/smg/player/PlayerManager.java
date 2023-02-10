@@ -111,8 +111,12 @@ public class PlayerManager {
     }
 
     public void transport(PlayerData player) {
-        this.leaveGame(player);
+        if (!player.isGame()) {
+            player.sendMessage(Lang.wrong("Transport", "You are already in the hub!"));
+            return;
+        }
 
+        this.leaveGame(player);
         Player bukkitPlayer = player.toBukkit();
         PlayerUtil.reset(bukkitPlayer);
         PlayerUtil.giveJoinItems(bukkitPlayer);
@@ -143,14 +147,13 @@ public class PlayerManager {
             return;
         }
 
-        this.leaveGame(player);
+        if (player.isGame()) this.leaveGame(player);
         player.sendMessage(Lang.get("Transport", "You are being sent to " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
         lobby.join(player);
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
     private void leaveGame(PlayerData player) {
-        if (!player.isGame()) return;
         Game game = player.getGame();
         GameLobby lobby = game.getLobby();
 
