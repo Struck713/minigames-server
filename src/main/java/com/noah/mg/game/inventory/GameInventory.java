@@ -23,23 +23,20 @@ public class GameInventory implements Listener {
     private List<GameItemInventory> gameItemInventories;
 
     public GameInventory(Hub hub, GameManager gameManager, PlayerManager playerManager) {
-        this.inventory = Bukkit.createInventory(null, 45, "Game Selector");
+        this.inventory = Bukkit.createInventory(null, 36, "Game Selector");
 
         this.gameItemInventories = new ArrayList<>();
-        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.TNTTAG, gameManager, playerManager));
-        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.ZOMBIE_SURVIVAL, gameManager, playerManager));
-        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.DOGFIGHT, gameManager, playerManager));
-        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.BOAT_RACE, gameManager, playerManager));
-        this.gameItemInventories.add(new GameItemInventory(hub, this, GameItems.ICE_BALL, gameManager, playerManager));
+        GameItems.all(item -> gameItemInventories.add(new GameItemInventory(hub, this, item, gameManager, playerManager)));
 
         new BukkitRunnable() {
 
             public void run() {
-                inventory.setItem(13, GameItems.DOGFIGHT.getItem(gameManager));
-                inventory.setItem(21, GameItems.TNTTAG.getItem(gameManager));
-                inventory.setItem(22, GameItems.BOAT_RACE.getItem(gameManager));
-                inventory.setItem(23, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
-                inventory.setItem(31, GameItems.ICE_BALL.getItem(gameManager));
+                inventory.setItem(12, GameItems.DOGFIGHT.getItem(gameManager));
+                inventory.setItem(13, GameItems.TNTTAG.getItem(gameManager));
+                inventory.setItem(14, GameItems.BOAT_RACE.getItem(gameManager));
+                inventory.setItem(21, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
+                inventory.setItem(22, GameItems.ICE_BALL.getItem(gameManager));
+                inventory.setItem(23, GameItems.MURDER_MYSTERY.getItem(gameManager));
                 gameItemInventories.forEach(GameItemInventory::update);
             }
         }.runTaskTimer(hub, 0L, 20L);

@@ -6,10 +6,10 @@ import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.MapVoteInventory;
-import com.noah.mg.inventory.CosmeticsInventory;
-import com.noah.mg.inventory.FriendInventory;
+import com.noah.mg.menu.menus.CosmeticsMenu;
+import com.noah.mg.menu.menus.FriendMenu;
 import com.noah.mg.game.inventory.GameInventory;
-import com.noah.mg.inventory.StatisticsInventory;
+import com.noah.mg.menu.menus.StatisticsMenu;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
@@ -106,10 +106,10 @@ public class PlayerStateListener implements Listener {
         String name = ItemUtil.getName(hand);
         if (name == null) return;
         switch (name) {
-            case "Cosmetics": new CosmeticsInventory(playerData); break;
+            case "Cosmetics": new CosmeticsMenu(playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
-            case "Friends": new FriendInventory(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
-            case "My Profile": new StatisticsInventory(playerData, this.statisticsManager); break;
+            case "Friends": new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
+            case "My Profile": new StatisticsMenu(playerData, this.statisticsManager); break;
         }
 
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));

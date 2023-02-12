@@ -83,7 +83,8 @@ public class TNTTag extends Game {
     private int explodeTimeMax;
     private int powerup;
 
-    public TNTTag() {
+    @Override
+    public void load() {
         this.setName("TNT Tag");
         this.setShortName("TNT");
         this.setInformation(
@@ -104,10 +105,6 @@ public class TNTTag extends Game {
                 new SpeedDemonKit(),
                 new JumperKit()
         ));
-    }
-
-    @Override
-    public void load() {
     }
 
     private Cuboid region;

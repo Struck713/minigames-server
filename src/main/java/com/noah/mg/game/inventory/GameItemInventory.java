@@ -34,6 +34,8 @@ public class GameItemInventory implements Listener {
     private GameManager gameManager;
     private PlayerManager playerManager;
 
+    private int size;
+
     public GameItemInventory(Hub hub,
                              GameInventory gameInventory,
                              GameItems gameItem,

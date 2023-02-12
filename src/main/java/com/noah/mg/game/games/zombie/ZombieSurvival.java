@@ -15,7 +15,9 @@ import java.util.List;
 
 public class ZombieSurvival extends Game {
 
-    public ZombieSurvival() {
+
+    @Override
+    public void load() {
         this.setName("Zombie Survival");
         this.setShortName("ZS");
         this.setInformation(
@@ -37,11 +39,6 @@ public class ZombieSurvival extends Game {
     private int wave;
     private java.util.Map<PlayerData, Integer> gems;
     private Cuboid region;
-
-    @Override
-    public void load() {
-
-    }
 
     @Override
     public void start() {

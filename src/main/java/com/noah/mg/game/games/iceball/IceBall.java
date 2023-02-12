@@ -18,7 +18,8 @@ import java.util.List;
 
 public class IceBall extends Game {
 
-    public IceBall() {
+    @Override
+    public void load() {
         this.setName("Ice Ball");
         this.setShortName("IB");
         this.setInformation(
@@ -36,11 +37,6 @@ public class IceBall extends Game {
                 this,
                 new DefaultKit()
         ));
-    }
-
-    @Override
-    public void load() {
-
     }
 
     @Override

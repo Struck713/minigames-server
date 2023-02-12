@@ -3,7 +3,7 @@ package com.noah.mg.hub.entity.entities;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.hub.entity.Interactable;
-import com.noah.mg.inventory.RewardsInventory;
+import com.noah.mg.menu.menus.RewardsMenu;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.statistics.StatisticsManager;
@@ -68,7 +68,7 @@ public class Bubba implements Interactable, Listener {
     @Override
     public void onClick(PlayerData playerData) {
         this.playerName.update(playerData);
-        new RewardsInventory(playerData, this.statisticsManager);
+        new RewardsMenu(playerData, this.statisticsManager);
     }
 
     @Override

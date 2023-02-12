@@ -1,4 +1,4 @@
-package com.noah.mg.inventory;
+package com.noah.mg.menu.menus;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
@@ -13,9 +13,9 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-public class RewardsInventory extends Menu {
+public class RewardsMenu extends Menu {
 
-    public RewardsInventory(PlayerData playerData, StatisticsManager statisticsManager) {
+    public RewardsMenu(PlayerData playerData, StatisticsManager statisticsManager) {
         super(playerData, "Bubba The Slime", 27);
         RewardsStats rewardsStats = statisticsManager.getRewardStatistic(playerData);
         long compute = rewardsStats.getNextDailyReward() - System.currentTimeMillis();
@@ -57,7 +57,7 @@ public class RewardsInventory extends Menu {
                 statisticsManager.setRewardStatistics(playerData, rewardsStats);
 
                 playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
-                RewardsInventory.this.close();
+                RewardsMenu.this.close();
         });
 
         this.open();

@@ -1,4 +1,4 @@
-package com.noah.mg.inventory;
+package com.noah.mg.menu.menus;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
@@ -14,11 +14,11 @@ import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 
-public class StatisticsInventory extends Menu {
+public class StatisticsMenu extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
 
-    public StatisticsInventory(PlayerData playerData, StatisticsManager statisticsManager) {
+    public StatisticsMenu(PlayerData playerData, StatisticsManager statisticsManager) {
         super(playerData, "My Profile", 9);
 
         int index = 0;

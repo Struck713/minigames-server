@@ -1,4 +1,4 @@
-package com.noah.mg.inventory;
+package com.noah.mg.menu.menus;
 
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
@@ -22,7 +22,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.UUID;
 
-public class FriendInventory extends Menu {
+public class FriendMenu extends Menu {
 
 
 
@@ -50,12 +50,12 @@ public class FriendInventory extends Menu {
     private PlayerData playerData;
     private FriendData friendData;
 
-    public FriendInventory(Hub plugin,
-                           PlayerData playerData,
-                           PlayerManager playerManager,
-                           UUIDManager uuidManager,
-                           FriendManager friendManager,
-                           StatisticsManager statisticsManager) {
+    public FriendMenu(Hub plugin,
+                      PlayerData playerData,
+                      PlayerManager playerManager,
+                      UUIDManager uuidManager,
+                      FriendManager friendManager,
+                      StatisticsManager statisticsManager) {
         super(playerData, "Friends", 36);
         this.plugin = plugin;
         this.playerManager = playerManager;
@@ -83,12 +83,12 @@ public class FriendInventory extends Menu {
                 } else profile = friend.toBukkit().getPlayerProfile();
 
                 final PlayerData finalFriend = friend;
-                FriendInventory.this.addButton(index++,
+                FriendMenu.this.addButton(index++,
                         ItemUtil.createHead(friend, profile, timeStats),
                         type -> {
                             if (finalFriend.isOnline()) {
                                 playerManager.transport(playerData, finalFriend);
-                                FriendInventory.this.close();
+                                FriendMenu.this.close();
                                 return;
                             }
                             playerData.sendMessage(Lang.get("Friends", "%s is not online!", profile.getName()));

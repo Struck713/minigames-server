@@ -66,7 +66,8 @@ public class Dogfight extends Game {
         }
     }
 
-    public Dogfight() {
+    @Override
+    public void load() {
         this.setName("Dogfight");
         this.setShortName("DF");
         this.setInformation(
@@ -92,12 +93,6 @@ public class Dogfight extends Game {
                 new DefaultKit(),
                 new BomberKit()
         ));
-
-    }
-
-    @Override
-    public void load() {
-
     }
 
     private Cuboid region;

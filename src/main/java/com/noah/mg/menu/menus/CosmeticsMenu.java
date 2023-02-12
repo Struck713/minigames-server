@@ -1,4 +1,4 @@
-package com.noah.mg.inventory;
+package com.noah.mg.menu.menus;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
@@ -8,7 +8,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-public class CosmeticsInventory extends Menu {
+public class CosmeticsMenu extends Menu {
 
     private static final ItemStack PETS = new ItemBuilder(Material.LEAD)
             .name(ServerConstants.PRIMARY_COLOR + "Pets")
@@ -25,7 +25,7 @@ public class CosmeticsInventory extends Menu {
             .lore(ChatColor.GRAY + "Click to view and select a trails.")
             .build();
 
-    public CosmeticsInventory(PlayerData playerData) {
+    public CosmeticsMenu(PlayerData playerData) {
         super(playerData, "Cosmetics", 27);
 
 //        int i = 0;

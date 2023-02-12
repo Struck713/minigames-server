@@ -26,8 +26,8 @@ public class BoatRace extends Game {
     private java.util.Map<UUID, Integer> laps;
     private List<String> topPlayers;
 
-    public BoatRace() {
-
+    @Override
+    public void load() {
         this.setName("Boat Race");
         this.setShortName("BR");
         this.setInformation(
@@ -49,9 +49,6 @@ public class BoatRace extends Game {
                 new BoatKit(Boat.Type.BAMBOO, Material.BAMBOO_BLOCK, "Bamboo Boat", "This can't be real.", 10000)
         ));
     }
-
-    @Override
-    public void load() {}
 
     @Override
     public void start() {

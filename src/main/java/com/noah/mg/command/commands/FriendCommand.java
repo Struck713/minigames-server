@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.noah.mg.Hub;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.inventory.FriendInventory;
+import com.noah.mg.menu.menus.FriendMenu;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.data.PlayerData;
@@ -43,7 +43,7 @@ public class FriendCommand extends Command {
 
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
-                new FriendInventory(this.plugin, player, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager);
+                new FriendMenu(this.plugin, player, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager);
                 return CommandReturn.EXIT;
             }
         }

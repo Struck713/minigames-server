@@ -4,6 +4,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.games.boatrace.BoatRace;
 import com.noah.mg.game.games.dogfight.Dogfight;
 import com.noah.mg.game.games.iceball.IceBall;
+import com.noah.mg.game.games.murder.MurderMystery;
 import com.noah.mg.game.games.tnttag.TNTTag;
 import com.noah.mg.game.games.zombie.ZombieSurvival;
 import com.noah.mg.util.Lang;
@@ -26,6 +27,7 @@ public enum GameItems {
     ZOMBIE_SURVIVAL(ZombieSurvival.class, "Zombie Survival", "Survival", "You vs 50 waves of zombies. Do you think you can survive?", Material.ZOMBIE_HEAD),
     DOGFIGHT(Dogfight.class, "Dogfight", "Combat", "This game will make you feel like Tom Cruise.", Material.ELYTRA),
     BOAT_RACE(BoatRace.class, "Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT),
+    MURDER_MYSTERY(MurderMystery.class, "Murder Mystery", "Mystery", "This is our take on a classic game. Solve the murder mystery before it's too late!", Material.IRON_SWORD),
     ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW);
 
     private Class<? extends Game> clazz;

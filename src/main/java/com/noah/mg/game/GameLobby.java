@@ -365,5 +365,9 @@ public class GameLobby {
         return this.getGame().getName() + " #" + this.getId();
     }
 
+//    protected void setGame(Game game) { this.game = game; }
+//    protected Hub getPlugin() { return this.plugin; }
+//    protected GameManager getGameManager() { return this.gameManager; }
+//    protected PlayerManager getPlayerManager() { return this.playerManager; }
 
 }
