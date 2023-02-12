@@ -1,0 +1,113 @@
+package com.noah.mg.listeners;
+
+import com.noah.mg.ServerConstants;
+import com.noah.mg.game.Game;
+import com.noah.mg.game.GameManager;
+import com.noah.mg.game.GameItems;
+import com.noah.mg.listeners.events.PlayerDataEvent;
+import com.noah.mg.player.PlayerManager;
+import com.noah.mg.player.PlayerVisibilityManager;
+import com.noah.mg.player.UUIDManager;
+import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.log.LogData;
+import com.noah.mg.player.log.LogManager;
+import com.noah.mg.scoreboard.boards.LobbyScoreboard;
+import com.noah.mg.util.Events;
+import com.noah.mg.util.player.PlayerUtil;
+import com.noah.mg.util.player.TitleUtil;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.util.Date;
+import java.util.UUID;
+
+public class PlayerLoginListener implements Listener {
+
+    private PlayerManager playerManager;
+    private UUIDManager uuidManager;
+    private GameManager gameManager;
+    private LogManager logManager;
+
+    public PlayerLoginListener(PlayerManager playerManager,
+                               UUIDManager uuidManager,
+                               GameManager gameManager,
+                               LogManager logManager,
+                               PlayerVisibilityManager visibilityManager) {
+        this.playerManager = playerManager;
+        this.uuidManager = uuidManager;
+        this.gameManager = gameManager;
+        this.logManager = logManager;
+    }
+
+    @EventHandler
+    public void onJoin(final PlayerJoinEvent event) {
+        event.setJoinMessage(null);
+
+        final Player player = event.getPlayer();
+        final UUID uuid = player.getUniqueId();
+        final Location spawn = ServerConstants.getSpawnLocation();
+
+        player.teleport(spawn);
+        this.uuidManager.record(uuid, player.getName());
+
+        PlayerData playerData = this.playerManager.load(player);
+        Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        event.setQuitMessage(null);
+
+        Player player = event.getPlayer();
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData == null) return;
+        Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.QUIT_SERVER));
+    }
+
+    @EventHandler
+    public void onStatusChange(PlayerDataEvent event) {
+        PlayerDataEvent.Status status = event.getStatus();
+        PlayerData playerData = event.getPlayerData();
+        Player player = playerData.toBukkit();
+
+        if (status == PlayerDataEvent.Status.JOIN_SERVER) {
+
+            playerData.setScoreboard(new LobbyScoreboard());
+
+            PlayerUtil.reset(player);
+            PlayerUtil.giveJoinItems(player);
+
+            // set tablist
+            player.setPlayerListHeaderFooter(
+                    "\n" +  ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME + "\n",
+                    "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.listNames() + "\n");
+
+            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
+            this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[JOINED]", LogData.Flags.STATUS));
+
+            TitleUtil.sendTitle(player,
+                    ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + ServerConstants.SERVER_NAME,
+                    ChatColor.WHITE + "Welcome back, " + playerData.getDisplayName(ChatColor.WHITE) + "!");
+            return;
+        }
+
+        if (status == PlayerDataEvent.Status.QUIT_SERVER) {
+            if (playerData.isGame()) {
+                Game game = playerData.getGame();
+                if (game.getState() == Game.State.STARTED) game.kill(playerData, "died");
+                game.getLobby().leave(playerData);
+            }
+
+            this.playerManager.save(playerData);
+            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
+            this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
+        }
+    }
+
+}

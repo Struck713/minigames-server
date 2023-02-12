@@ -1,0 +1,67 @@
+package com.noah.mg.game.map;
+
+import com.noah.mg.ServerConstants;
+import com.noah.mg.game.GameLobby;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import org.apache.commons.io.FileUtils;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.entity.Player;
+
+import java.io.File;
+import java.util.UUID;
+
+@ToString
+public class Map {
+
+    @Getter @Setter private boolean loaded;
+    @Getter private File file;
+    @Getter private MapData data;
+    private UUID worldID;
+
+    public Map(File file, MapData data) {
+        this.loaded = false;
+        this.file = file;
+        this.data = data;
+    }
+
+    public World load(final GameLobby lobby) {
+        if (this.loaded || this.worldID != null) return null;
+        final String worldName = lobby.getGame().getName() + "-" + lobby.getId();
+        try {
+            FileUtils.copyDirectory(this.file, new File(worldName + "/"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        final World world = Bukkit.createWorld(new WorldCreator(worldName));
+        this.worldID = world.getUID();
+        this.loaded = true;
+        return world;
+    }
+
+    public void unload() {
+        if (!this.loaded || this.worldID == null) return;
+        final World world = this.getWorld();
+        for (final Player player : world.getPlayers()) {
+            player.teleport(ServerConstants.getSpawnLocation());
+        }
+        Bukkit.unloadWorld(world, false);
+        try {
+            FileUtils.deleteDirectory(world.getWorldFolder());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        this.loaded = false;
+        this.worldID = null;
+    }
+
+    public World getWorld() {
+        final World world = Bukkit.getWorld(this.worldID);
+        if (world == null) return null;
+        return world;
+    }
+
+}

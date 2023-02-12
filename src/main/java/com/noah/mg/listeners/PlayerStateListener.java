@@ -1,0 +1,252 @@
+package com.noah.mg.listeners;
+
+import com.noah.mg.Hub;
+import com.noah.mg.ServerConstants;
+import com.noah.mg.game.Game;
+import com.noah.mg.game.GameLobby;
+import com.noah.mg.game.kit.KitManager;
+import com.noah.mg.game.map.MapVoteInventory;
+import com.noah.mg.inventory.CosmeticsInventory;
+import com.noah.mg.inventory.FriendInventory;
+import com.noah.mg.game.inventory.GameInventory;
+import com.noah.mg.inventory.StatisticsInventory;
+import com.noah.mg.hub.parkour.Parkour;
+import com.noah.mg.player.PlayerManager;
+import com.noah.mg.player.UUIDManager;
+import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.friends.FriendManager;
+import com.noah.mg.player.statistics.StatisticsManager;
+import com.noah.mg.util.Lang;
+import com.noah.mg.util.item.ItemUtil;
+import lombok.AllArgsConstructor;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.entity.PlayerLeashEntityEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+
+@AllArgsConstructor
+public class PlayerStateListener implements Listener {
+
+    private Hub plugin;
+    private PlayerManager playerManager;
+    private UUIDManager uuidManager;
+    private FriendManager friendManager;
+    private StatisticsManager statisticsManager;
+    private GameInventory gameInventory;
+
+    @EventHandler
+    public void onItemClick(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+
+        ItemStack hand = event.getItem();
+        Player player = event.getPlayer();
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+
+        if (playerData.isGame()) {
+            Game game = playerData.getGame();
+            GameLobby lobby = game.getLobby();
+            Game.State state = game.getState();
+            if (state == Game.State.LOBBY) {
+                event.setCancelled(true);
+
+                ItemStack clicked = player.getInventory().getItemInMainHand();
+                String name = ItemUtil.getName(clicked);
+                if (name == null) return;
+                switch (name) {
+                    case "Vote":
+                        MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
+                        inventory.openInventory(player);
+                        break;
+                    case "Kits":
+                        if (!game.hasKitManager()) {
+                            player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
+                            break;
+                        }
+                        KitManager kitManager = game.getKitManager();
+                        kitManager.open(playerData, this.statisticsManager);
+                        break;
+                    case "How To Play": game.showInformation(playerData); break;
+                }
+            }
+
+            if (state == Game.State.STARTED) {
+                Action action = event.getAction();
+                if (hand != null) {
+                    PlayerGameListener.ClickType type = PlayerGameListener.ClickType.LEFT;
+                    if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = PlayerGameListener.ClickType.RIGHT;
+                    boolean cancelled = game.playerInteractWithItem(playerData, type, hand);
+                    event.setCancelled(cancelled);
+                }
+
+                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK) {
+                    Block block = event.getClickedBlock();
+                    if (block == null) return;
+
+                    boolean cancelled = game.playerInteractAtBlock(playerData, block);
+                    event.setCancelled(cancelled);
+                }
+                return;
+            }
+        }
+
+        String name = ItemUtil.getName(hand);
+        if (name == null) return;
+        switch (name) {
+            case "Cosmetics": new CosmeticsInventory(playerData); break;
+            case "Game Selector": this.gameInventory.openInventory(player); break;
+            case "Friends": new FriendInventory(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
+            case "My Profile": new StatisticsInventory(playerData, this.statisticsManager); break;
+        }
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+    }
+
+    @EventHandler
+    public void onItemDrop(PlayerDropItemEvent event) {
+        Player player = event.getPlayer();
+        PlayerData playerData = playerManager.getByPlayer(player);
+        if (playerData.isGame()) {
+            Game game = playerData.getGame();
+            if (game.getState() == Game.State.STARTED) {
+                event.setCancelled(!game.isCanDropItems());
+                return;
+            }
+        }
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+    }
+
+    @EventHandler
+    public void onSwap(PlayerSwapHandItemsEvent event) {
+        Player player = event.getPlayer();
+        PlayerData playerData = playerManager.getByPlayer(player);
+        if (playerData.isGame()) {
+            Game game = playerData.getGame();
+            if (game.getState() == Game.State.STARTED) {
+                event.setCancelled(!game.isCanSwapHands());
+                return;
+            }
+        }
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryClick(InventoryClickEvent event) {
+        final Player player = (Player) event.getWhoClicked();
+        PlayerData playerData = playerManager.getByPlayer(player);
+        if (playerData.isGame()) return;
+
+        final Inventory inventory = event.getClickedInventory();
+        if (inventory == null) return;
+        if (inventory != player.getInventory()) return;
+
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+    }
+
+    @EventHandler
+    public void onFood(FoodLevelChangeEvent event) {
+        final Player player = (Player) event.getEntity();
+        final PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (!playerData.getFlag(PlayerData.Flags.FEED)) return;
+
+        event.setFoodLevel(20);
+        event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageEvent event) {
+        Entity entity = event.getEntity();
+        if (!(entity instanceof Player)) return;
+
+        Player player = (Player) entity;
+        PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData.isGame()) {
+
+            Game game = playerData.getGame();
+            if (game.getState() != Game.State.STARTED) {
+                event.setCancelled(true);
+                return;
+            }
+
+            if (player.getHealth() - event.getDamage() <= 0) {
+                game.playerDeath(playerData, null);
+                game.kill(playerData, "died.");
+                event.setCancelled(true);
+                return;
+            }
+
+            EntityDamageEvent.DamageCause cause = event.getCause();
+            if (cause == EntityDamageEvent.DamageCause.CONTACT || cause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+
+            boolean cancelled = game.playerDamage(playerData);
+            event.setCancelled(cancelled);
+            return;
+        }
+
+        if (playerData.getFlag(PlayerData.Flags.HEAL)) {
+            event.setDamage(0.0);
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent event) {
+        Location to = event.getTo();
+        Location from = event.getFrom();
+        Player player = event.getPlayer();
+        PlayerData playerData = playerManager.getByPlayer(player);
+
+        // game
+        if (playerData.isGame()) {
+            Game game = playerData.getGame();
+            Game.State state = game.getState();
+            if (state == Game.State.LOBBY) {
+                if (to.getY() <= 15) player.teleport(ServerConstants.getGameLobbyLocation());
+            } else if (state == Game.State.PRE_STARTED) {
+                if (to.getWorld() != from.getWorld()) return;
+                if (to.getX() != from.getX() || to.getZ() != from.getZ()) event.setCancelled(true);
+            } else if (state == Game.State.STARTED) {
+                if (to.getY() <= 5) {
+                    game.kill(playerData, "fell into the void.");
+                    return;
+                }
+                event.setCancelled(game.playerMove(playerData));
+            }
+            return;
+        }
+
+        // hub
+        int y = (int) to.getY();
+        if (y < 10) {
+            player.teleport(ServerConstants.getSpawnLocation());
+            return;
+        }
+
+        Parkour parkour = playerData.getParkour();
+        if (parkour == null) return;
+
+        if (!(y < parkour.getLowBound())) return;
+        player.teleport(playerData.getParkour().getLocation(player.getWorld()));
+    }
+
+    @EventHandler
+    public void onLead(PlayerLeashEntityEvent event) {
+        event.setCancelled(true);
+    }
+
+}

@@ -1,0 +1,19 @@
+package com.noah.mg.hub.entity.pets;
+
+public class PetFrog extends Pet {
+
+    @Override
+    public void spawn() {
+
+    }
+
+    @Override
+    public void update() {
+
+    }
+
+    @Override
+    public void destroy() {
+
+    }
+}

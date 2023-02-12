@@ -1,4 +1,4 @@
-main: com.noah.smg.Hub
+main: com.noah.mg.Hub
 name: StrucksMinigames
 version: 1.0
 api-version: 1.13
