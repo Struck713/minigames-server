@@ -67,11 +67,11 @@ public class GameLobby {
         this.gameManager = gameManager;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
-        this.mapManager = new MapManager(plugin, gameManager, playerManager, this);
     }
 
     public void loop() {
         this.game.load();
+        this.mapManager = new MapManager(this.plugin, this.gameManager, this.playerManager, this);
 
         this.game.setPlayers(new ArrayList<>());
         this.game.setAlive(new ArrayList<>());
@@ -94,7 +94,13 @@ public class GameLobby {
                         return;
                     }
 
-                    updateScoreboardLine(14, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (lobbyTime--) + "s");
+                    if (mapManager.hasNoMaps()) {
+                        actionbar(ChatColor.RED.toString() + ChatColor.BOLD + "ERROR: " + ChatColor.RESET + "No maps found. Please contact an administrator.");
+                        updateScoreboardLine(14, ChatColor.WHITE + "Game will not start.");
+                        return;
+                    }
+
+                    updateScoreboardLine(14, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (--lobbyTime) + "s");
                     votingTime--;
                     if (votingTime <= 0 && !mapVoting) forceMap(mapManager.highestVoted());
                     if (lobbyTime % 15 == 0) broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);

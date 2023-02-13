@@ -24,6 +24,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.profile.PlayerProfile;
 
 import java.util.List;
 import java.util.Random;
@@ -220,7 +221,7 @@ public class TNTTag extends Game {
     public boolean playerInteractAtBlock(PlayerData player, Block block) {
         if (block.getType() == Material.PLAYER_HEAD) {
             Skull skull = (Skull)block.getState();
-            OfflinePlayer offlinePlayer = skull.getOwningPlayer();
+            PlayerProfile offlinePlayer = skull.getOwnerProfile();
             if (offlinePlayer == null) return false;
 
             UUID uuid = skull.getOwningPlayer().getUniqueId();
@@ -237,7 +238,7 @@ public class TNTTag extends Game {
             block.setType(Material.AIR);
             block.getState().update(true);
         }
-        return true;
+        return false;
     }
 
     private void pickRandomTagger() {

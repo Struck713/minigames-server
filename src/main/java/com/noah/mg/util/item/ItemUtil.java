@@ -58,7 +58,7 @@ public class ItemUtil {
 
         boolean online = player.isOnline();
         long lastOnline = timeStats.getLast();
-        String gameLocation = ChatColor.BLUE + (game == null ? "In Hub" : "Playing " + game.getName());
+        String gameLocation = ChatColor.BLUE + (game == null ? "In Hub" : "Playing " + game.getName()) + ChatColor.GRAY + ChatColor.ITALIC + " (Click to teleport)";
         String displayName = player.getRank().getDisplayName(profile.getName(), ChatColor.WHITE);
         String playTime = "   " + ChatColor.GRAY + TimeUtil.format(online ? timeStats.getCurrentOnline() : timeStats.getOnline(), ", \n   " + ChatColor.GRAY);
         String status = online ? ChatColor.GREEN + "NOW" : ChatColor.GRAY + TimeUtil.DEFAULT_FORMAT_12.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(lastOnline), ServerConstants.TIME_ZONE));

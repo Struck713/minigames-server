@@ -44,6 +44,7 @@ public class GameCommand extends Command {
                     player.sendMessage(Lang.wrong("Game", "The game has already been forced."));
                     return CommandReturn.EXIT;
                 }
+
                 lobby.broadcastFormatted("%s force started the game.", player.getDisplayName());
                 return CommandReturn.EXIT;
             }
@@ -52,7 +53,13 @@ public class GameCommand extends Command {
                 GameLobby lobby = this.getLobby(player);
                 if (lobby == null) return CommandReturn.EXIT;
 
-                lobby.getGame().setState(Game.State.ENDED);
+                Game game = lobby.getGame();
+                if (game.getState() != Game.State.STARTED) {
+                    player.sendMessage(Lang.wrong("Game", "The game has not started yet!"));
+                    return CommandReturn.EXIT;
+                }
+
+                game.setState(Game.State.ENDED);
                 player.sendMessage(Lang.get("Game", "You forced the game to end."));
                 return CommandReturn.EXIT;
             }

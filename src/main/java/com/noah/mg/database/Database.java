@@ -9,17 +9,9 @@ import com.noah.mg.Hub;
 import org.bson.Document;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.UUID;
+
 public class Database {
-
-    public static final UpdateOptions UPSERT = new UpdateOptions().upsert(true);
-
-    public static Document elementMatch(String key, Object value) {
-        return new Document(key, new Document("$elemMatch", new Document("$eq", value)));
-    }
-
-    public static Document set(Document document) {
-        return new Document("$set", document);
-    }
 
     private JavaPlugin plugin;
     private MongoClient client;
@@ -31,7 +23,7 @@ public class Database {
         this.databaseName = databaseName;
         this.url = "mongodb+srv://user:" + password + "@main.vf7r7xt.mongodb.net/?retryWrites=true&w=majority";
 
-        System.setProperty("DEBUG.MONGO", "true");
+        System.setProperty("DEBUG.MONGO", "false");
         this.connect();
     }
 

@@ -30,10 +30,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -247,6 +244,13 @@ public class PlayerStateListener implements Listener {
     @EventHandler
     public void onLead(PlayerLeashEntityEvent event) {
         event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onArmorStand(PlayerArmorStandManipulateEvent event) {
+        Player player = event.getPlayer();
+        PlayerData playerData = playerManager.getByPlayer(player);
+        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 
 }

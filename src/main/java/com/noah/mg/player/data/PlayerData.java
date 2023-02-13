@@ -102,16 +102,11 @@ public class PlayerData implements Serializable<PlayerData> {
         this.flags.remove(flag);
     }
 
-    public Player toBukkit() {
-        return this.player;
-    }
+    public Player toBukkit() { return this.player; }
     public String getName() { return this.player.getName(); }
-    public void sendMessage(String message) {
-        this.player.sendMessage(message);
-    }
-    public void teleport(Location location) {
-        this.player.teleport(location);
-    }
+    public void sendMessage(String message) { this.player.sendMessage(message); }
+    public void teleport(Location location) { this.player.teleport(location); }
+    public void kick(String reason) { this.player.kickPlayer(reason); }
 
     public String getDisplayName() {
         return getDisplayName(ChatColor.WHITE);

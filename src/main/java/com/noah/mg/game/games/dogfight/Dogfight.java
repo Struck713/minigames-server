@@ -196,7 +196,7 @@ public class Dogfight extends Game {
     @Override
     public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
         String name = ItemUtil.getName(itemStack);
-        if (name == null) return false;
+        if (name == null) return true;
 
         if (name.equalsIgnoreCase("Bomb")) {
             Player bukkitPlayer = playerData.toBukkit();

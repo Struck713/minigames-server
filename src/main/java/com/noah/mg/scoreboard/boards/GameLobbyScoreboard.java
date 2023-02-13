@@ -27,7 +27,7 @@ public class GameLobbyScoreboard implements ScoreboardType {
     @Override
     public List<String> init() {
         return Arrays.asList(
-                ChatColor.GRAY + "Waiting for players...",
+                ChatColor.WHITE + "Waiting for players...",
                 ScoreboardWrapper.BLANK,
                 this.formatLine("Name", "Loading.."),
                 this.formatLine("Rank", "Loading.."),

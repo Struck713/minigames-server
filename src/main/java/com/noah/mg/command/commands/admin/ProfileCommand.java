@@ -10,10 +10,14 @@ import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
+import com.noah.mg.player.punish.PlayerPunishmentData;
+import com.noah.mg.player.punish.Punishment;
+import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.statistics.GameStats;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.player.statistics.TimeStats;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -22,6 +26,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.profile.PlayerProfile;
 
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,13 +36,15 @@ public class ProfileCommand extends Command {
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
     private FriendManager friendManager;
+    private PunishmentManager punishmentManager;
 
-    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, FriendManager friendManager) {
+    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, FriendManager friendManager, PunishmentManager punishmentManager) {
         super("profile", Ranks.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
         this.uuidManager = uuidManager;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
         this.friendManager = friendManager;
+        this.punishmentManager = punishmentManager;
     }
 
     @Override
@@ -77,7 +84,7 @@ public class ProfileCommand extends Command {
             menu.addButton(11, ItemUtil.createHead(target, profile, timeStats));
 
             this.addGameStatistics(menu, target);
-            this.addPunishmentButton(menu);
+            this.addPunishmentButton(menu, target);
             this.addCosmeticsButton(menu);
             this.addFriendsButton(menu, target);
 
@@ -108,10 +115,21 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addPunishmentButton(Menu menu) {
+    public void addPunishmentButton(Menu menu, PlayerData target) {
+        PlayerPunishmentData punishmentData = this.punishmentManager.load(target);
+        List<Punishment> punishments = punishmentData.getPunishments();
+        StringBuilder list = new StringBuilder();
+        for (Punishment punishment : punishments) {
+            list.append(ChatColor.WHITE + TimeUtil.format(punishment.getIssued()) + ChatColor.GRAY + ":\n");
+            list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Type: " + ChatColor.WHITE + punishment.getPunishmentType().getName() + "\n");
+            list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Issuer: " + ChatColor.WHITE + punishment.getIssuerName() + "\n");
+            list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Reason: " + ChatColor.WHITE + punishment.getReason() + "\n");
+            list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Expires: " + ChatColor.RED + "NEVER" + "\n");
+            list.append("\n");
+        }
         menu.addButton(13, new ItemBuilder(Material.BARRIER)
                 .name(ServerConstants.PRIMARY_COLOR + "Punishments")
-                .lore(ChatColor.WHITE + "This player has no punishments.")
+                .lore(ChatColor.WHITE + (list.length() == 0 ? "This player has no punishments." : list.toString()))
                 .build()
         );
     }

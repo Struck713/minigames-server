@@ -4,6 +4,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.database.Database;
+import com.noah.mg.database.Queries;
 import com.noah.mg.database.Serializable;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
@@ -39,13 +40,11 @@ public class PlayerManager {
         this.players = new ArrayList<>();
     }
 
-    public PlayerData getByUUID(final UUID uuid) {
-        for (final PlayerData player : this.players) {
-            if (player.getUUID().equals(uuid)) {
-                return player;
-            }
-        }
-        return null;
+    public PlayerData getByUUID(UUID uuid) {
+        return this.players.stream()
+                .filter(player -> player.getUUID().equals(uuid))
+                .findFirst()
+                .orElse(null);
     }
 
     public PlayerData getByPlayer(Player player) {
@@ -89,7 +88,7 @@ public class PlayerManager {
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
         final MongoCollection<Document> collection = this.database.get("players");
-        collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Database.set(playerData.serialize()));
+        collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Queries.set(playerData.serialize()));
 
         this.players.remove(playerData);
         playerData.destroy();

@@ -40,6 +40,7 @@ public class GameManager {
         for (int i = 0; i < 2; i++) this.create(GameItems.DOGFIGHT);
         for (int i = 0; i < 2; i++) this.create(GameItems.ICE_BALL);
         this.create(GameItems.ZOMBIE_SURVIVAL);
+        this.create(GameItems.MURDER_MYSTERY);
         this.logger.info("Setup " + this.lobbies.size() + " game collections.");
     }
 

@@ -12,8 +12,11 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 public class MapManager {
+
+    private static final Logger LOGGER = Logger.getLogger("MapManager");
 
     private MapVoteInventory mapVoteInventory;
     private HashMap<UUID, String> votes;
@@ -31,7 +34,6 @@ public class MapManager {
 
         for (final File file : directory.listFiles()) this.load(file);
         this.mapVoteInventory = new MapVoteInventory(hub, gameManager, playerManager, this);
-
     }
 
     public void load(File directory) {
@@ -42,6 +44,7 @@ public class MapManager {
         String rawJson = FileUtil.read(config);
         MapData data = Hub.GSON.fromJson(rawJson, MapData.class);
         this.maps.add(new Map(directory, data));
+        LOGGER.info("Loaded the map: " + data.getName() + " from '" + directory.getName() + "/'");
     }
 
     public boolean vote(PlayerData player, Map map) {
@@ -68,6 +71,10 @@ public class MapManager {
 
     public void reset() {
         this.votes.clear();
+    }
+
+    public boolean hasNoMaps() {
+        return this.maps.isEmpty();
     }
 
     public int getVotes(Map map) {

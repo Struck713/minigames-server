@@ -2,16 +2,17 @@ package com.noah.mg.listeners;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
-import com.noah.mg.game.GameManager;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.PlayerVisibilityManager;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
+import com.noah.mg.player.punish.PlayerPunishmentData;
+import com.noah.mg.player.punish.PunishmentManager;
+import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Events;
 import com.noah.mg.util.player.PlayerUtil;
@@ -21,28 +22,41 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
 
     private PlayerManager playerManager;
     private UUIDManager uuidManager;
-    private GameManager gameManager;
+    private PunishmentManager punishmentManager;
     private LogManager logManager;
 
     public PlayerLoginListener(PlayerManager playerManager,
                                UUIDManager uuidManager,
-                               GameManager gameManager,
                                LogManager logManager,
-                               PlayerVisibilityManager visibilityManager) {
+                               PunishmentManager punishmentManager) {
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
-        this.gameManager = gameManager;
+        this.punishmentManager = punishmentManager;
         this.logManager = logManager;
+    }
+
+    @EventHandler
+    public void onPreLogin(AsyncPlayerPreLoginEvent event) {
+        UUID uuid = event.getUniqueId();
+        PlayerPunishmentData playerPunishmentData = this.punishmentManager.load(uuid);
+        List<Punishment> bans = playerPunishmentData.ofType(Punishment.Type.BAN);
+        if (bans.isEmpty()) return;
+
+        Punishment punishment = bans.get(0);
+        event.setKickMessage(punishment.toString());
+        event.setLoginResult(AsyncPlayerPreLoginEvent.Result.KICK_OTHER);
     }
 
     @EventHandler

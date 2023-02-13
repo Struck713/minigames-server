@@ -5,14 +5,18 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.game.objects.Fireworks;
+import com.noah.mg.game.objects.RewardChest;
 import com.noah.mg.hub.entity.pets.Pet;
 import com.noah.mg.hub.entity.pets.PetBalloon;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.item.ItemBuilder;
 import org.apache.commons.io.IOUtils;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -56,6 +60,21 @@ public class TestCommand extends Command implements Listener {
                 balloon.spawn();
                 player.setPet(balloon);
             }
+
+            if (args[0].equalsIgnoreCase("clearpet")) {
+                Pet pet = player.getPet();
+                if (pet == null) return CommandReturn.EXIT;
+                pet.destroy();
+                player.setPet(null);
+            }
+
+            if(args[0].equalsIgnoreCase("spawnchest")) {
+                RewardChest rewardChest = new RewardChest(player.toBukkit().getLocation(), new ItemStack(Material.DIAMOND_AXE));
+                rewardChest.spawn();
+                rewardChest.runTaskTimer(this.plugin, 0l, 1l);
+                return CommandReturn.EXIT;
+            }
+
         }
 
         return CommandReturn.EXIT;
