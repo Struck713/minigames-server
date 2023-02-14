@@ -7,6 +7,7 @@ import com.noah.mg.game.games.iceball.IceBall;
 import com.noah.mg.game.games.murder.MurderMystery;
 import com.noah.mg.game.games.tnttag.TNTTag;
 import com.noah.mg.game.games.zombie.ZombieSurvival;
+import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import lombok.Getter;
@@ -63,21 +64,37 @@ public enum GameItems {
         GameLobbyCollection lobbies = handler.search(this);
         if (lobbySerial >= lobbies.size()) return null;
         final GameLobby gameLobby = lobbies.get(lobbySerial);
+        final Game game = gameLobby.getGame();
         final int playersAmount = gameLobby.getGame().getPlayers().size();
         final ItemBuilder ib = new ItemBuilder(this.material)
-                .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + gameLobby.getId() + ")")
-                .lore((lobbies.isBoosted() ? Lang.DOUBLE_COINS : ChatColor.DARK_GRAY + this.category),
-                        " ",
-                        ChatColor.GRAY + this.getInfo(gameLobby),
-                        " ",
-                        ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.",
-                        ServerConstants.PRIMARY_COLOR + "Click to select this lobby."
-                ).flags(ItemFlag.HIDE_ATTRIBUTES);
+                .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + gameLobby.getId() + ")");
+
+        Ranks required = game.getRequiredRank();
+        if (required == Ranks.MEMBER) {
+            ib.lore((lobbies.isBoosted() ? Lang.DOUBLE_COINS : ChatColor.DARK_GRAY + this.category),
+                    " ",
+                    ChatColor.GRAY + this.getInfo(game),
+                    " ",
+                    ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.",
+                    ServerConstants.PRIMARY_COLOR + "Click to select this lobby."
+            ).flags(ItemFlag.HIDE_ATTRIBUTES);
+        } else {
+            ib.lore((lobbies.isBoosted() ? Lang.DOUBLE_COINS : ChatColor.DARK_GRAY + this.category),
+                    " ",
+                    " ",
+                    ChatColor.GRAY + this.getInfo(game),
+                    " ",
+                    ChatColor.GRAY + "You must have " + required.getPrefix() + ChatColor.RESET + ChatColor.GRAY + " or higher to join this lobby.",
+                    " ",
+                    ChatColor.GRAY + "There are " + ServerConstants.PRIMARY_COLOR + playersAmount + " players" + ChatColor.GRAY + " in this lobby.",
+                    ServerConstants.PRIMARY_COLOR + "Click to select this lobby."
+            ).flags(ItemFlag.HIDE_ATTRIBUTES);
+        }
+
         return ib.build();
     }
 
-    public String getInfo(GameLobby gameLobby) {
-        final Game game = gameLobby.getGame();
+    public String getInfo(Game game) {
         final Game.State state = game.getState();
         switch (state) {
             case STARTED:
@@ -85,7 +102,7 @@ public enum GameItems {
             case LOBBY: {
                 int players = game.getPlayers().size();
                 if (players < game.getMinPlayers()) return "Waiting for players...";
-                return "Starting in " + ServerConstants.PRIMARY_COLOR + gameLobby.getTime() + ChatColor.GRAY + " seconds.";
+                return "Starting in " + ServerConstants.PRIMARY_COLOR + game.getLobby().getTime() + ChatColor.GRAY + " seconds.";
             }
             case ENDED: return "This game is " + ServerConstants.PRIMARY_COLOR + "ending" + ChatColor.GRAY + ".";
             default: return "This lobby is " + ChatColor.RED + "inactive" + ChatColor.GRAY + ".";

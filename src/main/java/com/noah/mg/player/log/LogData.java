@@ -30,7 +30,7 @@ public class LogData implements Serializable<LogData> {
     @AllArgsConstructor
     public enum Flags {
 
-        SWEARING("Swearing"), SPAM("Spam"), STATUS("Status");
+        SWEARING("Swearing"), SPAM("Spam"), STATUS("Status"), MUTED("Muted");
 
         private String name;
 

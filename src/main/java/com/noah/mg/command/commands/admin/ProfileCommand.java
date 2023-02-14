@@ -10,7 +10,7 @@ import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.punish.PlayerPunishmentData;
+import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.statistics.GameStats;
@@ -26,7 +26,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.profile.PlayerProfile;
 
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -84,7 +83,7 @@ public class ProfileCommand extends Command {
             menu.addButton(11, ItemUtil.createHead(target, profile, timeStats));
 
             this.addGameStatistics(menu, target);
-            this.addPunishmentButton(menu, target);
+            this.addWarningsButton(menu, target);
             this.addCosmeticsButton(menu);
             this.addFriendsButton(menu, target);
 
@@ -115,20 +114,19 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addPunishmentButton(Menu menu, PlayerData target) {
-        PlayerPunishmentData punishmentData = this.punishmentManager.load(target);
-        List<Punishment> punishments = punishmentData.getPunishments();
+    public void addWarningsButton(Menu menu, PlayerData target) {
+        PunishmentData punishmentData = this.punishmentManager.load(target);
+        List<Punishment> punishments = punishmentData.getWarnings();
         StringBuilder list = new StringBuilder();
         for (Punishment punishment : punishments) {
             list.append(ChatColor.WHITE + TimeUtil.format(punishment.getIssued()) + ChatColor.GRAY + ":\n");
-            list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Type: " + ChatColor.WHITE + punishment.getPunishmentType().getName() + "\n");
             list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Issuer: " + ChatColor.WHITE + punishment.getIssuerName() + "\n");
             list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Reason: " + ChatColor.WHITE + punishment.getReason() + "\n");
             list.append(ChatColor.GRAY + " - " + ChatColor.GRAY + "Expires: " + ChatColor.RED + "NEVER" + "\n");
             list.append("\n");
         }
         menu.addButton(13, new ItemBuilder(Material.BARRIER)
-                .name(ServerConstants.PRIMARY_COLOR + "Punishments")
+                .name(ServerConstants.PRIMARY_COLOR + "Warnings")
                 .lore(ChatColor.WHITE + (list.length() == 0 ? "This player has no punishments." : list.toString()))
                 .build()
         );

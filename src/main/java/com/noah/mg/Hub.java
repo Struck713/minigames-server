@@ -5,13 +5,17 @@ import com.google.gson.GsonBuilder;
 import com.noah.mg.command.CommandManager;
 import com.noah.mg.command.commands.*;
 import com.noah.mg.command.commands.admin.*;
+import com.noah.mg.command.commands.admin.punish.BanCommand;
+import com.noah.mg.command.commands.admin.punish.MuteCommand;
+import com.noah.mg.command.commands.admin.punish.WarningCommand;
 import com.noah.mg.command.commands.test.ParseCommand;
 import com.noah.mg.command.commands.test.TestCommand;
 import com.noah.mg.database.Database;
+import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobbyCollection;
 import com.noah.mg.game.GameManager;
+import com.noah.mg.game.inventory.GameInventory;
 import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.game.GameItems;
 import com.noah.mg.hub.entity.InteractableManager;
 import com.noah.mg.hub.entity.entities.Bubba;
 import com.noah.mg.hub.entity.entities.ChangeLog;
@@ -19,16 +23,15 @@ import com.noah.mg.hub.entity.entities.Marty;
 import com.noah.mg.hub.entity.pets.PetManager;
 import com.noah.mg.hub.entity.portal.GameLeavePortal;
 import com.noah.mg.hub.entity.portal.GamePortal;
-import com.noah.mg.game.inventory.GameInventory;
-import com.noah.mg.listeners.PlayerChatListener;
-import com.noah.mg.listeners.PlayerEditListener;
-import com.noah.mg.listeners.PlayerStateListener;
-import com.noah.mg.listeners.PlayerLoginListener;
 import com.noah.mg.hub.message.ListPingListener;
 import com.noah.mg.hub.message.MessageManager;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.hub.parkour.ParkourManager;
 import com.noah.mg.hub.world.WorldManager;
+import com.noah.mg.listeners.PlayerChatListener;
+import com.noah.mg.listeners.PlayerEditListener;
+import com.noah.mg.listeners.PlayerLoginListener;
+import com.noah.mg.listeners.PlayerStateListener;
 import com.noah.mg.menu.MenuListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.PlayerVisibilityManager;
@@ -155,7 +158,13 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());
         this.commandManager.register(new ServerCommand());
-        this.commandManager.register(new PunishmentCommand(this.uuidManager, this.playerManager, this.punishmentManager));
+
+        // punishment
+        this.commandManager.register(new WarningCommand(this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new MuteCommand.Init(this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new MuteCommand.Revoke(this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new BanCommand.Init(this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new BanCommand.Revoke(this.uuidManager, this.playerManager, this.punishmentManager));
 
         //player
         //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));

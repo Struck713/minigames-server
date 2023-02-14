@@ -87,6 +87,7 @@ public abstract class Game {
     private ArrayList<PlayerData> dead;
     private Map selectedMap;
 
+    private Ranks requiredRank = Ranks.MEMBER;
     private boolean canDropItems = false;
     private boolean canSwapHands = false;
 

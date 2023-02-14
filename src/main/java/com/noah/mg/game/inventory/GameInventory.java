@@ -1,8 +1,8 @@
 package com.noah.mg.game.inventory;
 
 import com.noah.mg.Hub;
-import com.noah.mg.game.GameManager;
 import com.noah.mg.game.GameItems;
+import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.util.item.ItemUtil;
 import org.bukkit.Bukkit;

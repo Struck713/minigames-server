@@ -21,37 +21,70 @@ public class PunishmentManager {
         this.database = database;
     }
 
-    public PlayerPunishmentData load(PlayerData target) {
+    public PunishmentData load(PlayerData target) {
         return this.load(target.getUUID());
     }
 
-    public PlayerPunishmentData load(UUID uuid) {
+    public PunishmentData load(UUID uuid) {
         final MongoCollection<Document> punishmentCollection = this.database.get("punishments");
         Document punishmentDataCollection = punishmentCollection.find(new Document("uuid", uuid.toString())).first();
         return Serializable.from(
                 punishmentCollection,
                 punishmentDataCollection,
-                new PlayerPunishmentData()
+                new PunishmentData()
         );
     }
 
-    public Punishment createNonExpiringPunishment(Punishment.Type type, PlayerData player, UUID target, String reason) {
-        return this.createExpiringPunishment(type, player, target, reason, null);
-    }
-
-    public Punishment createExpiringPunishment(Punishment.Type type, PlayerData player, UUID target, String reason, LocalDateTime expiration) {
+    public Punishment createBan(PlayerData player, UUID target, String reason, LocalDateTime expiration) {
         Punishment punishment = new Punishment(
                 player.getUUID(),
                 player.getDisplayName(),
-                type,
+                Punishment.Type.BAN,
                 reason,
                 expiration == null ? null : Date.from(expiration.toInstant(ZoneOffset.UTC)),
                 new Date()
         );
         final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
-        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.pushData(target, punishment.serialize(), "punishments"), Queries.UPSERT);
+        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.set(new Document("ban", punishment.serialize())), Queries.UPSERT);
         return punishment;
     }
 
+    public void revokeBan(UUID target) {
+        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
+        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.unset("ban"), Queries.UPSERT);
+    }
+
+    public Punishment createMute(PlayerData player, UUID target, String reason, LocalDateTime expiration) {
+        Punishment punishment = new Punishment(
+                player.getUUID(),
+                player.getDisplayName(),
+                Punishment.Type.MUTED,
+                reason,
+                expiration == null ? null : Date.from(expiration.toInstant(ZoneOffset.UTC)),
+                new Date()
+        );
+        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
+        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.set(new Document("mute", punishment.serialize())), Queries.UPSERT);
+        return punishment;
+    }
+
+    public void revokeMute(UUID target) {
+        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
+        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.unset("mute"), Queries.UPSERT);
+    }
+
+    public Punishment createWarning(PlayerData player, UUID target, String reason) {
+        Punishment punishment = new Punishment(
+                player.getUUID(),
+                player.getDisplayName(),
+                Punishment.Type.WARNING,
+                reason,
+                null,
+                new Date()
+        );
+        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
+        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.pushData(target, punishment.serialize(), "warnings"), Queries.UPSERT);
+        return punishment;
+    }
 
 }

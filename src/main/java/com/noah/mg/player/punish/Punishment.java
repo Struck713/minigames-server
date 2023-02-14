@@ -5,10 +5,8 @@ import com.noah.mg.database.Serializable;
 import com.noah.mg.util.Lang;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.UUID;
 import java.util.function.Function;
@@ -68,7 +66,7 @@ public class Punishment implements Serializable<Punishment> {
     private Date issued;
 
     public boolean isKickableOffense() {
-        return this.punishmentType == Type.BAN || this.punishmentType == Type.KICK;
+        return this.punishmentType == Type.BAN;
     }
 
     @Override

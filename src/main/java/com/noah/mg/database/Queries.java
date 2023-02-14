@@ -28,4 +28,8 @@ public class Queries {
         return new Document("$set", document);
     }
 
+    public static Document unset(String key) {
+        return new Document("$unset", new Document(key, ""));
+    }
+
 }

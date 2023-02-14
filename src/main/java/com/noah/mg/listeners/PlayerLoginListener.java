@@ -10,9 +10,9 @@ import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
-import com.noah.mg.player.punish.PlayerPunishmentData;
-import com.noah.mg.player.punish.PunishmentManager;
+import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.Punishment;
+import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Events;
 import com.noah.mg.util.player.PlayerUtil;
@@ -27,7 +27,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Date;
-import java.util.List;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
@@ -50,11 +49,10 @@ public class PlayerLoginListener implements Listener {
     @EventHandler
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         UUID uuid = event.getUniqueId();
-        PlayerPunishmentData playerPunishmentData = this.punishmentManager.load(uuid);
-        List<Punishment> bans = playerPunishmentData.ofType(Punishment.Type.BAN);
-        if (bans.isEmpty()) return;
+        PunishmentData playerPunishmentData = this.punishmentManager.load(uuid);
+        if (!playerPunishmentData.isBanned()) return;
 
-        Punishment punishment = bans.get(0);
+        Punishment punishment = playerPunishmentData.getBan();
         event.setKickMessage(punishment.toString());
         event.setLoginResult(AsyncPlayerPreLoginEvent.Result.KICK_OTHER);
     }
@@ -71,6 +69,9 @@ public class PlayerLoginListener implements Listener {
         this.uuidManager.record(uuid, player.getName());
 
         PlayerData playerData = this.playerManager.load(player);
+        PunishmentData punishmentData = this.punishmentManager.load(playerData);
+        if (punishmentData.isMuted()) playerData.setFlag(PlayerData.Flags.MUTED, true);
+
         Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
     }
 

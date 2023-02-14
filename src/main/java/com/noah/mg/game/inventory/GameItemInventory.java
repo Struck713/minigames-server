@@ -2,9 +2,9 @@ package com.noah.mg.game.inventory;
 
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
+import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.GameManager;
-import com.noah.mg.game.GameItems;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.item.ItemBuilder;
@@ -33,8 +33,6 @@ public class GameItemInventory implements Listener {
 
     private GameManager gameManager;
     private PlayerManager playerManager;
-
-    private int size;
 
     public GameItemInventory(Hub hub,
                              GameInventory gameInventory,

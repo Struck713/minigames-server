@@ -1,18 +1,23 @@
 package com.noah.mg.listeners;
 
+import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.LevelData;
 import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.data.Ranks;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
+import com.noah.mg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 public class PlayerChatListener implements Listener {
 
@@ -33,9 +38,16 @@ public class PlayerChatListener implements Listener {
         PlayerData sender = this.playerManager.getByPlayer(player);
         LevelData levelData = sender.getLevels();
 
-        String level = ChatColor.GOLD.toString() + levelData.getLevel();
+        String level = levelData.getLevelColor().toString() + levelData.getLevel();
         String format = level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;
         event.setCancelled(true);
+
+        if (sender.getFlag(PlayerData.Flags.MUTED)) {
+            player.sendMessage(Lang.get("Mute", "You are current muted. If you believe this is unfair, please appeal at %s.", ServerConstants.SERVER_URL));
+            this.playerManager.sendStaffMessage(Ranks.MOD, "Chat", "%s (muted) tried to say: %s", sender.getName(), message);
+            this.logManager.log(new LogData(player.getUniqueId(), new Date(), message, Arrays.asList(LogData.Flags.MUTED)));
+            return;
+        }
 
         this.logManager.log(new LogData(player.getUniqueId(), new Date(), message));
 

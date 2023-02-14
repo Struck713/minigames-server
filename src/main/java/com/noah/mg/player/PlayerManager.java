@@ -94,8 +94,8 @@ public class PlayerManager {
         playerData.destroy();
     }
 
-    public void sendStaffMessage(Ranks lowest, String module, String message) {
-        String staffMessage = Lang.important(module, message);
+    public void sendStaffMessage(Ranks lowest, String module, String message, String... args) {
+        String staffMessage = Lang.important(module, message, args);
         for (final PlayerData player : this.players) {
             if (player.getRank().getPower() >= lowest.getPower()) player.sendMessage(staffMessage);
         }
@@ -143,6 +143,12 @@ public class PlayerManager {
     public void transport(PlayerData player, GameLobby lobby) {
         if (isSameLocation(player, lobby.getGame())) {
             player.sendMessage(Lang.wrong("Transport", "You are already in that game lobby."));
+            return;
+        }
+
+        Ranks requiredRank = lobby.getGame().getRequiredRank();
+        if (requiredRank.getPower() > player.getRank().getPower()) {
+            player.sendMessage(Lang.wrong("Transport", "This lobby requires you to be ranked %s or higher!", requiredRank.getPrefix()));
             return;
         }
 

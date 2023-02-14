@@ -25,7 +25,8 @@ public class PlayerData implements Serializable<PlayerData> {
 
         EDIT("edit", false),
         HEAL("heal", true),
-        FEED("feed", true);
+        FEED("feed", true),
+        MUTED("muted", false);
 
 //        ADMIN_MESSAGES("messages", false),
 //        ADMIN_COMMANDS("commands", false);

@@ -1,7 +1,6 @@
 package com.noah.mg.game.games.murder;
 
 import com.noah.mg.game.Game;
-import com.noah.mg.game.games.zombie.ZombieSurvival;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
