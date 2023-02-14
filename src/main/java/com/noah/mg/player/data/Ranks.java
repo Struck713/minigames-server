@@ -19,7 +19,8 @@ public enum Ranks {
     MOD("Mod", ChatColor.LIGHT_PURPLE + "Mod", 65),
     ADMIN("Admin", ChatColor.RED + "Admin", 80),
     CO_OWNER("Co-Owner", ChatColor.RED + "Co-Owner", 99),
-    OWNER("Owner", ChatColor.RED + "Owner", 100);
+    OWNER("Owner", ChatColor.RED + "Owner", 100),
+    DEVELOPER("Developer", ChatColor.RED + "Dev", 101);
 
     private String name;
     private String prefix;
