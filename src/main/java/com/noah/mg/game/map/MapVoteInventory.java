@@ -37,7 +37,7 @@ public class MapVoteInventory implements Listener {
             MapData mapData = map.getData();
             ItemBuilder itemBuilder = new ItemBuilder(Material.PAPER)
                     .name(ServerConstants.PRIMARY_COLOR + mapData.getName())
-                    .lore(ChatColor.GRAY + mapData.getDescription() + "\n" +
+                    .lore(ChatColor.GRAY + Lang.separate(mapData.getDescription(), 30, "\n" + ChatColor.GRAY) + "\n" +
                           "\n" +
                           ChatColor.GRAY + "by " + ChatColor.WHITE + mapData.authors());
             mainInventory.setItem(i, itemBuilder.build());
