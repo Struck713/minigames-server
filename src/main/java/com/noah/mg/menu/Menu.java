@@ -30,7 +30,8 @@ public class Menu {
     }
 
     public void open() {
-        this.player.toBukkit().openInventory(inventory);
+        if (this.player == null) return;
+        this.player.toBukkit().openInventory(this.inventory);
     }
 
     public void click(int index, ClickType type) {
@@ -54,6 +55,7 @@ public class Menu {
 
     public void render() {
         if (this.render == null) throw new RuntimeException("There is nothing to render.");
+        if (this.inventory == null) return; // cant render a null inventory!
         this.render.run();
     }
 
