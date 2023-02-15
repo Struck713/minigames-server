@@ -104,10 +104,10 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     public Player toBukkit() { return this.player; }
-    public String getName() { return this.player.getName(); }
-    public void sendMessage(String message) { this.player.sendMessage(message); }
-    public void teleport(Location location) { this.player.teleport(location); }
-    public void kick(String reason) { this.player.kickPlayer(reason); }
+    public String getName() { return isOnline() ? this.player.getName() : this.uuid.toString().substring(0, 16); }
+    public void sendMessage(String message) { if (isOnline()) this.player.sendMessage(message); }
+    public void teleport(Location location) { if (isOnline()) this.player.teleport(location); }
+    public void kick(String reason) { if (isOnline()) this.player.kickPlayer(reason); }
 
     public String getDisplayName() {
         return getDisplayName(ChatColor.WHITE);
@@ -124,6 +124,7 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     public void setScoreboard(ScoreboardType type) {
+        if (!isOnline()) return;
         if (this.scoreboardWrapper == null) {
             this.scoreboardWrapper = new ScoreboardWrapper(type);
             this.scoreboardWrapper.load(this.toBukkit());

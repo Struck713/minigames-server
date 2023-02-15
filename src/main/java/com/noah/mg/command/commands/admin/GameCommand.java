@@ -16,6 +16,7 @@ import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class GameCommand extends Command {
@@ -65,29 +66,16 @@ public class GameCommand extends Command {
             }
 
             if (args[0].equalsIgnoreCase("list")) {
-//                java.util.Map<GameItems, GameLobbyCollection> lobbies = this.gameManager.getLobbies();
-//                for (GameLobby lobby : lobbies) {
-//                    int id = lobby.getId();
-//                    Game game = lobby.getGame();
-//                    String name = game.getName();
-//
-//                    String stateName = game.getState().getDisplayedName().toUpperCase();
-//                    String players = StringUtils.join(game.getPlayers().stream().map(PlayerData::getName).collect(Collectors.toList()), ", ");
-//                    players = ChatColor.WHITE + (players.isEmpty() ? "None" : players);
-//
-//                    List<String> lobbiesList = games.getOrDefault(name, new ArrayList<>());
-//                    lobbiesList.add(Lang.format(" [%s]: %s: %s", Arrays.asList("#" + id, stateName, players), ChatColor.WHITE, ChatColor.GRAY));
-//                    games.put(name, lobbiesList);
-//                }
-//
-//                player.sendMessage(Lang.get("Game", "Listing games:"));
-//                games.forEach((name, lobby) -> {
-//                    player.sendMessage(ChatColor.GRAY + " - " + ChatColor.WHITE + name + ChatColor.GRAY + ":");
-//                    lobby.forEach(list -> player.sendMessage("   " + list));
-//                });
-//
-//                games.clear();
                 return CommandReturn.EXIT;
+            }
+        }
+
+        if (args.length == 2) {
+            if (args[0].equalsIgnoreCase("dev")) {
+                if (player.getRank().getPower() <= 100) {
+                    player.sendMessage(Lang.wrong("Game", "You are not allowed to use developer game commands."));
+                    return CommandReturn.EXIT;
+                }
             }
         }
 
@@ -126,7 +114,7 @@ public class GameCommand extends Command {
 
     @Override
     public List<String> tabComplete(PlayerData data, String[] args) {
-        if (args.length == 1) return Arrays.asList("map", "force", "create", "list");
+        if (args.length == 1) return Arrays.asList("map", "force", "create", "list", "stop");
         if (args.length >= 2) {
             if (args[0].equalsIgnoreCase("map")) {
                 GameLobby lobby = data.getGame().getLobby();

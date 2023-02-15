@@ -7,11 +7,13 @@ import com.noah.mg.game.map.MapData;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.item.ItemBuilder;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.IOException;
@@ -67,7 +69,7 @@ public class WorldManager {
             FileUtil.write(rawJson, file);
         }
 
-        Bukkit.unloadWorld(world, true);
+        this.unload(world);
     }
 
     public World create(String name, boolean newWorld) {
@@ -111,16 +113,19 @@ public class WorldManager {
         player.setFlying(true);
     }
 
-    public void delete(World world) {
+    public void unload(World world) {
         if (WorldManager.PROTECTED.contains(world.getName())) return;
+        Bukkit.unloadWorld(world, true);
+    }
 
-        Bukkit.unloadWorld(world, false);
+    public void delete(String name) {
+        if (WorldManager.PROTECTED.contains(name)) return;
+
         try {
-            FileUtils.deleteDirectory(world.getWorldFolder());
+            FileUtils.deleteDirectory(new File(name + "/"));
         } catch (Exception e) {
             e.printStackTrace();
         }
-        this.saveWorlds();
     }
 
     public void backup(final World world) {
@@ -170,6 +175,20 @@ public class WorldManager {
         world.getPlayers().forEach(player -> player.sendMessage(Lang.get("WorldManager", message)));
     }
 
+    public List<File> getWorldFolders() {
+        final File directory = Bukkit.getServer().getWorldContainer();
+        return Arrays.stream(directory.listFiles())
+                .filter(File::isDirectory)
+                .map(File::listFiles)
+                .flatMap(Stream::of)
+                .filter(File::isFile)
+                .filter(file -> file.getName().equals("uid.dat"))
+                .map(file -> file.getParentFile())
+                .filter(Objects::nonNull)
+                .filter(File::isDirectory)
+                .collect(Collectors.toList());
+    }
+
     public List<String> listWorlds() {
         final File directory = Bukkit.getServer().getWorldContainer();
         List<String> worldList = Arrays.stream(directory.listFiles())
@@ -199,4 +218,23 @@ public class WorldManager {
         return world.getName() + ": " + ChatColor.WHITE + (players.isEmpty() ? "None" : StringUtils.join(players, ", "));
     }
 
+    public ItemStack getWorldItem(String name, World world) {
+        if (world == null) return new ItemBuilder(Material.PAPER)
+                .name(ChatColor.GRAY.toString() + ChatColor.ITALIC + name)
+                .lore(
+                        ChatColor.GRAY + "This world is currently unloaded.",
+                        " ",
+                        ChatColor.WHITE + "Left-click" + ChatColor.GRAY + " to load this world.",
+                        ChatColor.RED + "Shift-right click" + ChatColor.GRAY + " to delete this world."
+                ).build();
+        else return new ItemBuilder(Material.GRASS_BLOCK)
+                .name(ChatColor.WHITE + name)
+                .lore(
+                        ChatColor.GRAY + "There are " + ChatColor.WHITE + Lang.number(world.getPlayers().size(), "player") + ChatColor.GRAY + " in this world.",
+                        " ",
+                        ChatColor.WHITE + "Left-click" + ChatColor.GRAY + " to teleport to this world.",
+                        ChatColor.WHITE + "Middle click" + ChatColor.GRAY + " to export this world.",
+                        ChatColor.RED + "Shift-right click" + ChatColor.GRAY + " to unload this world."
+                ).build();
+    }
 }

@@ -81,7 +81,6 @@ public enum GameItems {
         } else {
             ib.lore((lobbies.isBoosted() ? Lang.DOUBLE_COINS : ChatColor.DARK_GRAY + this.category),
                     " ",
-                    " ",
                     ChatColor.GRAY + this.getInfo(game),
                     " ",
                     ChatColor.GRAY + "You must have " + required.getPrefix() + ChatColor.RESET + ChatColor.GRAY + " or higher to join this lobby.",

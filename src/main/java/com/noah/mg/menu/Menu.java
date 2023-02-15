@@ -17,6 +17,7 @@ public class Menu {
     private PlayerData player;
     private Inventory inventory;
     private Map<Integer, Consumer<ClickType>> buttons;
+    private Runnable render;
 
     public Menu(PlayerData player, String name, int size) {
         this.player = player;
@@ -45,6 +46,15 @@ public class Menu {
         this.inventory.setItem(index, itemStack);
         this.buttons.put(index, clickable);
         return this;
+    }
+
+    public void setRender(Runnable render) {
+        this.render = render;
+    }
+
+    public void render() {
+        if (this.render == null) throw new RuntimeException("There is nothing to render.");
+        this.render.run();
     }
 
     public void close() {

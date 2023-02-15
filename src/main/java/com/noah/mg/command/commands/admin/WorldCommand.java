@@ -1,54 +1,48 @@
 package com.noah.mg.command.commands.admin;
 
+import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.hub.world.WorldManager;
+import com.noah.mg.menu.Menu;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.item.ItemBuilder;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class WorldCommand extends Command {
     private WorldManager worldManager;
 
     public WorldCommand(final WorldManager worldManager) {
         super("world", Ranks.BUILDER.getPower(), Lang.helpMenu("WorldManager",
+                "/world help",
                 "/world list",
-                "/world create <name>",
-                "/world load <name>",
-                "/world delete <name>",
-                "/world tp <name>",
-                "/world backup <name>",
-                "/world export <name>",
-                "/world edit <name>"));
+                "/world create <name>"));
         this.worldManager = worldManager;
     }
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        if (args.length == 1) {
-            if (args[0].equalsIgnoreCase("list")) {
-                player.sendMessage(Lang.regMenu(
-                        "WorldManager",
-                        "Listing worlds (unloaded worlds are in " + ChatColor.ITALIC + "italics" + ChatColor.RESET + ChatColor.GRAY + "):",
-                        this.worldManager.listWorlds()));
 
-                return CommandReturn.EXIT;
-            }
-            if (args[0].equalsIgnoreCase("export")) {
-                World world = player.toBukkit().getWorld();
-                if (world == null) {
-                    player.sendMessage(Lang.wrong("WorldManager","You're not in a world!"));
-                    return CommandReturn.EXIT;
-                }
-                player.sendMessage(Lang.get("WorldManager", "Exporting world.."));
-                worldManager.export(world);
-                player.sendMessage(Lang.get("WorldManager", "Exported the world, %s, and generated a %s.", world.getName(), "config.json"));
-                return CommandReturn.EXIT;
-            }
+        if (args.length == 1) {
+            if (args[0].equalsIgnoreCase("help")) return CommandReturn.HELP;
         }
+
         if (args.length == 2) {
             final String name = args[1];
             if (args[0].equalsIgnoreCase("create")) {
@@ -56,65 +50,31 @@ public class WorldCommand extends Command {
                 player.sendMessage(Lang.get("WorldManager", "Created world with name: %s", name));
                 return CommandReturn.EXIT;
             }
-            if (args[0].equalsIgnoreCase("load")) {
-                World world = this.worldManager.load(name);
-                if (world == null) {
-                    player.sendMessage(Lang.wrong("WorldManager", "The world, %s, does not exist.", name));
-                    return CommandReturn.EXIT;
-                }
-                player.sendMessage(Lang.get("WorldManager", "Loaded the world, %s.", name));
-                return CommandReturn.EXIT;
-            }
-            if (args[0].equalsIgnoreCase("delete")) {
-                final World world = Bukkit.getWorld(name);
-                if (world == null) {
-                    player.sendMessage(Lang.wrong("WorldManager", "The world, %s, does not exist.", name));
-                    return CommandReturn.EXIT;
-                }
-                this.worldManager.delete(world);
-                player.sendMessage(Lang.get("WorldManager", "Removed the world, %s.", world.getName()));
-                return CommandReturn.EXIT;
-            }
-            if (args[0].equalsIgnoreCase("tp")) {
-                final World world = Bukkit.getWorld(args[1]);
-                if (world == null) {
-                    player.sendMessage(Lang.wrong("WorldManager", "The world, %s, does not exist.", name));
-                    return CommandReturn.EXIT;
-                }
-                this.worldManager.teleport(player.toBukkit(), world);
-                player.sendMessage(Lang.get("WorldManager", "Teleported to %s.", name));
-                return CommandReturn.EXIT;
-            }
-            if (args[0].equalsIgnoreCase("backup")) {
-                final World world = Bukkit.getWorld(args[1]);
-                if (world == null) {
-                    player.sendMessage(Lang.wrong("WorldManager", "The world, %s, does not exist.", name));
-                    return CommandReturn.EXIT;
-                }
-                this.worldManager.backup(world);
-                return CommandReturn.EXIT;
-            }
-            if (args[0].equalsIgnoreCase("export")) {
-                final World world = Bukkit.getWorld(args[1]);
-                if (world == null) {
-                    player.sendMessage(Lang.wrong("WorldManager", "The world, %s, does not exist.", name));
-                    return CommandReturn.EXIT;
-                }
-                player.sendMessage(Lang.get("WorldManager", "Exporting world.."));
-                worldManager.export(world);
-                player.sendMessage(Lang.get("WorldManager", "Exported the world, %s, and generated a %s.", world.getName(), "config.json"));
-                return CommandReturn.EXIT;
-            }
-            if (args[0].equalsIgnoreCase("edit")) {
-                player.sendMessage(Lang.get("WorldManager", "Loading map.."));
-                if (worldManager.edit(name)) {
-                    player.sendMessage(Lang.wrong("WorldManager", "That map doesn't exist."));
-                    return CommandReturn.EXIT;
-                }
-                player.sendMessage(Lang.get("WorldManager", "Imported the world, %s, for editing.", name));
-                return CommandReturn.EXIT;
-            }
         }
-        return CommandReturn.HELP;
+
+        Menu worldMenu = new Menu(player, "Worlds", 27);
+        List<File> worldFolders = this.worldManager.getWorldFolders();
+        worldMenu.setRender(() -> {
+            for (int index = 0; index < worldFolders.size(); index++) {
+                File folder = worldFolders.get(index);
+                String worldName = folder.getName();
+                World world = Bukkit.getWorld(worldName);
+                worldMenu.addButton(index, this.worldManager.getWorldItem(worldName, world), clickType-> {
+                    if (world == null) {
+                        if (clickType == ClickType.LEFT) this.worldManager.load(worldName);
+                        else if (clickType == ClickType.SHIFT_RIGHT) this.worldManager.delete(worldName);
+                    } else {
+                        if (clickType == ClickType.LEFT) this.worldManager.teleport(player.toBukkit(), world);
+                        else if (clickType == ClickType.MIDDLE) this.worldManager.export(world);
+                        else if (clickType == ClickType.SHIFT_RIGHT) this.worldManager.unload(world);
+                    }
+                    worldMenu.render();
+                });
+            }
+        });
+        worldMenu.render();
+        worldMenu.open();
+
+        return CommandReturn.EXIT;
     }
 }
