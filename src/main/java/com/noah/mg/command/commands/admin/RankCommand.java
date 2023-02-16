@@ -11,8 +11,11 @@ import com.noah.mg.util.player.PlayerUtil;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 public class RankCommand extends Command {
+
+    public static final UUID BLACKLIST = UUID.fromString("1fa898d9-61ec-4a0c-96f3-0a0a0734ca15");
 
     private PlayerManager playerManager;
 

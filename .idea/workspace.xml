@@ -5,8 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/ResetCommand.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/map/MapVoteInventory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/map/MapVoteInventory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/HelpCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/HelpCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/RankCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/RankCommand.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -189,6 +191,7 @@
       <workItem from="1676246667378" duration="14942000" />
       <workItem from="1676334267000" duration="7692000" />
       <workItem from="1676433049666" duration="4764000" />
+      <workItem from="1676526490903" duration="445000" />
     </task>
     <servers />
   </component>
