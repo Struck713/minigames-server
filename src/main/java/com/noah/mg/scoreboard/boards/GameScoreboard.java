@@ -1,7 +1,9 @@
 package com.noah.mg.scoreboard.boards;
 
 import com.noah.mg.game.Game;
+import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.scoreboard.ScoreboardType;
+import com.noah.mg.scoreboard.ScoreboardWrapper;
 
 // wrap scoreboard code for games
 public abstract class GameScoreboard implements ScoreboardType {
@@ -21,4 +23,10 @@ public abstract class GameScoreboard implements ScoreboardType {
     public String getName() {
         return game.getName();
     }
+
+    @Override
+    public void team(ScoreboardWrapper wrapper, PlayerData playerData) {
+        // no teams in tab for games
+    }
+
 }

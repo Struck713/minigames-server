@@ -1,6 +1,7 @@
 package com.noah.mg.listeners;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.LevelData;
@@ -52,8 +53,9 @@ public class PlayerChatListener implements Listener {
         this.logManager.log(new LogData(player.getUniqueId(), new Date(), message));
 
         if (sender.isGame()) {
-            GameLobby lobby = sender.getGame().getLobby();
-            for (PlayerData data : lobby.getGame().getPlayers()) data.sendMessage(format);
+            Game game = sender.getGame();
+            if (game.getAlive().contains(sender)) for (PlayerData data : game.getPlayers()) data.sendMessage(format);
+            else for (PlayerData data : game.getDead()) data.sendMessage(ChatColor.DARK_GRAY + "[DEAD] " + format);
             return;
         }
 

@@ -99,12 +99,9 @@ public abstract class Game {
 
     //base methods
     public abstract void load();
-
     public abstract void start();
-
     public void preUpdate() {}
     public abstract void update();
-
     public abstract void stop();
 
     public boolean playerDamage(PlayerData player, PlayerData attacker) { return false; }
