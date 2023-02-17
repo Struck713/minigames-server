@@ -3,7 +3,6 @@ package com.noah.mg.hub.world;
 import com.google.gson.reflect.TypeToken;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
-import com.noah.mg.game.map.MapData;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.Lang;
@@ -61,12 +60,12 @@ public class WorldManager {
         for (Player player : world.getPlayers()) teleport(player, Bukkit.getWorlds().get(0));
         File file = new File(world.getWorldFolder(), "config.json");
         if (!file.exists()) {
-            String rawJson = Hub.GSON.toJson(new MapData(
-                    world.getName(),
-                    "Some description",
-                    Arrays.asList("Author 1", "Author 2"),
-                    Collections.singletonList(new MapPoint(0, 0, 0))));
-            FileUtil.write(rawJson, file);
+//            String rawJson = Hub.GSON.toJson(new MapData(
+//                    world.getName(),
+//                    "Some description",
+//                    Arrays.asList("Author 1", "Author 2"),
+//                    Collections.singletonList(new MapPoint(0, 0, 0))));
+//            FileUtil.write(rawJson, file);
         }
 
         this.unload(world);

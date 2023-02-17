@@ -149,6 +149,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new GameCommand(this.gameManager));
         this.commandManager.register(new CoinCommand(this.playerManager));
         this.commandManager.register(new WorldCommand(this.worldManager));
+        this.commandManager.register(new MapCommand());
         this.commandManager.register(new RankCommand(this.playerManager));
         //this.commandManager.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         //this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));

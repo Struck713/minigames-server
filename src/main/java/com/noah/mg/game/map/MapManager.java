@@ -42,9 +42,11 @@ public class MapManager {
         if (!config.exists()) return;
 
         String rawJson = FileUtil.read(config);
-        MapData data = Hub.GSON.fromJson(rawJson, MapData.class);
-        this.maps.add(new Map(directory, data));
-        LOGGER.info("Loaded the map: " + data.getName() + " from '" + directory.getName() + "/'");
+        Map map = Hub.GSON.fromJson(rawJson, Map.class);
+        map.setFile(directory);
+
+        this.maps.add(map);
+        LOGGER.info("Loaded the map: " + map.getName() + " from '" + directory.getPath() + "'");
     }
 
     public boolean vote(PlayerData player, Map map) {
@@ -52,7 +54,7 @@ public class MapManager {
         if (this.votes.containsKey(uuid)) {
             return false;
         }
-        this.votes.put(uuid, map.getData().getName());
+        this.votes.put(uuid, map.getName());
         return true;
     }
 
@@ -90,7 +92,7 @@ public class MapManager {
 
     public Map getByName(String name) {
         return this.maps.stream()
-                .filter(map -> name.equalsIgnoreCase(map.getData().getName()))
+                .filter(map -> name.equalsIgnoreCase(map.getName()))
                 .findFirst()
                 .orElse(null);
     }

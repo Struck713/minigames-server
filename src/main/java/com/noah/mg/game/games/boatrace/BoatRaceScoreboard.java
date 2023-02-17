@@ -6,10 +6,13 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
+import com.noah.mg.util.Lang;
+import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class BoatRaceScoreboard extends GameScoreboard {
 
@@ -42,7 +45,7 @@ public class BoatRaceScoreboard extends GameScoreboard {
         if (this.boatRace.getState() == Game.State.PRE_STARTED) return;
 
         if (this.boatRace.getState() == Game.State.ENDED) {
-            PlayerData winner = this.boatRace.getWinner();
+            List<PlayerData> winner = this.boatRace.getWinners();
             wrapper.setBlank(6);
             wrapper.setLine(7, "The game has ended.");
 
@@ -51,7 +54,7 @@ public class BoatRaceScoreboard extends GameScoreboard {
                 return;
             }
 
-            wrapper.setLine(8, ServerConstants.PRIMARY_COLOR + winner.getName() + ChatColor.WHITE + " won.");
+            wrapper.setLine(8, ServerConstants.PRIMARY_COLOR + Lang.number(winner.size(), "player") + ChatColor.WHITE + " won.");
             return;
         }
 

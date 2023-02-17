@@ -112,26 +112,8 @@ public class ScoreboardWrapper {
                 .orElse(null);
     }
 
-    public Team registerTeam(Ranks data) {
-        Team team = this.scoreboard.registerNewTeam(data.getName());
-        String prefix = data.getPrefix();
-        team.setPrefix(prefix.isEmpty() ? "" : prefix + " ");
-        return team;
-    }
-
     public void updateTeam(PlayerData playerData) {
-        String name = playerData.getName();
-        Ranks rank = playerData.getRank();
-
-        // check if they're on the right team
-        Team team = this.scoreboard.getTeam(rank.getName());
-        if (team == null) team = this.registerTeam(rank);
-        if (team.hasEntry(name)) return;
-
-        // not on the right team! remove and switch teams
-        Team oldTeam = this.scoreboard.getEntryTeam(name);
-        if (oldTeam != null) oldTeam.removeEntry(name);
-        team.addEntry(name);
+        this.type.team(this, playerData);
     }
 
     public void setType(ScoreboardType type) {

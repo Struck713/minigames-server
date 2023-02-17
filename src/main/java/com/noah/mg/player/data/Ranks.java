@@ -11,14 +11,15 @@ public enum Ranks {
 
     MEMBER("Member", "", 0),
 
-    BOUNCE("Bounce", ChatColor.GREEN + "Bounce", 10),
-    SLIME("Slime", ChatColor.DARK_GREEN + "Slime", 15),
+//    BOUNCE("Bounce", ChatColor.GREEN + "Bounce", 10),
+    REAL("Real", ChatColor.GOLD + "Real", 15),
+
+    STREAMER("Streamer", ChatColor.DARK_PURPLE + "Streamer", 20),
 
     BUILDER("Builder", ChatColor.AQUA + "Builder", 30),
     HELPER("Helper", ChatColor.DARK_AQUA + "Helper", 50),
     MOD("Mod", ChatColor.LIGHT_PURPLE + "Mod", 65),
     ADMIN("Admin", ChatColor.RED + "Admin", 80),
-    CO_OWNER("Co-Owner", ChatColor.RED + "Co-Owner", 99),
     OWNER("Owner", ChatColor.RED + "Owner", 100),
     DEVELOPER("Developer", ChatColor.RED + "Dev", 101);
 
@@ -77,14 +78,15 @@ public enum Ranks {
 
     public static double getMultiplier(Ranks rank) {
         switch (rank) {
-            case OWNER:
-            case CO_OWNER: return 2;
+            case DEVELOPER:
+            case OWNER: return 2;
             case ADMIN:
             case MOD: return 1.5;
             case BUILDER:
             case HELPER: return 1.3;
-            case BOUNCE:
-            case SLIME: return 1.5;
+//            case BOUNCE:
+            case STREAMER:
+            case REAL: return 1.5;
             default: return 0;
         }
     }

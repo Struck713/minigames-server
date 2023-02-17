@@ -119,7 +119,7 @@ public class PlayerStateListener implements Listener {
         if (playerData.isGame()) {
             Game game = playerData.getGame();
             if (game.getState() == Game.State.STARTED) {
-                event.setCancelled(!game.isCanDropItems());
+                event.setCancelled(!game.canDropItems());
                 return;
             }
         }
@@ -134,7 +134,7 @@ public class PlayerStateListener implements Listener {
         if (playerData.isGame()) {
             Game game = playerData.getGame();
             if (game.getState() == Game.State.STARTED) {
-                event.setCancelled(!game.isCanSwapHands());
+                event.setCancelled(!game.canSwapHands());
                 return;
             }
         }
@@ -146,7 +146,7 @@ public class PlayerStateListener implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
         PlayerData playerData = playerManager.getByPlayer(player);
-        if (playerData.isGame()) return;
+        //if (playerData.isGame()) return;
 
         final Inventory inventory = event.getClickedInventory();
         if (inventory == null) return;

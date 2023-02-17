@@ -54,7 +54,7 @@ public class BoatRace extends Game {
     public void start() {
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        List<MapPoint> filePoints = map.getData().getPoints();
+        List<MapPoint> filePoints = map.getPoints();
 
         this.states = new ArrayList<>();
         this.laps = new HashMap<>();
@@ -79,7 +79,7 @@ public class BoatRace extends Game {
         }
 
         // clear winner!
-        setWinner(null);
+        this.setWinners(Collections.emptyList());
     }
 
     private List<String> titles = Arrays.asList(ChatColor.RED + "On your marks..", ChatColor.YELLOW + "Get set..", ChatColor.GREEN + "GO!");
@@ -111,7 +111,7 @@ public class BoatRace extends Game {
                 ServerConstants.PRIMARY_COLOR + "You are currently on " + ChatColor.WHITE + "Lap " + this.laps.getOrDefault(data.getUUID(), 1)
         ));
 
-        if (this.getWinner() == null) return;
+        if (this.getWinners() == null) return;
         setState(State.ENDED);
     }
 
@@ -149,7 +149,7 @@ public class BoatRace extends Game {
         if (region.containsLocation(location)) {
             if (nextLapState == 0) {
                 int lap = this.laps.getOrDefault(uuid, 1) + 1;
-                if (lap == 4) this.setWinner(playerData);
+                if (lap == 4) this.setWinners(playerData);
                 this.laps.put(uuid, lap);
             }
             this.lapStates.put(uuid, nextLapState);

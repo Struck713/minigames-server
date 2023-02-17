@@ -4,7 +4,6 @@ import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
-import com.noah.mg.game.map.MapData;
 import com.noah.mg.game.map.MapManager;
 import com.noah.mg.game.objects.Fireworks;
 import com.noah.mg.game.payout.Payout;
@@ -30,8 +29,7 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.ArrayList;
-import java.util.UUID;
+import java.util.*;
 
 public class GameLobby {
 
@@ -109,18 +107,17 @@ public class GameLobby {
                         setupPlayers();
 
                         Map current = game.getSelectedMap();
-                        MapData mapData = current.getData();
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcast(" ");
-                        broadcast(ChatColor.WHITE + mapData.getName() + ChatColor.GRAY + " by " + ChatColor.WHITE + mapData.authors());
-                        broadcast(ChatColor.WHITE + mapData.getDescription());
+                        broadcast(ChatColor.WHITE + current.getName() + ChatColor.GRAY + " by " + ChatColor.WHITE + current.listAuthors());
+                        broadcast(ChatColor.WHITE + current.getDescription());
                         broadcast(" ");
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcastFormatted("You cannot move.");
 
                         game.setState(Game.State.PRE_STARTED);
-                        game.start();
                         game.setCompetitive(game.getAlive().size() > 1); // if there is more than 1 player, competitive mode!
+                        game.start();
                     }
                 }
 
@@ -142,16 +139,17 @@ public class GameLobby {
 
                 if (state == Game.State.ENDED) {
                     if (endTime == 10) {
-                        PlayerData winner = game.getWinner();
-                        if (winner == null) {
-                            if (!game.getAlive().isEmpty()) winner = game.getAlive().get(0);
-                            game.setWinner(winner);
+                        List<PlayerData> winners = game.getWinners();
+                        if (winners == null) {
+                            if (!game.getAlive().isEmpty()) winners = game.getAlive();
+                            game.setWinners(winners);
                         }
 
+                        String winnersList = game.listWinners();
                         for (PlayerData player : game.getPlayers()) {
                             Player bukkitPlayer = player.toBukkit();
                             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
-                            TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", ChatColor.GRAY + ((winner != null) ? (ChatColor.WHITE + winner.toBukkit().getName() + ChatColor.GRAY + " won") : "No winner"), 1, 3, 1);
+                            TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", winnersList, 1, 3, 1);
                         }
                     }
                     endTime--;
@@ -198,7 +196,7 @@ public class GameLobby {
                     }
 
                     game.setState(Game.State.LOBBY);
-                    game.setWinner(null);
+                    game.setWinners(Collections.emptyList());
                     new Fireworks().runTaskTimer(plugin, 0l, 20l);
 
                     Map map = game.getSelectedMap();
@@ -284,12 +282,10 @@ public class GameLobby {
     public void forceMap(Map map) {
         if (mapVoting) return;
 
-        MapData mapData = map.getData();
-        String mapName = mapData.getName();
         this.game.setSelectedMap(map);
 
-        broadcastFormatted("Selected the map: %s by %s", mapName, mapData.authors());
-        updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapName);
+        broadcastFormatted("Selected the map: %s by %s", map.getName(), map.listAuthors());
+        updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + map.getName());
 
         this.mapVoting = true;
         this.votingTime = 0;
@@ -300,7 +296,7 @@ public class GameLobby {
         GameScoreboard gameScoreboard = this.getGame().getGameScoreboard();
         this.game.getAlive().addAll(this.game.getPlayers());
         for (PlayerData playerData : this.game.getAlive()) {
-            playerData.setFlag(PlayerData.Flags.FEED, false);
+            playerData.setFlag(PlayerData.Flags.FEED, this.game.doSaturation());
             playerData.setFlag(PlayerData.Flags.HEAL, false);
 
             Player player = playerData.toBukkit();

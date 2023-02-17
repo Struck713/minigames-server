@@ -104,7 +104,7 @@ public class GameCommand extends Command {
                     return CommandReturn.EXIT;
                 }
 
-                lobby.broadcastFormatted("%s force selected the map, %s.", player.getDisplayName(), map.getData().getName());
+                lobby.broadcastFormatted("%s force selected the map, %s.", player.getDisplayName(), map.getName());
                 lobby.forceMap(map);
             }
         }
@@ -122,7 +122,7 @@ public class GameCommand extends Command {
                 return lobby.getMapManager()
                         .getMaps()
                         .stream()
-                        .map(map -> map.getData().getName())
+                        .map(map -> map.getName())
                         .collect(Collectors.toList());
             }
             if (args[0].equalsIgnoreCase("create")) return GameItems.asList();

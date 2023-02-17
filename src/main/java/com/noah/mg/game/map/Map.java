@@ -2,66 +2,91 @@ package com.noah.mg.game.map;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameLobby;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import org.apache.commons.io.FileUtils;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
-import org.bukkit.WorldCreator;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 
 import java.io.File;
+import java.util.List;
 import java.util.UUID;
 
-@ToString
+
+@Getter
 public class Map {
 
-    @Getter @Setter private boolean loaded;
-    @Getter private File file;
-    @Getter private MapData data;
-    private UUID worldID;
+    // non-serialized
+    @Setter private transient boolean loaded;
+    @Setter(AccessLevel.PACKAGE) private transient File file;
+    private transient World world;
 
-    public Map(File file, MapData data) {
-        this.loaded = false;
-        this.file = file;
-        this.data = data;
-    }
+    private String name;
+    private String description;
+    private List<String> authors;
+    private List<MapPoint> points;
 
-    public World load(final GameLobby lobby) {
-        if (this.loaded || this.worldID != null) return null;
-        final String worldName = lobby.getGame().getName() + "-" + lobby.getId();
+    public World load(GameLobby lobby) {
+        if (this.loaded || this.world != null) return null;
+
+        String name = lobby.getName()
+                .replaceAll(" ", "_")
+                .replaceAll("#", "_");
         try {
-            FileUtils.copyDirectory(this.file, new File(worldName + "/"));
+            FileUtils.copyDirectory(this.file, new File(name + "/"));
         } catch (Exception e) {
             e.printStackTrace();
         }
-        final World world = Bukkit.createWorld(new WorldCreator(worldName));
-        this.worldID = world.getUID();
+
+        this.world = Bukkit.createWorld(new WorldCreator(name));
+        this.world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        this.world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        this.world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+        this.world.setClearWeatherDuration(Integer.MAX_VALUE);
         this.loaded = true;
-        return world;
+
+        return this.world;
     }
 
     public void unload() {
-        if (!this.loaded || this.worldID == null) return;
-        final World world = this.getWorld();
-        for (final Player player : world.getPlayers()) {
+        if (!this.loaded || this.world == null) return;
+
+        World world = this.getWorld();
+        for (Player player : world.getPlayers()) {
             player.teleport(ServerConstants.getSpawnLocation());
         }
-        Bukkit.unloadWorld(world, false);
+
+        Bukkit.unloadWorld(world, true);
+
         try {
             FileUtils.deleteDirectory(world.getWorldFolder());
         } catch (Exception e) {
             e.printStackTrace();
         }
+
         this.loaded = false;
-        this.worldID = null;
+        this.world = null;
     }
 
-    public World getWorld() {
-        final World world = Bukkit.getWorld(this.worldID);
-        if (world == null) return null;
-        return world;
+    public String listAuthors() {
+        if (this.authors == null || this.authors.isEmpty()) return "Nobody";
+
+        int authorSize = this.authors.size();
+        StringBuilder sb = new StringBuilder(ChatColor.WHITE + this.authors.get(0));
+        if (authorSize == 1) return sb.toString();
+
+        for (int i = 1; i < authorSize; i++) {
+            if (i == authorSize - 1) {
+                sb.append(ChatColor.GRAY + " and " + ChatColor.WHITE + this.authors.get(i));
+                continue;
+            }
+            sb.append(ChatColor.GRAY + ", " + ChatColor.WHITE + this.authors.get(i));
+        }
+
+        sb.trimToSize();
+        return sb.toString();
     }
 
 }

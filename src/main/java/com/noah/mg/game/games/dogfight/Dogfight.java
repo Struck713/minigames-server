@@ -105,7 +105,7 @@ public class Dogfight extends Game {
     public void start() {
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        List<MapPoint> filePoints = map.getData().getPoints();
+        List<MapPoint> filePoints = map.getPoints();
 
         MapPoint lower = filePoints.get(0);
         MapPoint upper = filePoints.get(1);
@@ -196,7 +196,7 @@ public class Dogfight extends Game {
     @Override
     public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
         String name = ItemUtil.getName(itemStack);
-        if (name == null) return true;
+        if (name == null) return false;
 
         if (name.equalsIgnoreCase("Bomb")) {
             Player bukkitPlayer = playerData.toBukkit();

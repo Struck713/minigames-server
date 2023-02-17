@@ -33,7 +33,7 @@ public class IceBall extends Game {
         this.setMaxPlayers(16);
         this.setLobbyTime(60);
         this.setGameTime(240);
-        this.setCanDropItems(false);
+        this.canDropItems(false);
         this.setGameScoreboard(new IceBallScoreboard(this));
 
         this.setKitManager(new KitManager(
@@ -51,14 +51,14 @@ public class IceBall extends Game {
     public void start() {
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        List<MapPoint> filePoints = map.getData().getPoints();
+        List<MapPoint> filePoints = map.getPoints();
         MapPoint a = filePoints.get(0);
         MapPoint b = filePoints.get(1);
 
         Cuboid region = new Cuboid(a.toLocation(world), b.toLocation(world));
         for (PlayerData player : this.getAlive()) {
             Location location = region.getRandom();
-            player.toBukkit().teleport(location);
+            player.teleport(location);
         }
 
         this.getKitManager().applyAll();

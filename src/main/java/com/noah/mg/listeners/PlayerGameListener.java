@@ -12,6 +12,7 @@ import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.inventory.meta.FireworkMeta;
@@ -42,33 +43,42 @@ public class PlayerGameListener implements Listener {
     public void onPlayerHit(EntityDamageByEntityEvent event) {
         Entity damagedEntity = event.getEntity();
         Entity damagerEntity = event.getDamager();
-        if (!(damagedEntity instanceof Player) || !(damagerEntity instanceof Player)) return;
+        if (!(damagerEntity instanceof Player)) return;
 
-        Player damaged = (Player) damagedEntity;
         Player damager = (Player) damagerEntity;
-        PlayerData damagedPlayerData = this.playerManager.getByPlayer(damaged);
         PlayerData damagerPlayerData = this.playerManager.getByPlayer(damager);
-        if (damagedPlayerData == null || damagerPlayerData == null) return;
-        if (!(damagedPlayerData.isGame() && damagerPlayerData.isGame())) return;
+        if (damagerPlayerData == null) return;
+        if (!damagerPlayerData.isGame()) return;
 
-        Game game = damagedPlayerData.getGame();
-        Game damagerGame = damagerPlayerData.getGame();
-        if (!game.equals(damagerGame)) return;
-
+        Game game = damagerPlayerData.getGame();
         if (game.getState() != Game.State.STARTED) {
             event.setCancelled(true);
             return;
         }
 
-        if (damaged.getHealth() - event.getDamage() <= 0) {
-            game.playerDeath(damagedPlayerData, damagerPlayerData);
-            game.kill(damagedPlayerData, "died by the hand of " + ChatColor.WHITE + damager.getName() + ChatColor.GRAY + ".");
-            event.setCancelled(true);
+        if (damagedEntity instanceof Player) {
+            Player damaged = (Player) damagedEntity;
+            PlayerData damagedPlayerData = this.playerManager.getByPlayer(damaged);
+            if (damagedPlayerData == null) return;
+            if (!game.equals(damagedPlayerData.getGame())) return;
+
+            if (damaged.getHealth() - event.getDamage() <= 0) {
+                game.playerDeath(damagedPlayerData, damagerPlayerData);
+                game.kill(damagedPlayerData, "died by the hand of " + ChatColor.WHITE + damager.getName() + ChatColor.GRAY + ".");
+                event.setCancelled(true);
+                return;
+            }
+
+            boolean cancelled = game.playerDamage(damagedPlayerData, damagerPlayerData);
+            event.setCancelled(cancelled);
             return;
         }
 
-        boolean cancelled = game.playerDamage(damagedPlayerData, damagerPlayerData);
-        event.setCancelled(cancelled);
+        if (damagedEntity instanceof LivingEntity) {
+            LivingEntity livingEntity = (LivingEntity) damagedEntity;
+            event.setCancelled(game.playerDamage(damagerPlayerData, livingEntity));
+        }
+
     }
 
     @EventHandler
@@ -94,6 +104,11 @@ public class PlayerGameListener implements Listener {
 
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
+//        if (!game.getAlive().contains(playerData)) {
+//            event.setCancelled(true);
+//            return;
+//        }
+
         boolean cancelled = game.playerInteractAtBlock(playerData, block);
         event.setCancelled(cancelled);
     }
@@ -134,6 +149,24 @@ public class PlayerGameListener implements Listener {
                 .map(ent -> (Player)ent)
                 .forEach(ent -> ent.damage(4, player));
 
+    }
+
+    @EventHandler
+    public void onItemPickup(EntityPickupItemEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (!(entity instanceof Player)) return;
+        PlayerData player = this.playerManager.getByPlayer((Player) entity);
+
+        if (!player.isGame()) return;
+
+        Game game = player.getGame();
+        if (game.getState() != Game.State.STARTED) {
+            event.setCancelled(true);
+            return;
+        }
+
+        Item item = event.getItem();
+        event.setCancelled(game.playerPickupItem(player, item));
     }
 
 

@@ -34,12 +34,11 @@ public class MapVoteInventory implements Listener {
 
         int i = 0;
         for (Map map : mapManager.getMaps()) {
-            MapData mapData = map.getData();
             ItemBuilder itemBuilder = new ItemBuilder(Material.PAPER)
-                    .name(ServerConstants.PRIMARY_COLOR + mapData.getName())
-                    .lore(ChatColor.GRAY + Lang.separate(mapData.getDescription(), 30, "\n" + ChatColor.GRAY) + "\n" +
+                    .name(ServerConstants.PRIMARY_COLOR + map.getName())
+                    .lore(ChatColor.GRAY + Lang.separate(map.getDescription(), 30, "\n" + ChatColor.GRAY) + "\n" +
                           "\n" +
-                          ChatColor.GRAY + "by " + ChatColor.WHITE + mapData.authors());
+                          ChatColor.GRAY + "by " + ChatColor.WHITE + map.listAuthors());
             mainInventory.setItem(i, itemBuilder.build());
             i++;
         }
@@ -73,8 +72,7 @@ public class MapVoteInventory implements Listener {
                 return;
             }
 
-            MapData mapData = map.getData();
-            player.sendMessage(Lang.get("Map", "Voted for the map, " + ChatColor.WHITE + mapData.getName() + ChatColor.GRAY + "."));
+            player.sendMessage(Lang.get("Map", "Voted for the map, " + ChatColor.WHITE + map.getName() + ChatColor.GRAY + "."));
         }
     }
 

@@ -38,7 +38,7 @@ public class ServerCommand extends Command {
     public CommandReturn execute(PlayerData data, String[] args) {
         long uptime = System.currentTimeMillis() - this.initialized;
 
-        int activeThreads = Bukkit.getScheduler().getActiveWorkers().size();
+        int activeThreads = Bukkit.getScheduler().getPendingTasks().size();
 
         final Runtime runtime = Runtime.getRuntime();
         long bytes = 1000000L;

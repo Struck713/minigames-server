@@ -26,6 +26,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.profile.PlayerProfile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -108,22 +109,17 @@ public class TNTTag extends Game {
         ));
     }
 
-    private Cuboid region;
-
     @Override
     public void start() {
 
         Map map = this.getSelectedMap();
         World world = map.getWorld();
-        List<MapPoint> filePoints = map.getData().getPoints();
-        MapPoint a = filePoints.get(0);
-        MapPoint b = filePoints.get(1);
-
-        this.region = new Cuboid(a.toLocation(world), b.toLocation(world));
+        List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
 
         for (PlayerData player : this.getAlive()) {
-            Location location = this.region.getRandom();
-            player.toBukkit().teleport(location);
+            MapPoint point = RandomUtil.random(filePoints);
+            player.teleport(point.toLocation(world));
+            filePoints.remove(point);
         }
 
         this.tagged = null;
@@ -160,7 +156,7 @@ public class TNTTag extends Game {
 
         //spawn a power up every 30 seconds
         if (powerup <= 0) {
-            Location rand = this.region.getRandom();
+            Location rand = RandomUtil.random(getSelectedMap().getPoints()).toLocation(getSelectedMap().getWorld());
             Block block = rand.clone().getBlock();
 
             Powerup[] powers = Powerup.values();

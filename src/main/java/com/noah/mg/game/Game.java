@@ -17,17 +17,17 @@ import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.TitleUtil;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 @Getter @Setter
@@ -79,19 +79,20 @@ public abstract class Game {
     private int lobbyTime;
     private int pregameTime = 10;
 
-    private boolean unending;
-    private boolean competitive;
-
     private ArrayList<PlayerData> players;
     private ArrayList<PlayerData> alive;
     private ArrayList<PlayerData> dead;
     private Map selectedMap;
 
     private Ranks requiredRank = Ranks.MEMBER;
-    private boolean canDropItems = false;
-    private boolean canSwapHands = false;
+    @Accessors(fluent = true) private boolean canDropItems = false;
+    @Accessors(fluent = true) private boolean canSwapHands = false;
+    @Accessors(fluent = true) private boolean doSaturation = true;
+    private boolean unending = false;
+    private boolean competitive = true;
 
-    private PlayerData winner;
+
+    private List<PlayerData> winners = Collections.emptyList();
     private GameScoreboard gameScoreboard;
 
     private KitManager kitManager;
@@ -107,12 +108,14 @@ public abstract class Game {
     public abstract void stop();
 
     public boolean playerDamage(PlayerData player, PlayerData attacker) { return false; }
+    public boolean playerDamage(PlayerData player, LivingEntity entity) { return true; }
     public boolean playerDamage(PlayerData player) { return true; }
     public boolean playerDeath(PlayerData playerData, PlayerData killer) { return false; }
     public boolean playerMove(PlayerData playerData) { return false; }
 
     public boolean playerInteractAtBlock(PlayerData playerData, Block block) { return false; }
     public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
+    public boolean playerPickupItem(PlayerData playerData, Item item) { return true; }
 
     public boolean playerLaunchProjectile(PlayerData player, Projectile projectile) { return true; }
     public boolean playerHitProjectile(PlayerData player, Projectile projectile, Entity target, Block block) { return true; }
@@ -133,6 +136,20 @@ public abstract class Game {
 
         this.alive.remove(player);
         this.dead.add(player);
+    }
+
+    public void setWinners(PlayerData... winners) { this.setWinners(Arrays.asList(winners)); }
+    public void setWinners(List<PlayerData> winners) { this.winners = winners; }
+
+    public String listWinners() {
+        if (this.winners == null || this.winners.isEmpty()) return ChatColor.GRAY + "No winner"; // no winners, list is empty or null
+
+        // list the first winner
+        String list = ChatColor.WHITE + this.winners.get(0).getName();
+        if (this.winners.size() == 2) list += ChatColor.GRAY + " and " + ChatColor.WHITE + this.winners.get(1).getName(); // if it's two, list first and second
+        else list += ChatColor.GRAY + " and " + ChatColor.WHITE + (this.winners.size() - 1) + " others "; // if more than 2, first winner + amount of others
+
+        return list + ChatColor.GRAY + " won!";
     }
 
     public Payout getPayout(PlayerData player) {
@@ -177,10 +194,11 @@ public abstract class Game {
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }
-    public boolean isWinner(PlayerData player) { return player.equals(this.winner); }
+    public boolean isWinner(PlayerData player) { return this.winners != null && this.winners.contains(player); }
     public boolean isBoosted() { return this.gameManager.isBoosted(this.gameItem); }
     public boolean isCompetitive() { return this.competitive; }
 
+    public void setUnending(boolean unending) { this.unending = unending; this.gameTime = 1; }
     public void setInformation(String... information) {
         this.information = Arrays.asList(information);
     }
