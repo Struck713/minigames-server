@@ -4,6 +4,8 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
+import com.comphenix.protocol.reflect.accessors.FieldAccessor;
+import com.comphenix.protocol.wrappers.*;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
@@ -14,6 +16,8 @@ import com.noah.mg.game.objects.RewardChest;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.player.NPCUtil;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.PacketPlayOutNamedEntitySpawn;
 import net.minecraft.network.protocol.game.PacketPlayOutSpawnEntity;
 import net.minecraft.server.MinecraftServer;
@@ -25,6 +29,7 @@ import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_19_R2.CraftWorld;
 import org.bukkit.craftbukkit.v1_19_R2.CraftWorldBorder;
 import org.bukkit.craftbukkit.v1_19_R2.entity.CraftPlayer;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
@@ -34,8 +39,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -87,28 +91,17 @@ public class TestCommand extends Command implements Listener {
                 return CommandReturn.EXIT;
             }
 
+        }
+
+        if (args.length == 2) {
             if (args[0].equalsIgnoreCase("spawnplayer")) {
+                Player bukkitPlayer = player.toBukkit();
+                WrappedGameProfile gameProfile = WrappedGameProfile.fromPlayer(bukkitPlayer);
+                WrappedSignedProperty property = gameProfile.getProperties().get("textures").stream().findFirst().orElse(null);
+                if (property == null) return CommandReturn.EXIT;
 
-                final ProtocolManager pm = ProtocolLibrary.getProtocolManager();
-
-                UUID uuid = UUID.randomUUID();
-                int id = new Random().nextInt(1000);
-
-                PacketContainer playOutNamedSpawn = pm.createPacket(PacketType.Play.Server.NAMED_ENTITY_SPAWN);
-                playOutNamedSpawn.getIntegers().write(0, id);
-                playOutNamedSpawn.getUUIDs().write(0, uuid);
-
-                Location location = player.toBukkit().getLocation();
-                playOutNamedSpawn.getDoubles()
-                        .write(0, location.getX())
-                        .write(1, location.getY())
-                        .write(2, location.getZ());
-                playOutNamedSpawn.getFloat().write(0, location.getPitch());
-                playOutNamedSpawn.getFloat().write(1, location.getYaw());
-
-                pm.sendServerPacket(player.toBukkit(), playOutNamedSpawn);
+                NPCUtil.createNPCForPlayer(bukkitPlayer, bukkitPlayer.getLocation(), args[1], property.getValue(), property.getSignature());
             }
-
         }
 
         return CommandReturn.EXIT;
