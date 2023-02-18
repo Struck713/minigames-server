@@ -51,6 +51,7 @@ public class PlayerData implements Serializable<PlayerData> {
     private UUID uuid;
     private Ranks rank;
     @Setter private int coins;
+    @Setter private int crates;
 
     private LevelData levels;
 

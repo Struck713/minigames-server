@@ -6,10 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/dogfight/Dogfight.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/dogfight/Dogfight.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/iceball/IceBall.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/iceball/IceBall.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/tnttag/TNTTag.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/tnttag/TNTTag.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/util/RandomUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/util/RandomUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/payout/Payout.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/payout/Payout.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/data/PlayerData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/data/PlayerData.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -206,7 +204,7 @@
       <workItem from="1676685825783" duration="3259000" />
       <workItem from="1676689120771" duration="431000" />
       <workItem from="1676689584862" duration="377000" />
-      <workItem from="1676690010540" duration="10626000" />
+      <workItem from="1676690010540" duration="11194000" />
     </task>
     <servers />
   </component>

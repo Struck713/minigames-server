@@ -4,12 +4,14 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.player.data.LevelData;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 public class Payout {
 
@@ -26,16 +28,16 @@ public class Payout {
     }
 
     public void payout(boolean competitive) {
-        PlayerUtil.clearChat(player.toBukkit());
+        PlayerUtil.clearChat(this.player.toBukkit());
 
-        player.sendMessage(Lang.DIVIDER);
-        player.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
-        player.sendMessage(" ");
+        this.player.sendMessage(Lang.DIVIDER);
+        this.player.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
+        this.player.sendMessage(" ");
 
         if (!competitive) {
-            player.sendMessage(ChatColor.WHITE + "You are playing in " + ServerConstants.PRIMARY_COLOR + "Solo Mode" + ChatColor.WHITE + ".");
-            player.sendMessage(ChatColor.WHITE + "Play in " + ServerConstants.PRIMARY_COLOR + "Competitive Mode" + ChatColor.WHITE + " to earn more rewards!");
-            player.sendMessage(" ");
+            this.player.sendMessage(ChatColor.WHITE + "You are playing in " + ServerConstants.PRIMARY_COLOR + "Solo Mode" + ChatColor.WHITE + ".");
+            this.player.sendMessage(ChatColor.WHITE + "Play in " + ServerConstants.PRIMARY_COLOR + "Competitive Mode" + ChatColor.WHITE + " to earn more rewards!");
+            this.player.sendMessage(" ");
         }
 
         // make multipliers
@@ -48,36 +50,41 @@ public class Payout {
         });
         this.items.addAll(multipliers);
 
+        if (RandomUtil.random(0, 100) <= 5) this.items.add(new PayoutItem(PayoutType.CRATE, 1, "Participation"));
+
         this.items.sort(Comparator.comparingInt(o -> o.getType().ordinal()));
         this.items.forEach(item -> {
-            player.sendMessage(item.message());
+            this.player.sendMessage(item.message());
             switch (item.getType()) {
                 case COIN: this.player.setCoins(this.player.getCoins() + item.getValue()); return;
+                case CRATE: this.player.setCrates(this.player.getCrates() + item.getValue()); return;
                 case EXPERIENCE:
                     LevelData levelManager = this.player.getLevels();
                     levelManager.setExp(levelManager.getExp() + item.getValue());
                     return;
-                case CRATE:
-                default:
+                default: break;
             }
         });
 
-        player.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");
+        this.player.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");
 
         int totalCoins = this.total(PayoutType.COIN);
-        player.sendMessage(PayoutType.COIN.getText(totalCoins) + ChatColor.GRAY + " total");
+        this.player.sendMessage(PayoutType.COIN.getText(totalCoins) + ChatColor.GRAY + " total");
 
         int totalExp = this.total(PayoutType.EXPERIENCE);
-        player.sendMessage(PayoutType.EXPERIENCE.getText(totalExp) + ChatColor.GRAY + " total");
+        this.player.sendMessage(PayoutType.EXPERIENCE.getText(totalExp) + ChatColor.GRAY + " total");
 
         int crates = this.total(PayoutType.CRATE);
-        if (crates > 0) player.sendMessage(PayoutType.CRATE.getText(crates) + ChatColor.GRAY + " total");
+        if (crates > 0) {
+            this.player.sendMessage(" ");
+            this.player.sendMessage("You found " + PayoutType.CRATE.getText(crates) + ChatColor.GRAY + "!");
+        }
 
-        player.sendMessage(" ");
-        player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins" + ChatColor.GRAY + ".");
-        player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp" + ChatColor.GRAY + ".");
-        player.sendMessage(" ");
-        player.sendMessage(Lang.DIVIDER);
+        this.player.sendMessage(" ");
+        this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins" + ChatColor.GRAY + ".");
+        this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp" + ChatColor.GRAY + ".");
+        this.player.sendMessage(" ");
+        this.player.sendMessage(Lang.DIVIDER);
 
         this.items = null;
     }
@@ -92,7 +99,4 @@ public class Payout {
         return ret;
     }
 
-    public List<PayoutItem> getItems() {
-        return this.items;
-    }
 }
