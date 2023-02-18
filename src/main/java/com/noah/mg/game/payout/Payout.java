@@ -67,15 +67,7 @@ public class Payout {
         this.items.sort(Comparator.comparingInt(o -> o.getType().ordinal()));
         this.items.forEach(item -> {
             this.player.sendMessage(item.message());
-            switch (item.getType()) {
-                case COIN: this.player.setCoins(this.player.getCoins() + item.getValue()); return;
-                case CRATE: this.player.setCrates(this.player.getCrates() + item.getValue()); return;
-                case EXPERIENCE:
-                    LevelData levelManager = this.player.getLevels();
-                    levelManager.setExp(levelManager.getExp() + item.getValue());
-                    return;
-                default: break;
-            }
+            item.execute(this.player);
         });
 
         this.player.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");

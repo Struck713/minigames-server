@@ -3,9 +3,8 @@ package com.noah.mg.util;
 import com.noah.mg.game.map.MapPoint;
 import org.bukkit.Location;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+import java.util.stream.Stream;
 
 public class RandomUtil {
 
@@ -92,6 +91,13 @@ public class RandomUtil {
 
     public static <T> T random(T... list) {
         return RandomUtil.random(Arrays.asList(list));
+    }
+
+    public static <E> E weightedRandom(Stream<Map.Entry<E, Double>> weights, Random random) {
+        return weights
+                .map(e -> new AbstractMap.SimpleEntry<>(e.getKey(), -Math.log(random.nextDouble()) / e.getValue()))
+                .min(Map.Entry.comparingByValue())
+                .orElseThrow(IllegalArgumentException::new).getKey();
     }
 
 }

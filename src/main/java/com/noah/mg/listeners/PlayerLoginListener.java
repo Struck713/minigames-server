@@ -64,13 +64,14 @@ public class PlayerLoginListener implements Listener {
 
     @EventHandler
     public void onJoin(final PlayerJoinEvent event) {
+        String join = event.getJoinMessage();
         event.setJoinMessage(null);
 
         final Player player = event.getPlayer();
         final UUID uuid = player.getUniqueId();
         final Location spawn = ServerConstants.getSpawnLocation();
 
-        player.teleport(spawn);
+        if (!join.equals("RELOAD")) player.teleport(spawn);
         this.uuidManager.record(uuid, player.getName());
 
         PlayerData playerData = this.playerManager.load(player);

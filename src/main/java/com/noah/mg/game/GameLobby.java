@@ -95,17 +95,17 @@ public class GameLobby {
                 if (state == Game.State.LOBBY) {
                     if (isEmpty()) {
                         if (lobbyTime != game.getLobbyTime()) reset();
-                        updateScoreboardLine(14, ChatColor.WHITE + "Waiting for players...");
+                        updateScoreboardLine(15, ChatColor.WHITE + "Waiting for players...");
                         return;
                     }
 
                     if (mapManager.hasNoMaps()) {
                         actionbar(ChatColor.RED.toString() + ChatColor.BOLD + "ERROR: " + ChatColor.RESET + "No maps found. Please contact an administrator.");
-                        updateScoreboardLine(14, ChatColor.WHITE + "Game will not start.");
+                        updateScoreboardLine(15, ChatColor.WHITE + "Game will not start.");
                         return;
                     }
 
-                    updateScoreboardLine(14, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (--lobbyTime) + "s");
+                    updateScoreboardLine(15, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (--lobbyTime) + "s");
                     votingTime--;
                     if (votingTime <= 0 && !mapVoting) forceMap(mapManager.highestVoted());
                     if (lobbyTime % 15 == 0) broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);

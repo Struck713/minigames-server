@@ -36,6 +36,7 @@ public class GameLobbyScoreboard implements ScoreboardType {
                 this.formatLine("Kit", "None"),
                 ScoreboardWrapper.BLANK,
                 this.formatLine("Coins", "Loading.."),
+                this.formatLine("Crates", "Loading.."),
                 ScoreboardWrapper.BLANK,
                 this.formatLine("Level", "Loading.."),
                 this.formatLine("Exp", "Loading..."),
@@ -48,16 +49,17 @@ public class GameLobbyScoreboard implements ScoreboardType {
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
         LevelData levelData = player.getLevels();
         Player bukkitPlayer = player.toBukkit();
-        wrapper.setLine(12, this.formatLine("Name", bukkitPlayer.getName()));
-        wrapper.setLine(11, this.formatLine("Rank", player.getRank().getName()));
+        wrapper.setLine(13, this.formatLine("Name", bukkitPlayer.getName()));
+        wrapper.setLine(12, this.formatLine("Rank", player.getRank().getName()));
 
         if (this.game.hasKitManager()) {
             KitManager kitManager = this.game.getKitManager();
             Kit kit = kitManager.get(player);
-            wrapper.setLine(8, this.formatLine("Kit", (kit == null) ? "None" : kit.getName()));
-        } else wrapper.setLine(8, this.formatLine("Kit", "None"));
+            wrapper.setLine(9, this.formatLine("Kit", (kit == null) ? "None" : kit.getName()));
+        } else wrapper.setLine(9, this.formatLine("Kit", "None"));
 
-        wrapper.setLine(6, this.formatLine("Coins", player.getCoins()));
+        wrapper.setLine(7, this.formatLine("Coins", player.getCoins()));
+        wrapper.setLine(6, this.formatLine("Crates", player.getCrates()));
 
         int level = levelData.getLevel();
         wrapper.setLine(4, this.formatLine("Level", level));

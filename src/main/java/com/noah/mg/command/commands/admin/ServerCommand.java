@@ -7,8 +7,10 @@ import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
+import com.noah.mg.util.player.PlayerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Server;
 
 import java.util.Arrays;
 
@@ -28,6 +30,8 @@ public class ServerCommand extends Command {
         builder.append(ChatColor.GRAY + "Current heap usage: %s\n");
         builder.append(ChatColor.GRAY + "Active threads: %s\n");
         builder.append(" \n");
+        builder.append(ChatColor.GRAY + "Other commands: " + ChatColor.WHITE + "/server clean" + ChatColor.GRAY + ", " + ChatColor.WHITE + "/server reload\n");
+        builder.append(" \n");
         builder.append(Lang.DIVIDER);
         this.menu = builder.toString();
 
@@ -36,10 +40,22 @@ public class ServerCommand extends Command {
 
     @Override
     public CommandReturn execute(PlayerData data, String[] args) {
+
+        if (args.length == 1) {
+            if (args[0].equalsIgnoreCase("clean")) {
+                System.gc();
+                data.sendMessage(Lang.important("Server", "Executed the %s.", "garbage collector"));
+                return CommandReturn.EXIT;
+            }
+            if (args[0].equalsIgnoreCase("reload")) {
+                PlayerUtil.broadcast(Lang.important("Server", "%s issued a %s.", data.getDisplayName(), "server reload"));
+                Bukkit.reload();
+                return CommandReturn.EXIT;
+            }
+        }
+
         long uptime = System.currentTimeMillis() - this.initialized;
-
         int activeThreads = Bukkit.getScheduler().getPendingTasks().size();
-
         final Runtime runtime = Runtime.getRuntime();
         long bytes = 1000000L;
         long total = runtime.totalMemory() / bytes;

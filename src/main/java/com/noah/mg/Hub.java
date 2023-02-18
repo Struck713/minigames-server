@@ -114,7 +114,7 @@ public class Hub extends JavaPlugin {
 
         final PluginManager pluginManager = Bukkit.getPluginManager();
         for (final Player player : Bukkit.getOnlinePlayers()) {
-            pluginManager.callEvent(new PlayerJoinEvent(player, ""));
+            pluginManager.callEvent(new PlayerJoinEvent(player, "RELOAD"));
             getLogger().info("Reloaded the profile of: " + player.getName());
         }
 
@@ -174,6 +174,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand(this.playerManager));
+        this.commandManager.register(new CrateCommand());
         this.commandManager.register(new FriendCommand(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager));
         GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerManager, this.gameManager, gameItem)));
 

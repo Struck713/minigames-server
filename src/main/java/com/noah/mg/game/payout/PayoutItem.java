@@ -1,5 +1,7 @@
 package com.noah.mg.game.payout;
 
+import com.noah.mg.player.data.LevelData;
+import com.noah.mg.player.data.PlayerData;
 import org.bukkit.ChatColor;
 
 public class PayoutItem {
@@ -12,6 +14,10 @@ public class PayoutItem {
         this.type = type;
         this.value = value;
         this.reason = reason;
+    }
+
+    public void execute(PlayerData player) {
+        this.type.execute(player, this.value);
     }
 
     public String message() {

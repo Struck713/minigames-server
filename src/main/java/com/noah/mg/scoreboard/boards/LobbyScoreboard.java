@@ -20,6 +20,7 @@ public class LobbyScoreboard implements ScoreboardType {
                 this.formatLine("Rank", "Loading.."),
                 ScoreboardWrapper.BLANK,
                 this.formatLine("Coins", "Loading.."),
+                this.formatLine("Crates", "Loading.."),
                 ScoreboardWrapper.BLANK,
                 this.formatLine("Level", "Loading.."),
                 this.formatLine("Exp", "Loading.."),
@@ -36,9 +37,10 @@ public class LobbyScoreboard implements ScoreboardType {
         int level = levelManager.getLevel();
         int exp = LevelData.getTotalExp(level) + levelManager.getExp();
 
-        wrapper.setLine(9, this.formatLine("Name", bukkitPlayer.getName()));
-        wrapper.setLine(8, this.formatLine("Rank", player.getRank().getName()));
-        wrapper.setLine(6, this.formatLine("Coins", player.getCoins()));
+        wrapper.setLine(10, this.formatLine("Name", bukkitPlayer.getName()));
+        wrapper.setLine(9, this.formatLine("Rank", player.getRank().getName()));
+        wrapper.setLine(7, this.formatLine("Coins", player.getCoins()));
+        wrapper.setLine(6, this.formatLine("Crates", player.getCrates()));
         wrapper.setLine(4, this.formatLine("Level", levelManager.getLevel()));
         wrapper.setLine(3, this.formatLine("Exp", levelManager.toString()));
     }
