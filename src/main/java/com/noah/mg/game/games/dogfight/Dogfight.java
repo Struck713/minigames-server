@@ -150,6 +150,7 @@ public class Dogfight extends Game {
 
         if (this.getAlive().size() <= 1) {
             setState(State.ENDED);
+            setWinners(this.getAlive());
             return;
         }
 

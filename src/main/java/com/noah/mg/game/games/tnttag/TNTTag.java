@@ -142,6 +142,7 @@ public class TNTTag extends Game {
     public void update() {
         if (getAlive().size() <= 1) {
             setState(State.ENDED);
+            setWinners(this.getAlive());
             return;
         }
 

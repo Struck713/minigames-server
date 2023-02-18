@@ -9,6 +9,8 @@ import java.util.Random;
 
 public class RandomUtil {
 
+    public static final Random RANDOM = new Random();
+
     public static MapPoint random(final MapPoint a, final MapPoint b) {
         final double aX = a.getX();
         final double aY = a.getY();
@@ -72,8 +74,8 @@ public class RandomUtil {
     }
 
     public static int random(final int min, final int max) {
-        final Random ran = new Random();
-        return ran.ints(min, max).findFirst().getAsInt();
+        RANDOM.setSeed(System.currentTimeMillis());
+        return RANDOM.ints(min, max).findFirst().getAsInt();
     }
 
     public static boolean random() {
