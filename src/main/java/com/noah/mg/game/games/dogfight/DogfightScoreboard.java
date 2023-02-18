@@ -6,6 +6,8 @@ import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -65,4 +67,20 @@ public class DogfightScoreboard extends GameScoreboard {
 
     }
 
+    @Override
+    public void team(ScoreboardWrapper wrapper, PlayerData playerData) {
+        Scoreboard scoreboard = wrapper.getScoreboard();
+
+        String name = playerData.getName();
+        Team team = scoreboard.getTeam(name);
+        if (team == null) {
+            team = scoreboard.registerNewTeam(name);
+            team.setPrefix(this.dogfight.getTeams().getOrDefault(playerData, Dogfight.Team.BLUE).getColor().toString());
+        }
+        if (team.hasEntry(name)) return;
+
+        Team oldTeam = scoreboard.getEntryTeam(name);
+        if (oldTeam != null) oldTeam.removeEntry(name);
+        team.addEntry(name);
+    }
 }

@@ -5,51 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/Cosmetic.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/CosmeticAdapter.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/hat/Hat.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/hat/HatAdapter.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/pets/Pet.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/trail/FlameTrail.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/trail/Trail.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/Hub.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/Hub.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/HelpCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/HelpCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/GameCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/GameCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/MapCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/MapCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/ProfileCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/ProfileCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/WorldCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/WorldCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/punish/BanCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/punish/BanCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/punish/MuteCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/punish/MuteCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/punish/WarningCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/punish/WarningCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/ResetCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/ResetCommand.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/TestCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/TestCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/GameLobby.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/GameLobby.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/boatrace/BoatRaceScoreboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/boatrace/BoatRaceScoreboard.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/murder/MurderMystery.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/murder/MurderMystery.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/tnttag/TNTTag.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/tnttag/TNTTag.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/ZombieSurvival.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/ZombieSurvival.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/map/Map.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/map/Map.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/map/MapManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/map/MapManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/entity/pets/Pet.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/entity/pets/PetBabyWither.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/pets/PetBabyWither.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/entity/pets/PetBalloon.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/pets/PetBalloon.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/entity/pets/PetFrog.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/pets/PetFrog.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/entity/pets/PetGoat.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/pets/PetGoat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/entity/pets/PetManager.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/world/WorldManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/hub/world/WorldManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/dogfight/DogfightScoreboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/dogfight/DogfightScoreboard.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerChatListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerChatListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerGameListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerGameListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerLoginListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerLoginListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerStateListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/listeners/PlayerStateListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/menu/menus/CosmeticsMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/menu/menus/CosmeticsMenu.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/data/PlayerData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/data/PlayerData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/statistics/StatisticsManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/statistics/StatisticsManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/scoreboard/ScoreboardWrapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/scoreboard/ScoreboardWrapper.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/treasure/TreasureManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/cosmetics/CosmeticManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/scoreboard/boards/GameScoreboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/scoreboard/boards/GameScoreboard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/plugin.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/plugin.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -246,7 +207,7 @@
       <workItem from="1676685825783" duration="3259000" />
       <workItem from="1676689120771" duration="431000" />
       <workItem from="1676689584862" duration="377000" />
-      <workItem from="1676690010540" duration="3637000" />
+      <workItem from="1676690010540" duration="9589000" />
     </task>
     <servers />
   </component>

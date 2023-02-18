@@ -52,8 +52,8 @@ public class PlayerChatListener implements Listener {
 
         if (sender.isGame()) {
             Game game = sender.getGame();
-            if (game.getAlive().contains(sender)) for (PlayerData data : game.getPlayers()) data.sendMessage(format);
-            else for (PlayerData data : game.getDead()) data.sendMessage(ChatColor.DARK_GRAY + "[DEAD] " + format);
+            if (game.getDead().contains(player)) for (PlayerData data : game.getDead()) data.sendMessage(ChatColor.DARK_GRAY + "[DEAD] " + format);
+            else for (PlayerData data : game.getPlayers()) data.sendMessage(format);
             return;
         }
 
