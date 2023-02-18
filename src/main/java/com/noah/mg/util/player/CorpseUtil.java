@@ -1,0 +1,104 @@
+package com.noah.mg.util.player;
+
+import com.comphenix.protocol.PacketType;
+import com.comphenix.protocol.ProtocolLibrary;
+import com.comphenix.protocol.ProtocolManager;
+import com.comphenix.protocol.events.PacketContainer;
+import com.comphenix.protocol.wrappers.*;
+import com.noah.mg.command.CommandReturn;
+import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+
+import java.util.*;
+
+public class CorpseUtil {
+
+    public static final String NAME = "DEAD";
+
+    private Location location;
+    private UUID uuid;
+    private int entityId;
+
+    private String skin;
+    private String skinSignature;
+
+    public CorpseUtil(Player player) {
+        this.location = player.getLocation();
+        this.uuid = UUID.randomUUID();
+        this.entityId = new Random().nextInt(10000);
+
+        WrappedGameProfile gameProfile = WrappedGameProfile.fromPlayer(player);
+        WrappedSignedProperty property = gameProfile.getProperties().get("textures").stream().findFirst().orElse(null);
+
+        this.skin = property.getValue();
+        this.skinSignature = property.getSignature();
+    }
+
+    public void spawn() {
+        final ProtocolManager protocolManager = ProtocolLibrary.getProtocolManager();
+
+        // spawn fake player with skin
+        WrappedGameProfile profile = new WrappedGameProfile(UUID.randomUUID(), NAME);
+        profile.getProperties().put("textures", new WrappedSignedProperty("textures", skin, skinSignature));
+
+        PlayerInfoData playerInfoData = new PlayerInfoData(profile, 0, EnumWrappers.NativeGameMode.CREATIVE, WrappedChatComponent.fromText(NAME));
+
+        PacketContainer playOutPlayerInfo = protocolManager.createPacket(PacketType.Play.Server.PLAYER_INFO);
+        playOutPlayerInfo.getPlayerInfoActions().write(0, EnumSet.of(EnumWrappers.PlayerInfoAction.ADD_PLAYER));
+        playOutPlayerInfo.getPlayerInfoDataLists().write(1, Collections.singletonList(playerInfoData));
+
+        PacketContainer playOutNamedSpawn = protocolManager.createPacket(PacketType.Play.Server.NAMED_ENTITY_SPAWN);
+        playOutNamedSpawn.getIntegers().write(0, this.entityId);
+        playOutNamedSpawn.getUUIDs().write(0, profile.getUUID());
+
+        playOutNamedSpawn.getDoubles()
+                .write(0, this.location.getX())
+                .write(1, this.location.getY())
+                .write(2, this.location.getZ());
+        playOutNamedSpawn.getBytes()
+                .write(0, (byte) ((int) (this.location.getYaw() * 256.0F / 360.0F)))
+                .write(1, (byte) ((int) (this.location.getPitch() * 256.0F / 360.0F)));
+
+        // make them sleep
+        PacketContainer packet = new PacketContainer(PacketType.Play.Server.ENTITY_METADATA);
+        packet.getIntegers().write(0, this.entityId);
+
+        WrappedDataWatcher watcher = new WrappedDataWatcher();
+        WrappedDataWatcher.WrappedDataWatcherObject bed = new WrappedDataWatcher.WrappedDataWatcherObject(14, WrappedDataWatcher.Registry.getBlockPositionSerializer(true));
+        watcher.setObject(bed, Optional.of(BlockPosition.getConverter().getGeneric(new BlockPosition(this.location.toVector()))));
+
+        WrappedDataWatcher.WrappedDataWatcherObject pose = new WrappedDataWatcher.WrappedDataWatcherObject(6, WrappedDataWatcher.Registry.get(EnumWrappers.getEntityPoseClass()));
+        watcher.setObject(pose, EnumWrappers.EntityPose.SLEEPING);
+
+        final List<WrappedDataValue> wrappedDataValueList = new ArrayList<>();
+        for(final WrappedWatchableObject entry : watcher.getWatchableObjects()) {
+            if(entry == null) continue;
+            final WrappedDataWatcher.WrappedDataWatcherObject watcherObject = entry.getWatcherObject();
+            wrappedDataValueList.add(
+                    new WrappedDataValue(
+                            watcherObject.getIndex(),
+                            watcherObject.getSerializer(),
+                            entry.getRawValue())
+            );
+        }
+
+        packet.getDataValueCollectionModifier().write(0, wrappedDataValueList);
+
+        // send the packets!
+        protocolManager.broadcastServerPacket(playOutPlayerInfo);
+        protocolManager.broadcastServerPacket(playOutNamedSpawn);
+        protocolManager.broadcastServerPacket(packet);
+    }
+
+    public void destroy() {
+        final ProtocolManager protocolManager = ProtocolLibrary.getProtocolManager();
+
+        PacketContainer destroyEntity = protocolManager.createPacket(PacketType.Play.Server.ENTITY_DESTROY);
+        //destroyEntity.getIntegers().write(0, ids.length);
+        destroyEntity.getIntLists().write(0, Arrays.asList(this.entityId));
+
+        protocolManager.broadcastServerPacket(destroyEntity);
+    }
+
+}

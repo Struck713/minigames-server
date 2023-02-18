@@ -159,7 +159,7 @@ public class PlayerGameListener implements Listener {
         if (!player.isGame()) return;
 
         Game game = player.getGame();
-        if (game.getState() != Game.State.STARTED) {
+        if (!game.getAlive().contains(player)) {
             event.setCancelled(true);
             return;
         }

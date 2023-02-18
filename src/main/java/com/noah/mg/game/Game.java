@@ -81,7 +81,7 @@ public abstract class Game {
 
     private ArrayList<PlayerData> players;
     private ArrayList<PlayerData> alive;
-    private ArrayList<PlayerData> dead;
+    private ArrayList<PlayerData> spectators;
     private Map selectedMap;
 
     private Ranks requiredRank = Ranks.MEMBER;
@@ -103,6 +103,12 @@ public abstract class Game {
     public void preUpdate() {}
     public abstract void update();
     public abstract void stop();
+
+    /**
+     * This event is executed when a player leaves mid-game
+     * @param data the player who left
+     */
+    public void leave(PlayerData data) {}
 
     public boolean playerDamage(PlayerData player, PlayerData attacker) { return false; }
     public boolean playerDamage(PlayerData player, LivingEntity entity) { return true; }
@@ -132,7 +138,6 @@ public abstract class Game {
         if (reason != null) this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
 
         this.alive.remove(player);
-        this.dead.add(player);
     }
 
     public void setWinners(PlayerData... winners) { this.setWinners(Arrays.asList(winners)); }
@@ -150,7 +155,7 @@ public abstract class Game {
     }
 
     public Payout getPayout(PlayerData player) {
-        Payout payout = new Payout(player);
+        Payout payout = new Payout(player, this.isCompetitive());
 
         payout.add(new PayoutItem(PayoutType.COIN, 25, "Participation"));
         payout.add(new PayoutItem(PayoutType.EXPERIENCE, 5, "Participation"));

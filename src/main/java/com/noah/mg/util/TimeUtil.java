@@ -32,6 +32,13 @@ public class TimeUtil {
         return times.substring(0, times.length() - separator.length());
     }
 
+    public static String formatHHMM(int time) {
+        int minutes = time / 60;
+        int seconds = time % 60;
+        return (minutes < 10 ? "0" + minutes : minutes) + ":" + (seconds < 10 ? "0" + seconds : seconds);
+    }
+
+
     public static String format(Date date) {
         return DEFAULT_FORMAT.format(TimeUtil.convert(date));
     }

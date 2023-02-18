@@ -83,6 +83,11 @@ public class PlayerStateListener implements Listener {
             }
 
             if (state == Game.State.STARTED) {
+                if (!game.getAlive().contains(playerData)) {
+                    event.setCancelled(true);
+                    return;
+                }
+
                 Action action = event.getAction();
                 if (hand != null) {
                     PlayerGameListener.ClickType type = PlayerGameListener.ClickType.LEFT;
@@ -120,12 +125,17 @@ public class PlayerStateListener implements Listener {
         PlayerData playerData = playerManager.getByPlayer(player);
         if (playerData.isGame()) {
             Game game = playerData.getGame();
+
+            if (!game.getAlive().contains(playerData)) {
+                event.setCancelled(true);
+                return;
+            }
+
             if (game.getState() == Game.State.STARTED) {
                 event.setCancelled(!game.canDropItems());
                 return;
             }
         }
-
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
     }
 

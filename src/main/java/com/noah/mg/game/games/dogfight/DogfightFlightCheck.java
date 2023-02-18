@@ -16,7 +16,7 @@ public class DogfightFlightCheck extends BukkitRunnable {
             Player bukkitPlayer = data.toBukkit();
             int food = bukkitPlayer.getFoodLevel();
             if (bukkitPlayer.isGliding()) {
-                if (food < 20) bukkitPlayer.setFoodLevel(20);
+                if (food < 20) bukkitPlayer.setFoodLevel(food + 1);
                 continue;
             }
 

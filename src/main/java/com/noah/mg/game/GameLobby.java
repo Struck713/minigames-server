@@ -80,7 +80,7 @@ public class GameLobby {
 
         this.game.setPlayers(new ArrayList<>());
         this.game.setAlive(new ArrayList<>());
-        this.game.setDead(new ArrayList<>());
+        this.game.setSpectators(new ArrayList<>());
 
         this.game.setState(Game.State.LOBBY);
 
@@ -166,18 +166,6 @@ public class GameLobby {
                 if (state == Game.State.STOPPED) {
                     game.stop();
 
-                    game.setAlive(new ArrayList<>());
-                    game.setDead(new ArrayList<>());
-
-                    lobbyTime = game.getLobbyTime();
-                    pregameTime = game.getPregameTime();
-                    gameTime = game.getGameTime();
-                    votingTime = game.getLobbyTime() - 10;
-
-                    mapVoting = false;
-                    forced = false;
-                    endTime = 10;
-
                     Location gameLobby = ServerConstants.getGameLobbyLocation();
                     for (PlayerData player : game.getPlayers()) {
                         Player bukkitPlayer = player.toBukkit();
@@ -195,12 +183,26 @@ public class GameLobby {
 
                         bukkitPlayer.teleport(gameLobby);
 
-                        statisticsManager.addGameStatistic(player, game.getName(), game.isWinner(player));
-                        Payout payout = game.getPayout(player);
-                        payout.payout(game.isCompetitive());
+                        if (!game.getSpectators().contains(player)) {
+                            statisticsManager.addGameStatistic(player, game.getName(), game.isWinner(player));
+                            Payout payout = game.getPayout(player);
+                            payout.payout();
+                        } else Payout.dontPayout(player);
 
                         player.getScoreboardWrapper().setType(new GameLobbyScoreboard(game, id));
                     }
+
+                    lobbyTime = game.getLobbyTime();
+                    pregameTime = game.getPregameTime();
+                    gameTime = game.getGameTime();
+                    votingTime = game.getLobbyTime() - 10;
+
+                    mapVoting = false;
+                    forced = false;
+                    endTime = 10;
+
+                    game.setAlive(new ArrayList<>());
+                    game.setSpectators(new ArrayList<>());
 
                     game.setState(Game.State.LOBBY);
                     game.setWinners(Collections.emptyList());
@@ -226,13 +228,17 @@ public class GameLobby {
 
         game.getPlayers().add(player);
 
+        if (this.game.hasKitManager()) {
+            KitManager kitManager = this.game.getKitManager();
+            kitManager.select(player, kitManager.getDefaultKit());
+        }
+
         if (this.game.getState() != Game.State.LOBBY) {
             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
             bukkitPlayer.teleport(game.getPlayers().get(0).toBukkit().getLocation());
-            this.game.getDead().add(player);
+            this.game.getSpectators().add(player);
 
             player.setScoreboard(game.getGameScoreboard());
-
             return;
         }
 
@@ -244,19 +250,19 @@ public class GameLobby {
         inventory.setItem(1, GameLobby.KIT_ITEM);
         inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", game.getName()));
 
-        if (this.game.hasKitManager()) {
-            KitManager kitManager = this.game.getKitManager();
-            kitManager.select(player, kitManager.getDefaultKit());
-        }
-
         this.broadcastFormatted("%s joined the lobby.", player.getDisplayName());
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
     }
 
     public void leave(PlayerData player) {
-        this.game.getDead().remove(player);
-        this.game.getAlive().remove(player);
         this.game.getPlayers().remove(player);
+
+        if (game.getState() == Game.State.STARTED) {
+            this.game.leave(player);
+
+            this.game.getSpectators().remove(player);
+            this.game.getAlive().remove(player);
+        }
 
         if (this.game.hasKitManager()) this.game.getKitManager().clear(player); //clear active kit
         this.broadcastFormatted("%s left the lobby.", player.getDisplayName());

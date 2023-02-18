@@ -45,11 +45,14 @@ import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Slime;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Map;
 import java.util.Objects;
@@ -103,7 +106,7 @@ public class Hub extends JavaPlugin {
         //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
 
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-        EntityUtil.clear(hub);
+        EntityUtil.clearAll(hub);
 
         this.registerInteractables();
         this.registerCommands();
@@ -122,7 +125,7 @@ public class Hub extends JavaPlugin {
     public void onDisable() {
 
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-        EntityUtil.clear(hub);
+        EntityUtil.clearAll(hub);
 
         // avoid concurrent modification
         this.playerManager.getPlayers().stream()

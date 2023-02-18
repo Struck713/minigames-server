@@ -152,6 +152,7 @@ public class PlayerManager {
         if (player.isGame()) this.leaveGame(player);
         player.sendMessage(Lang.get("Transport", "You are being sent to " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
         lobby.join(player);
+
         this.updateVisibility(player);
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }

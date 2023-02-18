@@ -1,37 +1,25 @@
 package com.noah.mg.command.commands.test;
 
-import com.comphenix.protocol.PacketType;
-import com.comphenix.protocol.ProtocolLibrary;
-import com.comphenix.protocol.ProtocolManager;
-import com.comphenix.protocol.events.PacketContainer;
-import com.comphenix.protocol.reflect.accessors.FieldAccessor;
 import com.comphenix.protocol.wrappers.*;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.cosmetics.pets.PetBalloon;
 import com.noah.mg.game.objects.Fireworks;
 import com.noah.mg.game.objects.RewardChest;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
-import com.noah.mg.util.player.NPCUtil;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
-import net.minecraft.network.protocol.game.PacketPlayOutNamedEntitySpawn;
-import net.minecraft.network.protocol.game.PacketPlayOutSpawnEntity;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.WorldServer;
+import com.noah.mg.util.player.CorpseUtil;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.craftbukkit.v1_19_R2.CraftWorld;
-import org.bukkit.craftbukkit.v1_19_R2.CraftWorldBorder;
-import org.bukkit.craftbukkit.v1_19_R2.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -46,10 +34,13 @@ import java.util.zip.ZipOutputStream;
 public class TestCommand extends Command implements Listener {
 
     private Hub plugin;
+    private List<CorpseUtil> corpses;
 
     public TestCommand(final Hub plugin) {
-        super("test", Ranks.ADMIN.getPower(), Lang.get("Test", "/test <testable object>"));
+        super("test", Ranks.DEVELOPER.getPower(), Lang.get("Test", "/test <testable object>"));
         this.plugin = plugin;
+        this.corpses = new ArrayList<>();
+
         this.plugin.registerEvents(this);
     }
 
@@ -91,17 +82,19 @@ public class TestCommand extends Command implements Listener {
                 return CommandReturn.EXIT;
             }
 
-        }
-
-        if (args.length == 2) {
-            if (args[0].equalsIgnoreCase("spawnplayer")) {
+            if (args[0].equalsIgnoreCase("corpse")) {
                 Player bukkitPlayer = player.toBukkit();
-                WrappedGameProfile gameProfile = WrappedGameProfile.fromPlayer(bukkitPlayer);
-                WrappedSignedProperty property = gameProfile.getProperties().get("textures").stream().findFirst().orElse(null);
-                if (property == null) return CommandReturn.EXIT;
+                CorpseUtil corpse = new CorpseUtil(bukkitPlayer);
+                corpse.spawn();
+                this.corpses.add(corpse);
 
-                NPCUtil.createNPCForPlayer(bukkitPlayer, bukkitPlayer.getLocation(), args[1], property.getValue(), property.getSignature());
             }
+
+            if (args[0].equalsIgnoreCase("clearcorpse")) {
+                for (CorpseUtil corpse : this.corpses) corpse.destroy();
+                this.corpses.clear();
+            }
+
         }
 
         return CommandReturn.EXIT;

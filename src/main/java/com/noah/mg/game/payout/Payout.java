@@ -15,26 +15,38 @@ import java.util.Random;
 
 public class Payout {
 
+    public static void dontPayout(PlayerData player) {
+        player.sendMessage(Lang.DIVIDER);
+        player.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
+        player.sendMessage(" ");
+        player.sendMessage(ChatColor.WHITE + "You must participate in the game to earn rewards!");
+        player.sendMessage(ChatColor.WHITE + "Stay in this game lobby to participate next time.");
+        player.sendMessage(" ");
+        player.sendMessage(Lang.DIVIDER);
+    }
+
     private PlayerData player;
     private List<PayoutItem> items;
+    private boolean competitive;
 
-    public Payout(PlayerData player) {
+    public Payout(PlayerData player, boolean competitive) {
         this.player = player;
         this.items = new ArrayList<>();
+        this.competitive = competitive;
     }
 
     public void add(PayoutItem item) {
         this.items.add(item);
     }
 
-    public void payout(boolean competitive) {
+    public void payout() {
         PlayerUtil.clearChat(this.player.toBukkit());
 
         this.player.sendMessage(Lang.DIVIDER);
         this.player.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
         this.player.sendMessage(" ");
 
-        if (!competitive) {
+        if (!this.competitive) {
             this.player.sendMessage(ChatColor.WHITE + "You are playing in " + ServerConstants.PRIMARY_COLOR + "Solo Mode" + ChatColor.WHITE + ".");
             this.player.sendMessage(ChatColor.WHITE + "Play in " + ServerConstants.PRIMARY_COLOR + "Competitive Mode" + ChatColor.WHITE + " to earn more rewards!");
             this.player.sendMessage(" ");
@@ -77,7 +89,7 @@ public class Payout {
         int crates = this.total(PayoutType.CRATE);
         if (crates > 0) {
             this.player.sendMessage(" ");
-            this.player.sendMessage("You found " + PayoutType.CRATE.getText(crates) + ChatColor.GRAY + "!");
+            this.player.sendMessage(ChatColor.GRAY + "You found " + PayoutType.CRATE.getText(crates) + ChatColor.GRAY + "!");
         }
 
         this.player.sendMessage(" ");

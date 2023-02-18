@@ -1,30 +1,56 @@
 package com.noah.mg.game.games.boatrace;
 
-import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.games.boatrace.kits.BoatKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.util.Lang;
+import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
 import com.noah.mg.util.world.Cuboid;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class BoatRace extends Game {
 
-    private java.util.Map<UUID, Integer> lapStates;
+    private java.util.Map<PlayerData, LapData> laps;
     private List<Cuboid> states;
-    private java.util.Map<UUID, Integer> laps;
     private List<String> topPlayers;
+
+    private int maxWinners;
+
+    @AllArgsConstructor
+    @Data
+    private static class LapData {
+
+        private int lap;
+        private int lapState;
+        private int lastLapTime;
+
+        public String display(int lapTime) {
+            return ChatColor.GREEN + "Lap " + this.lap + " of 3" + ChatColor.GRAY + " | " + ChatColor.WHITE + TimeUtil.formatHHMM(lapTime - this.lastLapTime);
+        }
+
+        public Pair<PlayerData, Integer> score(List<Cuboid> states, PlayerData player) {
+            Location location = player.toBukkit().getLocation();
+            Cuboid region = states.get(this.lapState);
+            return Pair.of(player, ((int)Math.pow(lap, lap) * ((lapState + 1) * 120)) + (int)location.distance(region.getMidpoint()));
+        }
+
+    }
 
     @Override
     public void load() {
@@ -58,7 +84,7 @@ public class BoatRace extends Game {
 
         this.states = new ArrayList<>();
         this.laps = new HashMap<>();
-        this.lapStates = new HashMap<>();
+        this.tick = 0;
         this.topPlayers = Arrays.asList("None", "None", "None");
 
         // generate states
@@ -70,19 +96,16 @@ public class BoatRace extends Game {
 
         Cuboid region = this.states.get(0);
         for (PlayerData player : this.getAlive()) {
-            Location location = region.getRandom();
-            player.toBukkit().teleport(location);
-
-            UUID uuid = player.getUUID();
-            this.laps.put(uuid, 1);
-            this.lapStates.put(uuid, 0);
+            player.teleport(region.getRandom());
+            this.laps.put(player, new LapData(1, 0, 0));
         }
 
         // clear winner!
-        this.setWinners(Collections.emptyList());
+        this.setWinners(new ArrayList<>());
+        this.maxWinners = Math.min(this.getAlive().size(), 3);
     }
 
-    private List<String> titles = Arrays.asList(ChatColor.RED + "On your marks..", ChatColor.YELLOW + "Get set..", ChatColor.GREEN + "GO!");
+    private final List<String> titles = Arrays.asList(ChatColor.RED + "On your marks..", ChatColor.YELLOW + "Get set..", ChatColor.GREEN + "GO!");
 
     @Override
     public void preUpdate() {
@@ -91,6 +114,7 @@ public class BoatRace extends Game {
 
     private boolean freeze = true;
     private int countdownIndex = 0;
+    private int tick;
 
     @Override
     public void update() {
@@ -98,7 +122,7 @@ public class BoatRace extends Game {
             this.getAlive().forEach(data -> {
                 Player bukkitPlayer = data.toBukkit();
                 TitleUtil.sendTitle(bukkitPlayer, this.titles.get(this.countdownIndex), "");
-                SoundUtil.send(bukkitPlayer, Sound.BLOCK_NOTE_BLOCK_PLING, this.countdownIndex / 3, 1);
+                SoundUtil.send(bukkitPlayer, Sound.BLOCK_NOTE_BLOCK_PLING, this.countdownIndex / 3f, 1);
             });
             this.countdownIndex++;
             if (this.countdownIndex >= this.titles.size()) this.freeze = false;
@@ -108,29 +132,34 @@ public class BoatRace extends Game {
         this.recalculateTopPlayers();
         this.getAlive().forEach(data -> TitleUtil.sendActionBar(
                 data.toBukkit(),
-                ServerConstants.PRIMARY_COLOR + "You are currently on " + ChatColor.WHITE + "Lap " + this.laps.getOrDefault(data.getUUID(), 1)
+                this.laps.get(data).display(this.tick)
         ));
 
-        if (this.getWinners() == null) return;
+        this.tick++;
+        if (this.getWinners().size() < this.maxWinners) return;
         setState(State.ENDED);
+    }
+
+    @Override
+    public void leave(PlayerData data) {
+       this.laps.remove(data);
     }
 
     @Override
     public boolean playerMove(PlayerData playerData) {
         Player player = playerData.toBukkit();
         Entity vehicle = player.getVehicle();
-        if (vehicle == null || !(vehicle instanceof Boat)) return super.playerMove(playerData);
+        if (!(vehicle instanceof Boat boat)) return super.playerMove(playerData);
 
-        Boat boat = (Boat) vehicle;
         Location location = player.getLocation();
-        UUID uuid = playerData.getUUID();
+        LapData data = this.laps.get(playerData);
 
         if (this.freeze) {
             boat.setVelocity(boat.getVelocity().multiply(-1));
             return false;
         }
 
-        int lapState = this.lapStates.getOrDefault(uuid, 0);
+        int lapState = data.getLapState();
         if (location.getY() <= 30) {
             Cuboid region = this.states.get(lapState);
             Location returnLocation = region.getRandom();
@@ -148,14 +177,20 @@ public class BoatRace extends Game {
         Cuboid region = this.states.get(nextLapState);
         if (region.containsLocation(location)) {
             if (nextLapState == 0) {
-                int lap = this.laps.getOrDefault(uuid, 1) + 1;
-                if (lap == 4) this.setWinners(playerData);
-                this.laps.put(uuid, lap);
-            }
-            this.lapStates.put(uuid, nextLapState);
-        }
+                int lap = data.getLap() + 1;
+                if (lap == 4) {
+                    // finished!
+                    this.getWinners().add(playerData);
+                    this.kill(playerData, null);
+                    boat.remove();
 
-        //boat.setRotation(location.getPitch(), );
+                    return false;
+                }
+                data.setLastLapTime(this.tick);
+                data.setLap(lap);
+            }
+            data.setLapState(nextLapState);
+        }
 
         return false;
     }
@@ -172,15 +207,15 @@ public class BoatRace extends Game {
 
         Player player = playerData.toBukkit();
         Entity vehicle = player.getVehicle();
-        if (vehicle == null || !(vehicle instanceof Boat)) return true;
+        if (!(vehicle instanceof Boat boat)) return true;
 
-        Boat boat = (Boat) vehicle;
         boat.setVelocity(boat.getVelocity().setY(.95));
         return false;
     }
 
     @Override
     public boolean vehicleExit(PlayerData playerData) {
+        if (!this.getAlive().contains(playerData)) return false;
         TitleUtil.sendActionBar(playerData.toBukkit(), ChatColor.RED + "You cannot leave the boat!");
         return true;
     }
@@ -190,9 +225,8 @@ public class BoatRace extends Game {
         this.getPlayers().forEach(data -> {
             Player bukkitPlayer = data.toBukkit();
             Entity vehicle = bukkitPlayer.getVehicle();
-            if (vehicle == null || !(vehicle instanceof Boat)) return;
+            if (!(vehicle instanceof Boat boat)) return;
 
-            Boat boat = (Boat) vehicle;
             boat.removePassenger(bukkitPlayer);
             boat.remove();
         });
@@ -202,7 +236,6 @@ public class BoatRace extends Game {
         this.topPlayers = null;
         this.laps = null;
         this.states = null;
-        this.lapStates = null;
     }
 
     public List<String> getTopPlayers() {
@@ -225,27 +258,15 @@ public class BoatRace extends Game {
     }
 
     private void recalculateTopPlayers() {
-        java.util.Map<UUID, Integer> scores = new HashMap<>(this.laps);
+        java.util.Map<PlayerData, LapData> scores = new HashMap<>(this.laps);
         this.topPlayers = scores.entrySet()
                 .stream()
-                .map(this::score)
-                .sorted(java.util.Map.Entry.<UUID, Integer>comparingByValue().reversed())
+                .map(entry -> entry.getValue().score(this.states, entry.getKey()))
+                .sorted(Comparator.comparingInt(Pair::getRight))
                 .limit(3)
                 .map(java.util.Map.Entry::getKey)
-                .map(uuid -> this.getPlayerManager().getByUUID(uuid))
                 .map(PlayerData::getName)
                 .collect(Collectors.toList());
-    }
-
-    private java.util.Map.Entry<UUID, Integer> score(java.util.Map.Entry<UUID, Integer> entry) {
-        UUID uuid = entry.getKey();
-        int lap = entry.getValue();
-        Player player = Bukkit.getPlayer(uuid);
-        Location location = player.getLocation();
-        int lapState = this.lapStates.getOrDefault(uuid, 0);
-        Cuboid region = this.states.get(lapState);
-        entry.setValue(((int)Math.pow(lap, lap) * ((lapState + 1) * 120)) + (int)location.distance(region.getMidpoint()));
-        return entry;
     }
 
 

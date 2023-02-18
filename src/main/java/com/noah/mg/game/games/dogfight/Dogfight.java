@@ -15,10 +15,7 @@ import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.world.Cuboid;
 import org.bukkit.*;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.TNTPrimed;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitTask;
@@ -196,6 +193,7 @@ public class Dogfight extends Game {
 
     @Override
     public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+        System.out.println("clicked " + itemStack.getType());
         String name = ItemUtil.getName(itemStack);
         if (name == null) return false;
 
@@ -219,6 +217,11 @@ public class Dogfight extends Game {
             return true;
         }
 
+        return false;
+    }
+
+    @Override
+    public boolean playerLaunchProjectile(PlayerData player, Projectile projectile) {
         return false;
     }
 

@@ -50,7 +50,12 @@ public class PlayerLoginListener implements Listener {
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         UUID uuid = event.getUniqueId();
         PunishmentData playerPunishmentData = this.punishmentManager.load(uuid);
-        if (!playerPunishmentData.isBanned()) return;
+
+        // we do this to allow any player to log in, no matter the player count!
+        if (!playerPunishmentData.isBanned()) {
+            event.setLoginResult(AsyncPlayerPreLoginEvent.Result.ALLOWED);
+            return;
+        }
 
         Punishment punishment = playerPunishmentData.getBan();
         event.setKickMessage(punishment.toString());
@@ -108,7 +113,7 @@ public class PlayerLoginListener implements Listener {
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[JOINED]", LogData.Flags.STATUS));
 
             TitleUtil.sendTitle(player,
-                    ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + ServerConstants.SERVER_NAME,
+                    ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME,
                     ChatColor.WHITE + "Welcome back, " + playerData.getDisplayName(ChatColor.WHITE) + "!");
             return;
         }
@@ -121,7 +126,7 @@ public class PlayerLoginListener implements Listener {
             }
 
             this.playerManager.save(playerData);
-            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
+            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Leave", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
         }
     }

@@ -2,10 +2,9 @@ package com.noah.mg.util.world;
 
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.*;
+
+import java.util.function.Predicate;
 
 public class EntityUtil {
 
@@ -19,12 +18,27 @@ public class EntityUtil {
         }
     }
 
-    public static void clear(World world) {
+    public static void clearAll(World world) {
         world.getEntities().stream()
                 .filter(entity -> entity instanceof LivingEntity)
                 .map(entity -> (LivingEntity) entity)
                 .filter(entity -> entity.getType() != EntityType.PLAYER)
                 .forEach(EntityUtil::kill);
+        EntityUtil.clearItems(world);
+    }
+
+    public static <T extends LivingEntity> void clear(World world, Class<T> type, Predicate<T> qualifier) {
+        world.getEntities().stream()
+                .filter(entity -> entity instanceof LivingEntity)
+                .map(entity -> (LivingEntity) entity)
+                .filter(entity -> entity.getClass().isAssignableFrom(type))
+                .map(entity -> (T)entity)
+                .filter(qualifier)
+                .forEach(EntityUtil::kill);
+        EntityUtil.clearItems(world);
+    }
+
+    public static void clearItems(World world) {
         world.getEntitiesByClass(Item.class).forEach(Item::remove);
     }
 
