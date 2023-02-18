@@ -11,6 +11,7 @@ import java.util.List;
 
 public class Lang {
 
+    public static final NumberFormat NUMBER_FORMAT_GROUPED = NumberFormat.getInstance();
     public static final NumberFormat NUMBER_FORMAT = new DecimalFormat("#.##");
     public static final String DIVIDER = ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD + "------------------------------" + ChatColor.RESET;
     public static final String SPACER = ChatColor.DARK_GRAY + " - ";
@@ -103,9 +104,14 @@ public class Lang {
     }
 
     public static String number(long value, String name) {
-        String formatted = value + " " + name;
+        String formatted = Lang.groupNumber(value) + " " + name;
         if (value == 1) return formatted;
         return formatted + 's';
+    }
+
+    public static String groupNumber(long value) {
+        if (!NUMBER_FORMAT_GROUPED.isGroupingUsed()) NUMBER_FORMAT_GROUPED.setGroupingUsed(true);
+        return NUMBER_FORMAT_GROUPED.format(value);
     }
 
 }

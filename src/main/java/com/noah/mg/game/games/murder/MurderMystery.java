@@ -54,7 +54,7 @@ public class MurderMystery extends Game {
         this.setGameScoreboard(new MurderMysteryScoreboard(this, this.getPlayerManager()));
 
         this.canSwapHands(false);
-        this.setRequiredRank(Ranks.REAL);
+        this.canDropItems(false);
 
         this.setKitManager(new KitManager(
                 this,

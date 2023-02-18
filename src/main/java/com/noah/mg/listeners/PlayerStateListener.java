@@ -4,9 +4,9 @@ import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
-import com.noah.mg.game.inventory.GameInventory;
+import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.kit.KitManager;
-import com.noah.mg.game.map.MapVoteInventory;
+import com.noah.mg.game.menu.MapVoteInventory;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.menu.menus.CosmeticsMenu;
 import com.noah.mg.menu.menus.FriendMenu;
@@ -103,7 +103,7 @@ public class PlayerStateListener implements Listener {
         String name = ItemUtil.getName(hand);
         if (name == null) return;
         switch (name) {
-            case "Cosmetics": new CosmeticsMenu(playerData); break;
+            case "Cosmetics": new CosmeticsMenu.Main(playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
             case "Friends": new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
             case "My Profile": new StatisticsMenu(playerData, this.statisticsManager); break;

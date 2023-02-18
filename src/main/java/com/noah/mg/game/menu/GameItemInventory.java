@@ -1,4 +1,4 @@
-package com.noah.mg.game.inventory;
+package com.noah.mg.game.menu;
 
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;

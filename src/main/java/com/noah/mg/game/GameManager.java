@@ -50,7 +50,7 @@ public class GameManager {
         Game game = item.newInstance();
         if (game == null) return null;
 
-        GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, collection.size(), game);
+        GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, game, collection.size());
         newLobby.loop();
 
         game.setPlugin(this.plugin);

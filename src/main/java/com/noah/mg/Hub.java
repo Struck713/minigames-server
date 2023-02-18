@@ -14,7 +14,7 @@ import com.noah.mg.database.Database;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobbyCollection;
 import com.noah.mg.game.GameManager;
-import com.noah.mg.game.inventory.GameInventory;
+import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.hub.entity.InteractableManager;
 import com.noah.mg.hub.entity.entities.Bubba;
@@ -34,7 +34,6 @@ import com.noah.mg.listeners.PlayerLoginListener;
 import com.noah.mg.listeners.PlayerStateListener;
 import com.noah.mg.menu.MenuListener;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.PlayerVisibilityManager;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.log.LogManager;
@@ -63,7 +62,6 @@ public class Hub extends JavaPlugin {
     private PlayerManager playerManager;
     private CommandManager commandManager;
     private StatisticsManager statisticsManager;
-    private PlayerVisibilityManager visibilityManager;
     private FriendManager friendManager;
     private PunishmentManager punishmentManager;
 
@@ -89,15 +87,13 @@ public class Hub extends JavaPlugin {
         this.logManager = new LogManager(this, this.database);
         this.messageManager = new MessageManager(this.database);
 
-        this.playerManager = new PlayerManager(this.database, this.logManager, this.statisticsManager = new StatisticsManager(this.database));
+        this.playerManager = new PlayerManager(this, this.database, this.logManager, this.statisticsManager = new StatisticsManager(this.database));
         this.friendManager = new FriendManager(this.database);
         this.punishmentManager = new PunishmentManager(this.database);
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
 
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
-        this.visibilityManager = new PlayerVisibilityManager(this, this.playerManager);
-
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
 
         new ScoreboardUpdater(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 20L);

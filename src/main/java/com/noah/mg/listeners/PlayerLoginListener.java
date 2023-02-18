@@ -72,6 +72,7 @@ public class PlayerLoginListener implements Listener {
         PunishmentData punishmentData = this.punishmentManager.load(playerData);
         if (punishmentData.isMuted()) playerData.setFlag(PlayerData.Flags.MUTED, true);
 
+        this.playerManager.updateVisibility(playerData);
         Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
     }
 

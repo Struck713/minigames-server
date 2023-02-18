@@ -28,8 +28,8 @@ public class KitManager {
     }
 
     public void open(PlayerData playerData, StatisticsManager statisticsManager) {
-        Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(kits.size() / 9) * 9));
-        GameStats gameStats = statisticsManager.getGameStatistic(playerData, game.getName());
+        Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(this.kits.size() / 9D) * 9));
+        GameStats gameStats = statisticsManager.getGameStatistic(playerData, this.game.getName());
 
         int i = 0;
         for (Kit kit : this.getKits()) {
@@ -46,6 +46,7 @@ public class KitManager {
                     ChatColor.GRAY + "This kit cost " + ChatColor.WHITE + price + " coins" + ChatColor.GRAY + ".",
                     ChatColor.RED + "Click to purchase."
             );
+
             menu.addButton(i, builder.build(), clickType -> {
                 int coins = playerData.getCoins();
                 if (owns) {
@@ -72,6 +73,8 @@ public class KitManager {
             });
             i++;
         }
+
+        menu.open();
     }
 
     public void activate(PlayerData player) {

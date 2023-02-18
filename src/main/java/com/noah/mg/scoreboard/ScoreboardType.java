@@ -3,6 +3,7 @@ package com.noah.mg.scoreboard;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
+import com.noah.mg.util.Lang;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
@@ -16,8 +17,9 @@ public interface ScoreboardType {
     String getTitle();
     String getName();
 
-    default String formatLine(final String label, final String value) {
-        return label + ": " + ServerConstants.PRIMARY_COLOR + value;
+    default String formatLine(final String label, Object value) {
+        if (value instanceof Integer) value = Lang.groupNumber((int) value);
+        return label + ": " + ServerConstants.PRIMARY_COLOR + value.toString();
     }
 
     default void team(ScoreboardWrapper wrapper, PlayerData playerData) {

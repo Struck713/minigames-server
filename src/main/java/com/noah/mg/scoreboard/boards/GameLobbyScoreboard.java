@@ -57,11 +57,11 @@ public class GameLobbyScoreboard implements ScoreboardType {
             wrapper.setLine(8, this.formatLine("Kit", (kit == null) ? "None" : kit.getName()));
         } else wrapper.setLine(8, this.formatLine("Kit", "None"));
 
-        wrapper.setLine(6, this.formatLine("Coins", "" + player.getCoins()));
+        wrapper.setLine(6, this.formatLine("Coins", player.getCoins()));
 
         int level = levelData.getLevel();
-        wrapper.setLine(4, this.formatLine("Level", "" + level));
-        wrapper.setLine(3, this.formatLine("Exp", "" + LevelData.getTotalExp(level)));
+        wrapper.setLine(4, this.formatLine("Level", level));
+        wrapper.setLine(3, this.formatLine("Exp", levelData.toString()));
     }
 
     @Override

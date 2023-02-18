@@ -2,6 +2,7 @@ package com.noah.mg.player;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
+import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;
@@ -18,6 +19,7 @@ import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
 import org.bson.Document;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -28,12 +30,14 @@ import java.util.UUID;
 
 public class PlayerManager {
 
+    private Hub plugin;
     private Database database;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
     private ArrayList<PlayerData> players;
 
-    public PlayerManager(Database database, LogManager logManager, StatisticsManager statisticsManager) {
+    public PlayerManager(Hub plugin, Database database, LogManager logManager, StatisticsManager statisticsManager) {
+        this.plugin = plugin;
         this.database = database;
         this.logManager = logManager;
         this.statisticsManager = statisticsManager;
@@ -101,14 +105,6 @@ public class PlayerManager {
         }
     }
 
-    public void sendFlaggedMessage(PlayerData.Flags flag, String module, String message, List<PlayerData> exemptions) {
-        String staffMessage = Lang.important(module, message);
-        for (final PlayerData player : this.players) {
-            if (exemptions.contains(player)) continue;
-            if (player.getFlag(flag)) player.sendMessage(staffMessage);
-        }
-    }
-
     public void transport(PlayerData player) {
         if (!player.isGame()) {
             player.sendMessage(Lang.wrong("Transport", "You are already in the hub!"));
@@ -122,6 +118,7 @@ public class PlayerManager {
 
         player.setScoreboard(new LobbyScoreboard());
         player.teleport(ServerConstants.getSpawnLocation());
+        this.updateVisibility(player);
 
         player.sendMessage(Lang.get("Transport", "You returned to the hub."));
     }
@@ -155,7 +152,14 @@ public class PlayerManager {
         if (player.isGame()) this.leaveGame(player);
         player.sendMessage(Lang.get("Transport", "You are being sent to " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
         lobby.join(player);
+        this.updateVisibility(player);
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
+    }
+
+    private boolean isSameLocation(PlayerData player, Game game) { return player.isGame() && player.getGame().equals(game); }
+    private boolean isSameLocation(PlayerData player, PlayerData target) {
+        if (!(target.isGame() || player.isGame())) return true;
+        return isSameLocation(player, target.getGame());
     }
 
     private void leaveGame(PlayerData player) {
@@ -167,13 +171,49 @@ public class PlayerManager {
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
-    public boolean isSameLocation(PlayerData player, PlayerData target) {
-        if (!(target.isGame() || player.isGame())) return true;
-        return isSameLocation(player, target.getGame());
+    public void updateVisibility(PlayerData playerData) {
+        Player bukkitPlayer = playerData.toBukkit();
+        initialHide(bukkitPlayer);
+
+        Game game = playerData.getGame();
+        if (game == null) {
+            this.players
+                    .stream()
+                    .filter(player -> !player.isGame())
+                    .map(PlayerData::toBukkit)
+                    .forEach(player -> {
+                        showPlayer(player, bukkitPlayer);
+                        showPlayer(bukkitPlayer, player);
+                    });
+            return;
+        }
+
+        game.getPlayers()
+                .stream()
+                .map(PlayerData::toBukkit)
+                .forEach(player -> {
+                    showPlayer(player, bukkitPlayer);
+                    showPlayer(bukkitPlayer, player);
+                });
     }
 
-    public boolean isSameLocation(PlayerData player, Game game) {
-        return player.isGame() && player.getGame().equals(game);
+    private void initialHide(Player player) {
+        Bukkit.getOnlinePlayers().forEach(toHide -> {
+            hidePlayer(player, toHide);
+            hidePlayer(toHide, player);
+        });
+    }
+
+    private void showPlayer(Player player, Player toShow) {
+        if (player.equals(toShow)) return;
+        if (player.canSee(toShow)) return;
+        player.showPlayer(this.plugin, toShow);
+    }
+
+    private void hidePlayer(Player player, Player toHide) {
+        if (player.equals(toHide)) return;
+        if (!player.canSee(toHide)) return;
+        player.hidePlayer(this.plugin, toHide);
     }
 
     public List<PlayerData> getPlayers() {

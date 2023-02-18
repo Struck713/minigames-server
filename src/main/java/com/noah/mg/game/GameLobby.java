@@ -57,7 +57,12 @@ public class GameLobby {
 
     private boolean forced = false;
 
-    public GameLobby(Hub plugin, GameManager gameManager, PlayerManager playerManager, StatisticsManager statisticsManager, int id, Game game) {
+    public GameLobby(Hub plugin,
+                     GameManager gameManager,
+                     PlayerManager playerManager,
+                     StatisticsManager statisticsManager,
+                     Game game,
+                     int id) {
         this.endTime = 10;
         this.id = id;
         this.game = game;
@@ -307,17 +312,6 @@ public class GameLobby {
 
             playerData.setScoreboard(gameScoreboard);
         }
-    }
-
-    public PlayerData getPlayer(UUID uuid) {
-        return this.game.getPlayers().stream()
-                .filter(data -> data.getUUID().equals(uuid))
-                .findFirst()
-                .orElse(null);
-    }
-
-    public PlayerData getPlayer(Player player) {
-        return getPlayer(player.getUniqueId());
     }
 
     public void broadcast(String message) {

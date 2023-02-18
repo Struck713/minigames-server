@@ -32,11 +32,15 @@ public class LobbyScoreboard implements ScoreboardType {
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
         Player bukkitPlayer = player.toBukkit();
         LevelData levelManager = player.getLevels();
+
+        int level = levelManager.getLevel();
+        int exp = LevelData.getTotalExp(level) + levelManager.getExp();
+
         wrapper.setLine(9, this.formatLine("Name", bukkitPlayer.getName()));
         wrapper.setLine(8, this.formatLine("Rank", player.getRank().getName()));
-        wrapper.setLine(6, this.formatLine("Coins", "" + player.getCoins()));
-        wrapper.setLine(4, this.formatLine("Level", "" + levelManager.getLevel()));
-        wrapper.setLine(3, this.formatLine("Exp", "" + levelManager.getExp()));
+        wrapper.setLine(6, this.formatLine("Coins", player.getCoins()));
+        wrapper.setLine(4, this.formatLine("Level", levelManager.getLevel()));
+        wrapper.setLine(3, this.formatLine("Exp", levelManager.toString()));
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.noah.mg.game.Game;
 import com.noah.mg.player.data.LevelData;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.statistics.TimeStats;
+import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -69,9 +70,9 @@ public class ItemUtil {
                 .lore(
                         online ? gameLocation : ChatColor.RED + "Offline",
                         " ",
-                        ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + player.getCoins(),
-                        ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + levelData.getLevel(),
-                        ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData.getExp(),
+                        ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + Lang.groupNumber(player.getCoins()),
+                        ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + Lang.groupNumber(levelData.getLevel()),
+                        ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData,
                         " ",
                         ChatColor.WHITE + "Last Online: " + status,
                         ChatColor.WHITE + "Time Played:",

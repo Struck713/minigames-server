@@ -1,8 +1,10 @@
-package com.noah.mg.game.map;
+package com.noah.mg.game.menu;
 
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameManager;
+import com.noah.mg.game.map.Map;
+import com.noah.mg.game.map.MapManager;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.Lang;

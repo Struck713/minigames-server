@@ -2,6 +2,7 @@ package com.noah.mg.player.data;
 
 import com.noah.mg.database.Serializable;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.GameLobby;
 import com.noah.mg.hub.entity.pets.Pet;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.scoreboard.ScoreboardType;
@@ -116,12 +117,8 @@ public class PlayerData implements Serializable<PlayerData> {
         return this.rank.getDisplayName(this.getName(), separator);
     }
 
-    public boolean isGame() {
-        return this.game != null;
-    }
-    public boolean isOnline() {
-        return this.player != null;
-    }
+    public boolean isGame() { return this.game != null; }
+    public boolean isOnline() { return this.player != null; }
 
     public void setScoreboard(ScoreboardType type) {
         if (!isOnline()) return;
@@ -137,11 +134,5 @@ public class PlayerData implements Serializable<PlayerData> {
     public Class<PlayerData> getType() {
         return PlayerData.class;
     }
-
-    //    public void loadPermissions(Hub plugin, List<String> permissions) {
-//        if (this.permissionAttachment != null) this.permissionAttachment.remove();
-//        this.permissionAttachment = getPlayer().addAttachment(plugin);
-//        permissions.forEach(permission -> this.permissionAttachment.setPermission(permission, true));
-//    }
 
 }
