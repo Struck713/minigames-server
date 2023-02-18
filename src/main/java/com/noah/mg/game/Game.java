@@ -149,7 +149,7 @@ public abstract class Game {
         // list the first winner
         String list = ChatColor.WHITE + this.winners.get(0).getName();
         if (this.winners.size() == 2) list += ChatColor.GRAY + " and " + ChatColor.WHITE + this.winners.get(1).getName(); // if it's two, list first and second
-        else list += ChatColor.GRAY + " and " + ChatColor.WHITE + (this.winners.size() - 1) + " others "; // if more than 2, first winner + amount of others
+        else if (this.winners.size() > 2) list += ChatColor.GRAY + " and " + ChatColor.WHITE + (this.winners.size() - 1) + " others"; // if more than 2, first winner + amount of others
 
         return list + ChatColor.GRAY + " won!";
     }
