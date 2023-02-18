@@ -1,9 +1,8 @@
 package com.noah.mg.player.data;
 
+import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.database.Serializable;
 import com.noah.mg.game.Game;
-import com.noah.mg.game.GameLobby;
-import com.noah.mg.hub.entity.pets.Pet;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
@@ -13,6 +12,7 @@ import lombok.Setter;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +58,7 @@ public class PlayerData implements Serializable<PlayerData> {
     @Setter private transient Player player;
     @Setter private transient Game game;
     @Setter private transient Parkour parkour;
-    @Setter private transient Pet pet;
+    @Setter private transient List<Cosmetic> active;
 
     @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
@@ -74,7 +74,7 @@ public class PlayerData implements Serializable<PlayerData> {
         this.player = null;
         this.game = null;
         this.parkour = null;
-        this.pet = null;
+        this.active = null;
         this.scoreboardWrapper = null;
         this.flags.clear();
     }
@@ -106,6 +106,7 @@ public class PlayerData implements Serializable<PlayerData> {
 
     public Player toBukkit() { return this.player; }
     public String getName() { return isOnline() ? this.player.getName() : this.uuid.toString().substring(0, 16); }
+    public PlayerInventory getInventory() { return isOnline() ? this.player.getInventory() : null; }
     public void sendMessage(String message) { if (isOnline()) this.player.sendMessage(message); }
     public void teleport(Location location) { if (isOnline()) this.player.teleport(location); }
     public void kick(String reason) { if (isOnline()) this.player.kickPlayer(reason); }
@@ -119,6 +120,11 @@ public class PlayerData implements Serializable<PlayerData> {
 
     public boolean isGame() { return this.game != null; }
     public boolean isOnline() { return this.player != null; }
+
+    public List<Cosmetic> getActiveCosmetics() {
+        if (this.active == null) this.active = new ArrayList<>();
+        return this.active;
+    }
 
     public void setScoreboard(ScoreboardType type) {
         if (!isOnline()) return;

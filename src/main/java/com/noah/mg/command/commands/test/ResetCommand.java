@@ -3,10 +3,8 @@ package com.noah.mg.command.commands.test;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
 
-import java.util.List;
 import java.util.UUID;
 
 public class ResetCommand extends Command {

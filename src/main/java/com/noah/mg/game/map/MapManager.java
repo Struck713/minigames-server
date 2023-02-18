@@ -33,6 +33,7 @@ public class MapManager {
         directory = new File(ServerConstants.MAP_DIRECTORY, gameLobby.getGame().getName() + "/");
         if (!directory.exists()) directory.mkdirs();
 
+        LOGGER.info("Loading maps for: " + gameLobby.getName());
         for (final File file : directory.listFiles()) this.load(file);
         this.mapVoteInventory = new MapVoteInventory(hub, gameManager, playerManager, this);
     }
@@ -47,7 +48,7 @@ public class MapManager {
         map.setFile(directory);
 
         this.maps.add(map);
-        LOGGER.info("Loaded the map: " + map.getName() + " from '" + directory.getPath() + "'");
+        LOGGER.info("| Loaded the map: " + map.getName() + " from '" + directory.getPath() + "'");
     }
 
     public boolean vote(PlayerData player, Map map) {

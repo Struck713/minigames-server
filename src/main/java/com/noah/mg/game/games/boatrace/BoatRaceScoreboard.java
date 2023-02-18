@@ -7,12 +7,10 @@ import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import com.noah.mg.util.Lang;
-import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class BoatRaceScoreboard extends GameScoreboard {
 

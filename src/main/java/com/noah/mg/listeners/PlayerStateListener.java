@@ -2,10 +2,11 @@ package com.noah.mg.listeners;
 
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
+import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
-import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.kit.KitManager;
+import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.menu.MapVoteInventory;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.menu.menus.CosmeticsMenu;
@@ -43,6 +44,7 @@ public class PlayerStateListener implements Listener {
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
+    private CosmeticManager cosmeticsManager;
     private GameInventory gameInventory;
 
     @EventHandler
@@ -103,7 +105,7 @@ public class PlayerStateListener implements Listener {
         String name = ItemUtil.getName(hand);
         if (name == null) return;
         switch (name) {
-            case "Cosmetics": new CosmeticsMenu.Main(playerData); break;
+            case "Cosmetics": new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
             case "Friends": new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
             case "My Profile": new StatisticsMenu(playerData, this.statisticsManager); break;

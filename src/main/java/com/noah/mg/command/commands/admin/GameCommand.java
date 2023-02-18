@@ -16,7 +16,6 @@ import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class GameCommand extends Command {

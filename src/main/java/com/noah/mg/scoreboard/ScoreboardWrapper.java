@@ -2,7 +2,6 @@ package com.noah.mg.scoreboard;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Bukkit;

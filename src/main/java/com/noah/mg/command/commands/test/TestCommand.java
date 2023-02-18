@@ -4,10 +4,9 @@ import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.cosmetics.pets.PetBalloon;
 import com.noah.mg.game.objects.Fireworks;
 import com.noah.mg.game.objects.RewardChest;
-import com.noah.mg.hub.entity.pets.Pet;
-import com.noah.mg.hub.entity.pets.PetBalloon;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
@@ -53,19 +52,19 @@ public class TestCommand extends Command implements Listener {
             if (args[0].equalsIgnoreCase("fireworks")) {
                 new Fireworks().runTaskTimer(this.plugin, 0l, 20l);
             }
-            if (args[0].equalsIgnoreCase("balloon")) {
-                PetBalloon balloon = (PetBalloon) Pet.Type.BALLOON.newInstance();
-                balloon.setOwner(player);
-                balloon.spawn();
-                player.setPet(balloon);
-            }
-
-            if (args[0].equalsIgnoreCase("clearpet")) {
-                Pet pet = player.getPet();
-                if (pet == null) return CommandReturn.EXIT;
-                pet.destroy();
-                player.setPet(null);
-            }
+//            if (args[0].equalsIgnoreCase("balloon")) {
+//                PetBalloon balloon = (PetBalloon) Pet.TypeBALLOON.newInstance();
+//                balloon.setOwner(player);
+//                balloon.spawn();
+//                player.setPet(balloon);
+//            }
+//
+//            if (args[0].equalsIgnoreCase("clearpet")) {
+//                Pet pet = player.getPet();
+//                if (pet == null) return CommandReturn.EXIT;
+//                pet.destroy();
+//                player.setPet(null);
+//            }
 
             if(args[0].equalsIgnoreCase("spawnchest")) {
                 RewardChest rewardChest = new RewardChest(player.toBukkit().getLocation(), new ItemStack(Material.DIAMOND_AXE));

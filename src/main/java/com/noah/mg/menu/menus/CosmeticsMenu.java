@@ -1,7 +1,11 @@
 package com.noah.mg.menu.menus;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.hub.entity.pets.Pet;
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticManager;
+import com.noah.mg.cosmetics.hat.Hat;
+import com.noah.mg.cosmetics.pets.Pet;
+import com.noah.mg.cosmetics.trail.Trail;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.item.ItemBuilder;
@@ -45,28 +49,55 @@ public class CosmeticsMenu {
 
     public static class Main extends Menu {
 
-        public Main(PlayerData playerData) {
+        public Main(CosmeticManager cosmeticManager, PlayerData playerData) {
             super(playerData, "Cosmetics", 27);
 
-            this.addButton(11, PETS, clickType -> new View(playerData, "Pets"));
-            this.addButton(13, HATS, clickType -> new View(playerData, "Hats"));
-            this.addButton(15, TRAILS, clickType -> new View(playerData, "Trails"));
+            this.addButton(11, PETS, clickType -> new View(cosmeticManager, playerData, Pet.class, "Pets"));
+            this.addButton(13, HATS, clickType -> new View(cosmeticManager, playerData, Hat.class, "Hats"));
+            this.addButton(15, TRAILS, clickType -> new View(cosmeticManager, playerData, Trail.class, "Trails"));
 
             this.open();
         }
 
     }
 
-    public static class View extends Menu {
+    public static class View<T extends Cosmetic> extends Menu {
 
-        public View(PlayerData playerData, String name) {
+        public static final int DISPLAY_AMOUNT = 27;
+
+        private CosmeticManager cosmeticManager;
+        private PlayerData playerData;
+        private List<T> display;
+        private int page;
+        private int maxPage;
+
+        public View(CosmeticManager cosmeticManager, PlayerData playerData, Class<T> clazz, String name) {
             super(playerData, "Cosmetics > " + name, 36);
+            this.cosmeticManager = cosmeticManager;
+            this.playerData = playerData;
 
-            this.addButton(30, LEFT);
-            this.addButton(31, BACK, clickType -> new Main(playerData));
-            this.addButton(32, RIGHT);
+            this.display = this.cosmeticManager.ofClass(clazz);
+            this.page = 0;
+            this.maxPage = ((int)Math.ceil(this.display.size() / (double)DISPLAY_AMOUNT)) - 1;
 
+            this.renderPage();
             this.open();
+        }
+
+        public void renderPage() {
+            this.reset();
+
+            if (this.page >= 1) this.addButton(30, LEFT, clickType -> { this.page--; this.renderPage(); });
+            this.addButton(31, BACK, clickType -> new Main(cosmeticManager, playerData));
+            if (this.page < this.maxPage) this.addButton(32, RIGHT, clickType -> { this.page++; this.renderPage(); });
+
+            int startIndex = this.page * DISPLAY_AMOUNT;
+            int endIndex = startIndex + DISPLAY_AMOUNT;
+            for (int i = 0; i < DISPLAY_AMOUNT; i++) {
+                int index = startIndex + i;
+                if (index >= endIndex || index >= this.display.size()) break;
+                this.addButton(i, this.display.get(index).getItem());
+            }
         }
 
     }

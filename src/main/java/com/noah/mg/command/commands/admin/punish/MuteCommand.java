@@ -12,7 +12,6 @@ import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 
-import java.util.Arrays;
 import java.util.UUID;
 
 public class MuteCommand {
@@ -52,9 +51,9 @@ public class MuteCommand {
                 if (target != null) {
                     target.sendMessage(punishment.toString());
                     target.setFlag(PlayerData.Flags.MUTED, true);
-                }
+                    this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was muted by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
+                } else this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was muted by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
 
-                this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was muted by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
                 return CommandReturn.EXIT;
             }
 
@@ -97,9 +96,12 @@ public class MuteCommand {
                     return CommandReturn.EXIT;
                 }
 
-                if (target != null) target.setFlag(PlayerData.Flags.MUTED, false);
                 this.punishmentManager.revokeMute(uuid);
-                this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was unmuted by %s.", args[0], player.getDisplayName());
+                if (target != null) {
+                    target.setFlag(PlayerData.Flags.MUTED, false);
+                    this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was unmuted by %s.", target.getDisplayName(), player.getDisplayName());
+                } else this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was unmuted by %s.", args[0], player.getDisplayName());
+
                 return CommandReturn.EXIT;
             }
 

@@ -1,19 +1,10 @@
 package com.noah.mg.command.commands.admin;
 
-import com.noah.mg.Hub;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
-import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.Lang;
-import org.apache.commons.lang.StringUtils;
-import org.bukkit.Location;
-import org.bukkit.World;
-
-import java.io.File;
-import java.util.*;
 
 public class MapCommand extends Command {
 

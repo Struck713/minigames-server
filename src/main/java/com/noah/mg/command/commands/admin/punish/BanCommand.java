@@ -48,9 +48,11 @@ public class BanCommand {
 
                 String reason = StringUtils.join(args, " ", 1, args.length);
                 Punishment punishment = this.punishmentManager.createBan(player, uuid, reason, null);
-                if (target != null) target.kick(punishment.toString());
+                if (target != null) {
+                    this.playerManager.sendStaffMessage(Ranks.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
+                    target.kick(punishment.toString());
+                } else this.playerManager.sendStaffMessage(Ranks.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
 
-                this.playerManager.sendStaffMessage(Ranks.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
                 return CommandReturn.EXIT;
             }
 

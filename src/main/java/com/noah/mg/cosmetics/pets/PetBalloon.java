@@ -1,14 +1,17 @@
-package com.noah.mg.hub.entity.pets;
+package com.noah.mg.cosmetics.pets;
 
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticAdapter;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
-public class PetBalloon extends Pet {
+public class PetBalloon implements CosmeticAdapter {
 
     private double speed;
 
@@ -21,7 +24,7 @@ public class PetBalloon extends Pet {
 
     @Override
     public void spawn() {
-        Location location = this.getOwner().toBukkit().getLocation();
+        Location location = null;
         World world = location.getWorld();
 
         ItemStack helmet = new ItemStack(ItemUtil.randomWoolColor());
@@ -39,10 +42,11 @@ public class PetBalloon extends Pet {
 
     @Override
     public void update() {
-        Location location = this.getOwner().toBukkit()
-                .getLocation()
-                .add(0, 1, 0);
+//        Location location = this.getOwner().toBukkit()
+//                .getLocation()
+//                .add(0, 1, 0);
 
+        Location location = null;
         Vector direction = location.getDirection().normalize();
         direction = new Vector(-direction.getZ(), 0, direction.getX()).normalize().multiply(1.15);
 

@@ -10,17 +10,17 @@ import com.noah.mg.command.commands.admin.punish.MuteCommand;
 import com.noah.mg.command.commands.admin.punish.WarningCommand;
 import com.noah.mg.command.commands.test.ParseCommand;
 import com.noah.mg.command.commands.test.TestCommand;
+import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.database.Database;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobbyCollection;
 import com.noah.mg.game.GameManager;
-import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.hub.entity.InteractableManager;
 import com.noah.mg.hub.entity.entities.Bubba;
 import com.noah.mg.hub.entity.entities.ChangeLog;
 import com.noah.mg.hub.entity.entities.Marty;
-import com.noah.mg.hub.entity.pets.PetManager;
 import com.noah.mg.hub.entity.portal.GameLeavePortal;
 import com.noah.mg.hub.entity.portal.GamePortal;
 import com.noah.mg.hub.message.ListPingListener;
@@ -63,6 +63,7 @@ public class Hub extends JavaPlugin {
     private CommandManager commandManager;
     private StatisticsManager statisticsManager;
     private FriendManager friendManager;
+    private CosmeticManager cosmeticManager;
     private PunishmentManager punishmentManager;
 
     private GameManager gameManager;
@@ -72,7 +73,6 @@ public class Hub extends JavaPlugin {
     private UUIDManager uuidManager;
     private MessageManager messageManager;
 
-    private PetManager petManager;
     private ParkourManager parkourManager;
     private InteractableManager interactableManager;
     private GameInventory gameInventory;
@@ -89,6 +89,7 @@ public class Hub extends JavaPlugin {
 
         this.playerManager = new PlayerManager(this, this.database, this.logManager, this.statisticsManager = new StatisticsManager(this.database));
         this.friendManager = new FriendManager(this.database);
+        this.cosmeticManager = new CosmeticManager();
         this.punishmentManager = new PunishmentManager(this.database);
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
@@ -129,7 +130,7 @@ public class Hub extends JavaPlugin {
                 .collect(Collectors.toList())
                 .forEach(this.playerManager::save);
 
-        this.petManager.clean();
+        //this.petManager.clean();
         this.parkourManager.clean();
         this.interactableManager.clean();
         this.gameManager.clean();
@@ -182,7 +183,7 @@ public class Hub extends JavaPlugin {
     public void registerListeners() {
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.logManager, this.punishmentManager));
         this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
-        this.registerEvents(new PlayerStateListener(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.gameInventory));
+        this.registerEvents(new PlayerStateListener(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.cosmeticManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
         this.registerEvents(this.commandManager);
@@ -192,9 +193,6 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerInteractables() {
-
-        this.petManager = new PetManager(this.playerManager);
-        this.petManager.runTaskTimer(this, 0l, 2l);
 
         this.parkourManager = new ParkourManager();
         this.parkourManager.add(new Parkour("Castle", new MapPoint(78.5, 78, 70.5, 95f, 0f), 1000, 72));
@@ -219,11 +217,6 @@ public class Hub extends JavaPlugin {
             index++;
         }
         this.gameManager.startBoostRotator(this.interactableManager);
-
-//        this.interactableManager.create(new GamePortal(this, GameItems.TNTTAG, new Location(world, 50.5, 65, 0.5, -90.0f, 0.0f), this.gameManager, this.gameInventory));
-//        this.interactableManager.create(new GamePortal(this, GameItems.DOGFIGHT, new Location(world, 73.5, 65, -22.5, 0f, 0f), this.gameManager, this.gameInventory));
-//        this.interactableManager.create(new GamePortal(this, GameItems.BOAT_RACE, new Location(world, 96.5, 65, 0.5, 90f, 0f), this.gameManager, this.gameInventory));
-//        this.interactableManager.create(new GamePortal(this, GameItems.ZOMBIE_SURVIVAL, new Location(world, 73.5, 65, 23.5, 180f, 0f), this.gameManager, this.gameInventory));
 
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
         this.interactableManager.create(new GameLeavePortal(this, this.playerManager, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));

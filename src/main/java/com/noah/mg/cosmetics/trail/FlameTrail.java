@@ -1,7 +1,8 @@
-package com.noah.mg.hub.entity.pets;
+package com.noah.mg.cosmetics.trail;
 
-public class PetGoat extends Pet {
+import com.noah.mg.cosmetics.CosmeticAdapter;
 
+public class FlameTrail implements CosmeticAdapter {
     @Override
     public void spawn() {
 

@@ -2,7 +2,6 @@ package com.noah.mg.listeners;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
-import com.noah.mg.game.GameLobby;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.LevelData;
 import com.noah.mg.player.data.PlayerData;
@@ -18,7 +17,6 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 
 import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
 
 public class PlayerChatListener implements Listener {
 

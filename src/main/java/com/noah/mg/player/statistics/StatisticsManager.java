@@ -12,6 +12,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.bson.Document;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,11 +65,16 @@ public class StatisticsManager {
     public List<Pair<String, GameStats>> getAllGameStatistics(UUID uuid) {
         Document document = this.load(uuid);
         Document gameData = document.get(StatisticsManager.GAME_KEY, Document.class);
+
         List<Pair<String, GameStats>> list = new ArrayList<>();
         for (GameItems item : GameItems.values()) {
             String name = item.getName();
-            GameStats stats = Serializable.from(gameData.get(name, Document.class), new GameStats(0, 0, new ArrayList<>()));
-            list.add(Pair.of(name, stats));
+            if (gameData == null) {
+                list.add(Pair.of(name, new GameStats(0, 0, Collections.emptyList())));
+            } else {
+                GameStats stats = Serializable.from(gameData.get(name, Document.class), new GameStats(0, 0, new ArrayList<>()));
+                list.add(Pair.of(name, stats));
+            }
         }
         return list;
     }
