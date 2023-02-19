@@ -13,6 +13,7 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
+import com.noah.mg.util.player.TitleUtil;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -76,6 +77,7 @@ public class TNTTag extends Game {
     }
 
     public static final ItemBuilder TNT = new ItemBuilder(Material.TNT).name(ChatColor.RED + ChatColor.BOLD.toString() + "You are it.");
+    public static final int MAX_BARS = 20;
 
     private PlayerData tagged;
     private int tagTime;
@@ -175,21 +177,25 @@ public class TNTTag extends Game {
             this.powerup = 30;
         }
 
-        final String timeLeft = StringUtils.repeat("|", this.explodeTime / this.cutoff);
-        final String overall = StringUtils.repeat("|", this.explodeTimeMax - this.explodeTime / this.cutoff);
-        this.sendGameActionBar(ChatColor.RED + timeLeft + ChatColor.WHITE + overall);
+        int percent = (int) ((this.explodeTime / (double)this.explodeTimeMax) * MAX_BARS);
+        int overallPercent = MAX_BARS - percent;
+        final String timeLeft = StringUtils.repeat("▬", percent);
+        final String overall = StringUtils.repeat("▬", overallPercent);
+        this.sendGameActionBar(ChatColor.WHITE + "Explosion" + ChatColor.GRAY + " | " + ChatColor.RED + timeLeft + ChatColor.WHITE + overall + ChatColor.GRAY + " | " + ChatColor.WHITE + this.explodeTime + "s");
+
         this.explodeTime--;
         this.powerup--;
         if (this.explodeTime <= 0) {
-            this.kill(this.tagged, "blew up!");
+
 
             Location location = this.tagged.toBukkit().getLocation();
             location.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, location, 10);
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
+            this.kill(this.tagged, "blew up!");
 
             this.tagTime = 10;
             ++this.cutoff;
-            this.explodeTime = 60 / this.cutoff;
+            this.explodeTime = MAX_BARS / this.cutoff;
             this.explodeTimeMax = this.explodeTime;
         }
     }

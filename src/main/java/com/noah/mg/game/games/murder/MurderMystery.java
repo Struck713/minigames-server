@@ -112,7 +112,12 @@ public class MurderMystery extends Game {
     @Override
     public void update() {
 
-        if (getAlive().size() <= 1) setState(State.ENDED);
+        if (getAlive().size() <= 1){
+            setWinners(getAlive());
+            setState(State.ENDED);
+            return;
+        }
+
         if (!getPlayers().contains(this.murder)) setState(State.ENDED);
 
         if (this.spawnParts <= 0) {
@@ -207,7 +212,7 @@ public class MurderMystery extends Game {
             int needed = REQUIRED_TO_CRAFT - amount;
             if (needed > 0) {
                 TitleUtil.sendActionBar(bukkitPlayer, ChatColor.GRAY + "You need " + ChatColor.WHITE + needed + ChatColor.GRAY + " more gun parts to craft a gun!");
-                return true;
+                return false;
             }
 
             TitleUtil.sendActionBar(bukkitPlayer, ChatColor.WHITE + "Right-click" + ChatColor.GREEN + " your gun parts to craft a gun!");
@@ -256,6 +261,7 @@ public class MurderMystery extends Game {
         PlayerData targetData = playerManager.getByPlayer(target);
         if (targetData.equals(this.murder)) {
             kill(this.murder, "was caught.");
+            setWinners(getAlive());
             setState(State.ENDED);
         } else {
             kill(playerData, "made a poor decision.");

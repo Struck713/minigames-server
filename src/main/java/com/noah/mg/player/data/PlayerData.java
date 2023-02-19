@@ -55,6 +55,8 @@ public class PlayerData implements Serializable<PlayerData> {
 
     private LevelData levels;
 
+    @Setter private transient PlayerData reply;
+
     // refs
     @Setter private transient Player player;
     @Setter private transient Game game;
