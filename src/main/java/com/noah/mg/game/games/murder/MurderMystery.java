@@ -274,16 +274,12 @@ public class MurderMystery extends Game {
         }
 
         SoundUtil.send(player, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 2f, 0.5f);
-        RayTraceResult result = world.rayTraceEntities(start, direction, blocks, entity -> !entity.equals(player));
+        RayTraceResult result = world.rayTraceEntities(start, direction, blocks, entity -> (entity instanceof Player target) && !player.equals(target) && !(target.getGameMode() == GameMode.SPECTATOR));
         if (result == null) return;
 
         Entity entity = result.getHitEntity();
-        if (!(entity instanceof LivingEntity)) return;
+        if (!(entity instanceof Player target)) return;
 
-        LivingEntity living = (LivingEntity) entity;
-        if (!(living instanceof Player)) return;
-
-        Player target = (Player) living;
         PlayerManager playerManager = this.getPlayerManager();
         PlayerData targetData = playerManager.getByPlayer(target);
         if (targetData.equals(this.murder)) {

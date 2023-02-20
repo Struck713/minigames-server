@@ -17,10 +17,12 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class FriendMenu extends Menu {
 
@@ -71,8 +73,8 @@ public class FriendMenu extends Menu {
     public void openFriends() {
         this.reset();
         this.runAsync(() -> {
-            int index = 9;
-            for (UUID friendUUID : friendData.getFriends()) {
+            Map<PlayerData, ItemStack> loadedFriends = new HashMap<>();
+            friendData.getFriends().forEach(friendUUID -> {
                 PlayerData friend = playerManager.getByUUID(friendUUID);
                 TimeStats timeStats = statisticsManager.getTimeStatistic(friendUUID);
 
@@ -83,18 +85,28 @@ public class FriendMenu extends Menu {
                 } else profile = friend.toBukkit().getPlayerProfile();
 
                 final PlayerData finalFriend = friend;
-                FriendMenu.this.addButton(index++,
-                        ItemUtil.createHead(friend, profile, timeStats),
-                        type -> {
-                            if (finalFriend.isOnline()) {
-                                playerManager.transport(playerData, finalFriend);
-                                FriendMenu.this.close();
-                                return;
+                loadedFriends.put(finalFriend, ItemUtil.createHead(friend, profile, timeStats));
+            });
+
+            AtomicInteger index = new AtomicInteger(9);
+            loadedFriends.entrySet()
+                    .stream()
+                    .sorted(Comparator.comparingInt(o -> (o.getKey().isOnline() ? 0 : 1)))
+                    .forEachOrdered(entry -> {
+                        FriendMenu.this.addButton(index.getAndIncrement(),
+                            entry.getValue(),
+                            type -> {
+                                PlayerData friend = entry.getKey();
+                                if (friend.isOnline()) {
+                                    playerManager.transport(playerData, friend);
+                                    FriendMenu.this.close();
+                                    return;
+                                }
+                                playerData.sendMessage(Lang.get("Friends", "%s is not online!", friend.getName()));
                             }
-                            playerData.sendMessage(Lang.get("Friends", "%s is not online!", profile.getName()));
-                        }
-                );
-            }
+                        );
+                    });
+            loadedFriends.clear();
         });
     }
 

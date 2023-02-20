@@ -54,7 +54,7 @@ public class LevelUpdater extends BukkitRunnable {
             bukkitPlayer.sendMessage(Lang.DIVIDER);
             SoundUtil.send(bukkitPlayer, Sound.ENTITY_PLAYER_LEVELUP);
 
-            levels.setExp(0);
+            levels.setExp(levels.getExp() - levels.getExpNeeded());
         }
 
         levels.setLevel(level);

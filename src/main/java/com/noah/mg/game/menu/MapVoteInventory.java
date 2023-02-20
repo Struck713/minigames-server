@@ -69,12 +69,14 @@ public class MapVoteInventory implements Listener {
                 return;
             }
 
+            player.closeInventory();
+
             if (!mapManager.vote(connectedPlayer, map)) {
                 player.sendMessage(Lang.get("Map", ChatColor.RED + "You have already voted."));
                 return;
             }
 
-            player.sendMessage(Lang.get("Map", "Voted for the map, " + ChatColor.WHITE + map.getName() + ChatColor.GRAY + "."));
+            player.sendMessage(Lang.get("Map", "Voted for the map, %s by %s.", map.getName(), map.listAuthors()));
         }
     }
 
