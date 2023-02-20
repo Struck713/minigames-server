@@ -111,8 +111,12 @@ public class ScoreboardWrapper {
                 .orElse(null);
     }
 
-    public void updateTeam(PlayerData playerData) {
-        this.type.team(this, playerData);
+    public void updateTeam(PlayerData playerData) { this.type.team(this, playerData); }
+    public void resetTeams() {
+        this.scoreboard.getTeams().forEach(team -> {
+            if (lines.stream().anyMatch(line -> line.getTeam().equals(team))) return;
+            team.unregister();
+        });
     }
 
     public void setType(ScoreboardType type) {

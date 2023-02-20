@@ -189,7 +189,8 @@ public class GameLobby {
                             payout.payout();
                         } else Payout.dontPayout(player);
 
-                        player.getScoreboardWrapper().setType(new GameLobbyScoreboard(game, id));
+                        player.setScoreboard(new GameLobbyScoreboard(game, id));
+                        player.getScoreboardWrapper().resetTeams();
                     }
 
                     lobbyTime = game.getLobbyTime();
@@ -319,6 +320,7 @@ public class GameLobby {
             player.getInventory().clear();
 
             playerData.setScoreboard(gameScoreboard);
+            playerData.getScoreboardWrapper().resetTeams();
         }
     }
 

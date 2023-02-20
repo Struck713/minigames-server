@@ -13,15 +13,6 @@ public interface ScoreboardType {
 
     List<String> init();
     void update(ScoreboardWrapper wrapper, PlayerData player);
-
-    String getTitle();
-    String getName();
-
-    default String formatLine(final String label, Object value) {
-        if (value instanceof Integer) value = Lang.groupNumber((int) value);
-        return label + ": " + ServerConstants.PRIMARY_COLOR + value.toString();
-    }
-
     default void team(ScoreboardWrapper wrapper, PlayerData playerData) {
         String name = playerData.getName();
         Ranks rank = playerData.getRank();
@@ -40,5 +31,15 @@ public interface ScoreboardType {
         Team oldTeam = scoreboard.getEntryTeam(name);
         if (oldTeam != null) oldTeam.removeEntry(name);
         team.addEntry(name);
+    }
+
+    default boolean doTeamReset() { return true; };
+
+    String getTitle();
+    String getName();
+
+    default String formatLine(final String label, Object value) {
+        if (value instanceof Integer) value = Lang.groupNumber((int) value);
+        return label + ": " + ServerConstants.PRIMARY_COLOR + value.toString();
     }
 }
