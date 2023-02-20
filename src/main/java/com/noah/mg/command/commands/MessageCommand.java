@@ -10,6 +10,7 @@ import org.apache.commons.lang.StringUtils;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
+import java.util.UUID;
 
 public class MessageCommand {
 
@@ -43,27 +44,38 @@ public class MessageCommand {
 
     public static class Reply extends Command {
 
-        public Reply() {
+        private PlayerManager playerManager;
+
+        public Reply(PlayerManager playerManager) {
             super("reply", Arrays.asList("r"), Ranks.MEMBER.getPower(), Lang.get("Message", "/reply <message>"));
+            this.playerManager = playerManager;
         }
 
         @Override
         public CommandReturn execute(PlayerData data, String[] args) {
             if (args.length == 0) return CommandReturn.HELP;
-            if (data.getReply() == null) {
+
+            UUID replyUUID = data.getReply();
+            if (replyUUID == null) {
                 data.sendMessage(Lang.wrong("Message", "You can only use reply when you have sent a message!"));
                 return CommandReturn.EXIT;
             }
 
+            PlayerData reply = this.playerManager.getByUUID(replyUUID);
+            if (reply == null) {
+                data.sendMessage(Lang.wrong("Message", "The last person you replied to is offline."));
+                return CommandReturn.EXIT;
+            }
+
             String message = StringUtils.join(args, " ");
-            MessageCommand.send(data, data.getReply(), message);
+            MessageCommand.send(data, reply, message);
             return CommandReturn.EXIT;
         }
     }
 
     private static void send(PlayerData player, PlayerData target, String message) {
-        player.setReply(target);
-        target.setReply(player);
+        player.setReply(target.getUUID());
+        target.setReply(player.getUUID());
         target.sendMessage(Lang.get("Message", "%s to %s: %s", player.getDisplayName(), "you", message));
         player.sendMessage(Lang.get("Message", "%s to %s: %s", "You", target.getDisplayName(), message));
     }

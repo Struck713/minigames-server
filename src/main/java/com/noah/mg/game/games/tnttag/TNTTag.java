@@ -8,6 +8,7 @@ import com.noah.mg.game.games.tnttag.kit.SpeedDemonKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.game.objects.CooldownManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
@@ -77,13 +78,13 @@ public class TNTTag extends Game {
     }
 
     public static final ItemBuilder TNT = new ItemBuilder(Material.TNT).name(ChatColor.RED + ChatColor.BOLD.toString() + "You are it.");
-    public static final int MAX_BARS = 20;
+    public static final int MAX = 60;
+    public static final int SCALE = 20;
 
     private PlayerData tagged;
+    private CooldownManager.Cooldown explosion;
     private int tagTime;
     private int cutoff;
-    private int explodeTime;
-    private int explodeTimeMax;
     private int powerup;
 
     @Override
@@ -126,9 +127,8 @@ public class TNTTag extends Game {
         this.tagged = null;
         this.tagTime = 10;
         this.cutoff = 1;
-        this.explodeTime = 60;
-        this.explodeTimeMax = this.explodeTime;
         this.powerup = 30;
+        this.explosion = new CooldownManager.Cooldown("Explosion", MAX, SCALE);
     }
 
     @Override
@@ -177,15 +177,11 @@ public class TNTTag extends Game {
             this.powerup = 30;
         }
 
-        int percent = (int) ((this.explodeTime / (double)this.explodeTimeMax) * MAX_BARS);
-        int overallPercent = MAX_BARS - percent;
-        final String timeLeft = StringUtils.repeat("▬", percent);
-        final String overall = StringUtils.repeat("▬", overallPercent);
-        this.sendGameActionBar(ChatColor.WHITE + "Explosion" + ChatColor.GRAY + " | " + ChatColor.RED + timeLeft + ChatColor.WHITE + overall + ChatColor.GRAY + " | " + ChatColor.WHITE + this.explodeTime + "s");
+        this.sendGameActionBar(this.explosion.display(ChatColor.RED, ChatColor.WHITE));
 
-        this.explodeTime--;
+        this.explosion.run();
         this.powerup--;
-        if (this.explodeTime <= 0) {
+        if (this.explosion.isDone()) {
 
 
             Location location = this.tagged.toBukkit().getLocation();
@@ -194,9 +190,7 @@ public class TNTTag extends Game {
             this.kill(this.tagged, "blew up!");
 
             this.tagTime = 10;
-            ++this.cutoff;
-            this.explodeTime = MAX_BARS / this.cutoff;
-            this.explodeTimeMax = this.explodeTime;
+            this.explosion = new CooldownManager.Cooldown("Explosion", MAX / (++this.cutoff), SCALE);
         }
     }
 
@@ -272,6 +266,6 @@ public class TNTTag extends Game {
     }
 
     public int getExplodeTime() {
-        return explodeTime;
+        return this.explosion.getTimeLeft();
     }
 }

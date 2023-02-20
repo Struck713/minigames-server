@@ -11,14 +11,12 @@ import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.CorpseUtil;
+import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Server;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
@@ -31,6 +29,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -61,22 +60,10 @@ public class TestCommand extends Command implements Listener {
                 }
                 return CommandReturn.EXIT;
             }
+
             if (args[0].equalsIgnoreCase("fireworks")) {
                 new Fireworks().runTaskTimer(this.plugin, 0l, 20l);
             }
-//            if (args[0].equalsIgnoreCase("balloon")) {
-//                PetBalloon balloon = (PetBalloon) Pet.TypeBALLOON.newInstance();
-//                balloon.setOwner(player);
-//                balloon.spawn();
-//                player.setPet(balloon);
-//            }
-//
-//            if (args[0].equalsIgnoreCase("clearpet")) {
-//                Pet pet = player.getPet();
-//                if (pet == null) return CommandReturn.EXIT;
-//                pet.destroy();
-//                player.setPet(null);
-//            }
 
             if(args[0].equalsIgnoreCase("spawnchest")) {
                 RewardChest rewardChest = new RewardChest(player.toBukkit().getLocation(), new ItemStack(Material.DIAMOND_AXE));
@@ -98,6 +85,28 @@ public class TestCommand extends Command implements Listener {
                 this.corpses.clear();
             }
 
+        }
+
+        if (args.length == 4) {
+            if (args[0].equalsIgnoreCase("sound")) {
+                List<Sound> sounds = SoundUtil.find(args[1]);
+                if (sounds.isEmpty()) {
+                    player.sendMessage(Lang.wrong("Sound", "Unknown sound: %s", args[1]));
+                    return CommandReturn.EXIT;
+                }
+
+                if (sounds.size() > 1) {
+                    player.sendMessage(Lang.wrong("Sound", "Multiple sounds have that name: %s", StringUtils.join(sounds.stream().map(Sound::name).collect(Collectors.toList()), ", ")));
+                    return CommandReturn.EXIT;
+                }
+
+                Sound sound = sounds.get(0);
+                float pitch = Float.parseFloat(args[2]);
+                float volume = Float.parseFloat(args[3]);
+                SoundUtil.send(player, sound, pitch, volume);
+                player.sendMessage(Lang.get("Sound", "Playing the sound: %s (%s)", sound.name(), sound.getKey().toString()));
+                return CommandReturn.EXIT;
+            }
         }
 
         return CommandReturn.EXIT;

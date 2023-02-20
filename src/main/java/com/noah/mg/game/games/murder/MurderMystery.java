@@ -5,6 +5,7 @@ import com.noah.mg.game.games.murder.kits.DefaultKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.game.objects.CooldownManager;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.PlayerData;
@@ -35,8 +36,12 @@ public class MurderMystery extends Game {
     public static final ItemStack KNIFE = new ItemBuilder(Material.IRON_SWORD).name(ChatColor.RED + "Knife").build();
     public static final ItemStack GUN = new ItemBuilder(Material.DIAMOND_HOE).name(ChatColor.DARK_AQUA + "Gun").build();
 
+    public static final int COOLDOWN = 10;
+    public static final int SPAWN_PARTS_TIMER = 25;
     public static final int REQUIRED_TO_CRAFT = 10;
     public static final ItemStack GUN_PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Gun Parts").build();
+
+    private CooldownManager cooldownManager;
 
     @Override
     public void load() {
@@ -62,10 +67,13 @@ public class MurderMystery extends Game {
                 this,
                 new DefaultKit()
         ));
+
+        this.cooldownManager = new CooldownManager(this, 20, ChatColor.GRAY, ChatColor.WHITE);
     }
 
     private PlayerData murder;
     private PlayerData sheriff;
+    private int kills;
 
     @Override
     public void start() {
@@ -91,6 +99,10 @@ public class MurderMystery extends Game {
             else if (player.equals(this.sheriff)) TitleUtil.sendTitle(bukkitPlayer, ChatColor.DARK_AQUA + "Sheriff", ChatColor.GRAY + "Catch the murderer before it's too late!", 1, 5, 1);
             else TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Innocent", ChatColor.GRAY + "Stay alive as long as possible.", 1, 5, 1);
         }
+
+
+        this.spawnParts = SPAWN_PARTS_TIMER;
+        this.kills = 0;
     }
 
     @Override
@@ -105,23 +117,27 @@ public class MurderMystery extends Game {
             else if (player.equals(this.sheriff)) playerInventory.addItem(MurderMystery.GUN);
             else playerInventory.clear();
         }
+
+        this.cooldownManager.add(this.sheriff, "Gun", (COOLDOWN / 2));
+        this.cooldownManager.add(this.murder, "Knife", COOLDOWN);
+
     }
 
-    private int spawnParts = 20;
+    private int spawnParts;
 
     @Override
     public void update() {
 
-        if (getAlive().size() <= 1){
+        if (!getAlive().contains(this.murder) || getAlive().size() <= 1) {
             setWinners(getAlive());
             setState(State.ENDED);
             return;
         }
 
-        if (!getPlayers().contains(this.murder)) setState(State.ENDED);
+        this.cooldownManager.update();
 
         if (this.spawnParts <= 0) {
-            this.spawnParts = 5;
+            this.spawnParts = SPAWN_PARTS_TIMER;
             World world = getSelectedMap().getWorld();
             for (int i = 0; i < 5; i++) {
                 MapPoint random = RandomUtil.random(getSelectedMap().getPoints());
@@ -137,7 +153,7 @@ public class MurderMystery extends Game {
     public void stop() {
         this.murder = null;
         this.sheriff = null;
-        this.spawnParts = 5;
+        this.cooldownManager.reset();
     }
 
     @Override
@@ -147,75 +163,86 @@ public class MurderMystery extends Game {
             String name = ItemUtil.getName(hand);
             if (name == null) return true;
 
-            if (name.equalsIgnoreCase("Knife")) this.kill(player, null);
+            if (name.equalsIgnoreCase("Knife")) {
+                if (this.cooldownManager.is(attacker)) {
+                    attacker.sendMessage(Lang.wrong("Cooldown", "You are still cooling down!"));
+                    return true;
+                }
+
+                this.kill(player, null);
+                this.kills++;
+                this.cooldownManager.add(attacker, "Knife", COOLDOWN);
+            }
             return false;
         }
         return true;
     }
 
     @Override
-    public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(PlayerData player, PlayerGameListener.ClickType type, ItemStack itemStack) {
         String name = ItemUtil.getName(itemStack);
         if (name == null) return true;
 
         if (name.equalsIgnoreCase("Gun")) {
-            shoot(playerData, 20);
+            if (this.cooldownManager.is(player)) {
+                player.sendMessage(Lang.wrong("Cooldown", "You are still cooling down!"));
+                return true;
+            }
+
+            shoot(player, 20);
+            this.cooldownManager.add(player, "Gun", COOLDOWN / 2);
             return true;
         }
 
         if (name.equalsIgnoreCase("Gun Parts")) {
-            if (playerData.equals(this.murder)) {
-                playerData.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
+            if (player.equals(this.murder)) {
+                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
                 return true;
             }
 
             int amount = itemStack.getAmount();
             int needed = REQUIRED_TO_CRAFT - amount;
             if (needed > 0) {
-                playerData.sendMessage(Lang.get("Crafting", "You need %s more parts to craft a gun!", Integer.toString(needed)));
+                player.sendMessage(Lang.get("Crafting", "You need %s more parts to craft a gun!", Integer.toString(needed)));
                 return true;
             }
 
             itemStack.setAmount(Math.abs(needed));
 
-            Inventory inventory = playerData.toBukkit().getInventory();
+            Inventory inventory = player.toBukkit().getInventory();
             inventory.remove(itemStack);
             if (needed < 0) inventory.addItem(itemStack);
 
-            playerData.toBukkit().getInventory().addItem(GUN);
-            playerData.sendMessage(Lang.get("Crafting", "Crafted a gun! Go hunt down that murderer!"));
+            player.toBukkit().getInventory().addItem(GUN);
+            player.sendMessage(Lang.get("Crafting", "Crafted a gun! Go hunt down that murderer!"));
         }
 
         return false;
     }
 
     @Override
-    public boolean playerPickupItem(PlayerData playerData, Item item) {
+    public boolean playerPickupItem(PlayerData player, Item item) {
         ItemStack itemStack = item.getItemStack();
         String name = ItemUtil.getName(itemStack);
         if (name == null) return true;
 
         if (name.equalsIgnoreCase("Gun")) {
+            item.remove();
             return true;
         }
 
         if (name.equalsIgnoreCase("Gun Parts")) {
-            if (playerData.equals(this.murder)) return false;
+            if (player.equals(this.murder)) return false;
 
-            Player bukkitPlayer = playerData.toBukkit();
+            Player bukkitPlayer = player.toBukkit();
             Inventory inventory = bukkitPlayer.getInventory();
 
             int index = inventory.first(GUN_PART);
-            int amount = 0;
-            if (index != -1) amount = inventory.getItem(index).getAmount();
+            if (index == -1) return false;
+            int amount = inventory.getItem(index).getAmount();
+            if (amount < REQUIRED_TO_CRAFT) return false;
 
-            int needed = REQUIRED_TO_CRAFT - amount;
-            if (needed > 0) {
-                TitleUtil.sendActionBar(bukkitPlayer, ChatColor.GRAY + "You need " + ChatColor.WHITE + needed + ChatColor.GRAY + " more gun parts to craft a gun!");
-                return false;
-            }
-
-            TitleUtil.sendActionBar(bukkitPlayer, ChatColor.WHITE + "Right-click" + ChatColor.GREEN + " your gun parts to craft a gun!");
+            player.sendMessage(Lang.get("Crafting", ChatColor.GREEN + "You have enough gun parts! " + ChatColor.WHITE + "Right-click" + ChatColor.GREEN + " your gun parts to craft a gun!"));
             return false;
         }
 
@@ -261,8 +288,6 @@ public class MurderMystery extends Game {
         PlayerData targetData = playerManager.getByPlayer(target);
         if (targetData.equals(this.murder)) {
             kill(this.murder, "was caught.");
-            setWinners(getAlive());
-            setState(State.ENDED);
         } else {
             kill(playerData, "made a poor decision.");
             kill(targetData, "was caught in the crossfire.");

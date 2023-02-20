@@ -5,7 +5,9 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class SoundUtil {
 
@@ -37,6 +39,12 @@ public class SoundUtil {
 
     public static void send(Location location, Sound sound) {
         send(location, sound, 1f, 1f);
+    }
+
+    public static List<Sound> find(String name) {
+        return Arrays.stream(Sound.values())
+                .filter(sound -> sound.name().toLowerCase().contains(name))
+                .collect(Collectors.toList());
     }
 
 }

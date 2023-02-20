@@ -27,9 +27,10 @@ public enum GameItems {
     TNTTAG(TNTTag.class, "TNT Tag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
     ZOMBIE_SURVIVAL(ZombieSurvival.class, "Zombie Survival", "Survival", "You vs 50 waves of zombies. Do you think you can survive?", Material.ZOMBIE_HEAD),
     DOGFIGHT(Dogfight.class, "Dogfight", "Combat", "This game will make you feel like Tom Cruise.", Material.ELYTRA),
-    BOAT_RACE(BoatRace.class, "Boat Race", "Race", "This sounds like a bad idea.", Material.OAK_BOAT),
+    BOAT_RACE(BoatRace.class, "Boat Race", "Race", "Think of any racing game you've ever played. Now make it 10x harder. That's this game.", Material.OAK_BOAT),
     MURDER_MYSTERY(MurderMystery.class, "Murder Mystery", "Mystery", "This is our take on a classic game. Solve the murder mystery before it's too late!", Material.IRON_SWORD),
-    ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW);
+    ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW),
+    INTO_THE_DARKNESS(IceBall.class, "Into The Darkness", "Horror", "Our first adventure story game: Something evil is lurking. Will you be able to stop it?", Material.SCULK_CATALYST);
 
     private Class<? extends Game> clazz;
     private String name;

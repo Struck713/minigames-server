@@ -23,7 +23,7 @@ public class GameInventory implements Listener {
     private List<GameItemInventory> gameItemInventories;
 
     public GameInventory(Hub hub, GameManager gameManager, PlayerManager playerManager) {
-        this.inventory = Bukkit.createInventory(null, 36, "Game Selector");
+        this.inventory = Bukkit.createInventory(null, 54, "Game Selector");
 
         this.gameItemInventories = new ArrayList<>();
         GameItems.all(item -> gameItemInventories.add(new GameItemInventory(hub, this, item, gameManager, playerManager)));
@@ -37,6 +37,9 @@ public class GameInventory implements Listener {
                 inventory.setItem(21, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
                 inventory.setItem(22, GameItems.ICE_BALL.getItem(gameManager));
                 inventory.setItem(23, GameItems.MURDER_MYSTERY.getItem(gameManager));
+
+                inventory.setItem(40, GameItems.INTO_THE_DARKNESS.getItem(gameManager));
+
                 gameItemInventories.forEach(GameItemInventory::update);
             }
         }.runTaskTimer(hub, 0L, 20L);

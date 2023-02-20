@@ -43,7 +43,8 @@ public class GameItemInventory implements Listener {
         this.playerManager = playerManager;
 
         this.gameItem = gameItem;
-        this.inventory = Bukkit.createInventory(null, 9, "Game Selector > " + gameItem.getName());
+        String name = this.gameItem.getName();
+        this.inventory = Bukkit.createInventory(null, 9, "Game Selector > " + (name.length() > 14 ? name.substring(0, 13) + "..." : name));
         this.gameInventory = gameInventory;
 
         hub.registerEvents(this);
