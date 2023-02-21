@@ -52,11 +52,10 @@ public class MapManager {
     }
 
     public boolean vote(PlayerData player, Map map) {
-        final UUID uuid = player.getUUID();
-        if (this.votes.containsKey(uuid)) {
-            return false;
-        }
+        UUID uuid = player.getUUID();
+        if (map.equals(this.votes.get(uuid))) return false;
         this.votes.put(uuid, map.getName());
+        this.mapVoteInventory.update();
         return true;
     }
 
@@ -73,9 +72,8 @@ public class MapManager {
         return top;
     }
 
-    public void reset() {
-        this.votes.clear();
-    }
+    public void reset(PlayerData player) { this.votes.remove(player.getUUID()); }
+    public void reset() { this.votes.clear(); }
 
     public boolean hasNoMaps() {
         return this.maps.isEmpty();
@@ -94,7 +92,7 @@ public class MapManager {
 
     public Map getByName(String name) {
         return this.maps.stream()
-                .filter(map -> name.equalsIgnoreCase(map.getName()))
+                .filter(map -> name.startsWith(map.getName()))
                 .findFirst()
                 .orElse(null);
     }

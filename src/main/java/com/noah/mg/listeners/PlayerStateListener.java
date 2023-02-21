@@ -68,7 +68,7 @@ public class PlayerStateListener implements Listener {
                 switch (name) {
                     case "Vote":
                         MapVoteInventory inventory = lobby.getMapManager().getMapVoteInventory();
-                        inventory.openInventory(player);
+                        inventory.open(player);
                         break;
                     case "Kits":
                         if (!game.hasKitManager()) {

@@ -87,4 +87,9 @@ public class Map {
         return sb.toString();
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof String string) return this.name.equals(string);
+        return super.equals(obj);
+    }
 }

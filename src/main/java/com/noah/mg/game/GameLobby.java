@@ -257,6 +257,7 @@ public class GameLobby {
 
     public void leave(PlayerData player) {
         this.game.getPlayers().remove(player);
+        this.mapManager.reset(player);
 
         if (game.getState() == Game.State.STARTED) {
             this.game.leave(player);

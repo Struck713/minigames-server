@@ -34,20 +34,23 @@ public class MapVoteInventory implements Listener {
         this.mainInventory = Bukkit.createInventory(null, 9, "Vote");
         hub.registerEvents(this);
 
-        int i = 0;
-        for (Map map : mapManager.getMaps()) {
-            ItemBuilder itemBuilder = new ItemBuilder(Material.PAPER)
-                    .name(ServerConstants.PRIMARY_COLOR + map.getName())
-                    .lore(ChatColor.GRAY + Lang.separate(map.getDescription(), 30, "\n" + ChatColor.GRAY) + "\n" +
-                          "\n" +
-                          ChatColor.GRAY + "by " + ChatColor.WHITE + map.listAuthors());
-            mainInventory.setItem(i, itemBuilder.build());
-            i++;
-        }
-
+        this.update();
     }
 
-    public void openInventory(final Player player) {
+    public void update() {
+        int i = 0;
+        for (Map map : this.mapManager.getMaps()) {
+            ItemBuilder itemBuilder = new ItemBuilder(Material.PAPER)
+                    .name(ServerConstants.PRIMARY_COLOR + map.getName() + ChatColor.GRAY + " (" + Lang.number(this.mapManager.getVotes(map), "vote") + ")")
+                    .lore(ChatColor.GRAY + Lang.separate(map.getDescription(), 30, "\n" + ChatColor.GRAY) + "\n" +
+                            "\n" +
+                            ChatColor.GRAY + "by " + ChatColor.WHITE + map.listAuthors());
+            this.mainInventory.setItem(i, itemBuilder.build());
+            i++;
+        }
+    }
+
+    public void open(Player player) {
         player.openInventory(this.mainInventory);
     }
 
@@ -72,7 +75,7 @@ public class MapVoteInventory implements Listener {
             player.closeInventory();
 
             if (!mapManager.vote(connectedPlayer, map)) {
-                player.sendMessage(Lang.get("Map", ChatColor.RED + "You have already voted."));
+                player.sendMessage(Lang.get("Map", ChatColor.RED + "You have already voted for that map!"));
                 return;
             }
 
