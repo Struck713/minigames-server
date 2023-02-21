@@ -33,8 +33,6 @@ public interface ScoreboardType {
         team.addEntry(name);
     }
 
-    default boolean doTeamReset() { return true; };
-
     String getTitle();
     String getName();
 

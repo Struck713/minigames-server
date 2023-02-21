@@ -1,10 +1,9 @@
-package com.noah.mg.game.objects;
+package com.noah.mg.game.cooldown;
 
 import com.noah.mg.game.Game;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
-import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Sound;
 
@@ -13,44 +12,6 @@ import java.util.Map;
 import java.util.UUID;
 
 public class CooldownManager {
-
-    public static class Cooldown {
-
-        private String name;
-
-        private int scale;
-        private int time;
-        private int max;
-
-        public Cooldown(String name, int max, int scale) {
-            this.name = name;
-            this.scale = scale;
-            this.time = max;
-            this.max = max;
-        }
-
-        public void run() {
-            this.time--;
-        }
-
-        public String display(ChatColor full, ChatColor left) {
-            int percent = (int) ((this.time / (double)this.max) * this.scale);
-            int overallPercent = this.scale - percent;
-
-            final String timeLeft = StringUtils.repeat("▬", percent);
-            final String overall = StringUtils.repeat("▬", overallPercent);
-            return ChatColor.WHITE + this.name + ChatColor.GRAY + " | " + full + timeLeft + left + overall + ChatColor.GRAY + " | " + ChatColor.WHITE + this.time + "s";
-        }
-
-        public int getTimeLeft() {
-            return this.time;
-        }
-
-        public boolean isDone() {
-            return this.time <= 0;
-        }
-
-    }
 
     private Game game;
     private Map<UUID, Cooldown> cooldowns;

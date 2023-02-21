@@ -7,6 +7,7 @@ import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.game.objects.Fireworks;
 import com.noah.mg.game.objects.RewardChest;
+import com.noah.mg.game.objects.Snake;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
@@ -21,6 +22,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -36,12 +38,12 @@ import java.util.zip.ZipOutputStream;
 public class TestCommand extends Command implements Listener {
 
     private Hub plugin;
-    private List<CorpseUtil> corpses;
+    private Snake snake;
+    private BukkitTask snakeUpdater;
 
     public TestCommand(final Hub plugin) {
         super("test", Ranks.DEVELOPER.getPower(), Lang.get("Test", "/test <testable object>"));
         this.plugin = plugin;
-        this.corpses = new ArrayList<>();
 
         this.plugin.registerEvents(this);
     }
@@ -61,28 +63,23 @@ public class TestCommand extends Command implements Listener {
                 return CommandReturn.EXIT;
             }
 
-            if (args[0].equalsIgnoreCase("fireworks")) {
-                new Fireworks().runTaskTimer(this.plugin, 0l, 20l);
+            if (args[0].equalsIgnoreCase("clearsnake")) {
+                if (this.snake != null) this.snake.remove();
+                this.snake = null;
+                this.snakeUpdater.cancel();
             }
 
-            if(args[0].equalsIgnoreCase("spawnchest")) {
-                RewardChest rewardChest = new RewardChest(player.toBukkit().getLocation(), new ItemStack(Material.DIAMOND_AXE));
-                rewardChest.spawn();
-                rewardChest.runTaskTimer(this.plugin, 0l, 1l);
-                return CommandReturn.EXIT;
-            }
-
-            if (args[0].equalsIgnoreCase("corpse")) {
-                Player bukkitPlayer = player.toBukkit();
-                CorpseUtil corpse = new CorpseUtil(bukkitPlayer);
-                corpse.spawn();
-                this.corpses.add(corpse);
-
-            }
-
-            if (args[0].equalsIgnoreCase("clearcorpse")) {
-                for (CorpseUtil corpse : this.corpses) corpse.destroy();
-                this.corpses.clear();
+            if (args[0].equalsIgnoreCase("addsnake")) {
+                if (this.snake == null) {
+                    this.snake = new Snake(player);
+                    this.snakeUpdater = new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            snake.update();
+                        }
+                    }.runTaskTimer(this.plugin, 0l, 10l);
+                }
+                this.snake.add();
             }
 
         }

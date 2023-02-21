@@ -2,20 +2,18 @@ package com.noah.mg.game.games.tnttag;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.cooldown.Cooldown;
 import com.noah.mg.game.games.tnttag.kit.DefaultKit;
 import com.noah.mg.game.games.tnttag.kit.JumperKit;
 import com.noah.mg.game.games.tnttag.kit.SpeedDemonKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.game.objects.CooldownManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
-import com.noah.mg.util.player.TitleUtil;
-import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -82,7 +80,7 @@ public class TNTTag extends Game {
     public static final int SCALE = 20;
 
     private PlayerData tagged;
-    private CooldownManager.Cooldown explosion;
+    private Cooldown explosion;
     private int tagTime;
     private int cutoff;
     private int powerup;
@@ -128,7 +126,7 @@ public class TNTTag extends Game {
         this.tagTime = 10;
         this.cutoff = 1;
         this.powerup = 30;
-        this.explosion = new CooldownManager.Cooldown("Explosion", MAX, SCALE);
+        this.explosion = new Cooldown("Explosion", MAX, SCALE);
     }
 
     @Override
@@ -190,7 +188,7 @@ public class TNTTag extends Game {
             this.kill(this.tagged, "blew up!");
 
             this.tagTime = 10;
-            this.explosion = new CooldownManager.Cooldown("Explosion", MAX / (++this.cutoff), SCALE);
+            this.explosion = new Cooldown("Explosion", MAX / (++this.cutoff), SCALE);
         }
     }
 
