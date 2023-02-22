@@ -35,7 +35,7 @@ public class MurderMystery extends Game {
     public static final ItemStack KNIFE = new ItemBuilder(Material.IRON_SWORD).name(ChatColor.RED + "Knife").build();
     public static final ItemStack GUN = new ItemBuilder(Material.DIAMOND_HOE).name(ChatColor.DARK_AQUA + "Gun").build();
 
-    public static final int COOLDOWN = 10;
+    public static final int COOLDOWN = 22;
     public static final int SPAWN_PARTS_TIMER = 25;
     public static final int REQUIRED_TO_CRAFT = 10;
     public static final ItemStack GUN_PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Gun Parts").build();
@@ -117,7 +117,7 @@ public class MurderMystery extends Game {
             else playerInventory.clear();
         }
 
-        this.cooldownManager.add(this.sheriff, "Gun", (COOLDOWN / 2));
+        this.cooldownManager.add(this.sheriff, "Gun", (COOLDOWN / 3));
         this.cooldownManager.add(this.murder, "Knife", COOLDOWN);
 
     }
