@@ -111,7 +111,6 @@ public abstract class Game {
     public void leave(PlayerData data) {}
 
     public boolean playerDamage(PlayerData player, PlayerData attacker) { return false; }
-    public boolean playerDamage(PlayerData player, LivingEntity entity) { return true; }
     public boolean playerDamage(PlayerData player) { return true; }
     public boolean playerDeath(PlayerData playerData, PlayerData killer) { return false; }
     public boolean playerMove(PlayerData playerData) { return false; }
@@ -122,6 +121,9 @@ public abstract class Game {
 
     public boolean playerLaunchProjectile(PlayerData player, Projectile projectile) { return true; }
     public boolean playerHitProjectile(PlayerData player, Projectile projectile, Entity target, Block block) { return true; }
+
+    public boolean entityDamage(PlayerData player, LivingEntity entity) { return true; }
+    public boolean entityDeath(PlayerData player, LivingEntity entity) { return true; }
 
     public boolean vehicleExit(PlayerData playerData) {
         return true;
@@ -201,9 +203,8 @@ public abstract class Game {
     public boolean isCompetitive() { return this.competitive; }
 
     public void setUnending(boolean unending) { this.unending = unending; this.gameTime = 1; }
-    public void setInformation(String... information) {
-        this.information = Arrays.asList(information);
-    }
+    public void setInformation(String... information) { this.setInformation(Arrays.asList(information)); }
+    public void setInformation(List<String> information) { this.information = information; }
 
     public void showInformation(PlayerData playerData) {
         Player player = playerData.toBukkit();

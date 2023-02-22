@@ -81,7 +81,7 @@ public class ZombieSurvival extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player, LivingEntity entity) {
+    public boolean entityDamage(PlayerData player, LivingEntity entity) {
         if (!(entity instanceof Zombie)) return true;
         giveGems(player, 3);
         return false;

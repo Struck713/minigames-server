@@ -32,7 +32,7 @@ public class GameInventory implements Listener {
 
             public void run() {
                 inventory.setItem(12, GameItems.TNTTAG.getItem(gameManager));
-                inventory.setItem(13, GameItems.BOAT_RACE.getItem(gameManager));
+                //inventory.setItem(13, GameItems.BOAT_RACE.getItem(gameManager));
                 inventory.setItem(14, GameItems.DOGFIGHT.getItem(gameManager));
                 inventory.setItem(21, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
                 inventory.setItem(23, GameItems.MURDER_MYSTERY.getItem(gameManager));

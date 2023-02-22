@@ -75,7 +75,13 @@ public class PlayerGameListener implements Listener {
 
         if (damagedEntity instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity) damagedEntity;
-            event.setCancelled(game.playerDamage(damagerPlayerData, livingEntity));
+
+            if (livingEntity.getHealth() - event.getDamage() <= 0) {
+                event.setCancelled(game.entityDeath(damagerPlayerData, livingEntity));
+                return;
+            }
+
+            event.setCancelled(game.entityDamage(damagerPlayerData, livingEntity));
         }
 
     }

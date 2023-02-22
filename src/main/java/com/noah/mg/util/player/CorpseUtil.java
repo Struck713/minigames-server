@@ -54,7 +54,7 @@ public class CorpseUtil {
 
         playOutNamedSpawn.getDoubles()
                 .write(0, this.location.getX())
-                .write(1, this.location.getY())
+                .write(1, (double) this.location.getBlockY())
                 .write(2, this.location.getZ());
         playOutNamedSpawn.getBytes()
                 .write(0, (byte) ((int) (this.location.getYaw() * 256.0F / 360.0F)))

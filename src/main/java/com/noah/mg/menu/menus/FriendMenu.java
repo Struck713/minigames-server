@@ -150,6 +150,7 @@ public class FriendMenu extends Menu {
                         type -> {
                             if (type == ClickType.SHIFT_RIGHT) return;
                             this.friendManager.acceptFriendRequest(this.playerData, request, name);
+                            this.close();
                         });
                 index++;
             }

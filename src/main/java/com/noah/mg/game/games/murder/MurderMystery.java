@@ -13,6 +13,7 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
+import com.noah.mg.util.player.CorpseUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
 import org.bukkit.*;
@@ -39,8 +40,6 @@ public class MurderMystery extends Game {
     public static final int SPAWN_PARTS_TIMER = 25;
     public static final int REQUIRED_TO_CRAFT = 10;
     public static final ItemStack GUN_PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Gun Parts").build();
-
-    private CooldownManager cooldownManager;
 
     @Override
     public void load() {
@@ -69,6 +68,9 @@ public class MurderMystery extends Game {
 
         this.cooldownManager = new CooldownManager(this, 20, ChatColor.GRAY, ChatColor.WHITE);
     }
+
+    private CooldownManager cooldownManager;
+    private List<CorpseUtil> corpses;
 
     private PlayerData murder;
     private PlayerData sheriff;
@@ -99,6 +101,7 @@ public class MurderMystery extends Game {
             else TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Innocent", ChatColor.GRAY + "Stay alive as long as possible.", 1, 5, 1);
         }
 
+        this.corpses = new ArrayList<>();
 
         this.spawnParts = SPAWN_PARTS_TIMER;
         this.kills = 0;
@@ -119,7 +122,6 @@ public class MurderMystery extends Game {
 
         this.cooldownManager.add(this.sheriff, "Gun", (COOLDOWN / 3));
         this.cooldownManager.add(this.murder, "Knife", COOLDOWN);
-
     }
 
     private int spawnParts;
@@ -152,6 +154,8 @@ public class MurderMystery extends Game {
     public void stop() {
         this.murder = null;
         this.sheriff = null;
+        this.corpses.forEach(CorpseUtil::destroy); // for (CorpseUtil corpse : this.corpses) corpse.destroy();
+        this.corpses = null;
         this.cooldownManager.reset();
     }
 
@@ -246,6 +250,15 @@ public class MurderMystery extends Game {
         }
 
         return true;
+    }
+
+    @Override
+    public void kill(PlayerData player, String reason) {
+        super.kill(player, reason);
+
+        CorpseUtil corpse = new CorpseUtil(player.toBukkit());
+        corpse.spawn();
+        this.corpses.add(corpse);
     }
 
     private void shoot(PlayerData playerData, int blocks) {

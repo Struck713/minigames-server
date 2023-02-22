@@ -101,7 +101,7 @@ public class Cuboid implements Cloneable, ConfigurationSerializable, Iterable<Bl
 
     public Location getRandom() {
         Location location = RandomUtil.randomLocation(this.getLowerLocation(), this.getUpperLocation());
-        location.setY(this.getHighestY(location));
+        location.setY(this.getLowerY());
         return location;
     }
 

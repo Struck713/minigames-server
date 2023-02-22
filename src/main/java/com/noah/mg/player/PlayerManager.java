@@ -34,7 +34,7 @@ public class PlayerManager {
     private Database database;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
-    private ArrayList<PlayerData> players;
+    private List<PlayerData> players;
 
     public PlayerManager(Hub plugin, Database database, LogManager logManager, StatisticsManager statisticsManager) {
         this.plugin = plugin;

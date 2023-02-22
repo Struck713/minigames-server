@@ -108,7 +108,7 @@ public class InteractableManager implements Listener {
     @EventHandler
     public void onDie(EntityDeathEvent event) {
         Entity entity = event.getEntity();
-        if (!this.interactables.stream().anyMatch(iter -> iter.isEntity(entity))) return;
+        //if (!this.interactables.stream().anyMatch(iter -> iter.isEntity(entity))) return;
         event.getDrops().clear();
     }
 
