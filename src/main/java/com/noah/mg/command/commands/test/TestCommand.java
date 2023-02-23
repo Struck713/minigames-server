@@ -38,8 +38,8 @@ import java.util.zip.ZipOutputStream;
 public class TestCommand extends Command implements Listener {
 
     private Hub plugin;
-    private Snake snake;
-    private BukkitTask snakeUpdater;
+//    private Snake snake;
+//    private BukkitTask snakeUpdater;
 
     public TestCommand(final Hub plugin) {
         super("test", Ranks.DEVELOPER.getPower(), Lang.get("Test", "/test <testable object>"));
@@ -63,24 +63,24 @@ public class TestCommand extends Command implements Listener {
                 return CommandReturn.EXIT;
             }
 
-            if (args[0].equalsIgnoreCase("clearsnake")) {
-                if (this.snake != null) this.snake.remove();
-                this.snake = null;
-                this.snakeUpdater.cancel();
-            }
-
-            if (args[0].equalsIgnoreCase("addsnake")) {
-                if (this.snake == null) {
-                    this.snake = new Snake(player);
-                    this.snakeUpdater = new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            snake.update();
-                        }
-                    }.runTaskTimer(this.plugin, 0l, 10l);
-                }
-                this.snake.add();
-            }
+//            if (args[0].equalsIgnoreCase("clearsnake")) {
+//                if (this.snake != null) this.snake.remove();
+//                this.snake = null;
+//                this.snakeUpdater.cancel();
+//            }
+//
+//            if (args[0].equalsIgnoreCase("addsnake")) {
+//                if (this.snake == null) {
+//                    this.snake = new Snake(player);
+//                    this.snakeUpdater = new BukkitRunnable() {
+//                        @Override
+//                        public void run() {
+//                            snake.update();
+//                        }
+//                    }.runTaskTimer(this.plugin, 0l, 10l);
+//                }
+//                this.snake.add();
+//            }
 
         }
 

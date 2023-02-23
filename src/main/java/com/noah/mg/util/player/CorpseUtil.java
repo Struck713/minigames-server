@@ -4,8 +4,11 @@ import com.comphenix.protocol .PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
+import com.comphenix.protocol.injector.PacketConstructor;
 import com.comphenix.protocol.wrappers.*;
 import com.noah.mg.command.CommandReturn;
+import net.minecraft.network.protocol.game.PacketPlayOutEntity;
+import net.minecraft.network.protocol.game.PacketPlayOutEntityTeleport;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -54,11 +57,11 @@ public class CorpseUtil {
 
         playOutNamedSpawn.getDoubles()
                 .write(0, this.location.getX())
-                .write(1, (double) this.location.getBlockY())
+                .write(1, this.location.getY())
                 .write(2, this.location.getZ());
         playOutNamedSpawn.getBytes()
-                .write(0, (byte) ((int) (this.location.getYaw() * 256.0F / 360.0F)))
-                .write(1, (byte) ((int) (this.location.getPitch() * 256.0F / 360.0F)));
+                .write(0, (byte) 0)
+                .write(1, (byte) 0);
 
         // make them sleep
         PacketContainer packet = new PacketContainer(PacketType.Play.Server.ENTITY_METADATA);
@@ -85,10 +88,15 @@ public class CorpseUtil {
 
         packet.getDataValueCollectionModifier().write(0, wrappedDataValueList);
 
+        PacketContainer playOutRelMove = PacketContainer.fromPacket(
+                new PacketPlayOutEntity.PacketPlayOutRelEntityMove(this.entityId, (short)0, (short) -61.8, (short)0, false)
+        );
+
         // send the packets!
         protocolManager.broadcastServerPacket(playOutPlayerInfo);
         protocolManager.broadcastServerPacket(playOutNamedSpawn);
         protocolManager.broadcastServerPacket(packet);
+        protocolManager.broadcastServerPacket(playOutRelMove);
     }
 
     public void destroy() {

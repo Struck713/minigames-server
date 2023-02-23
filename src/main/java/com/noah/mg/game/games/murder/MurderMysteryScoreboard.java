@@ -44,6 +44,7 @@ public class MurderMysteryScoreboard extends GameScoreboard {
         if (team == null) {
             team = scoreboard.registerNewTeam(SHOW_NAME_TAGS);
             team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+            team.addEntry("DEAD");
         }
 
         String name = playerData.getName();

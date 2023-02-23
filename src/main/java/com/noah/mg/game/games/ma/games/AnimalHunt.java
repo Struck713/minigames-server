@@ -17,14 +17,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class AnimalHunt extends MicroGame {
 
-    public static final int DEFAULT_UPDATE_TIMER = 10;
+    public static final int DEFAULT_UPDATE_TIMER = 3;
 
     private List<LivingEntity> spawned;
     private Map<PlayerData, Integer> points;
-    private Cuboid region;
+    private List<Location> spawns;
 
     @Override
     public void init() {
@@ -33,10 +34,11 @@ public class AnimalHunt extends MicroGame {
 
         com.noah.mg.game.map.Map map = this.getGame().getMap();
         World world = map.getWorld();
-        List<MapPoint> point = map.getPoints();
+        this.spawns = map.getPoints("farm").stream()
+                .map(point -> point.toLocation(world))
+                .collect(Collectors.toList());
 
-        this.region = new Cuboid(point.get(1).toLocation(world), point.get(2).toLocation(world));
-        for (PlayerData player : this.getGame().getPlayers()) player.teleport(this.region.getRandom());
+        for (PlayerData player : this.getGame().getPlayers()) player.teleport(RandomUtil.random(this.spawns));
 
         this.updateTimer = DEFAULT_UPDATE_TIMER;
     }
@@ -65,8 +67,10 @@ public class AnimalHunt extends MicroGame {
         this.updateTimer = 0;
         this.spawned.forEach(EntityUtil::kill);
         this.spawned = null;
+        this.points.clear();
         this.points = null;
-        this.region = null;
+        this.spawns.clear();
+        this.spawns = null;
     }
 
     public boolean entityDeath(PlayerData player, LivingEntity entity) {
@@ -98,13 +102,11 @@ public class AnimalHunt extends MicroGame {
     }
 
     private void spawn() {
-        for (int i = 0; i < 7; i++) {
-            Location location = this.region.getRandom();
-            int rand = RandomUtil.random(0, 100);
-            if (rand >= 50) this.spawn(location, Chicken.class, 1);
-            else if (rand <= 15) this.spawn(location, Cow.class, 5);
-            else this.spawn(location, Sheep.class, 3);
-        }
+        Location location = RandomUtil.random(this.spawns);
+        int rand = RandomUtil.random(0, 100);
+        if (rand >= 50) this.spawn(location, Chicken.class, 1);
+        else if (rand <= 15) this.spawn(location, Cow.class, 5);
+        else this.spawn(location, Sheep.class, 3);
     }
 
     private <T extends LivingEntity> void spawn(Location location, Class<T> entity, int health) {

@@ -69,9 +69,10 @@ public class PlayerLoginListener implements Listener {
 
         final Player player = event.getPlayer();
         final UUID uuid = player.getUniqueId();
-        final Location spawn = ServerConstants.getSpawnLocation();
 
-        if (!join.equals("RELOAD")) player.teleport(spawn);
+        final Location spawn = ServerConstants.getSpawnLocation();
+        player.teleport(spawn);
+
         this.uuidManager.record(uuid, player.getName());
 
         PlayerData playerData = this.playerManager.load(player);

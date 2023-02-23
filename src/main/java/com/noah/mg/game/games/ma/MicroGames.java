@@ -9,7 +9,6 @@ import org.bukkit.ChatColor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
