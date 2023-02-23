@@ -184,6 +184,8 @@ public class PlayerStateListener implements Listener {
 
         Player player = (Player) entity;
         PlayerData playerData = this.playerManager.getByPlayer(player);
+        if (playerData == null) return;
+
         if (playerData.isGame()) {
 
             Game game = playerData.getGame();
