@@ -3,10 +3,9 @@ package com.noah.mg.game.games.boatrace;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.games.boatrace.kits.BoatKit;
 import com.noah.mg.game.kit.KitManager;
-import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.game.map.Map;
 import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
@@ -20,7 +19,6 @@ import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
-import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -78,7 +76,7 @@ public class BoatRace extends Game {
 
     @Override
     public void start() {
-        Map map = this.getSelectedMap();
+        Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> filePoints = map.getPoints();
 
@@ -243,7 +241,7 @@ public class BoatRace extends Game {
     }
 
     private void spawnBoat(Player player) {
-        World world = this.getSelectedMap().getWorld();
+        World world = this.getMap().getWorld();
         Location location = player.getLocation();
 
         PlayerData playerData = this.getPlayerManager().getByPlayer(player);

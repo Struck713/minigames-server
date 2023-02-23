@@ -7,7 +7,7 @@ import com.noah.mg.game.Game;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.GameManager;
-import com.noah.mg.game.map.Map;
+import com.noah.mg.game.map.MapInformation;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.player.data.Ranks;
 import com.noah.mg.util.Lang;
@@ -97,7 +97,7 @@ public class GameCommand extends Command {
                 if (lobby == null) return CommandReturn.EXIT;
 
                 String mapName = StringUtils.join(args, " ", 1, args.length);
-                Map map = lobby.getMapManager().getByName(mapName);
+                MapInformation map = lobby.getMapStore().getByName(mapName);
                 if (map == null) {
                     player.sendMessage(Lang.wrong("Game", "The map, %s, does not exist.", mapName));
                     return CommandReturn.EXIT;
@@ -118,10 +118,10 @@ public class GameCommand extends Command {
             if (args[0].equalsIgnoreCase("map")) {
                 GameLobby lobby = data.getGame().getLobby();
                 if (lobby == null) return ImmutableList.of();
-                return lobby.getMapManager()
+                return lobby.getMapStore()
                         .getMaps()
                         .stream()
-                        .map(map -> map.getName())
+                        .map(MapInformation::getName)
                         .collect(Collectors.toList());
             }
             if (args[0].equalsIgnoreCase("create")) return GameItems.asList();

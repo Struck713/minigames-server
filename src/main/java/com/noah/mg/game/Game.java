@@ -82,7 +82,7 @@ public abstract class Game {
     private ArrayList<PlayerData> players;
     private ArrayList<PlayerData> alive;
     private ArrayList<PlayerData> spectators;
-    private Map selectedMap;
+    private Map map;
 
     private Ranks requiredRank = Ranks.MEMBER;
     @Accessors(fluent = true) private boolean canDropItems = false;

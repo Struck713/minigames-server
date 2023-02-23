@@ -11,7 +11,6 @@ import com.noah.mg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -150,7 +149,7 @@ public class MicroArcade extends Game {
     }
 
     private void teleportPlayersToSpawn() {
-        Map map = this.getSelectedMap();
+        Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> points = map.getPoints();
         for (PlayerData player : this.getAlive()) {

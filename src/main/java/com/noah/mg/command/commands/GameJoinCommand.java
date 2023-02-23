@@ -28,7 +28,7 @@ public class GameJoinCommand extends Command {
     @Override
     public CommandReturn execute(PlayerData player, String[] args) {
         Player bukkitPlayer = player.toBukkit();
-        GameLobbyCollection found = this.gameManager.search(this.gameItem);
+        GameLobbyCollection found = this.gameManager.findAll(this.gameItem);
         if (found.isEmpty()) {
             bukkitPlayer.sendMessage(Lang.wrong("Game", "There are no available lobbies for this game!"));
             return CommandReturn.EXIT;

@@ -50,7 +50,7 @@ public enum GameItems {
     }
 
     public ItemStack getItem(final GameManager handler) {
-        GameLobbyCollection lobbies = handler.search(this);
+        GameLobbyCollection lobbies = handler.findAll(this);
         String description = Lang.separate(this.description, 30, "\n" + ChatColor.GRAY);
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name)
@@ -65,7 +65,7 @@ public enum GameItems {
     }
 
     public ItemStack getLobbyItem(GameManager handler, int lobbySerial) {
-        GameLobbyCollection lobbies = handler.search(this);
+        GameLobbyCollection lobbies = handler.findAll(this);
         if (lobbySerial >= lobbies.size()) return null;
         final GameLobby gameLobby = lobbies.get(lobbySerial);
         final Game game = gameLobby.getGame();

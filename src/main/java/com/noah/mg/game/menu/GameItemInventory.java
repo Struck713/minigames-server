@@ -77,7 +77,7 @@ public class GameItemInventory implements Listener {
             int clickedSlot = event.getSlot();
             if (clickedSlot < 0) return;
 
-            List<GameLobby> lobbies = this.gameManager.search(this.gameItem);
+            List<GameLobby> lobbies = this.gameManager.findAll(this.gameItem);
             if (lobbies.size() <= clickedSlot) return;
 
             PlayerData player = this.playerManager.getByPlayer(bukkitPlayer);
@@ -91,7 +91,7 @@ public class GameItemInventory implements Listener {
 
     public void update() {
         this.inventory.setItem(8, GameItemInventory.BACK);
-        List<GameLobby> gameLobbies = this.gameManager.search(this.gameItem);
+        List<GameLobby> gameLobbies = this.gameManager.findAll(this.gameItem);
         for (int j = 0; j < gameLobbies.size(); ++j) this.inventory.setItem(j, this.gameItem.getLobbyItem(this.gameManager, j));
     }
 }

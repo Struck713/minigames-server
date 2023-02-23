@@ -31,7 +31,7 @@ public class AnimalHunt extends MicroGame {
         this.points = new HashMap<>();
         this.spawned = new ArrayList<>();
 
-        com.noah.mg.game.map.Map map = this.getGame().getSelectedMap();
+        com.noah.mg.game.map.Map map = this.getGame().getMap();
         World world = map.getWorld();
         List<MapPoint> point = map.getPoints();
 

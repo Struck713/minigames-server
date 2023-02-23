@@ -112,7 +112,7 @@ public class TNTTag extends Game {
     @Override
     public void start() {
 
-        Map map = this.getSelectedMap();
+        Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
 
@@ -156,7 +156,7 @@ public class TNTTag extends Game {
 
         //spawn a power up every 30 seconds
         if (powerup <= 0) {
-            Location rand = RandomUtil.random(getSelectedMap().getPoints()).toLocation(getSelectedMap().getWorld());
+            Location rand = RandomUtil.random(getMap().getPoints()).toLocation(getMap().getWorld());
             Block block = rand.clone().getBlock();
 
             Powerup[] powers = Powerup.values();

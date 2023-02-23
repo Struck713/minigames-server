@@ -79,7 +79,7 @@ public class MurderMystery extends Game {
     @Override
     public void start() {
 
-        Map map = this.getSelectedMap();
+        Map map = this.getMap();
         World world = map.getWorld();
 
         this.murder = RandomUtil.random(this.getAlive());
@@ -139,9 +139,9 @@ public class MurderMystery extends Game {
 
         if (this.spawnParts <= 0) {
             this.spawnParts = SPAWN_PARTS_TIMER;
-            World world = getSelectedMap().getWorld();
+            World world = getMap().getWorld();
             for (int i = 0; i < 5; i++) {
-                MapPoint random = RandomUtil.random(getSelectedMap().getPoints());
+                MapPoint random = RandomUtil.random(getMap().getPoints());
                 Location location = random.toLocation(world);
                 world.dropItemNaturally(location.add(0, 2, 0), GUN_PART);
             }

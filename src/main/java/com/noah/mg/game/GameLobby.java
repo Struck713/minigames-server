@@ -3,8 +3,8 @@ package com.noah.mg.game;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.kit.KitManager;
-import com.noah.mg.game.map.Map;
-import com.noah.mg.game.map.MapManager;
+import com.noah.mg.game.map.*;
+import com.noah.mg.game.menu.MapVoteInventory;
 import com.noah.mg.game.objects.Fireworks;
 import com.noah.mg.game.payout.Payout;
 import com.noah.mg.listeners.events.PlayerDataEvent;
@@ -31,6 +31,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
 public class GameLobby {
@@ -42,7 +43,11 @@ public class GameLobby {
     private Hub plugin;
     @Getter private int id;
     @Getter private Game game;
-    @Getter private MapManager mapManager;
+
+    @Getter private MapStore mapStore;
+    private java.util.Map<PlayerData, MapInformation> votes;
+    @Getter private MapVoteInventory mapVoteInventory;
+
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
     private GameManager gameManager;
@@ -64,19 +69,25 @@ public class GameLobby {
                      PlayerManager playerManager,
                      StatisticsManager statisticsManager,
                      Game game,
-                     int id) {
+                     int id,
+                     MapStore mapStore) {
         this.endTime = 10;
         this.id = id;
+
         this.game = game;
+
         this.plugin = plugin;
         this.gameManager = gameManager;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
+
+        this.mapStore = mapStore;
+        this.votes = new HashMap<>();
+        this.mapVoteInventory = new MapVoteInventory(this.plugin, this.playerManager, this);
     }
 
     public void loop() {
         this.game.load();
-        this.mapManager = new MapManager(this.plugin, this.gameManager, this.playerManager, this);
 
         this.game.setPlayers(new ArrayList<>());
         this.game.setAlive(new ArrayList<>());
@@ -99,7 +110,7 @@ public class GameLobby {
                         return;
                     }
 
-                    if (mapManager.hasNoMaps()) {
+                    if (getMapStore().hasNoMaps()) {
                         actionbar(ChatColor.RED.toString() + ChatColor.BOLD + "ERROR: " + ChatColor.RESET + "No maps found. Please contact an administrator.");
                         updateScoreboardLine(15, ChatColor.WHITE + "Game will not start.");
                         return;
@@ -107,13 +118,13 @@ public class GameLobby {
 
                     updateScoreboardLine(15, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (--lobbyTime) + "s");
                     votingTime--;
-                    if (votingTime <= 0 && !mapVoting) forceMap(mapManager.highestVoted());
+                    if (votingTime <= 0 && !mapVoting) forceMap(highestVoted());
                     if (lobbyTime % 15 == 0) broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);
                     if (lobbyTime <= 10) broadcastSound(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f);
                     if (lobbyTime <= 0) {
                         setupPlayers();
 
-                        Map current = game.getSelectedMap();
+                        MapInformation current = game.getMap().getInformation();
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcast(" ");
                         broadcast(ChatColor.WHITE + current.getName() + ChatColor.GRAY + " by " + ChatColor.WHITE + current.listAuthors());
@@ -209,9 +220,10 @@ public class GameLobby {
                     game.setWinners(Collections.emptyList());
                     new Fireworks().runTaskTimer(plugin, 0l, 20l);
 
-                    Map map = game.getSelectedMap();
+                    Map map = game.getMap();
                     map.unload();
-                    mapManager.reset();
+
+                    votes.clear();
                 }
             }
         }.runTaskTimer(this.plugin, 20L, 20L);
@@ -227,7 +239,7 @@ public class GameLobby {
         PlayerUtil.giveJoinItems(bukkitPlayer);
         player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
 
-        game.getPlayers().add(player);
+        this.game.getPlayers().add(player);
 
         if (this.game.hasKitManager()) {
             KitManager kitManager = this.game.getKitManager();
@@ -257,7 +269,7 @@ public class GameLobby {
 
     public void leave(PlayerData player) {
         this.game.getPlayers().remove(player);
-        this.mapManager.reset(player);
+        this.votes.remove(player);
 
         if (game.getState() == Game.State.STARTED) {
             this.game.leave(player);
@@ -282,6 +294,8 @@ public class GameLobby {
         this.votingTime = this.game.getLobbyTime() - 10;
         this.mapVoting = false;
         this.forced = false;
+
+        if (!this.votes.isEmpty()) this.votes.clear();
     }
 
     public boolean force(int time) {
@@ -290,21 +304,21 @@ public class GameLobby {
         this.lobbyTime = time;
 
         //force map voting
-        forceMap(mapManager.highestVoted());
+        forceMap(highestVoted());
         return false;
     }
 
-    public void forceMap(Map map) {
+    public void forceMap(MapInformation mapInformation) {
         if (mapVoting) return;
 
-        this.game.setSelectedMap(map);
-
-        broadcastFormatted("Selected the map: %s by %s", map.getName(), map.listAuthors());
-        updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + map.getName());
+        broadcastFormatted("Selected the map: %s by %s", mapInformation.getName(), mapInformation.listAuthors());
+        updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapInformation.getName());
 
         this.mapVoting = true;
         this.votingTime = 0;
-        map.load(this);
+
+        Map map = mapInformation.load(this);
+        this.game.setMap(map);
     }
 
     public void setupPlayers() {
@@ -323,6 +337,34 @@ public class GameLobby {
             playerData.setScoreboard(gameScoreboard);
             playerData.getScoreboardWrapper().resetTeams();
         }
+    }
+
+    public boolean vote(PlayerData player, MapInformation map) {
+        if (map.equals(this.votes.get(player))) return false;
+        this.votes.put(player, map);
+
+        this.mapVoteInventory.update();
+        return true;
+    }
+
+    public MapInformation highestVoted() {
+        MapInformation top = null;
+        int topVotes = 0;
+        for (MapInformation map : this.mapStore.getMaps()) {
+            int votes = this.getVotes(map);
+            if (votes >= topVotes) {
+                top = map;
+                topVotes = votes;
+            }
+        }
+        return top;
+    }
+
+    public int getVotes(MapInformation map) {
+        return (int) this.votes.values()
+                .stream()
+                .filter(map::equals)
+                .count();
     }
 
     public void broadcast(String message) {
@@ -368,7 +410,9 @@ public class GameLobby {
         return this.game.getPlayers().size() >= this.game.getMaxPlayers();
     }
 
-    public String getName() {
+    public String getName() { return this.getName(false); }
+    public String getName(boolean alphanumeric) {
+        if (alphanumeric) return this.getName().replaceAll("[^a-zA-Z0-9]", "_");
         return this.getGame().getName() + " #" + this.getId();
     }
 

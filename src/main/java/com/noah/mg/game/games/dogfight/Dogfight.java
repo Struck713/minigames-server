@@ -100,7 +100,7 @@ public class Dogfight extends Game {
 
     @Override
     public void start() {
-        Map map = this.getSelectedMap();
+        Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> filePoints = map.getPoints();
 

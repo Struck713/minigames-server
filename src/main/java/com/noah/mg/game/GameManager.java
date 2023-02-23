@@ -2,7 +2,8 @@ package com.noah.mg.game;
 
 import com.noah.mg.Hub;
 import com.noah.mg.game.map.Map;
-import com.noah.mg.game.map.MapManager;
+import com.noah.mg.game.map.MapInformation;
+import com.noah.mg.game.map.MapStore;
 import com.noah.mg.hub.entity.InteractableManager;
 import com.noah.mg.hub.entity.portal.GamePortal;
 import com.noah.mg.listeners.PlayerGameListener;
@@ -17,6 +18,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.logging.Logger;
 
 public class GameManager {
@@ -35,23 +37,28 @@ public class GameManager {
         this.lobbies = new HashMap<>();
         new PlayerGameListener(this.plugin, this.playerManager, this, this.statisticsManager);
 
+        // create them all!
+        GameItems.all(item -> this.lobbies.put(item, new GameLobbyCollection(item)));
+
         for (int i = 0; i < 2; i++) this.create(GameItems.TNTTAG);
         //for (int i = 0; i < 2; i++) this.create(GameItems.BOAT_RACE);
         for (int i = 0; i < 2; i++) this.create(GameItems.DOGFIGHT);
         for (int i = 0; i < 2; i++) this.create(GameItems.ICE_BALL);
+
         this.create(GameItems.ZOMBIE_SURVIVAL);
         this.create(GameItems.MURDER_MYSTERY);
         this.create(GameItems.MICRO_ARCADE);
+
         this.logger.info("Setup " + this.lobbies.size() + " game collections.");
     }
 
     public GameLobby create(GameItems item) {
-        GameLobbyCollection collection = this.lobbies.getOrDefault(item, new GameLobbyCollection());
-
+        GameLobbyCollection collection = this.findAll(item);
         Game game = item.newInstance();
         if (game == null) return null;
 
-        GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, game, collection.size());
+        int id = collection.size();
+        GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, game, id, collection.getMapStore());
         newLobby.loop();
 
         game.setPlugin(this.plugin);
@@ -67,7 +74,7 @@ public class GameManager {
     }
 
     public void join(PlayerData player, GameItems gameItem) {
-        GameLobbyCollection lobbies = this.search(gameItem);
+        GameLobbyCollection lobbies = this.findAll(gameItem);
         GameLobby lobby = lobbies.stream()
                 .filter(needle -> !needle.isFull())
                 .findFirst()
@@ -82,15 +89,17 @@ public class GameManager {
     }
 
     public GameLobby find(GameItems gameItem, int id) {
-        List<GameLobby> lobbies = this.search(gameItem);
+        List<GameLobby> lobbies = this.findAll(gameItem);
         return lobbies.stream()
                 .filter(lobby -> lobby.getId() == id)
                 .findFirst()
                 .orElse(null);
     }
 
-    public GameLobbyCollection search(GameItems gameItem) {
-        return this.lobbies.getOrDefault(gameItem, new GameLobbyCollection());
+    public GameLobbyCollection findAll(GameItems gameItem) {
+        GameLobbyCollection collection = this.lobbies.get(gameItem);
+        if (collection == null) collection = new GameLobbyCollection(gameItem);
+        return collection;
     }
 
     public void startBoostRotator(InteractableManager interactableManager) {
@@ -119,10 +128,9 @@ public class GameManager {
     public void clean() {
         this.lobbies.values().stream()
                 .flatMap(GameLobbyCollection::stream)
-                .map(GameLobby::getMapManager)
-                .map(MapManager::getMaps)
-                .flatMap(List::stream)
-                .filter(Map::isLoaded)
+                .map(GameLobby::getGame)
+                .map(Game::getMap)
+                .filter(Objects::nonNull)
                 .forEach(Map::unload);
     }
 

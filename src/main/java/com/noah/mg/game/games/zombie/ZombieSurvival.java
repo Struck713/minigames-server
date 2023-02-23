@@ -49,7 +49,7 @@ public class ZombieSurvival extends Game {
 
         this.setCompetitive(true);
 
-        Map map = this.getSelectedMap();
+        Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
 
