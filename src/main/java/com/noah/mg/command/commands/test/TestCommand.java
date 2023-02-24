@@ -14,6 +14,12 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.CorpseUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.hover.content.Content;
+import net.md_5.bungee.api.chat.hover.content.Text;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -61,6 +67,13 @@ public class TestCommand extends Command implements Listener {
                     e.printStackTrace();
                 }
                 return CommandReturn.EXIT;
+            }
+
+            if (args[0].equalsIgnoreCase("hover")) {
+                BaseComponent component = new TextComponent("test");
+                component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("some content")));
+                component.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://slimecraft.net"));
+                player.toBukkit().spigot().sendMessage(component);
             }
 
 //            if (args[0].equalsIgnoreCase("clearsnake")) {

@@ -9,6 +9,7 @@ import com.noah.mg.scoreboard.ScoreboardWrapper;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import net.md_5.bungee.api.chat.BaseComponent;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -111,6 +112,7 @@ public class PlayerData implements Serializable<PlayerData> {
     public String getName() { return isOnline() ? this.player.getName() : this.uuid.toString().substring(0, 16); }
     public PlayerInventory getInventory() { return isOnline() ? this.player.getInventory() : null; }
     public void sendMessage(String message) { if (isOnline()) this.player.sendMessage(message); }
+    public void sendMessage(BaseComponent message) { if (isOnline()) this.player.spigot().sendMessage(message); }
     public void teleport(Location location) { if (isOnline()) this.player.teleport(location); }
     public void kick(String reason) { if (isOnline()) this.player.kickPlayer(reason); }
 

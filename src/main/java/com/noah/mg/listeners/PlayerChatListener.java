@@ -9,6 +9,9 @@ import com.noah.mg.player.data.Ranks;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.player.MessageBuilder;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -39,6 +42,12 @@ public class PlayerChatListener implements Listener {
 
         String level = levelData.getLevelColor().toString() + levelData.getLevel();
         String format = level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;
+//        BaseComponent format = MessageBuilder.of()
+//                .add(level)
+//                .add(" ")
+//                .add(sender.getDisplayName(ChatColor.GRAY))
+//                .add(" " + ChatColor.WHITE + message)
+//                .build();
         event.setCancelled(true);
 
         if (sender.getFlag(PlayerData.Flags.MUTED)) {
@@ -53,6 +62,8 @@ public class PlayerChatListener implements Listener {
         if (sender.isGame()) {
             Game game = sender.getGame();
             if (!game.getAlive().contains(sender) && game.getState() == Game.State.STARTED) {
+//                BaseComponent deadFormat = new TextComponent(ChatColor.DARK_GRAY + "[DEAD] ");
+//                deadFormat.addExtra(format);
                 for (PlayerData data : game.getPlayers()) {
                     if (game.getAlive().contains(data)) continue;
                     data.sendMessage(ChatColor.DARK_GRAY + "[DEAD] " + format);
