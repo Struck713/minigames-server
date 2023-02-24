@@ -38,11 +38,6 @@ public class MicroArcade extends Game {
 
         this.canSwapHands(false);
         this.canDropItems(false);
-
-        this.setKitManager(new KitManager(
-                this,
-                KitManager.DEFAULT_KIT
-        ));
     }
 
     private MicroGames next;

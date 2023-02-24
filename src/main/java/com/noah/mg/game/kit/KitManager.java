@@ -128,7 +128,7 @@ public class KitManager {
     }
 
     public Kit getDefaultKit() {
-        return this.overrideDefault ? this.kits.get(0) : KitManager.DEFAULT_KIT;
+        return this.kits.isEmpty() ? null : this.kits.get(0);
     }
 
     public Kit getKitByName(String name) {
