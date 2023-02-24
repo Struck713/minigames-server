@@ -1,10 +1,12 @@
 package com.noah.mg.game.games.murder;
 
+import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
+import org.bukkit.ChatColor;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
@@ -24,13 +26,19 @@ public class MurderMysteryScoreboard extends GameScoreboard {
 
     @Override
     public List<String> init() {
-        return Arrays.asList();
+        return Arrays.asList(
+                "Your role is undecided.",
+                ScoreboardWrapper.BLANK,
+                ScoreboardWrapper.BLANK,
+                ScoreboardWrapper.BLANK,
+                ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL
+        );
     }
 
     @Override
     public void update(ScoreboardWrapper wrapper, PlayerData player) {
 
-        if (this.murderMystery.getState() == Game.State.PRE_STARTED) return;
+        if (this.murderMystery.getState() == Game.State.PRE_STARTED) wrapper.setLine(5, "Your role is " + ChatColor.GREEN + "Innocent" + ChatColor.WHITE + ".");
 
     }
 
