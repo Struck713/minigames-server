@@ -1,12 +1,16 @@
 package com.noah.mg.game.games.iceball;
 
+import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
-import com.noah.mg.game.games.iceball.kits.DefaultKit;
+import com.noah.mg.game.games.dogfight.kits.DefaultKit;
+import com.noah.mg.game.games.iceball.kits.LeaperKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.util.item.ItemBuilder;
+import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.world.BlockUtil;
 import com.noah.mg.util.world.Cuboid;
 import org.bukkit.ChatColor;
@@ -20,6 +24,9 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
 public class IceBall extends Game {
+
+    private static final ItemStack BOW = new ItemBuilder(Material.BOW).name(ServerConstants.PRIMARY_COLOR + "Snowball Cannon").build();
+    private static final ItemStack ARROW = new ItemBuilder(Material.ARROW).name(ServerConstants.PRIMARY_COLOR + "Snowball").build();
 
     @Override
     public void load() {
@@ -38,7 +45,8 @@ public class IceBall extends Game {
 
         this.setKitManager(new KitManager(
                 this,
-                new DefaultKit()
+                new DefaultKit(),
+                new LeaperKit()
         ));
     }
 
@@ -59,12 +67,13 @@ public class IceBall extends Game {
         for (PlayerData player : this.getAlive()) {
             Location location = region.getRandom();
             player.teleport(location);
+            player.getInventory().setItem(0, BOW);
         }
 
         this.getKitManager().applyAll();
     }
 
-    private int kitUpdate;
+    private int arrows;
 
     @Override
     public void update() {
@@ -75,16 +84,16 @@ public class IceBall extends Game {
             return;
         }
 
-        this.kitUpdate++;
-        if (this.kitUpdate >= 5) {
-            this.kitUpdate = 0;
-            getKitManager().updateAll();
+        this.arrows++;
+        if (this.arrows >= 5) {
+            this.arrows = 0;
+            this.getAlive().forEach(player -> player.getInventory().addItem(ARROW));
         }
     }
 
     @Override
     public void stop() {
-        this.kitUpdate = 0;
+        this.arrows = 0;
     }
 
     @Override
@@ -127,6 +136,13 @@ public class IceBall extends Game {
 
     @Override
     public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+        String name = ItemUtil.getName(itemStack);
+        if (name == null) return false;
+
+        if (name.equalsIgnoreCase("Leaping Axe")) {
+
+        }
+
         return false;
     }
 

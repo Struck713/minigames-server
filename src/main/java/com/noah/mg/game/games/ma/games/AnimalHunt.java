@@ -5,13 +5,16 @@ import com.noah.mg.game.games.ma.MicroGame;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.TitleUtil;
 import com.noah.mg.util.world.Cuboid;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,7 +24,8 @@ import java.util.stream.Collectors;
 
 public class AnimalHunt extends MicroGame {
 
-    public static final int DEFAULT_UPDATE_TIMER = 3;
+    public static final ItemStack STICK = new ItemBuilder(Material.STICK).name(ChatColor.WHITE + "A literal stick").build();
+    public static final int DEFAULT_UPDATE_TIMER = 2;
 
     private List<LivingEntity> spawned;
     private Map<PlayerData, Integer> points;
@@ -38,7 +42,10 @@ public class AnimalHunt extends MicroGame {
                 .map(point -> point.toLocation(world))
                 .collect(Collectors.toList());
 
-        for (PlayerData player : this.getGame().getPlayers()) player.teleport(RandomUtil.random(this.spawns));
+        for (PlayerData player : this.getGame().getPlayers()) {
+            player.teleport(RandomUtil.random(this.spawns));
+            player.getInventory().setItem(0, STICK);
+        }
 
         this.updateTimer = DEFAULT_UPDATE_TIMER;
     }

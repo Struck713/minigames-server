@@ -64,8 +64,8 @@ public class CorpseUtil {
                 .write(1, (byte) 0);
 
         // make them sleep
-        PacketContainer packet = new PacketContainer(PacketType.Play.Server.ENTITY_METADATA);
-        packet.getIntegers().write(0, this.entityId);
+        PacketContainer playoutMetadata = new PacketContainer(PacketType.Play.Server.ENTITY_METADATA);
+        playoutMetadata.getIntegers().write(0, this.entityId);
 
         WrappedDataWatcher watcher = new WrappedDataWatcher();
         WrappedDataWatcher.WrappedDataWatcherObject bed = new WrappedDataWatcher.WrappedDataWatcherObject(14, WrappedDataWatcher.Registry.getBlockPositionSerializer(true));
@@ -86,7 +86,7 @@ public class CorpseUtil {
             );
         }
 
-        packet.getDataValueCollectionModifier().write(0, wrappedDataValueList);
+        playoutMetadata.getDataValueCollectionModifier().write(0, wrappedDataValueList);
 
         PacketContainer playOutRelMove = PacketContainer.fromPacket(
                 new PacketPlayOutEntity.PacketPlayOutRelEntityMove(this.entityId, (short)0, (short) -61.8, (short)0, false)
@@ -95,7 +95,7 @@ public class CorpseUtil {
         // send the packets!
         protocolManager.broadcastServerPacket(playOutPlayerInfo);
         protocolManager.broadcastServerPacket(playOutNamedSpawn);
-        protocolManager.broadcastServerPacket(packet);
+        protocolManager.broadcastServerPacket(playoutMetadata);
         protocolManager.broadcastServerPacket(playOutRelMove);
     }
 

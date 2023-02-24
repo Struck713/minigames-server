@@ -1,12 +1,13 @@
 package com.noah.mg.game.games.ma;
 
 import com.noah.mg.game.Game;
-import com.noah.mg.game.games.murder.kits.DefaultKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.data.PlayerData;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
@@ -40,7 +41,7 @@ public class MicroArcade extends Game {
 
         this.setKitManager(new KitManager(
                 this,
-                new DefaultKit()
+                KitManager.DEFAULT_KIT
         ));
     }
 
@@ -54,7 +55,7 @@ public class MicroArcade extends Game {
 
     @Override
     public void start() {
-        this.teleportPlayersToSpawn();
+        this.resetPlayers();
 
         this.endClock = 0;
         this.gameClock = 0;
@@ -66,7 +67,15 @@ public class MicroArcade extends Game {
     public void update() {
         if (this.active == null) {
             if (this.endClock >= 0) {
-                this.endLoop();
+                if (this.endClock == 0) {
+                    this.resetPlayers();
+                    this.waiting = 30;
+
+                    this.next = MicroGames.random();
+                    this.sendGameMessage("The next game has been chosen: " + ChatColor.AQUA + this.next.getName());
+                    this.sendGameMessage("The game will begin in " + ChatColor.WHITE + this.waiting + ChatColor.GRAY + " seconds!");
+                }
+                this.endClock--;
                 return;
             }
 
@@ -87,7 +96,8 @@ public class MicroArcade extends Game {
         }
 
         if (this.preClock >= 0) {
-            this.preLoop();
+            this.preClock--;
+            if (this.preClock == 0) this.active.start();
             return;
         }
 
@@ -106,30 +116,12 @@ public class MicroArcade extends Game {
         this.active.update();
     }
 
-    public void preLoop() {
-        this.preClock--;
-        if (this.preClock == 0) this.active.start();
-    }
-
-    public void endLoop() {
-        if (this.endClock == 0) {
-            this.teleportPlayersToSpawn();
-            this.waiting = 30;
-
-            this.next = MicroGames.random();
-            this.sendGameMessage("The next game has been chosen: " + ChatColor.AQUA + this.next.getName());
-            this.sendGameMessage("The game will begin in " + ChatColor.WHITE + this.waiting + ChatColor.GRAY + " seconds!");
-        }
-        this.endClock--;
-    }
-
     @Override
     public void stop() {
         if (this.active != null) {
             this.active.end();
             this.active = null;
         }
-        this.waiting = 30;
     }
 
     @Override
@@ -154,15 +146,15 @@ public class MicroArcade extends Game {
         return this.active.entityDamage(player, entity);
     }
 
-    private void teleportPlayersToSpawn() {
+    private void resetPlayers() {
         Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> points = map.getPoints();
         for (PlayerData player : this.getAlive()) {
-            MapPoint point = points.get(0);
-            player.teleport(point.toLocation(world));
+            PlayerUtil.clear(player.toBukkit());
 
-            //Player bukkitPlayer = player.toBukkit();
+            MapPoint point = RandomUtil.random(points);
+            player.teleport(point.toLocation(world));
         }
     }
 

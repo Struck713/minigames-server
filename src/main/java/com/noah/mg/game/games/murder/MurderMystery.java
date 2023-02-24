@@ -1,11 +1,10 @@
 package com.noah.mg.game.games.murder;
 
 import com.noah.mg.game.Game;
-import com.noah.mg.game.games.murder.kits.DefaultKit;
+import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.data.PlayerData;
@@ -61,10 +60,10 @@ public class MurderMystery extends Game {
         this.canSwapHands(false);
         this.canDropItems(false);
 
-        this.setKitManager(new KitManager(
-                this,
-                new DefaultKit()
-        ));
+//        this.setKitManager(new KitManager(
+//                this,
+//                KitManager.DEFAULT_KIT
+//        ));
 
         this.cooldownManager = new CooldownManager(this, 20, ChatColor.GRAY, ChatColor.WHITE);
     }

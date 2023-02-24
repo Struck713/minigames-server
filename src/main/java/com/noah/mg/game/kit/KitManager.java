@@ -10,12 +10,19 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 
 import java.util.*;
 
 public class KitManager {
+
+    public static final Kit DEFAULT_KIT = new Kit("Default", "The kit of champions. The infamous default kit!", Material.GRASS_BLOCK, 0) {};
+
+    @Getter @Setter
+    private boolean overrideDefault = false;
 
     private Game game;
     private HashMap<PlayerData, Kit> selectedKit;
@@ -121,7 +128,7 @@ public class KitManager {
     }
 
     public Kit getDefaultKit() {
-        return this.kits.isEmpty() ? null : this.kits.get(0);
+        return this.overrideDefault ? this.kits.get(0) : KitManager.DEFAULT_KIT;
     }
 
     public Kit getKitByName(String name) {
@@ -130,5 +137,4 @@ public class KitManager {
                 .findFirst()
                 .orElse(null);
     }
-
 }

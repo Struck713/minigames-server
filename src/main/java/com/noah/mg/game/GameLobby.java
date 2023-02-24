@@ -133,7 +133,7 @@ public class GameLobby {
                         broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
                         broadcastFormatted("You cannot move.");
 
-                        game.setState(Game.State.PRE_STARTED);
+                        game.setState(pregameTime == 0 ? Game.State.STARTED : Game.State.PRE_STARTED);
                         game.setCompetitive(game.getAlive().size() > 1); // if there is more than 1 player, competitive mode!
                         game.start();
                     }

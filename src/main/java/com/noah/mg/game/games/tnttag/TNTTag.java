@@ -3,9 +3,9 @@ package com.noah.mg.game.games.tnttag;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.cooldown.Cooldown;
-import com.noah.mg.game.games.tnttag.kit.DefaultKit;
 import com.noah.mg.game.games.tnttag.kit.JumperKit;
 import com.noah.mg.game.games.tnttag.kit.SpeedDemonKit;
+import com.noah.mg.game.kit.Kit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
@@ -21,60 +21,15 @@ import org.bukkit.block.Skull;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.profile.PlayerProfile;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.*;
 
 public class TNTTag extends Game {
 
-    public enum Powerup {
-
-        SPEED("Speed", PotionEffectType.SPEED, 2, 5, UUID.fromString("e32745cc-eadf-4d6f-aa6e-27b628fa9efd")),
-        JUMP("Jump", PotionEffectType.JUMP, 3, 7, UUID.fromString("7c36efe1-deba-4733-884c-5f51528e8bf3"));
-
-        private String name;
-        private PotionEffectType type;
-        private int amplifier;
-        private int time;
-        private UUID uuid;
-
-        Powerup(String name, PotionEffectType type, int amplifier, int time, UUID uuid) {
-            this.name = name;
-            this.type = type;
-            this.amplifier = amplifier;
-            this.time = time;
-            this.uuid = uuid;
-        }
-
-        public PotionEffect getEffect() {
-            return type.createEffect(time * 20, amplifier);
-        }
-
-        public UUID getHeadData() {
-            return uuid;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public static Powerup getByUUID(UUID uuid) {
-            for (Powerup powerup : values()) {
-                if (powerup.getHeadData().equals(uuid)) {
-                    return powerup;
-                }
-            }
-            return null;
-        }
-
-
-    }
-
+    public static final UUID NOTCH_UUID = UUID.fromString("069a79f4-44e9-4726-a5be-fca90e38aaf5");
     public static final ItemBuilder TNT = new ItemBuilder(Material.TNT).name(ChatColor.RED + ChatColor.BOLD.toString() + "You are it.");
     public static final int MAX = 60;
     public static final int SCALE = 20;
@@ -103,7 +58,7 @@ public class TNTTag extends Game {
         this.setGameScoreboard(new TNTTagScoreboard(this));
         this.setKitManager(new KitManager(
                 this,
-                new DefaultKit(),
+                KitManager.DEFAULT_KIT,
                 new SpeedDemonKit(),
                 new JumperKit()
         ));
@@ -155,19 +110,16 @@ public class TNTTag extends Game {
         }
 
         //spawn a power up every 30 seconds
-        if (powerup <= 0) {
+        if (this.powerup <= 0) {
             Location rand = RandomUtil.random(getMap().getPoints()).toLocation(getMap().getWorld());
             Block block = rand.clone().getBlock();
-
-            Powerup[] powers = Powerup.values();
-            Powerup powerup = powers[RandomUtil.random(0, powers.length)];
 
             block.setType(Material.PLAYER_HEAD);
             BlockState stateSkull = block.getState();
             stateSkull.update(true);
 
             Skull skull = (Skull)stateSkull;
-            skull.setOwningPlayer(Bukkit.getOfflinePlayer(powerup.getHeadData()));
+            skull.setOwnerProfile(this.getSkullProfile());
             skull.update(true);
 
             sendGameMessage("A power up has spawned at " + ChatColor.WHITE + Lang.location(rand) + ChatColor.GRAY + "!");
@@ -180,8 +132,6 @@ public class TNTTag extends Game {
         this.explosion.run();
         this.powerup--;
         if (this.explosion.isDone()) {
-
-
             Location location = this.tagged.toBukkit().getLocation();
             location.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, location, 10);
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
@@ -216,18 +166,13 @@ public class TNTTag extends Game {
         if (block.getType() == Material.PLAYER_HEAD) {
             Skull skull = (Skull)block.getState();
             PlayerProfile offlinePlayer = skull.getOwnerProfile();
-            if (offlinePlayer == null) return false;
+            if (offlinePlayer == null) return true;
+            if (!Objects.equals(offlinePlayer.getUniqueId(), NOTCH_UUID)) return true;
 
-            UUID uuid = skull.getOwningPlayer().getUniqueId();
-            Powerup powerup = Powerup.getByUUID(uuid);
-            if (powerup == null) return true;
-
-            Player bukkitPlayer = player.toBukkit();
-            bukkitPlayer.sendMessage(
-                    Lang.get("TNTTag", "You have received the " + ChatColor.WHITE + powerup.getName() + ChatColor.GRAY + " power up."));
-            bukkitPlayer.addPotionEffect(powerup.getEffect());
-            SoundUtil.send(bukkitPlayer, Sound.ENTITY_PLAYER_LEVELUP, 2f, 1f);
-
+            Kit kit = this.getKitManager().get(player);
+            player.sendMessage(Lang.get("TNT Tag", "The power up activated your %s kit!", kit.getName()));
+            kit.activate(player);
+            SoundUtil.send(player, Sound.ENTITY_PLAYER_LEVELUP, 2f, 1f);
 
             block.setType(Material.AIR);
             block.getState().update(true);
@@ -255,6 +200,20 @@ public class TNTTag extends Game {
         }
     }
 
+    private PlayerProfile skullProfile;
+
+    private PlayerProfile getSkullProfile() {
+        if (this.skullProfile == null) {
+            this.skullProfile = Bukkit.createPlayerProfile(NOTCH_UUID);
+            try {
+                this.skullProfile.getTextures().setSkin(new URL("http://textures.minecraft.net/texture/94a04b32d2b7598f9dd8e23fb4015c69c3cd942a37a9ea84d06869f459f1"));
+            } catch (MalformedURLException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return this.skullProfile;
+    }
+
     public PlayerData getTagged() {
         return tagged;
     }
@@ -266,4 +225,5 @@ public class TNTTag extends Game {
     public int getExplodeTime() {
         return this.explosion.getTimeLeft();
     }
+
 }

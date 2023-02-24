@@ -1,8 +1,6 @@
 package com.noah.mg.game.games.zombie;
 
 import com.noah.mg.game.Game;
-import com.noah.mg.game.games.zombie.kits.DefaultKit;
-import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.data.PlayerData;
@@ -34,11 +32,6 @@ public class ZombieSurvival extends Game {
         this.setLobbyTime(60);
         this.setUnending(true);
         this.setGameScoreboard(new ZombieSurvivalScoreboard(this, this.getPlayerManager()));
-
-        this.setKitManager(new KitManager(
-                this,
-                new DefaultKit()
-        ));
     }
 
     @Getter(AccessLevel.PACKAGE) private int wave;

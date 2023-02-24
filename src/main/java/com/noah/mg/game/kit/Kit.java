@@ -18,8 +18,8 @@ public abstract class Kit {
         this(name, description, material, 0);
     }
 
-    public abstract void apply(PlayerData player);
-    public abstract void activate(PlayerData player);
-    public abstract void update(PlayerData player);
+    public void apply(PlayerData player) {}
+    public void activate(PlayerData player) {}
+    public void update(PlayerData player) {}
 
 }
