@@ -44,6 +44,7 @@ public class Menu {
     }
 
     public Menu addButton(int index, ItemStack itemStack, Consumer<ClickType> clickable) {
+        if (this.inventory == null) return this;
         this.inventory.setItem(index, itemStack);
         this.buttons.put(index, clickable);
         return this;

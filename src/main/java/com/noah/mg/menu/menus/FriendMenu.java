@@ -10,6 +10,7 @@ import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.player.statistics.TimeStats;
+import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
@@ -72,7 +73,7 @@ public class FriendMenu extends Menu {
 
     public void openFriends() {
         this.reset();
-        this.runAsync(() -> {
+        AsyncUtil.runAsync(this.plugin, () -> {
             Map<PlayerData, ItemStack> loadedFriends = new HashMap<>();
             friendData.getFriends().forEach(friendUUID -> {
                 PlayerData friend = playerManager.getByUUID(friendUUID);
@@ -91,28 +92,27 @@ public class FriendMenu extends Menu {
             AtomicInteger index = new AtomicInteger(9);
             loadedFriends.entrySet()
                     .stream()
+                    .sorted(Comparator.comparing(o -> o.getKey().getUUID()))
                     .sorted(Comparator.comparingInt(o -> (o.getKey().isOnline() ? 0 : 1)))
-                    .forEachOrdered(entry -> {
-                        FriendMenu.this.addButton(index.getAndIncrement(),
-                            entry.getValue(),
-                            type -> {
-                                PlayerData friend = entry.getKey();
-                                if (friend.isOnline()) {
-                                    playerManager.transport(playerData, friend);
-                                    FriendMenu.this.close();
-                                    return;
-                                }
-                                playerData.sendMessage(Lang.get("Friends", "%s is not online!", friend.getName()));
+                    .forEachOrdered(entry -> FriendMenu.this.addButton(index.getAndIncrement(),
+                        entry.getValue(),
+                        type -> {
+                            PlayerData friend = entry.getKey();
+                            if (friend.isOnline()) {
+                                playerManager.transport(playerData, friend);
+                                FriendMenu.this.close();
+                                return;
                             }
-                        );
-                    });
+                            playerData.sendMessage(Lang.get("Friends", "%s is not online!", friend.getName()));
+                        }
+                    ));
             loadedFriends.clear();
         });
     }
 
     public void openRemove() {
         this.reset();
-        this.runAsync(() -> {
+        AsyncUtil.runAsync(this.plugin, () -> {
             int index = 9;
             for (UUID request : this.friendData.getFriends()) {
                 String name = this.uuidManager.getName(request);
@@ -135,7 +135,7 @@ public class FriendMenu extends Menu {
 
     public void openRequests() {
         this.reset();
-        this.runAsync(() -> {
+        AsyncUtil.runAsync(this.plugin, () -> {
             int index = 9;
             for (UUID request : this.friendData.getRequests()) {
                 String name = this.uuidManager.getName(request);
@@ -157,15 +157,7 @@ public class FriendMenu extends Menu {
         });
     }
 
-    private void runAsync(Runnable runnable) {
-        new BukkitRunnable() {
 
-            @Override
-            public void run() {
-                runnable.run();
-            }
-        }.runTaskAsynchronously(this.plugin);
-    }
 
     @Override
     public void reset() {

@@ -31,14 +31,15 @@ public class GameInventory implements Listener {
         new BukkitRunnable() {
 
             public void run() {
-                inventory.setItem(12, GameItems.TNTTAG.getItem(gameManager));
-                //inventory.setItem(13, GameItems.BOAT_RACE.getItem(gameManager));
-                inventory.setItem(14, GameItems.DOGFIGHT.getItem(gameManager));
-                inventory.setItem(21, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
-                inventory.setItem(23, GameItems.MURDER_MYSTERY.getItem(gameManager));
-                inventory.setItem(30, GameItems.INTO_THE_DARKNESS.getItem(gameManager));
-                inventory.setItem(31, GameItems.ICE_BALL.getItem(gameManager));
-                inventory.setItem(32, GameItems.MICRO_ARCADE.getItem(gameManager));
+                inventory.setItem(11, GameItems.TNTTAG.getItem(gameManager));
+                inventory.setItem(12, GameItems.BOAT_RACE.getItem(gameManager));
+                inventory.setItem(13, GameItems.DOGFIGHT.getItem(gameManager));
+                inventory.setItem(14, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
+                inventory.setItem(15, GameItems.ICE_BALL.getItem(gameManager));
+
+                inventory.setItem(30, GameItems.MURDER_MYSTERY.getItem(gameManager));
+                inventory.setItem(31, GameItems.MICRO_ARCADE.getItem(gameManager));
+                inventory.setItem(32, GameItems.INTO_THE_DARKNESS.getItem(gameManager));
 
                 gameItemInventories.forEach(GameItemInventory::update);
             }

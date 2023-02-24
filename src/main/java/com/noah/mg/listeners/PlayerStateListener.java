@@ -113,7 +113,7 @@ public class PlayerStateListener implements Listener {
             case "Cosmetics": new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
             case "Friends": new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
-            case "My Profile": new StatisticsMenu(playerData, this.statisticsManager); break;
+            case "My Profile": new StatisticsMenu(this.plugin, playerData, this.statisticsManager); break;
         }
 
         event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
