@@ -8,8 +8,10 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +27,7 @@ public class MicroArcade extends Game {
             add("Play games and earn points. The player with the highest points at the end wins!");
             add(" ");
             add("The current games are:");
-            addAll(MicroGames.describe());
+            addAll(MicroGame.Info.describe());
         }});
 
         this.setMinPlayers(2);
@@ -39,7 +41,7 @@ public class MicroArcade extends Game {
         this.canDropItems(false);
     }
 
-    private MicroGames next;
+    private MicroGame.Info next;
     private MicroGame active;
 
     private int waiting;
@@ -65,7 +67,7 @@ public class MicroArcade extends Game {
                     this.resetPlayers();
                     this.waiting = 30;
 
-                    this.next = MicroGames.random();
+                    this.next = MicroGame.Info.CLAY_RUN;
                     this.sendGameMessage("The next game has been chosen: " + ChatColor.AQUA + this.next.getName());
                     this.sendGameMessage("The game will begin in " + ChatColor.WHITE + this.waiting + ChatColor.GRAY + " seconds!");
                 }
@@ -144,8 +146,15 @@ public class MicroArcade extends Game {
         Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> points = map.getPoints();
-        for (SlimePlayer player : this.getAlive()) {
-            PlayerUtil.clear(player.toBukkit());
+
+        this.getAlive().clear();
+
+        for (SlimePlayer player : this.getPlayers()) {
+            this.getAlive().add(player);
+
+            Player bukkitPlayer = player.toBukkit();
+            PlayerUtil.clear(bukkitPlayer);
+            bukkitPlayer.setGameMode(GameMode.ADVENTURE);
 
             MapPoint point = RandomUtil.random(points);
             player.teleport(point.toLocation(world));

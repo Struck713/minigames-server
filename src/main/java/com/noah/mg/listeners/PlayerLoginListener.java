@@ -1,6 +1,8 @@
 package com.noah.mg.listeners;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.listeners.events.PlayerDataEvent;
@@ -34,15 +36,18 @@ public class PlayerLoginListener implements Listener {
     private PlayerManager playerManager;
     private UUIDManager uuidManager;
     private PunishmentManager punishmentManager;
+    private CosmeticManager cosmeticManager;
     private LogManager logManager;
 
     public PlayerLoginListener(PlayerManager playerManager,
                                UUIDManager uuidManager,
                                LogManager logManager,
+                               CosmeticManager cosmeticManager,
                                PunishmentManager punishmentManager) {
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
         this.punishmentManager = punishmentManager;
+        this.cosmeticManager = cosmeticManager;
         this.logManager = logManager;
     }
 
@@ -106,6 +111,12 @@ public class PlayerLoginListener implements Listener {
             PlayerUtil.reset(player);
             PlayerUtil.giveJoinItems(player);
 
+            for (Cosmetic.Serialized serialized : this.cosmeticManager.loadActive(playerData)) {
+                Cosmetic cosmetic = this.cosmeticManager.getCosmetic(serialized.getType(), serialized.getName());
+                if (cosmetic == null) continue;
+                playerData.setActiveCosmetic(cosmetic);
+            }
+
             // set tablist
             player.setPlayerListHeaderFooter(
                     "\n" +  ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME + "\n",
@@ -126,6 +137,8 @@ public class PlayerLoginListener implements Listener {
                 if (game.getState() == Game.State.STARTED) game.kill(playerData, "died");
                 game.getLobby().leave(playerData);
             }
+
+            this.cosmeticManager.saveActive(playerData, playerData.getActiveCosmetics());
 
             this.playerManager.save(playerData);
             this.playerManager.sendStaffMessage(SlimeRank.MEMBER, "Leave", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");

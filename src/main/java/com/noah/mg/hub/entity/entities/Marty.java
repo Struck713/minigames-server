@@ -36,10 +36,6 @@ public class Marty implements Interactable {
 
     @Override
     public void onClick(SlimePlayer player) {
-        if (this.random.nextInt(100) <= 1) {
-            player.sendMessage(Lang.get("Marty", "Fuck off."));
-            return;
-        }
         player.sendMessage(Lang.get("Marty", StringUtils.repeat("Ribbit. ", 1 + this.random.nextInt(2))));
     }
 

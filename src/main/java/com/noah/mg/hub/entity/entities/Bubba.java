@@ -56,7 +56,7 @@ public class Bubba implements Interactable, Listener {
         EntityEquipment entityEquipment = this.slime.getEquipment();
         entityEquipment.setItemInMainHand(new ItemStack(Material.DIRT));
 
-        this.name = EntityUtil.spawnStand(this.location, ServerConstants.PRIMARY_COLOR + "Bubba The Slime");
+        this.name = EntityUtil.spawnStand(this.location, ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + "Bubba The Slime");
         this.playerName = new UpdatedArmorStand(
                 this.location.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0),
                 ChatColor.GRAY + "Hey, you!",

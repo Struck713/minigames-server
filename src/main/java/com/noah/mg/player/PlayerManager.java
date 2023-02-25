@@ -4,6 +4,8 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;
 import com.noah.mg.database.Serializable;
@@ -34,7 +36,9 @@ public class PlayerManager {
     private StatisticsManager statisticsManager;
     private List<SlimePlayer> players;
 
-    public PlayerManager(Hub plugin, Database database, LogManager logManager, StatisticsManager statisticsManager) {
+    public PlayerManager(Hub plugin, Database database,
+                         LogManager logManager,
+                         StatisticsManager statisticsManager) {
         this.plugin = plugin;
         this.database = database;
         this.logManager = logManager;

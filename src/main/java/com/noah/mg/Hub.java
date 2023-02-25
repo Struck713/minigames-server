@@ -11,6 +11,7 @@ import com.noah.mg.command.commands.admin.punish.WarningCommand;
 import com.noah.mg.command.commands.test.ParseCommand;
 import com.noah.mg.command.commands.test.TestCommand;
 import com.noah.mg.cosmetics.CosmeticManager;
+import com.noah.mg.cosmetics.CosmeticWell;
 import com.noah.mg.database.Database;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobbyCollection;
@@ -20,6 +21,7 @@ import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.hub.entity.InteractableManager;
 import com.noah.mg.hub.entity.entities.Bubba;
 import com.noah.mg.hub.entity.entities.ChangeLog;
+import com.noah.mg.hub.entity.entities.Help;
 import com.noah.mg.hub.entity.entities.Marty;
 import com.noah.mg.hub.entity.portal.GameLeavePortal;
 import com.noah.mg.hub.entity.portal.GamePortal;
@@ -91,12 +93,15 @@ public class Hub extends JavaPlugin {
         this.logManager = new LogManager(this, this.database);
         this.messageManager = new MessageManager(this.database);
 
-        this.playerManager = new PlayerManager(this, this.database, this.logManager, this.statisticsManager = new StatisticsManager(this.database));
+        this.playerManager = new PlayerManager(this,
+                this.database,
+                this.logManager,
+                this.statisticsManager = new StatisticsManager(this.database));
         this.friendManager = new FriendManager(this.database);
-        this.cosmeticManager = new CosmeticManager(this.database);
         this.punishmentManager = new PunishmentManager(this.database);
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
+        this.cosmeticManager = new CosmeticManager(this.database);
 
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
@@ -108,6 +113,8 @@ public class Hub extends JavaPlugin {
 
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         EntityUtil.clearAll(hub);
+
+        new CosmeticWell(new Location(hub, 73.5, 68, -61.5)).runTaskTimer(this, 0L, 3L);
 
         this.registerInteractables();
         this.registerCommands();
@@ -181,13 +188,13 @@ public class Hub extends JavaPlugin {
         GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerManager, this.gameManager, gameItem)));
 
         //test
-        this.commandManager.register(new TestCommand(this));
+        this.commandManager.register(new TestCommand(this, this.cosmeticManager));
         this.commandManager.register(new ParseCommand());
 
     }
 
     public void registerListeners() {
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.logManager, this.punishmentManager));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager));
         this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
         this.registerEvents(new PlayerStateListener(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.cosmeticManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
@@ -211,6 +218,7 @@ public class Hub extends JavaPlugin {
         this.interactableManager.create(new Marty(world));
         this.interactableManager.create(new Bubba(this, this.statisticsManager, world));
         this.interactableManager.create(new ChangeLog(this.messageManager, world));
+        this.interactableManager.create(new Help(world));
 
         Map<GameItems, GameLobbyCollection> lobbies = this.gameManager.getLobbies(); // 23
         int scalar = 23;

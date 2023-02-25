@@ -2,7 +2,6 @@ package com.noah.mg.cosmetics.hat;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
-import com.noah.mg.cosmetics.CosmeticType;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -150,8 +149,8 @@ public class Hat implements Cosmetic {
     }
 
     @Override
-    public CosmeticType getType() {
-        return CosmeticType.HAT;
+    public Type getType() {
+        return Type.HAT;
     }
 
     @Override
@@ -160,8 +159,8 @@ public class Hat implements Cosmetic {
     }
 
     @Override
-    public ItemStack getItem() {
-        ItemStack itemStack = Cosmetic.super.getItem();
+    public ItemStack getItem(boolean owned) {
+        ItemStack itemStack = Cosmetic.super.getItem(owned);
         SkullMeta skullMeta = (SkullMeta) itemStack.getItemMeta();
         skullMeta.setOwnerProfile(this.getProfile());
         itemStack.setItemMeta(skullMeta);

@@ -81,12 +81,12 @@ public enum SlimeRank {
             case DEVELOPER:
             case OWNER: return 2;
             case ADMIN:
-            case MOD: return 1.5;
+            case MOD: return 0.5;
             case BUILDER:
-            case HELPER: return 1.3;
+            case HELPER: return 0.4;
 //            case BOUNCE:
             case STREAMER:
-            case REAL: return 1.5;
+            case REAL: return 0.3;
             default: return 0;
         }
     }

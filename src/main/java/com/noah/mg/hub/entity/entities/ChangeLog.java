@@ -28,7 +28,7 @@ public class ChangeLog implements Interactable {
 
     @Override
     public void spawn() {
-        this.stands.add(EntityUtil.spawnStand(this.location, ServerConstants.PRIMARY_COLOR + ChatColor.BOLD.toString() + "Changelog:"));
+        this.stands.add(EntityUtil.spawnStand(this.location, ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + "Changelog"));
         this.changelog.forEach(item -> this.stands.add(
                 EntityUtil.spawnStand(this.location.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), item)
         ));

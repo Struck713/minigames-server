@@ -4,9 +4,12 @@ import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.SoundUtil;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -32,18 +35,19 @@ import java.util.zip.ZipOutputStream;
 public class TestCommand extends Command implements Listener {
 
     private Hub plugin;
+    private CosmeticManager cosmeticManager;
 //    private Snake snake;
 //    private BukkitTask snakeUpdater;
 
-    public TestCommand(final Hub plugin) {
-        super("test", SlimeRank.DEVELOPER.getPower(), Lang.get("Test", "/test <testable object>"));
+    public TestCommand(final Hub plugin, CosmeticManager cosmeticManager) {
+        super("test", SlimeRank.ADMIN.getPower(), Lang.get("Test", "/test <testable object>"));
         this.plugin = plugin;
-
+        this.cosmeticManager = cosmeticManager;
         this.plugin.registerEvents(this);
     }
 
     @Override
-    public CommandReturn execute(final SlimePlayer player, final String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
 
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("map_backup")) {
@@ -62,6 +66,16 @@ public class TestCommand extends Command implements Listener {
                 component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("some content")));
                 component.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://slimecraft.net"));
                 player.toBukkit().spigot().sendMessage(component);
+            }
+
+            if (args[0].equalsIgnoreCase("random")) {
+                Cosmetic cosmetic = RandomUtil.random(this.cosmeticManager.ofType(Cosmetic.Type.HAT));
+                if (this.cosmeticManager.hasCosmetic(player, cosmetic)) {
+                    player.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
+                } else {
+                    this.cosmeticManager.addCosmetic(player, cosmetic);
+                    player.sendMessage(Lang.get("Cosmetic", "Gave you the %s hat!", cosmetic.getName()));
+                }
             }
 
 //            if (args[0].equalsIgnoreCase("clearsnake")) {

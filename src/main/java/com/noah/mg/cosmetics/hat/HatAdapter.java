@@ -8,7 +8,7 @@ public class HatAdapter implements CosmeticAdapter {
 
     @Override
     public void spawn(Cosmetic cosmetic, SlimePlayer player) {
-        player.getInventory().setHelmet(cosmetic.getItem());
+        player.getInventory().setHelmet(cosmetic.getItem(true));
     }
 
     @Override

@@ -23,6 +23,7 @@ import org.bukkit.profile.PlayerProfile;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 public class FriendMenu extends Menu {
 
@@ -42,6 +43,10 @@ public class FriendMenu extends Menu {
             .name(ChatColor.WHITE + "Friends")
             .flags(ItemFlag.HIDE_ENCHANTS)
             .lore(ChatColor.GRAY + "Click a friend to teleport to them!");
+
+    private static final ItemStack LOADING = new ItemBuilder(Material.PLAYER_HEAD)
+            .name(ChatColor.WHITE + "Loading...")
+            .build();
 
     private Hub plugin;
     private PlayerManager playerManager;
@@ -72,45 +77,49 @@ public class FriendMenu extends Menu {
 
     public void openFriends() {
         this.reset();
+        this.showLoader();
+
         AsyncUtil.runAsync(this.plugin, () -> {
-            Map<SlimePlayer, ItemStack> loadedFriends = new HashMap<>();
-            friendData.getFriends().forEach(friendUUID -> {
-                SlimePlayer friend = playerManager.getByUUID(friendUUID);
-                TimeStats timeStats = statisticsManager.getTimeStatistic(friendUUID);
+            List<UUID> allFriends = friendData.getFriends();
+            List<SlimePlayer> context = allFriends.stream()
+                    .map(uuid -> playerManager.getByUUID(uuid))
+                    .filter(Objects::nonNull)
+                    .sorted(Comparator.comparingInt(o -> o.getRank().getPower()))
+                    .toList();
 
-                PlayerProfile profile;
-                if (friend == null) {
-                    friend = playerManager.loadOfflinePlayer(friendUUID);
-                    profile = uuidManager.getPlayerProfile(friendUUID);
-                } else profile = friend.toBukkit().getPlayerProfile();
-
-                final SlimePlayer finalFriend = friend;
-                loadedFriends.put(finalFriend, ItemUtil.createHead(friend, profile, timeStats));
-            });
-
-            AtomicInteger index = new AtomicInteger(9);
-            loadedFriends.entrySet()
-                    .stream()
-                    .sorted(Comparator.comparing(o -> o.getKey().getUUID()))
-                    .sorted(Comparator.comparingInt(o -> (o.getKey().isOnline() ? 0 : 1)))
-                    .forEachOrdered(entry -> FriendMenu.this.addButton(index.getAndIncrement(),
-                        entry.getValue(),
+            int index = 9;
+            for (SlimePlayer player : context) {
+                TimeStats timeStats = statisticsManager.getTimeStatistic(player);
+                PlayerProfile profile = player.toBukkit().getPlayerProfile();
+                this.addButton(index, ItemUtil.createHead(player, profile, timeStats),
                         type -> {
-                            SlimePlayer friend = entry.getKey();
-                            if (friend.isOnline()) {
-                                playerManager.transport(playerData, friend);
-                                FriendMenu.this.close();
-                                return;
-                            }
-                            playerData.sendMessage(Lang.get("Friends", "%s is not online!", friend.getName()));
+                        if (player != null) {
+                            playerManager.transport(playerData, player);
+                            FriendMenu.this.close();
                         }
-                    ));
-            loadedFriends.clear();
+                });
+                allFriends.remove(player.getUUID());
+                index++;
+            }
+
+            for (UUID friendUUID : allFriends) {
+                SlimePlayer offline = this.playerManager.loadOfflinePlayer(friendUUID);
+                PlayerProfile profile = this.uuidManager.getPlayerProfile(friendUUID);
+                TimeStats timeStats = statisticsManager.getTimeStatistic(friendUUID);
+                this.addButton(index,
+                        ItemUtil.createHead(offline, profile, timeStats),
+                        type -> playerData.sendMessage(Lang.wrong("Friend", "%s is not online!", profile.getName()))
+                );
+                index++;
+            }
+
         });
     }
 
     public void openRemove() {
         this.reset();
+        this.showLoader();
+
         AsyncUtil.runAsync(this.plugin, () -> {
             int index = 9;
             for (UUID request : this.friendData.getFriends()) {
@@ -125,6 +134,7 @@ public class FriendMenu extends Menu {
                         type -> {
                             if (type != ClickType.SHIFT_RIGHT) return;
                             this.friendManager.removeFriend(this.playerData, request, name);
+                            this.close();
                         });
                 index++;
             }
@@ -134,6 +144,7 @@ public class FriendMenu extends Menu {
 
     public void openRequests() {
         this.reset();
+
         AsyncUtil.runAsync(this.plugin, () -> {
             int index = 9;
             for (UUID request : this.friendData.getRequests()) {
@@ -156,15 +167,18 @@ public class FriendMenu extends Menu {
         });
     }
 
-
-
     @Override
     public void reset() {
         super.reset();
+
         this.friendData = this.friendManager.load(this.playerData);
         this.addButton(3, REQUESTS.build(), type -> this.openRequests());
         this.addButton(4, FRIENDS.build(), type -> this.openFriends());
         this.addButton(5, REMOVE.build(), type -> this.openRemove());
+    }
+
+    public void showLoader() {
+        for (int index = 0; index < this.friendData.getFriends().size(); index++) this.addButton(index + 9, LOADING);
     }
 
 }

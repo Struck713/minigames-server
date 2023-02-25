@@ -1,5 +1,7 @@
 package com.noah.mg.player;
 
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticAdapter;
 import com.noah.mg.database.Serializable;
 import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
@@ -58,7 +60,7 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
     @Setter private transient Player player;
     @Setter private transient Game game;
     @Setter private transient Parkour parkour;
-    //@Setter private transient List<Cosmetic> active;
+    @Setter private transient List<Cosmetic> cosmetics;
 
     @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
@@ -74,7 +76,7 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
         this.player = null;
         this.game = null;
         this.parkour = null;
-        //this.active = null;
+        this.cosmetics = null;
         this.scoreboardWrapper = null;
         this.flags.clear();
     }
@@ -121,6 +123,23 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
 
     public boolean isGame() { return this.game != null; }
     public boolean isOnline() { return this.player != null; }
+
+    public void setActiveCosmetic(Cosmetic cosmetic) {
+        Cosmetic.Type type = cosmetic.getType();
+        this.getActiveCosmetics().stream()
+                .filter(active -> cosmetic.getType() == type)
+                .findFirst()
+                .ifPresent(activeForType -> this.cosmetics.remove(activeForType));
+
+        this.cosmetics.add(cosmetic);
+        final CosmeticAdapter adapter = cosmetic.getAdapter();
+        adapter.spawn(cosmetic, this);
+    }
+
+    public List<Cosmetic> getActiveCosmetics() {
+        if (this.cosmetics == null) this.cosmetics = new ArrayList<>();
+        return this.cosmetics;
+    }
 
     public void setScoreboard(ScoreboardType type) {
         if (!isOnline()) return;

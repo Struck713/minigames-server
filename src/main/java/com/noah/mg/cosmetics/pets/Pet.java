@@ -2,11 +2,7 @@ package com.noah.mg.cosmetics.pets;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
-import com.noah.mg.cosmetics.CosmeticType;
 import org.bukkit.Material;
-import org.bukkit.profile.PlayerProfile;
-
-import java.lang.reflect.InvocationTargetException;
 
 public class Pet implements Cosmetic {
 
@@ -55,8 +51,8 @@ public class Pet implements Cosmetic {
     }
 
     @Override
-    public CosmeticType getType() {
-        return CosmeticType.PET;
+    public Type getType() {
+        return Type.PET;
     }
 
     @Override

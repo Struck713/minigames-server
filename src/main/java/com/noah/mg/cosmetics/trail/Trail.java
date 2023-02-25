@@ -2,7 +2,6 @@ package com.noah.mg.cosmetics.trail;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
-import com.noah.mg.cosmetics.CosmeticType;
 import org.bukkit.Material;
 
 public class Trail implements Cosmetic {
@@ -49,8 +48,8 @@ public class Trail implements Cosmetic {
     }
 
     @Override
-    public CosmeticType getType() {
-        return CosmeticType.TRAIL;
+    public Type getType() {
+        return Type.TRAIL;
     }
 
     @Override

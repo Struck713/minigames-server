@@ -12,7 +12,7 @@ import org.bukkit.ChatColor;
 public class ParseCommand extends Command {
 
     public ParseCommand() {
-        super("parse", SlimeRank.ADMIN.getPower(), Lang.get("parse", "Parse color codes."));
+        super("parse", SlimeRank.MOD.getPower(), Lang.get("parse", "Parse color codes."));
     }
 
     @Override
