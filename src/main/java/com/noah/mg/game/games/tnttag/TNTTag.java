@@ -9,7 +9,7 @@ import com.noah.mg.game.kit.Kit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
@@ -34,7 +34,7 @@ public class TNTTag extends Game {
     public static final int MAX = 60;
     public static final int SCALE = 20;
 
-    private PlayerData tagged;
+    private SlimePlayer tagged;
     private Cooldown explosion;
     private int tagTime;
     private int cutoff;
@@ -71,7 +71,7 @@ public class TNTTag extends Game {
         World world = map.getWorld();
         List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
 
-        for (PlayerData player : this.getAlive()) {
+        for (SlimePlayer player : this.getAlive()) {
             MapPoint point = RandomUtil.random(filePoints);
             player.teleport(point.toLocation(world));
             filePoints.remove(point);
@@ -143,7 +143,7 @@ public class TNTTag extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
         if (this.tagged == null || attacker == null) return true;
 
         Player taggedBukkit = this.tagged.toBukkit();
@@ -162,7 +162,7 @@ public class TNTTag extends Game {
     }
 
     @Override
-    public boolean playerInteractAtBlock(PlayerData player, Block block) {
+    public boolean playerInteractAtBlock(SlimePlayer player, Block block) {
         if (block.getType() == Material.PLAYER_HEAD) {
             Skull skull = (Skull)block.getState();
             PlayerProfile offlinePlayer = skull.getOwnerProfile();
@@ -182,11 +182,11 @@ public class TNTTag extends Game {
 
     private void pickRandomTagger() {
         Random random = new Random();
-        PlayerData randomPlayer = this.getAlive().get(random.nextInt(this.getAlive().size()));
+        SlimePlayer randomPlayer = this.getAlive().get(random.nextInt(this.getAlive().size()));
         this.pickTagger(randomPlayer);
     }
 
-    private void pickTagger(PlayerData data) {
+    private void pickTagger(SlimePlayer data) {
         this.tagged = data;
         Player bukkitPlayer = data.toBukkit();
         this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + ChatColor.GRAY + " is now it.");
@@ -214,7 +214,7 @@ public class TNTTag extends Game {
         return this.skullProfile;
     }
 
-    public PlayerData getTagged() {
+    public SlimePlayer getTagged() {
         return tagged;
     }
 

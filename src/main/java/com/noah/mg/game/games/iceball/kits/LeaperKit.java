@@ -2,10 +2,9 @@ package com.noah.mg.game.games.iceball.kits;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.kit.Kit;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -21,12 +20,12 @@ public class LeaperKit extends Kit {
     }
 
     @Override
-    public void apply(PlayerData player) {
+    public void apply(SlimePlayer player) {
         player.getInventory().setItem(1, AXE);
     }
 
     @Override
-    public void activate(PlayerData player) {
+    public void activate(SlimePlayer player) {
         Player bukkitPlayer = player.getPlayer();
         Location location = bukkitPlayer.getLocation();
         bukkitPlayer.setVelocity(location.getDirection().multiply(2)); // launch

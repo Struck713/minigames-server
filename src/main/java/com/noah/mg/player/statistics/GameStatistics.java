@@ -10,7 +10,7 @@ import java.util.List;
 
 @Getter
 @AllArgsConstructor
-public class GameStats implements Serializable<GameStats> {
+public class GameStatistics implements Serializable<GameStatistics> {
 
     private int played;
     private int won;
@@ -47,8 +47,8 @@ public class GameStats implements Serializable<GameStats> {
     }
 
     @Override
-    public Class<GameStats> getType() {
-        return GameStats.class;
+    public Class<GameStatistics> getType() {
+        return GameStatistics.class;
     }
 
 }

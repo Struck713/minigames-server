@@ -6,7 +6,7 @@ import com.noah.mg.database.Database;
 import com.noah.mg.database.Serializable;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.kit.Kit;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bson.Document;
@@ -25,54 +25,54 @@ public class StatisticsManager {
 
     private Database database;
 
-    public void addGameStatistic(PlayerData player, String gameName, boolean won) {
-        GameStats gameData = this.getGameStatistic(player, gameName);
+    public void addGameStatistic(SlimePlayer player, String gameName, boolean won) {
+        GameStatistics gameData = this.getGameStatistic(player, gameName);
         gameData.add(won);
         this.save(player, StatisticsManager.GAME_KEY + "." + gameName, gameData);
     }
 
-    public void addKit(PlayerData player, String gameName, Kit kit) {
-        GameStats gameData = this.getGameStatistic(player, gameName);
+    public void addKit(SlimePlayer player, String gameName, Kit kit) {
+        GameStatistics gameData = this.getGameStatistic(player, gameName);
         gameData.add(kit);
         this.save(player, StatisticsManager.GAME_KEY + "." + gameName, gameData);
     }
 
-    public void setTimeStatistics(PlayerData data, TimeStats stats) {
+    public void setTimeStatistics(SlimePlayer data, TimeStats stats) {
         this.save(data, StatisticsManager.TIME_KEY, stats);
     }
 
-    public void setRewardStatistics(PlayerData playerData, RewardsStats rewardsStats) {
+    public void setRewardStatistics(SlimePlayer playerData, RewardsStats rewardsStats) {
         this.save(playerData, StatisticsManager.REWARDS_KEY, rewardsStats);
     }
 
-    public GameStats getGameStatistic(UUID uuid, String gameName) {
+    public GameStatistics getGameStatistic(UUID uuid, String gameName) {
         Document document = this.load(uuid);
         Document gameData = document.get(StatisticsManager.GAME_KEY, Document.class);
-        if (gameData == null) return new GameStats(0, 0, new ArrayList<>());
+        if (gameData == null) return new GameStatistics(0, 0, new ArrayList<>());
 
         Document gameDataDocument = gameData.get(gameName, Document.class);
-        return Serializable.from(gameDataDocument, new GameStats(0, 0, new ArrayList<>()));
+        return Serializable.from(gameDataDocument, new GameStatistics(0, 0, new ArrayList<>()));
     }
 
-    public GameStats getGameStatistic(PlayerData player, String gameName) {
+    public GameStatistics getGameStatistic(SlimePlayer player, String gameName) {
         return this.getGameStatistic(player.getUUID(), gameName);
     }
 
-    public List<Pair<String, GameStats>> getAllGameStatistics(PlayerData player) {
+    public List<Pair<String, GameStatistics>> getAllGameStatistics(SlimePlayer player) {
         return this.getAllGameStatistics(player.getUUID());
     }
 
-    public List<Pair<String, GameStats>> getAllGameStatistics(UUID uuid) {
+    public List<Pair<String, GameStatistics>> getAllGameStatistics(UUID uuid) {
         Document document = this.load(uuid);
         Document gameData = document.get(StatisticsManager.GAME_KEY, Document.class);
 
-        List<Pair<String, GameStats>> list = new ArrayList<>();
+        List<Pair<String, GameStatistics>> list = new ArrayList<>();
         for (GameItems item : GameItems.values()) {
             String name = item.getName();
             if (gameData == null) {
-                list.add(Pair.of(name, new GameStats(0, 0, Collections.emptyList())));
+                list.add(Pair.of(name, new GameStatistics(0, 0, Collections.emptyList())));
             } else {
-                GameStats stats = Serializable.from(gameData.get(name, Document.class), new GameStats(0, 0, new ArrayList<>()));
+                GameStatistics stats = Serializable.from(gameData.get(name, Document.class), new GameStatistics(0, 0, new ArrayList<>()));
                 list.add(Pair.of(name, stats));
             }
         }
@@ -85,7 +85,7 @@ public class StatisticsManager {
         return Serializable.from(timeStatsDocument, new TimeStats(0, 0));
     }
 
-    public TimeStats getTimeStatistic(PlayerData player) {
+    public TimeStats getTimeStatistic(SlimePlayer player) {
         return this.getTimeStatistic(player.getUUID());
     }
 
@@ -95,11 +95,11 @@ public class StatisticsManager {
         return Serializable.from(rewardsStatsDocument, new RewardsStats(0, 0, 0));
     }
 
-    public RewardsStats getRewardStatistic(PlayerData player) {
+    public RewardsStats getRewardStatistic(SlimePlayer player) {
         return this.getRewardStatistic(player.getUUID());
     }
 
-    public void save(PlayerData player, String key, Serializable data) {
+    public void save(SlimePlayer player, String key, Serializable data) {
         UUID uuid = player.getUUID();
         MongoCollection<Document> statisticsCollection = this.database.get("statistics");
 

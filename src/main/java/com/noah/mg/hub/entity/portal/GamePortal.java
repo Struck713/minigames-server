@@ -6,7 +6,7 @@ import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.menu.GameItemInventory;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.particle.ValuedParticle;
 import com.noah.mg.util.world.EntityUtil;
@@ -63,7 +63,7 @@ public class GamePortal extends Portal {
     }
 
     @Override
-    public void activate(PlayerData playerData) {
+    public void activate(SlimePlayer playerData) {
         this.gameManager.join(playerData, this.gameItem);
     }
 
@@ -131,7 +131,7 @@ public class GamePortal extends Portal {
     }
 
     @Override
-    public void onClick(PlayerData playerData) {
+    public void onClick(SlimePlayer playerData) {
         Player player = playerData.toBukkit();
         GameItemInventory inventory = this.gameInventory.getGameItemInventory(this.gameItem);
         if (inventory == null) return;

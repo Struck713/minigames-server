@@ -1,7 +1,7 @@
 package com.noah.mg.game.cooldown;
 
 import com.noah.mg.game.Game;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
 import org.bukkit.ChatColor;
@@ -44,11 +44,11 @@ public class CooldownManager {
         });
     }
 
-    public void add(PlayerData player, String name, int time) {
+    public void add(SlimePlayer player, String name, int time) {
         this.cooldowns.put(player.getUUID(), new Cooldown(name, time, this.scale));
     }
 
-    public boolean is(PlayerData player) {
+    public boolean is(SlimePlayer player) {
         return this.cooldowns.containsKey(player.getUUID());
     }
 

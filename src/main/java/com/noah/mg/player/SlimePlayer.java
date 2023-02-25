@@ -1,6 +1,5 @@
-package com.noah.mg.player.data;
+package com.noah.mg.player;
 
-import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.database.Serializable;
 import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
@@ -20,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Getter
-public class PlayerData implements Serializable<PlayerData> {
+public class SlimePlayer implements Serializable<SlimePlayer> {
 
     @AllArgsConstructor
     public enum Flags {
@@ -30,11 +29,8 @@ public class PlayerData implements Serializable<PlayerData> {
         FEED("feed", true),
         MUTED("muted", false);
 
-//        ADMIN_MESSAGES("messages", false),
-//        ADMIN_COMMANDS("commands", false);
-
-        private String name;
-        private boolean defaultValue;
+        private final String name;
+        private final boolean defaultValue;
 
         public String getName() { return this.name; }
         public boolean getDefault() { return this.defaultValue; }
@@ -49,12 +45,12 @@ public class PlayerData implements Serializable<PlayerData> {
 
     }
 
-    private UUID uuid;
-    private Ranks rank;
+    private final UUID uuid;
+    private SlimeRank rank;
     @Setter private int coins;
     @Setter private int crates;
 
-    private LevelData levels;
+    private final SlimeLevel levels;
 
     @Setter private transient UUID reply;
 
@@ -62,31 +58,31 @@ public class PlayerData implements Serializable<PlayerData> {
     @Setter private transient Player player;
     @Setter private transient Game game;
     @Setter private transient Parkour parkour;
-    @Setter private transient List<Cosmetic> active;
+    //@Setter private transient List<Cosmetic> active;
 
     @Setter private transient List<Flags> flags;
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
-    public PlayerData(UUID uuid) {
+    public SlimePlayer(UUID uuid) {
         this.uuid = uuid;
-        this.rank = Ranks.MEMBER;
+        this.rank = SlimeRank.MEMBER;
         this.coins = 0;
-        this.levels = new LevelData(0, 0);
+        this.levels = new SlimeLevel(0, 0);
     }
 
     public void destroy() {
         this.player = null;
         this.game = null;
         this.parkour = null;
-        this.active = null;
+        //this.active = null;
         this.scoreboardWrapper = null;
         this.flags.clear();
     }
 
     public UUID getUUID() { return this.uuid; }
-    public LevelData getLevels() { return this.levels; }
+    public SlimeLevel getLevels() { return this.levels; }
 
-    public void setRank(Ranks rank) {
+    public void setRank(SlimeRank rank) {
         this.rank = rank;
         this.toBukkit().updateCommands();
     }
@@ -126,11 +122,6 @@ public class PlayerData implements Serializable<PlayerData> {
     public boolean isGame() { return this.game != null; }
     public boolean isOnline() { return this.player != null; }
 
-    public List<Cosmetic> getActiveCosmetics() {
-        if (this.active == null) this.active = new ArrayList<>();
-        return this.active;
-    }
-
     public void setScoreboard(ScoreboardType type) {
         if (!isOnline()) return;
         if (this.scoreboardWrapper == null) {
@@ -142,8 +133,8 @@ public class PlayerData implements Serializable<PlayerData> {
     }
 
     @Override
-    public Class<PlayerData> getType() {
-        return PlayerData.class;
+    public Class<SlimePlayer> getType() {
+        return SlimePlayer.class;
     }
 
 }

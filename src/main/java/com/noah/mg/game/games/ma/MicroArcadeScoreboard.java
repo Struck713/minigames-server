@@ -1,8 +1,7 @@
 package com.noah.mg.game.games.ma;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.game.Game;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
@@ -34,7 +33,7 @@ public class MicroArcadeScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
 
     }
 }

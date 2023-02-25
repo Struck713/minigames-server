@@ -1,6 +1,6 @@
 package com.noah.mg.menu;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
@@ -14,12 +14,12 @@ public class Menu {
 
     public static final Consumer<ClickType> EMPTY = type -> {};
 
-    private PlayerData player;
+    private SlimePlayer player;
     private Inventory inventory;
     private Map<Integer, Consumer<ClickType>> buttons;
     private Runnable render;
 
-    public Menu(PlayerData player, String name, int size) {
+    public Menu(SlimePlayer player, String name, int size) {
         this.player = player;
 
         MenuHolder holder = new MenuHolder(player, this);

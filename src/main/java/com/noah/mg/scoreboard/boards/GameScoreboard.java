@@ -1,7 +1,7 @@
 package com.noah.mg.scoreboard.boards;
 
 import com.noah.mg.game.Game;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import org.bukkit.scoreboard.Scoreboard;
@@ -29,7 +29,7 @@ public abstract class GameScoreboard implements ScoreboardType {
     private static final String PLAYERS = "Players";
 
     @Override
-    public void team(ScoreboardWrapper wrapper, PlayerData playerData) {
+    public void team(ScoreboardWrapper wrapper, SlimePlayer playerData) {
         Scoreboard scoreboard = wrapper.getScoreboard();
 
         Team team = scoreboard.getTeam(PLAYERS);

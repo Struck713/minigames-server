@@ -4,8 +4,8 @@ import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
@@ -25,7 +25,7 @@ public class BanCommand {
 
         public Init(UUIDManager uuidManager, PlayerManager playerManager, PunishmentManager punishmentManager) {
             super("ban",
-                    Ranks.ADMIN.getPower(),
+                    SlimeRank.ADMIN.getPower(),
                     Lang.important("Ban", "/ban <name> <reason>")
             );
             this.uuidManager = uuidManager;
@@ -34,10 +34,10 @@ public class BanCommand {
         }
 
         @Override
-        public CommandReturn execute(PlayerData player, String[] args) {
+        public CommandReturn execute(SlimePlayer player, String[] args) {
             if (args.length >= 2) {
                 UUID uuid;
-                PlayerData target = this.playerManager.getByName(args[0]);
+                SlimePlayer target = this.playerManager.getByName(args[0]);
                 if (target == null) uuid = this.uuidManager.getUUID(args[0]);
                 else uuid = target.getUUID();
 
@@ -49,9 +49,9 @@ public class BanCommand {
                 String reason = StringUtils.join(args, " ", 1, args.length);
                 Punishment punishment = this.punishmentManager.createBan(player, uuid, reason, null);
                 if (target != null) {
-                    this.playerManager.sendStaffMessage(Ranks.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
+                    this.playerManager.sendStaffMessage(SlimeRank.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
                     target.kick(punishment.toString());
-                } else this.playerManager.sendStaffMessage(Ranks.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
+                } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
 
                 return CommandReturn.EXIT;
             }
@@ -69,7 +69,7 @@ public class BanCommand {
         public Revoke(UUIDManager uuidManager, PlayerManager playerManager, PunishmentManager punishmentManager) {
             super("unban",
                     Arrays.asList("pardon"),
-                    Ranks.ADMIN.getPower(),
+                    SlimeRank.ADMIN.getPower(),
                     Lang.important("Ban", "/unban <name>")
             );
             this.uuidManager = uuidManager;
@@ -78,7 +78,7 @@ public class BanCommand {
         }
 
         @Override
-        public CommandReturn execute(PlayerData player, String[] args) {
+        public CommandReturn execute(SlimePlayer player, String[] args) {
             if (args.length == 1) {
                 UUID uuid = this.uuidManager.getUUID(args[0]);
                 if (uuid == null) {
@@ -93,7 +93,7 @@ public class BanCommand {
                 }
 
                 this.punishmentManager.revokeBan(uuid);
-                this.playerManager.sendStaffMessage(Ranks.MOD, "Ban", "%s was unbanned by %s.", args[0], player.getDisplayName());
+                this.playerManager.sendStaffMessage(SlimeRank.MOD, "Ban", "%s was unbanned by %s.", args[0], player.getDisplayName());
                 return CommandReturn.EXIT;
             }
             return CommandReturn.HELP;

@@ -4,8 +4,8 @@ import com.noah.mg.Hub;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.Lang;
 import lombok.AllArgsConstructor;
@@ -43,7 +43,7 @@ public class MapCommand extends Command {
     private java.util.Map<UUID, MapData> editor;
 
     public MapCommand() {
-        super("map", Ranks.BUILDER.getPower(), Lang.helpMenu("Map",
+        super("map", SlimeRank.BUILDER.getPower(), Lang.helpMenu("Map",
                 "/map init <name>",
                      "/map name <name>",
                      "/map description <description>",
@@ -56,7 +56,7 @@ public class MapCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData data, String[] args) {
+    public CommandReturn execute(SlimePlayer data, String[] args) {
         if (args.length >= 1) {
 
             if (args[0].equalsIgnoreCase("init")) {

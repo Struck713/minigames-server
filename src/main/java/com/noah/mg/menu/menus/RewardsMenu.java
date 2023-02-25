@@ -2,8 +2,8 @@ package com.noah.mg.menu.menus;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
-import com.noah.mg.player.data.LevelData;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimeLevel;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.statistics.RewardsStats;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
@@ -15,7 +15,7 @@ import org.bukkit.inventory.ItemStack;
 
 public class RewardsMenu extends Menu {
 
-    public RewardsMenu(PlayerData playerData, StatisticsManager statisticsManager) {
+    public RewardsMenu(SlimePlayer playerData, StatisticsManager statisticsManager) {
         super(playerData, "Bubba The Slime", 27);
         RewardsStats rewardsStats = statisticsManager.getRewardStatistic(playerData);
         long compute = rewardsStats.getNextDailyReward() - System.currentTimeMillis();
@@ -50,7 +50,7 @@ public class RewardsMenu extends Menu {
                 }
 
                 playerData.setCoins(playerData.getCoins() + coins);
-                LevelData data = playerData.getLevels();
+                SlimeLevel data = playerData.getLevels();
                 data.setExp(data.getExp() + exp);
 
                 rewardsStats.setNextDailyReward();

@@ -7,7 +7,7 @@ import com.noah.mg.command.CommandReturn;
 import com.noah.mg.menu.menus.FriendMenu;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.statistics.StatisticsManager;
@@ -39,7 +39,7 @@ public class FriendCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
 
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
@@ -51,7 +51,7 @@ public class FriendCommand extends Command {
         if (args.length == 2) {
             String targetName = args[1];
             if (args[0].equalsIgnoreCase("add")) {
-                PlayerData target = this.playerManager.getByName(targetName);
+                SlimePlayer target = this.playerManager.getByName(targetName);
 
                 if (player.equals(target)) {
                     player.sendMessage(Lang.wrong("Friend", "You can't friend yourself."));
@@ -99,7 +99,7 @@ public class FriendCommand extends Command {
             }
 
             if (args[0].equalsIgnoreCase("remove")) {
-                PlayerData target = this.playerManager.getByName(targetName);
+                SlimePlayer target = this.playerManager.getByName(targetName);
 
                 if (player.equals(target)) {
                     player.sendMessage(Lang.wrong("Friend", "You can't un-friend yourself."));
@@ -136,7 +136,7 @@ public class FriendCommand extends Command {
     }
 
     @Override
-    public List<String> tabComplete(PlayerData data, String[] args) {
+    public List<String> tabComplete(SlimePlayer data, String[] args) {
         if (args.length == 1) return Arrays.asList("add", "remove", "list");
         return ImmutableList.of();
     }

@@ -3,7 +3,7 @@ package com.noah.mg.game.games.boatrace;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import com.noah.mg.util.Lang;
@@ -38,12 +38,12 @@ public class BoatRaceScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
 
         if (this.boatRace.getState() == Game.State.PRE_STARTED) return;
 
         if (this.boatRace.getState() == Game.State.ENDED) {
-            List<PlayerData> winner = this.boatRace.getWinners();
+            List<SlimePlayer> winner = this.boatRace.getWinners();
             wrapper.setBlank(6);
             wrapper.setLine(7, "The game has ended.");
 

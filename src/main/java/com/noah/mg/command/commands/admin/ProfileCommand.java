@@ -6,14 +6,14 @@ import com.noah.mg.command.CommandReturn;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
-import com.noah.mg.player.statistics.GameStats;
+import com.noah.mg.player.statistics.GameStatistics;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.player.statistics.TimeStats;
 import com.noah.mg.util.Lang;
@@ -38,7 +38,7 @@ public class ProfileCommand extends Command {
     private PunishmentManager punishmentManager;
 
     public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, FriendManager friendManager, PunishmentManager punishmentManager) {
-        super("profile", Ranks.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
+        super("profile", SlimeRank.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
         this.uuidManager = uuidManager;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
@@ -47,7 +47,7 @@ public class ProfileCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
         if (args.length == 1) {
 
             String name = args[0];
@@ -68,7 +68,7 @@ public class ProfileCommand extends Command {
                 return CommandReturn.EXIT;
             }
 
-            PlayerData target = this.playerManager.getByUUID(uuid);
+            SlimePlayer target = this.playerManager.getByUUID(uuid);
             TimeStats timeStats = statisticsManager.getTimeStatistic(uuid);
 
             PlayerProfile profile;
@@ -93,11 +93,11 @@ public class ProfileCommand extends Command {
         return CommandReturn.HELP;
     }
 
-    public void addGameStatistics(Menu menu, PlayerData target) {
-        List<Pair<String, GameStats>> gameStats = this.statisticsManager.getAllGameStatistics(target);
+    public void addGameStatistics(Menu menu, SlimePlayer target) {
+        List<Pair<String, GameStatistics>> gameStats = this.statisticsManager.getAllGameStatistics(target);
         StringBuilder list = new StringBuilder();
-        for (Pair<String, GameStats> gameStat : gameStats) {
-            GameStats stats = gameStat.getValue();
+        for (Pair<String, GameStatistics> gameStat : gameStats) {
+            GameStatistics stats = gameStat.getValue();
             List<String> kits = stats.getKits();
             list.append(ChatColor.WHITE + gameStat.getKey() + ":\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed() + "\n");
@@ -114,7 +114,7 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addWarningsButton(Menu menu, PlayerData target) {
+    public void addWarningsButton(Menu menu, SlimePlayer target) {
         PunishmentData punishmentData = this.punishmentManager.load(target);
         List<Punishment> punishments = punishmentData.getWarnings();
         StringBuilder list = new StringBuilder();
@@ -140,12 +140,12 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addFriendsButton(Menu menu, PlayerData target) {
+    public void addFriendsButton(Menu menu, SlimePlayer target) {
         FriendData friends = this.friendManager.load(target);
         List<UUID> friendsList = friends.getFriends();
         StringBuilder list = new StringBuilder();
         for (UUID friend : friendsList) {
-            PlayerData friendData = this.playerManager.getByUUID(friend);
+            SlimePlayer friendData = this.playerManager.getByUUID(friend);
             if (friendData != null) list.append(ChatColor.GREEN + " ■ " + ChatColor.WHITE + friendData.getName() + ChatColor.GRAY + " : " + ChatColor.WHITE + friend + "\n");
             else list.append(ChatColor.RED + " ■ " + ChatColor.WHITE + this.uuidManager.getName(friend) + ChatColor.GRAY + " : " + ChatColor.WHITE + friend + "\n");
         }

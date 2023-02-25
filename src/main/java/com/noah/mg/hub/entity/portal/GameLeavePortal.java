@@ -2,7 +2,7 @@ package com.noah.mg.hub.entity.portal;
 
 import com.noah.mg.Hub;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.particle.ValuedParticle;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
@@ -73,7 +73,7 @@ public class GameLeavePortal extends Portal {
     }
 
     @Override
-    public void activate(PlayerData playerData) {
+    public void activate(SlimePlayer playerData) {
         this.playerManager.transport(playerData);
     }
 

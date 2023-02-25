@@ -2,7 +2,7 @@ package com.noah.mg.command;
 
 import com.google.common.collect.ImmutableList;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.defaults.BukkitCommand;
 import org.bukkit.entity.Player;
@@ -26,7 +26,7 @@ public class CommandWrapper extends BukkitCommand {
         if (!(sender instanceof Player)) return ImmutableList.of();
 
         Player player = (Player) sender;
-        PlayerData data = this.playerDataManager.getByPlayer(player);
+        SlimePlayer data = this.playerDataManager.getByPlayer(player);
         return this.command.tabComplete(data, args);
     }
 
@@ -42,7 +42,7 @@ public class CommandWrapper extends BukkitCommand {
             commandReturn = command.executeConsole(sender, args);
         } else {
             Player player = (Player) sender;
-            PlayerData data = this.playerDataManager.getByPlayer(player);
+            SlimePlayer data = this.playerDataManager.getByPlayer(player);
 
             // check PERMS!
             if (data.getRank().getPower() < this.command.getPermissionLevel()) return true;

@@ -9,8 +9,8 @@ import com.noah.mg.game.payout.PayoutMultiplier;
 import com.noah.mg.game.payout.PayoutType;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
@@ -79,12 +79,12 @@ public abstract class Game {
     private int lobbyTime;
     private int pregameTime = 10;
 
-    private ArrayList<PlayerData> players;
-    private ArrayList<PlayerData> alive;
-    private ArrayList<PlayerData> spectators;
+    private ArrayList<SlimePlayer> players;
+    private ArrayList<SlimePlayer> alive;
+    private ArrayList<SlimePlayer> spectators;
     private Map map;
 
-    private Ranks requiredRank = Ranks.MEMBER;
+    private SlimeRank requiredRank = SlimeRank.MEMBER;
     @Accessors(fluent = true) private boolean canDropItems = false;
     @Accessors(fluent = true) private boolean canSwapHands = false;
     @Accessors(fluent = true) private boolean doSaturation = true;
@@ -92,7 +92,7 @@ public abstract class Game {
     private boolean competitive = true;
 
 
-    private List<PlayerData> winners = Collections.emptyList();
+    private List<SlimePlayer> winners = Collections.emptyList();
     private GameScoreboard gameScoreboard;
 
     private KitManager kitManager;
@@ -108,28 +108,28 @@ public abstract class Game {
      * This event is executed when a player leaves mid-game
      * @param data the player who left
      */
-    public void leave(PlayerData data) {}
+    public void leave(SlimePlayer data) {}
 
-    public boolean playerDamage(PlayerData player, PlayerData attacker) { return false; }
-    public boolean playerDamage(PlayerData player) { return true; }
-    public boolean playerDeath(PlayerData playerData, PlayerData killer) { return false; }
-    public boolean playerMove(PlayerData playerData) { return false; }
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) { return false; }
+    public boolean playerDamage(SlimePlayer player) { return true; }
+    public boolean playerDeath(SlimePlayer playerData, SlimePlayer killer) { return false; }
+    public boolean playerMove(SlimePlayer playerData) { return false; }
 
-    public boolean playerInteractAtBlock(PlayerData playerData, Block block) { return false; }
-    public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
-    public boolean playerPickupItem(PlayerData playerData, Item item) { return true; }
+    public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) { return false; }
+    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
+    public boolean playerPickupItem(SlimePlayer playerData, Item item) { return true; }
 
-    public boolean playerLaunchProjectile(PlayerData player, Projectile projectile) { return true; }
-    public boolean playerHitProjectile(PlayerData player, Projectile projectile, Entity target, Block block) { return true; }
+    public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) { return true; }
+    public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) { return true; }
 
-    public boolean entityDamage(PlayerData player, LivingEntity entity) { return true; }
-    public boolean entityDeath(PlayerData player, LivingEntity entity) { return true; }
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity) { return true; }
+    public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return true; }
 
-    public boolean vehicleExit(PlayerData playerData) {
+    public boolean vehicleExit(SlimePlayer playerData) {
         return true;
     }
 
-    public void kill(PlayerData player, String reason) {
+    public void kill(SlimePlayer player, String reason) {
         if (!this.getAlive().contains(player)) return;
 
         Player bukkitPlayer = player.toBukkit();
@@ -142,8 +142,8 @@ public abstract class Game {
         this.alive.remove(player);
     }
 
-    public void setWinners(PlayerData... winners) { this.setWinners(Arrays.asList(winners)); }
-    public void setWinners(List<PlayerData> winners) { this.winners = winners; }
+    public void setWinners(SlimePlayer... winners) { this.setWinners(Arrays.asList(winners)); }
+    public void setWinners(List<SlimePlayer> winners) { this.winners = winners; }
 
     public String listWinners() {
         if (this.winners == null || this.winners.isEmpty()) return ChatColor.GRAY + "No winner"; // no winners, list is empty or null
@@ -156,7 +156,7 @@ public abstract class Game {
         return list + ChatColor.GRAY + " won!";
     }
 
-    public Payout getPayout(PlayerData player) {
+    public Payout getPayout(SlimePlayer player) {
         Payout payout = new Payout(player, this.isCompetitive());
 
         payout.add(new PayoutItem(PayoutType.COIN, 25, "Participation"));
@@ -174,7 +174,7 @@ public abstract class Game {
                 payout.add(new PayoutItem(PayoutType.EXPERIENCE, 20, "Winning"));
             }
 
-            double multiplier = Ranks.getMultiplier(player.getRank());
+            double multiplier = SlimeRank.getMultiplier(player.getRank());
             if (multiplier > 0) {
                 String reason = player.getRank().getPrefix() + ChatColor.WHITE + " rank";
                 payout.add(new PayoutMultiplier(PayoutType.COIN, multiplier, reason));
@@ -198,7 +198,7 @@ public abstract class Game {
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }
-    public boolean isWinner(PlayerData player) { return this.winners != null && this.winners.contains(player); }
+    public boolean isWinner(SlimePlayer player) { return this.winners != null && this.winners.contains(player); }
     public boolean isBoosted() { return this.gameManager.isBoosted(this.gameItem); }
     public boolean isCompetitive() { return this.competitive; }
 
@@ -206,7 +206,7 @@ public abstract class Game {
     public void setInformation(String... information) { this.setInformation(Arrays.asList(information)); }
     public void setInformation(List<String> information) { this.information = information; }
 
-    public void showInformation(PlayerData playerData) {
+    public void showInformation(SlimePlayer playerData) {
         Player player = playerData.toBukkit();
         PlayerUtil.clearChat(player);
         player.sendMessage(

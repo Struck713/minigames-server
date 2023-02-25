@@ -1,8 +1,7 @@
 package com.noah.mg.game.payout;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.player.data.LevelData;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.PlayerUtil;
@@ -11,11 +10,10 @@ import org.bukkit.ChatColor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
 
 public class Payout {
 
-    public static void dontPayout(PlayerData player) {
+    public static void dontPayout(SlimePlayer player) {
         player.sendMessage(Lang.DIVIDER);
         player.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
         player.sendMessage(" ");
@@ -25,11 +23,11 @@ public class Payout {
         player.sendMessage(Lang.DIVIDER);
     }
 
-    private PlayerData player;
+    private SlimePlayer player;
     private List<PayoutItem> items;
     private boolean competitive;
 
-    public Payout(PlayerData player, boolean competitive) {
+    public Payout(SlimePlayer player, boolean competitive) {
         this.player = player;
         this.items = new ArrayList<>();
         this.competitive = competitive;

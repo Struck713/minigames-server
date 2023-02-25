@@ -2,7 +2,7 @@ package com.noah.mg.game.games.tnttag;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
@@ -34,21 +34,21 @@ public class TNTTagScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
 
         if (tntTag.getState() == Game.State.ENDED) {
-            ArrayList<PlayerData> players = tntTag.getAlive();
+            ArrayList<SlimePlayer> players = tntTag.getAlive();
             if (players.size() <= 0) {
                 return;
             }
-            PlayerData lastAlive = players.get(0);
+            SlimePlayer lastAlive = players.get(0);
             wrapper.setLine(6, "The game has ended.");
             wrapper.setLine(7, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
             return;
         }
 
         int tagTime = tntTag.getTagTime();
-        PlayerData tagged = tntTag.getTagged();
+        SlimePlayer tagged = tntTag.getTagged();
         if (tagTime > 0) {
             wrapper.setLine(7, ChatColor.WHITE + "A tagger will be chosen in " + ServerConstants.PRIMARY_COLOR + tagTime + "s");
             wrapper.setBlank(6);

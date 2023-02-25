@@ -2,6 +2,7 @@ package com.noah.mg.cosmetics.pets;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.Location;
@@ -23,7 +24,7 @@ public class PetBalloon implements CosmeticAdapter {
     }
 
     @Override
-    public void spawn() {
+    public void spawn(Cosmetic cosmetic, SlimePlayer player) {
         Location location = null;
         World world = location.getWorld();
 
@@ -41,7 +42,7 @@ public class PetBalloon implements CosmeticAdapter {
     }
 
     @Override
-    public void update() {
+    public void update(Cosmetic cosmetic, SlimePlayer player) {
 //        Location location = this.getOwner().toBukkit()
 //                .getLocation()
 //                .add(0, 1, 0);
@@ -64,7 +65,7 @@ public class PetBalloon implements CosmeticAdapter {
     }
 
     @Override
-    public void destroy() {
+    public void destroy(Cosmetic cosmetic, SlimePlayer player) {
         EntityUtil.kill(this.big, this.little);
     }
 

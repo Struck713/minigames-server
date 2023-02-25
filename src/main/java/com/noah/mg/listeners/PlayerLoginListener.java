@@ -6,8 +6,8 @@ import com.noah.mg.game.GameItems;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.punish.Punishment;
@@ -75,9 +75,9 @@ public class PlayerLoginListener implements Listener {
 
         this.uuidManager.record(uuid, player.getName());
 
-        PlayerData playerData = this.playerManager.load(player);
+        SlimePlayer playerData = this.playerManager.load(player);
         PunishmentData punishmentData = this.punishmentManager.load(playerData);
-        if (punishmentData.isMuted()) playerData.setFlag(PlayerData.Flags.MUTED, true);
+        if (punishmentData.isMuted()) playerData.setFlag(SlimePlayer.Flags.MUTED, true);
 
         this.playerManager.updateVisibility(playerData);
         Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
@@ -88,7 +88,7 @@ public class PlayerLoginListener implements Listener {
         event.setQuitMessage(null);
 
         Player player = event.getPlayer();
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (playerData == null) return;
         Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.QUIT_SERVER));
     }
@@ -96,7 +96,7 @@ public class PlayerLoginListener implements Listener {
     @EventHandler
     public void onStatusChange(PlayerDataEvent event) {
         PlayerDataEvent.Status status = event.getStatus();
-        PlayerData playerData = event.getPlayerData();
+        SlimePlayer playerData = event.getPlayerData();
         Player player = playerData.toBukkit();
 
         if (status == PlayerDataEvent.Status.JOIN_SERVER) {
@@ -111,7 +111,7 @@ public class PlayerLoginListener implements Listener {
                     "\n" +  ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME + "\n",
                     "\n" + ChatColor.GRAY + "Current games available:\n" + GameItems.listNames() + "\n");
 
-            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
+            this.playerManager.sendStaffMessage(SlimeRank.MEMBER, "Join", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " joined.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[JOINED]", LogData.Flags.STATUS));
 
             TitleUtil.sendTitle(player,
@@ -128,7 +128,7 @@ public class PlayerLoginListener implements Listener {
             }
 
             this.playerManager.save(playerData);
-            this.playerManager.sendStaffMessage(Ranks.MEMBER, "Leave", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
+            this.playerManager.sendStaffMessage(SlimeRank.MEMBER, "Leave", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
         }
     }

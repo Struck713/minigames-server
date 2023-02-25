@@ -4,8 +4,8 @@ import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.util.Lang;
@@ -23,7 +23,7 @@ public class WarningCommand extends Command {
     public WarningCommand(UUIDManager uuidManager, PlayerManager playerManager, PunishmentManager punishmentManager) {
         super("warning",
                 Arrays.asList("warn"),
-                Ranks.ADMIN.getPower(),
+                SlimeRank.ADMIN.getPower(),
                 Lang.important("Warning", "/warning <name> <reason>")
         );
         this.uuidManager = uuidManager;
@@ -32,10 +32,10 @@ public class WarningCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
         if (args.length >= 2) {
             UUID uuid;
-            PlayerData target = this.playerManager.getByName(args[0]);
+            SlimePlayer target = this.playerManager.getByName(args[0]);
             if (target == null) uuid = this.uuidManager.getUUID(args[0]);
             else uuid = target.getUUID();
 
@@ -48,8 +48,8 @@ public class WarningCommand extends Command {
             Punishment punishment = this.punishmentManager.createWarning(player, uuid, reason);
             if (target != null) {
                 target.sendMessage(punishment.toString());
-                this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was warned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
-            } else this.playerManager.sendStaffMessage(Ranks.MOD, "Mute", "%s was warned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
+                this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was warned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
+            } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was warned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
 
             return CommandReturn.EXIT;
         }

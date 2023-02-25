@@ -3,8 +3,8 @@ package com.noah.mg.game.kit;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.menu.Menu;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.statistics.GameStats;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.statistics.GameStatistics;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
@@ -25,7 +25,7 @@ public class KitManager {
     private boolean overrideDefault = false;
 
     private Game game;
-    private HashMap<PlayerData, Kit> selectedKit;
+    private HashMap<SlimePlayer, Kit> selectedKit;
     @Getter private List<Kit> kits;
 
     public KitManager(Game game, Kit... kits) {
@@ -34,9 +34,9 @@ public class KitManager {
         this.selectedKit = new HashMap<>();
     }
 
-    public void open(PlayerData playerData, StatisticsManager statisticsManager) {
+    public void open(SlimePlayer playerData, StatisticsManager statisticsManager) {
         Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(this.kits.size() / 9D) * 9));
-        GameStats gameStats = statisticsManager.getGameStatistic(playerData, this.game.getName());
+        GameStatistics gameStats = statisticsManager.getGameStatistic(playerData, this.game.getName());
 
         int i = 0;
         for (Kit kit : this.getKits()) {
@@ -84,7 +84,7 @@ public class KitManager {
         menu.open();
     }
 
-    public void activate(PlayerData player) {
+    public void activate(SlimePlayer player) {
         Kit kit = this.get(player);
         if (kit == null) {
             return;
@@ -93,37 +93,37 @@ public class KitManager {
     }
 
     public void applyAll() {
-        for (Map.Entry<PlayerData, Kit> entries : selectedKit.entrySet()) {
-            PlayerData data = entries.getKey();
+        for (Map.Entry<SlimePlayer, Kit> entries : selectedKit.entrySet()) {
+            SlimePlayer data = entries.getKey();
             Kit kit = entries.getValue();
             kit.apply(data);
         }
     }
 
     public void updateAll() {
-        for (Map.Entry<PlayerData, Kit> entries : selectedKit.entrySet()) {
-            PlayerData data = entries.getKey();
+        for (Map.Entry<SlimePlayer, Kit> entries : selectedKit.entrySet()) {
+            SlimePlayer data = entries.getKey();
             Kit kit = entries.getValue();
             kit.update(data);
         }
     }
 
-    public boolean select(PlayerData player, Kit kit) {
+    public boolean select(SlimePlayer player, Kit kit) {
         if (hasSelected(player, kit)) return false;
         this.selectedKit.put(player, kit);
         return true;
     }
 
-    public void clear(PlayerData player) {
+    public void clear(SlimePlayer player) {
         this.selectedKit.remove(player);
     }
 
-    public boolean hasSelected(PlayerData player, Kit kit) {
+    public boolean hasSelected(SlimePlayer player, Kit kit) {
         Kit selected = this.get(player);
         return selected != null && selected.equals(kit);
     }
 
-    public Kit get(PlayerData player) {
+    public Kit get(SlimePlayer player) {
         return this.selectedKit.get(player);
     }
 

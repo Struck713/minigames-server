@@ -1,7 +1,7 @@
 package com.noah.mg.command;
 
 import com.google.common.collect.ImmutableList;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import lombok.Getter;
 import org.bukkit.ChatColor;
@@ -37,9 +37,9 @@ public abstract class Command {
         this(name, 0, Lang.get("Help", "Sorry. It appears that " + ChatColor.WHITE + "/" + name + ChatColor.GRAY + " has no help menu."));
     }
 
-    public abstract CommandReturn execute(PlayerData data, String[] args);
+    public abstract CommandReturn execute(SlimePlayer data, String[] args);
 
-    public List<String> tabComplete(PlayerData data, String args[]) {
+    public List<String> tabComplete(SlimePlayer data, String args[]) {
         return ImmutableList.of();
     };
 

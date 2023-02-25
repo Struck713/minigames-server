@@ -8,8 +8,8 @@ import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.game.map.MapInformation;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
@@ -22,7 +22,7 @@ public class GameCommand extends Command {
     private GameManager gameManager;
 
     public GameCommand(GameManager gameManager) {
-        super("game", Ranks.MOD.getPower(), Lang.helpMenu("Game",
+        super("game", SlimeRank.MOD.getPower(), Lang.helpMenu("Game",
                 "/game list",
                     "/game force",
                     "/game stop",
@@ -32,7 +32,7 @@ public class GameCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String[] args) {
+    public CommandReturn execute(final SlimePlayer player, final String[] args) {
         if (args.length == 0) return CommandReturn.HELP;
 
         if (args.length == 1) {
@@ -112,7 +112,7 @@ public class GameCommand extends Command {
     }
 
     @Override
-    public List<String> tabComplete(PlayerData data, String[] args) {
+    public List<String> tabComplete(SlimePlayer data, String[] args) {
         if (args.length == 1) return Arrays.asList("map", "force", "create", "list", "stop");
         if (args.length >= 2) {
             if (args[0].equalsIgnoreCase("map")) {
@@ -129,7 +129,7 @@ public class GameCommand extends Command {
         return ImmutableList.of();
     }
 
-    private GameLobby getLobby(PlayerData player) {
+    private GameLobby getLobby(SlimePlayer player) {
         GameLobby lobby = player.getGame().getLobby();
         if (lobby == null) {
             player.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));

@@ -3,11 +3,12 @@ package com.noah.mg.menu.menus;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
+import com.noah.mg.cosmetics.CosmeticType;
 import com.noah.mg.cosmetics.hat.Hat;
 import com.noah.mg.cosmetics.pets.Pet;
 import com.noah.mg.cosmetics.trail.Trail;
 import com.noah.mg.menu.Menu;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -49,34 +50,34 @@ public class CosmeticsMenu {
 
     public static class Main extends Menu {
 
-        public Main(CosmeticManager cosmeticManager, PlayerData playerData) {
+        public Main(CosmeticManager cosmeticManager, SlimePlayer playerData) {
             super(playerData, "Cosmetics", 27);
 
-            this.addButton(11, PETS, clickType -> new View(cosmeticManager, playerData, Pet.class, "Pets"));
-            this.addButton(13, HATS, clickType -> new View(cosmeticManager, playerData, Hat.class, "Hats"));
-            this.addButton(15, TRAILS, clickType -> new View(cosmeticManager, playerData, Trail.class, "Trails"));
+            this.addButton(11, PETS, clickType -> new View(cosmeticManager, playerData, CosmeticType.PET, "Pets"));
+            this.addButton(13, HATS, clickType -> new View(cosmeticManager, playerData, CosmeticType.HAT, "Hats"));
+            this.addButton(15, TRAILS, clickType -> new View(cosmeticManager, playerData, CosmeticType.TRAIL, "Trails"));
 
             this.open();
         }
 
     }
 
-    public static class View<T extends Cosmetic> extends Menu {
+    public static class View extends Menu {
 
         public static final int DISPLAY_AMOUNT = 27;
 
         private CosmeticManager cosmeticManager;
-        private PlayerData playerData;
-        private List<T> display;
+        private SlimePlayer playerData;
+        private List<Cosmetic> display;
         private int page;
         private int maxPage;
 
-        public View(CosmeticManager cosmeticManager, PlayerData playerData, Class<T> clazz, String name) {
+        public View(CosmeticManager cosmeticManager, SlimePlayer playerData, CosmeticType type, String name) {
             super(playerData, "Cosmetics > " + name, 36);
             this.cosmeticManager = cosmeticManager;
             this.playerData = playerData;
 
-            this.display = this.cosmeticManager.ofClass(clazz);
+            this.display = this.cosmeticManager.ofType(type);
             this.page = 0;
             this.maxPage = ((int)Math.ceil(this.display.size() / (double)DISPLAY_AMOUNT)) - 1;
 
@@ -98,6 +99,14 @@ public class CosmeticsMenu {
                 if (index >= endIndex || index >= this.display.size()) break;
                 this.addButton(i, this.display.get(index).getItem());
             }
+        }
+
+        @Override
+        public void destroy() {
+            super.destroy();
+            this.display.clear();
+            this.playerData = null;
+            this.cosmeticManager = null;
         }
 
     }

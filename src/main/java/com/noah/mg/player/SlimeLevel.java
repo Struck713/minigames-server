@@ -1,4 +1,4 @@
-package com.noah.mg.player.data;
+package com.noah.mg.player;
 
 import com.noah.mg.util.Lang;
 import lombok.Getter;
@@ -7,7 +7,7 @@ import org.bukkit.ChatColor;
 
 @Getter
 @Setter
-public class LevelData {
+public class SlimeLevel {
 
     public static int getExp(int level) {
         return (int)((level + 300 * Math.pow(6, level / 30D)) / 4D) - 25;
@@ -24,7 +24,7 @@ public class LevelData {
     private int exp;
     private int level;
 
-    public LevelData(int level, int exp) {
+    public SlimeLevel(int level, int exp) {
         this.level = level;
         this.exp = exp;
     }
@@ -35,7 +35,7 @@ public class LevelData {
     }
 
     public int getExpNeeded() {
-        return LevelData.getExp(this.level);
+        return SlimeLevel.getExp(this.level);
     }
 
     public ChatColor getLevelColor() {

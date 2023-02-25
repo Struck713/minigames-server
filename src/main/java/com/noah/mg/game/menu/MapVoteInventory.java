@@ -5,7 +5,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.map.MapInformation;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
@@ -63,7 +63,7 @@ public class MapVoteInventory implements Listener {
             String itemName = ItemUtil.getName(clicked);
             if (itemName == null) return;
 
-            PlayerData player = playerManager.getByPlayer(bukkitPlayer);
+            SlimePlayer player = playerManager.getByPlayer(bukkitPlayer);
             MapInformation map = this.lobby.getMapStore().getByName(itemName.substring(0, itemName.indexOf('(') - 1)); // goofy
             if (map == null) {
                 return;

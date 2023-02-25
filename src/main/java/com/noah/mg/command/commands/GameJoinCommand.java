@@ -8,7 +8,7 @@ import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.GameLobbyCollection;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import org.bukkit.entity.Player;
 
@@ -26,7 +26,7 @@ public class GameJoinCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
         Player bukkitPlayer = player.toBukkit();
         GameLobbyCollection found = this.gameManager.findAll(this.gameItem);
         if (found.isEmpty()) {

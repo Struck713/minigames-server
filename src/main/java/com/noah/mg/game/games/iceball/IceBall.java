@@ -8,7 +8,7 @@ import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.listeners.PlayerGameListener;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.world.BlockUtil;
@@ -52,7 +52,7 @@ public class IceBall extends Game {
 
     @Override
     public void preUpdate() {
-        for (PlayerData data : this.getPlayers()) data.getScoreboardWrapper().reset();
+        for (SlimePlayer data : this.getPlayers()) data.getScoreboardWrapper().reset();
     }
 
     @Override
@@ -64,7 +64,7 @@ public class IceBall extends Game {
         MapPoint b = filePoints.get(1);
 
         Cuboid region = new Cuboid(a.toLocation(world), b.toLocation(world));
-        for (PlayerData player : this.getAlive()) {
+        for (SlimePlayer player : this.getAlive()) {
             Location location = region.getRandom();
             player.teleport(location);
             player.getInventory().setItem(0, BOW);
@@ -97,7 +97,7 @@ public class IceBall extends Game {
     }
 
     @Override
-    public boolean playerLaunchProjectile(PlayerData player, Projectile projectile) {
+    public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) {
         if (!(projectile instanceof Arrow)) return false;
         projectile.remove();
 
@@ -109,7 +109,7 @@ public class IceBall extends Game {
     }
 
     @Override
-    public boolean playerHitProjectile(PlayerData player, Projectile projectile, Entity target, Block block) {
+    public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) {
         if (block == null) {
             if (!(target instanceof LivingEntity)) return false;
             LivingEntity entity = (LivingEntity) target;
@@ -130,12 +130,12 @@ public class IceBall extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player) {
+    public boolean playerDamage(SlimePlayer player) {
         return false;
     }
 
     @Override
-    public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
         String name = ItemUtil.getName(itemStack);
         if (name == null) return false;
 
@@ -147,7 +147,7 @@ public class IceBall extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
         return false;
     }
 }

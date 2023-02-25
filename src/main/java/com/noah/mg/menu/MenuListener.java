@@ -1,7 +1,7 @@
 package com.noah.mg.menu;
 
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -25,7 +25,7 @@ public class MenuListener implements Listener {
         InventoryHolder holder = inventory.getHolder();
         if (!(holder instanceof MenuHolder)) return;
         MenuHolder menuHolder = (MenuHolder) holder;
-        PlayerData playerData = menuHolder.getViewer();
+        SlimePlayer playerData = menuHolder.getViewer();
         if (playerData == null) return;
 
         event.setCancelled(true);
@@ -40,7 +40,7 @@ public class MenuListener implements Listener {
         if (!(holder instanceof MenuHolder)) return;
 
         MenuHolder menuHolder = (MenuHolder) holder;
-        PlayerData playerData = menuHolder.getViewer();
+        SlimePlayer playerData = menuHolder.getViewer();
         if (playerData == null) return;
 
         Menu menu = menuHolder.getMenu();

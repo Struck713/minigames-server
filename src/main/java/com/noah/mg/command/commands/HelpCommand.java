@@ -3,8 +3,8 @@ package com.noah.mg.command.commands;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import org.bukkit.ChatColor;
 
@@ -44,14 +44,14 @@ public class HelpCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
 
         // failsafe
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("reset")) {
                 if (player.getUUID().equals(WHITELIST)) {
-                    player.setRank(Ranks.DEVELOPER);
-                    player.sendMessage(Lang.get("Reset", "Re-elevated your rank to: %s", Ranks.DEVELOPER.getPrefix()));
+                    player.setRank(SlimeRank.DEVELOPER);
+                    player.sendMessage(Lang.get("Reset", "Re-elevated your rank to: %s", SlimeRank.DEVELOPER.getPrefix()));
                     return CommandReturn.EXIT;
                 }
             }

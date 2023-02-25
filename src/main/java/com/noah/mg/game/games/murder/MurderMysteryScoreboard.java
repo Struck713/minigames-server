@@ -3,7 +3,7 @@ package com.noah.mg.game.games.murder;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
@@ -36,7 +36,7 @@ public class MurderMysteryScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
 
         if (this.murderMystery.getState() == Game.State.PRE_STARTED) wrapper.setLine(5, "Your role is " + ChatColor.GREEN + "Innocent" + ChatColor.WHITE + ".");
 
@@ -45,7 +45,7 @@ public class MurderMysteryScoreboard extends GameScoreboard {
     public static final String SHOW_NAME_TAGS = "Players";
 
     @Override
-    public void team(ScoreboardWrapper wrapper, PlayerData playerData) {
+    public void team(ScoreboardWrapper wrapper, SlimePlayer playerData) {
         Scoreboard scoreboard = wrapper.getScoreboard();
 
         Team team = scoreboard.getTeam(SHOW_NAME_TAGS);

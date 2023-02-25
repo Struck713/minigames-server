@@ -3,11 +3,10 @@ package com.noah.mg.command.commands;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import org.apache.commons.lang.StringUtils;
-import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 import java.util.UUID;
@@ -21,16 +20,16 @@ public class MessageCommand {
         public Send(PlayerManager playerManager) {
             super("message",
                     Arrays.asList("msg", "tell", "say"),
-                    Ranks.MEMBER.getPower(),
+                    SlimeRank.MEMBER.getPower(),
                     Lang.get("Message", "/message <player> <message>")
             );
             this.playerManager = playerManager;
         }
 
         @Override
-        public CommandReturn execute(PlayerData data, String[] args) {
+        public CommandReturn execute(SlimePlayer data, String[] args) {
             if (args.length <= 1) return CommandReturn.HELP;
-            PlayerData target = this.playerManager.getByName(args[0]);
+            SlimePlayer target = this.playerManager.getByName(args[0]);
             if (target == null) {
                 data.sendMessage(Lang.wrong("Message", "The player, %s, could not be found.", args[0]));
                 return CommandReturn.EXIT;
@@ -47,12 +46,12 @@ public class MessageCommand {
         private PlayerManager playerManager;
 
         public Reply(PlayerManager playerManager) {
-            super("reply", Arrays.asList("r"), Ranks.MEMBER.getPower(), Lang.get("Message", "/reply <message>"));
+            super("reply", Arrays.asList("r"), SlimeRank.MEMBER.getPower(), Lang.get("Message", "/reply <message>"));
             this.playerManager = playerManager;
         }
 
         @Override
-        public CommandReturn execute(PlayerData data, String[] args) {
+        public CommandReturn execute(SlimePlayer data, String[] args) {
             if (args.length == 0) return CommandReturn.HELP;
 
             UUID replyUUID = data.getReply();
@@ -61,7 +60,7 @@ public class MessageCommand {
                 return CommandReturn.EXIT;
             }
 
-            PlayerData reply = this.playerManager.getByUUID(replyUUID);
+            SlimePlayer reply = this.playerManager.getByUUID(replyUUID);
             if (reply == null) {
                 data.sendMessage(Lang.wrong("Message", "The last person you replied to is offline."));
                 return CommandReturn.EXIT;
@@ -73,7 +72,7 @@ public class MessageCommand {
         }
     }
 
-    private static void send(PlayerData player, PlayerData target, String message) {
+    private static void send(SlimePlayer player, SlimePlayer target, String message) {
         player.setReply(target.getUUID());
         target.setReply(player.getUUID());
         target.sendMessage(Lang.get("Message", "%s to %s: %s", player.getDisplayName(), "you", message));

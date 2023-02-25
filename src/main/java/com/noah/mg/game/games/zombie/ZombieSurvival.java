@@ -3,7 +3,7 @@ package com.noah.mg.game.games.zombie;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.RandomUtil;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -35,7 +35,7 @@ public class ZombieSurvival extends Game {
     }
 
     @Getter(AccessLevel.PACKAGE) private int wave;
-    private java.util.Map<PlayerData, Integer> gems;
+    private java.util.Map<SlimePlayer, Integer> gems;
 
     @Override
     public void start() {
@@ -49,7 +49,7 @@ public class ZombieSurvival extends Game {
         this.wave = 1;
         this.gems = new HashMap<>();
 
-        for (PlayerData player : this.getAlive()) {
+        for (SlimePlayer player : this.getAlive()) {
             MapPoint point = RandomUtil.random(filePoints);
             player.teleport(point.toLocation(world));
             filePoints.remove(point);
@@ -69,28 +69,28 @@ public class ZombieSurvival extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
         return true;
     }
 
     @Override
-    public boolean entityDamage(PlayerData player, LivingEntity entity) {
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity) {
         if (!(entity instanceof Zombie)) return true;
         giveGems(player, 3);
         return false;
     }
 
     @Override
-    public boolean playerDamage(PlayerData player) {
+    public boolean playerDamage(SlimePlayer player) {
         return false;
     }
 
-    public int giveGems(PlayerData player, int amount) {
+    public int giveGems(SlimePlayer player, int amount) {
         player.sendMessage(ChatColor.GOLD + "+" + amount);
         return this.gems.put(player, getGems(player) + amount);
     }
 
-    public int getGems(PlayerData player) {
+    public int getGems(SlimePlayer player) {
         return this.gems.getOrDefault(player, 0);
     }
 

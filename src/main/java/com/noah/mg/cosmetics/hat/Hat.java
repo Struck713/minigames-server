@@ -2,6 +2,7 @@ package com.noah.mg.cosmetics.hat;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
+import com.noah.mg.cosmetics.CosmeticType;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -146,6 +147,11 @@ public class Hat implements Cosmetic {
     @Override
     public Rarity getRarity() {
         return this.rarity;
+    }
+
+    @Override
+    public CosmeticType getType() {
+        return CosmeticType.HAT;
     }
 
     @Override

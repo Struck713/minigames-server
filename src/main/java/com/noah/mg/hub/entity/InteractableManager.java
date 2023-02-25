@@ -3,7 +3,7 @@ package com.noah.mg.hub.entity;
 import com.noah.mg.Hub;
 import com.noah.mg.hub.entity.portal.Portal;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -51,7 +51,7 @@ public class InteractableManager implements Listener {
                                 return;
                             }
 
-                            PlayerData playerData = playerManager.getByPlayer(player);
+                            SlimePlayer playerData = playerManager.getByPlayer(player);
                             portal.activate(playerData);
                         });
                     });
@@ -85,7 +85,7 @@ public class InteractableManager implements Listener {
                 .orElse(null);
         if (interactable == null) return;
 
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
         interactable.onClick(playerData);
     }
 

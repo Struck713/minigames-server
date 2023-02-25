@@ -5,7 +5,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.hub.entity.Interactable;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.menu.menus.RewardsMenu;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.world.EntityUtil;
 import com.noah.mg.util.world.UpdatedArmorStand;
@@ -66,7 +66,7 @@ public class Bubba implements Interactable, Listener {
     }
 
     @Override
-    public void onClick(PlayerData playerData) {
+    public void onClick(SlimePlayer playerData) {
         this.playerName.update(playerData);
         new RewardsMenu(playerData, this.statisticsManager);
     }

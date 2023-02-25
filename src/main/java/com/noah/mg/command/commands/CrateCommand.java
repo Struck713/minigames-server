@@ -2,9 +2,8 @@ package com.noah.mg.command.commands;
 
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.game.payout.PayoutItem;
 import com.noah.mg.game.payout.PayoutType;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.SoundUtil;
@@ -42,7 +41,7 @@ public class CrateCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData data, String[] args) {
+    public CommandReturn execute(SlimePlayer data, String[] args) {
         if (args.length == 1) {
             int crates = data.getCrates();
             if (args[0].equalsIgnoreCase("amount")) {
@@ -74,11 +73,11 @@ public class CrateCommand extends Command {
     }
 
     @Override
-    public List<String> tabComplete(PlayerData data, String[] args) {
+    public List<String> tabComplete(SlimePlayer data, String[] args) {
         return Arrays.asList("amount", "open", "chances");
     }
 
-    public void roll(PlayerData player) {
+    public void roll(SlimePlayer player) {
         Pair<PayoutType, Integer> payout = RandomUtil.weightedRandom(TABLE.entrySet().stream(), new Random());
         PayoutType type = payout.getKey();
         int amount = payout.getValue();

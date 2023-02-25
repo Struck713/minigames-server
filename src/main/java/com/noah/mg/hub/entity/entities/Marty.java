@@ -1,7 +1,7 @@
 package com.noah.mg.hub.entity.entities;
 
 import com.noah.mg.hub.entity.Interactable;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.world.EntityUtil;
 import org.apache.commons.lang.StringUtils;
@@ -35,7 +35,7 @@ public class Marty implements Interactable {
     }
 
     @Override
-    public void onClick(PlayerData player) {
+    public void onClick(SlimePlayer player) {
         if (this.random.nextInt(100) <= 1) {
             player.sendMessage(Lang.get("Marty", "Fuck off."));
             return;

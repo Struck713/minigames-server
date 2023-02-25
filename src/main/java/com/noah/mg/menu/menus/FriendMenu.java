@@ -5,7 +5,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.statistics.StatisticsManager;
@@ -20,7 +20,6 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.profile.PlayerProfile;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -50,11 +49,11 @@ public class FriendMenu extends Menu {
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
 
-    private PlayerData playerData;
+    private SlimePlayer playerData;
     private FriendData friendData;
 
     public FriendMenu(Hub plugin,
-                      PlayerData playerData,
+                      SlimePlayer playerData,
                       PlayerManager playerManager,
                       UUIDManager uuidManager,
                       FriendManager friendManager,
@@ -74,9 +73,9 @@ public class FriendMenu extends Menu {
     public void openFriends() {
         this.reset();
         AsyncUtil.runAsync(this.plugin, () -> {
-            Map<PlayerData, ItemStack> loadedFriends = new HashMap<>();
+            Map<SlimePlayer, ItemStack> loadedFriends = new HashMap<>();
             friendData.getFriends().forEach(friendUUID -> {
-                PlayerData friend = playerManager.getByUUID(friendUUID);
+                SlimePlayer friend = playerManager.getByUUID(friendUUID);
                 TimeStats timeStats = statisticsManager.getTimeStatistic(friendUUID);
 
                 PlayerProfile profile;
@@ -85,7 +84,7 @@ public class FriendMenu extends Menu {
                     profile = uuidManager.getPlayerProfile(friendUUID);
                 } else profile = friend.toBukkit().getPlayerProfile();
 
-                final PlayerData finalFriend = friend;
+                final SlimePlayer finalFriend = friend;
                 loadedFriends.put(finalFriend, ItemUtil.createHead(friend, profile, timeStats));
             });
 
@@ -97,7 +96,7 @@ public class FriendMenu extends Menu {
                     .forEachOrdered(entry -> FriendMenu.this.addButton(index.getAndIncrement(),
                         entry.getValue(),
                         type -> {
-                            PlayerData friend = entry.getKey();
+                            SlimePlayer friend = entry.getKey();
                             if (friend.isOnline()) {
                                 playerManager.transport(playerData, friend);
                                 FriendMenu.this.close();

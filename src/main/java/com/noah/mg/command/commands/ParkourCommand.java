@@ -6,7 +6,7 @@ import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.hub.parkour.ParkourManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -27,7 +27,7 @@ public class ParkourCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
         if (player.isGame()) {
             player.sendMessage(Lang.wrong("Parkour", "You cannot use this command while in the game lobby. Use %s to get back to the Hub.", "/hub"));
             return CommandReturn.EXIT;
@@ -75,7 +75,7 @@ public class ParkourCommand extends Command {
     }
 
     @Override
-    public List<String> tabComplete(PlayerData data, String[] args) {
+    public List<String> tabComplete(SlimePlayer data, String[] args) {
         if (args.length == 1) return Arrays.asList("list", "start", "leave");
         if (args.length == 2) return this.parkourManager.getNames();
         return ImmutableList.of();

@@ -5,7 +5,7 @@ import com.mongodb.client.model.Filters;
 import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;
 import com.noah.mg.database.Serializable;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import org.bson.Document;
 
@@ -19,23 +19,24 @@ public class FriendManager {
         this.database = database;
     }
 
-    public FriendData load(PlayerData player) {
+    public FriendData load(SlimePlayer player) {
         UUID uuid = player.getUUID();
-        final MongoCollection<Document> friendsCollection = this.database.get("friends");
-        Document friendDataDocument = friendsCollection.find(new Document("uuid", uuid.toString())).first();
+        Document friendDataDocument = this.database.get("friends")
+                .find(new Document("uuid", uuid.toString()))
+                .first();
+
         return Serializable.from(
-                friendsCollection,
                 friendDataDocument,
                 new FriendData(uuid, null, null, null)
         );
     }
 
-    public void sendFriendRequest(PlayerData player, PlayerData target) {
+    public void sendFriendRequest(SlimePlayer player, SlimePlayer target) {
         this.sendFriendRequest(player, target.getUUID(), target.getName());
         target.sendMessage(Lang.get("Friends", "%s sent you a friend request.", player.getName()));
     }
 
-    public void sendFriendRequest(PlayerData player, UUID uuid, String name) {
+    public void sendFriendRequest(SlimePlayer player, UUID uuid, String name) {
         final MongoCollection<Document> friendsCollection = this.database.get("friends");
 
         UUID senderUUID = player.getUUID();
@@ -44,12 +45,12 @@ public class FriendManager {
         player.sendMessage(Lang.get("Friends", "Sent a friend request to %s.", name));
     }
 
-    public void acceptFriendRequest(PlayerData player, PlayerData target) {
+    public void acceptFriendRequest(SlimePlayer player, SlimePlayer target) {
         this.acceptFriendRequest(player, target.getUUID(), target.getName());
         target.sendMessage(Lang.get("Friends", "%s accepted your friend request.", player.getName()));
     }
 
-    public void acceptFriendRequest(PlayerData player, UUID uuid, String name) {
+    public void acceptFriendRequest(SlimePlayer player, UUID uuid, String name) {
         final MongoCollection<Document> friendsCollection = this.database.get("friends");
 
         UUID senderUUID = player.getUUID();
@@ -60,11 +61,11 @@ public class FriendManager {
         player.sendMessage(Lang.get("Friends", "You accepted the friend request from %s.", name));
     }
 
-    public void removeFriend(PlayerData player, PlayerData target) {
+    public void removeFriend(SlimePlayer player, SlimePlayer target) {
         this.acceptFriendRequest(player, target.getUUID(), target.getName());
     }
 
-    public void removeFriend(PlayerData player, UUID uuid, String name) {
+    public void removeFriend(SlimePlayer player, UUID uuid, String name) {
         final MongoCollection<Document> friendsCollection = this.database.get("friends");
 
         UUID senderUUID = player.getUUID();

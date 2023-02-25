@@ -1,10 +1,9 @@
 package com.noah.mg.game.games.tnttag.kit;
 
 import com.noah.mg.game.kit.Kit;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 public class SpeedDemonKit extends Kit {
@@ -14,7 +13,7 @@ public class SpeedDemonKit extends Kit {
     }
 
     @Override
-    public void activate(PlayerData player) {
+    public void activate(SlimePlayer player) {
         Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.addPotionEffect(PotionEffectType.SPEED.createEffect(7 * 20, 2));
     }

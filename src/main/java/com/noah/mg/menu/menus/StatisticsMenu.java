@@ -4,8 +4,8 @@ import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.menu.Menu;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.statistics.GameStats;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.statistics.GameStatistics;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.player.statistics.TimeStats;
 import com.noah.mg.util.AsyncUtil;
@@ -20,14 +20,14 @@ public class StatisticsMenu extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
 
-    public StatisticsMenu(Hub plugin, PlayerData playerData, StatisticsManager statisticsManager) {
+    public StatisticsMenu(Hub plugin, SlimePlayer playerData, StatisticsManager statisticsManager) {
         super(playerData, "My Profile", 45);
 
         AsyncUtil.runAsync(plugin, () -> {
             int index = 10;
             int totalGamesPlayed = 0;
             for (GameItems item : GameItems.values()) {
-                GameStats stats = statisticsManager.getGameStatistic(playerData, item.getName());
+                GameStatistics stats = statisticsManager.getGameStatistic(playerData, item.getName());
                 this.addButton(index,
                         new ItemBuilder(item.getMaterial())
                                 .name(ServerConstants.PRIMARY_COLOR + item.getName())

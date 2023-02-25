@@ -1,6 +1,6 @@
 package com.noah.mg.game.kit;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Material;
@@ -18,8 +18,8 @@ public abstract class Kit {
         this(name, description, material, 0);
     }
 
-    public void apply(PlayerData player) {}
-    public void activate(PlayerData player) {}
-    public void update(PlayerData player) {}
+    public void apply(SlimePlayer player) {}
+    public void activate(SlimePlayer player) {}
+    public void update(SlimePlayer player) {}
 
 }

@@ -8,7 +8,7 @@ import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.listeners.PlayerGameListener;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.SoundUtil;
@@ -94,7 +94,7 @@ public class Dogfight extends Game {
 
     private Cuboid region;
     private List<Block> created;
-    private java.util.Map<PlayerData, Team> teams;
+    private java.util.Map<SlimePlayer, Team> teams;
     private List<LivingEntity> glowing;
     private BukkitTask flightCheckTask;
 
@@ -114,7 +114,7 @@ public class Dogfight extends Game {
         this.beginningWait = 10;
 
         List<Team> teams = new ArrayList<>(Arrays.asList(Team.values()));
-        for (PlayerData player : getAlive()) {
+        for (SlimePlayer player : getAlive()) {
             Player bukkitPlayer = player.toBukkit();
             Team team = RandomUtil.random(teams);
             Location location = this.region.getRandom();
@@ -133,7 +133,7 @@ public class Dogfight extends Game {
 
     @Override
     public void preUpdate() {
-        for (PlayerData data : this.getPlayers()) data.getScoreboardWrapper().reset();
+        for (SlimePlayer data : this.getPlayers()) data.getScoreboardWrapper().reset();
         this.flightCheckTask = new DogfightFlightCheck(this).runTaskTimer(this.getPlugin(), 100l, 10l);
     }
 
@@ -177,22 +177,22 @@ public class Dogfight extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
         return false;
     }
 
     @Override
-    public boolean playerDamage(PlayerData player) {
+    public boolean playerDamage(SlimePlayer player) {
         return false;
     }
 
     @Override
-    public boolean playerDeath(PlayerData player, PlayerData killer) {
+    public boolean playerDeath(SlimePlayer player, SlimePlayer killer) {
         return false;
     }
 
     @Override
-    public boolean playerInteractWithItem(PlayerData playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
         System.out.println("clicked " + itemStack.getType());
         String name = ItemUtil.getName(itemStack);
         if (name == null) return false;
@@ -221,15 +221,15 @@ public class Dogfight extends Game {
     }
 
     @Override
-    public boolean playerLaunchProjectile(PlayerData player, Projectile projectile) {
+    public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) {
         return false;
     }
 
-    public java.util.Map<PlayerData, Team> getTeams() {
+    public java.util.Map<SlimePlayer, Team> getTeams() {
         return this.teams;
     }
 
-    private void shoot(PlayerData playerData, int blocks, double damage) {
+    private void shoot(SlimePlayer playerData, int blocks, double damage) {
         Team team = this.teams.get(playerData);
         Player player = playerData.toBukkit();
         World world = player.getWorld();

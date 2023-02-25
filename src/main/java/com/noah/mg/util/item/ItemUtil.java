@@ -2,8 +2,8 @@ package com.noah.mg.util.item;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
-import com.noah.mg.player.data.LevelData;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimeLevel;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.statistics.TimeStats;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
@@ -53,9 +53,9 @@ public class ItemUtil {
         return stack;
     }
 
-    public static ItemStack createHead(PlayerData player, PlayerProfile profile, TimeStats timeStats) {
+    public static ItemStack createHead(SlimePlayer player, PlayerProfile profile, TimeStats timeStats) {
         Game game = player.getGame();
-        LevelData levelData = player.getLevels();
+        SlimeLevel levels = player.getLevels();
 
         boolean online = player.isOnline();
         long lastOnline = timeStats.getLast();
@@ -71,8 +71,8 @@ public class ItemUtil {
                         online ? gameLocation : ChatColor.RED + "Offline",
                         " ",
                         ChatColor.WHITE + "Coins: " + ServerConstants.PRIMARY_COLOR + Lang.groupNumber(player.getCoins()),
-                        ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + Lang.groupNumber(levelData.getLevel()),
-                        ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levelData,
+                        ChatColor.WHITE + "Level: " + ServerConstants.PRIMARY_COLOR + Lang.groupNumber(levels.getLevel()),
+                        ChatColor.WHITE + "Experience: " + ServerConstants.PRIMARY_COLOR + levels,
                         " ",
                         ChatColor.WHITE + "Last Online: " + status,
                         ChatColor.WHITE + "Time Played:",

@@ -2,7 +2,7 @@ package com.noah.mg.game.games.dogfight;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
@@ -29,7 +29,7 @@ public class DogfightScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
 
         if (dogfight.getState() == Game.State.PRE_STARTED) {
             wrapper.setLine(8, ChatColor.WHITE + "The game has not started yet.");
@@ -43,10 +43,10 @@ public class DogfightScoreboard extends GameScoreboard {
         }
 
         if (dogfight.getState() == Game.State.STARTED) {
-            Map<PlayerData, Dogfight.Team> teams = dogfight.getTeams();
+            Map<SlimePlayer, Dogfight.Team> teams = dogfight.getTeams();
             int i = teams.size() + 2;
-            for (Map.Entry<PlayerData, Dogfight.Team> entry : teams.entrySet()) {
-                PlayerData playerData = entry.getKey();
+            for (Map.Entry<SlimePlayer, Dogfight.Team> entry : teams.entrySet()) {
+                SlimePlayer playerData = entry.getKey();
                 Dogfight.Team team = entry.getValue();
                 if (dogfight.getAlive().contains(playerData)) wrapper.setLine(i, team.getColor() + playerData.getName());
                 else wrapper.setLine(i, ChatColor.GRAY.toString() + ChatColor.ITALIC + playerData.getName());
@@ -57,9 +57,9 @@ public class DogfightScoreboard extends GameScoreboard {
         }
 
         if (dogfight.getState() == Game.State.ENDED) {
-            ArrayList<PlayerData> players = dogfight.getAlive();
+            ArrayList<SlimePlayer> players = dogfight.getAlive();
             if (players.isEmpty()) return;
-            PlayerData lastAlive = players.get(0);
+            SlimePlayer lastAlive = players.get(0);
             wrapper.setLine(6, ChatColor.BOLD.toString() + ChatColor.GOLD + " ");
             wrapper.setLine(7, "The game has ended.");
             wrapper.setLine(8, ServerConstants.PRIMARY_COLOR + lastAlive.toBukkit().getName() + ChatColor.WHITE + " won.");
@@ -68,7 +68,7 @@ public class DogfightScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void team(ScoreboardWrapper wrapper, PlayerData playerData) {
+    public void team(ScoreboardWrapper wrapper, SlimePlayer playerData) {
         Scoreboard scoreboard = wrapper.getScoreboard();
 
         String name = playerData.getName();

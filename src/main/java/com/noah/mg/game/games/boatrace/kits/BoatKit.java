@@ -1,7 +1,7 @@
 package com.noah.mg.game.games.boatrace.kits;
 
 import com.noah.mg.game.kit.Kit;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Material;
 import org.bukkit.entity.Boat;
 
@@ -15,17 +15,17 @@ public class BoatKit extends Kit {
     }
 
     @Override
-    public void apply(PlayerData player) {
+    public void apply(SlimePlayer player) {
 
     }
 
     @Override
-    public void activate(PlayerData player) {
+    public void activate(SlimePlayer player) {
 
     }
 
     @Override
-    public void update(PlayerData player) {
+    public void update(SlimePlayer player) {
 
     }
 

@@ -1,7 +1,7 @@
 package com.noah.mg.listeners;
 
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -24,15 +24,15 @@ public class PlayerEditListener implements Listener {
     @EventHandler
     public void onBreak(final BlockBreakEvent event) {
         final Player player = event.getPlayer();
-        final PlayerData playerData = this.playerManager.getByPlayer(player);
-        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+        final SlimePlayer playerData = this.playerManager.getByPlayer(player);
+        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
     }
 
     @EventHandler
     public void onPlace(final BlockPlaceEvent event) {
         final Player player = event.getPlayer();
-        final PlayerData playerData = this.playerManager.getByPlayer(player);
-        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+        final SlimePlayer playerData = this.playerManager.getByPlayer(player);
+        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
     }
 
     @EventHandler
@@ -44,10 +44,10 @@ public class PlayerEditListener implements Listener {
     @EventHandler
     public void onVillagerOpen(final InventoryOpenEvent event) {
         final Player player = (Player) event.getPlayer();
-        final PlayerData playerData = this.playerManager.getByPlayer(player);
+        final SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (event.getInventory().getType() != InventoryType.MERCHANT) return;
 
-        event.setCancelled(!playerData.getFlag(PlayerData.Flags.EDIT));
+        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
     }
 
     //color signs

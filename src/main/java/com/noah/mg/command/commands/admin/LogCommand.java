@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.util.Lang;
@@ -24,7 +24,7 @@ public class LogCommand extends Command {
     private UUIDManager uuidManager;
 
     public LogCommand(LogManager logManager, UUIDManager uuidManager) {
-        super("log", Ranks.ADMIN.getPower(),
+        super("log", SlimeRank.ADMIN.getPower(),
                 Lang.helpMenu("Log",
                         "/log <name|uuid> <date>",
                               "/log <name|uuid> <message>",
@@ -35,7 +35,7 @@ public class LogCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, String[] args) {
+    public CommandReturn execute(SlimePlayer player, String[] args) {
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("queue")) {
                 player.sendMessage(Lang.important("Log", "Showing current message queue.."));
@@ -82,7 +82,7 @@ public class LogCommand extends Command {
     }
 
     @Override
-    public List<String> tabComplete(PlayerData data, String[] args) {
+    public List<String> tabComplete(SlimePlayer data, String[] args) {
         if (args.length == 1) {
             List<String> online = PlayerUtil.getOnlinePlayersNames();
             online.addAll(Arrays.asList("force", "queue"));
@@ -91,7 +91,7 @@ public class LogCommand extends Command {
         return ImmutableList.of();
     }
 
-    private void display(PlayerData player, List<LogData> datas) {
+    private void display(SlimePlayer player, List<LogData> datas) {
         player.sendMessage(Lang.important("Log", "Closing thread.."));
         if (datas.isEmpty() || datas.size() <= 0) {
             player.sendMessage(Lang.important("Log", "No messages were found."));

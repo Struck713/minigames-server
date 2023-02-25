@@ -1,6 +1,6 @@
 package com.noah.mg.util.player;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -11,11 +11,11 @@ import java.util.stream.Collectors;
 
 public class SoundUtil {
 
-    public static void send(final PlayerData player, final Sound sound) {
+    public static void send(final SlimePlayer player, final Sound sound) {
         send(player.toBukkit(), sound);
     }
 
-    public static void send(final PlayerData player, final Sound sound, final float pitch, final float volume) {
+    public static void send(final SlimePlayer player, final Sound sound, final float pitch, final float volume) {
         send(player.toBukkit(), sound, pitch, volume);
     }
 
@@ -27,8 +27,8 @@ public class SoundUtil {
         player.playSound(player.getLocation(), sound, pitch, volume);
     }
 
-    public static void sendAll(List<PlayerData> players, Sound sound, float pitch, float volume) {
-        for (final PlayerData player : players) {
+    public static void sendAll(List<SlimePlayer> players, Sound sound, float pitch, float volume) {
+        for (final SlimePlayer player : players) {
             send(player, sound, pitch, volume);
         }
     }

@@ -1,26 +1,26 @@
 package com.noah.mg.menu;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
 public class MenuHolder implements InventoryHolder {
 
-    private PlayerData viewer;
+    private SlimePlayer viewer;
     private Menu menu;
     private Inventory inventory;
 
-    public MenuHolder(PlayerData viewer, Menu menu) {
+    public MenuHolder(SlimePlayer viewer, Menu menu) {
         this(viewer, menu, null);
     }
 
-    public MenuHolder(PlayerData viewer, Menu menu, Inventory inventory) {
+    public MenuHolder(SlimePlayer viewer, Menu menu, Inventory inventory) {
         this.viewer = viewer;
         this.menu = menu;
         this.inventory = inventory;
     }
 
-    public PlayerData getViewer() {
+    public SlimePlayer getViewer() {
         return this.viewer;
     }
 

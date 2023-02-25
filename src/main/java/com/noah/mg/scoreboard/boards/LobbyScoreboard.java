@@ -1,8 +1,8 @@
 package com.noah.mg.scoreboard.boards;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.player.data.LevelData;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimeLevel;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import org.bukkit.entity.Player;
@@ -30,12 +30,12 @@ public class LobbyScoreboard implements ScoreboardType {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
         Player bukkitPlayer = player.toBukkit();
-        LevelData levelManager = player.getLevels();
+        SlimeLevel levelManager = player.getLevels();
 
         int level = levelManager.getLevel();
-        int exp = LevelData.getTotalExp(level) + levelManager.getExp();
+        int exp = SlimeLevel.getTotalExp(level) + levelManager.getExp();
 
         wrapper.setLine(10, this.formatLine("Name", bukkitPlayer.getName()));
         wrapper.setLine(9, this.formatLine("Rank", player.getRank().getName()));

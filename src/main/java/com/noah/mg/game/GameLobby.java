@@ -9,7 +9,7 @@ import com.noah.mg.game.objects.Fireworks;
 import com.noah.mg.game.payout.Payout;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameLobbyScoreboard;
@@ -45,7 +45,7 @@ public class GameLobby {
     @Getter private Game game;
 
     @Getter private MapStore mapStore;
-    private java.util.Map<PlayerData, MapInformation> votes;
+    private java.util.Map<SlimePlayer, MapInformation> votes;
     @Getter private MapVoteInventory mapVoteInventory;
 
     private PlayerManager playerManager;
@@ -157,14 +157,14 @@ public class GameLobby {
 
                 if (state == Game.State.ENDED) {
                     if (endTime == 10) {
-                        List<PlayerData> winners = game.getWinners();
+                        List<SlimePlayer> winners = game.getWinners();
                         if (winners == null) {
                             if (!game.getAlive().isEmpty()) winners = game.getAlive();
                             game.setWinners(winners);
                         }
 
                         String winnersList = game.listWinners();
-                        for (PlayerData player : game.getPlayers()) {
+                        for (SlimePlayer player : game.getPlayers()) {
                             Player bukkitPlayer = player.toBukkit();
                             bukkitPlayer.setGameMode(GameMode.SPECTATOR);
                             TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", winnersList, 1, 3, 1);
@@ -178,7 +178,7 @@ public class GameLobby {
                     game.stop();
 
                     Location gameLobby = ServerConstants.getGameLobbyLocation();
-                    for (PlayerData player : game.getPlayers()) {
+                    for (SlimePlayer player : game.getPlayers()) {
                         Player bukkitPlayer = player.toBukkit();
 
                         PlayerUtil.reset(bukkitPlayer);
@@ -189,8 +189,8 @@ public class GameLobby {
                         inventory.setItem(1, GameLobby.KIT_ITEM);
                         inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", game.getName()));
 
-                        player.setFlag(PlayerData.Flags.FEED, PlayerData.Flags.FEED.getDefault());
-                        player.setFlag(PlayerData.Flags.HEAL, PlayerData.Flags.HEAL.getDefault());
+                        player.setFlag(SlimePlayer.Flags.FEED, SlimePlayer.Flags.FEED.getDefault());
+                        player.setFlag(SlimePlayer.Flags.HEAL, SlimePlayer.Flags.HEAL.getDefault());
 
                         bukkitPlayer.teleport(gameLobby);
 
@@ -229,7 +229,7 @@ public class GameLobby {
         }.runTaskTimer(this.plugin, 20L, 20L);
     }
 
-    public void join(PlayerData player) {
+    public void join(SlimePlayer player) {
         player.setGame(this.getGame());
 
         Player bukkitPlayer = player.toBukkit();
@@ -237,7 +237,7 @@ public class GameLobby {
 
         PlayerUtil.reset(bukkitPlayer);
         PlayerUtil.giveJoinItems(bukkitPlayer);
-        player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
+        player.setDefaultFlag(SlimePlayer.Flags.FEED, SlimePlayer.Flags.HEAL);
 
         this.game.getPlayers().add(player);
 
@@ -267,7 +267,7 @@ public class GameLobby {
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
     }
 
-    public void leave(PlayerData player) {
+    public void leave(SlimePlayer player) {
         this.game.getPlayers().remove(player);
         this.votes.remove(player);
 
@@ -282,7 +282,7 @@ public class GameLobby {
         this.broadcastFormatted("%s left the lobby.", player.getDisplayName());
 
         player.setGame(null);
-        player.setDefaultFlag(PlayerData.Flags.FEED, PlayerData.Flags.HEAL);
+        player.setDefaultFlag(SlimePlayer.Flags.FEED, SlimePlayer.Flags.HEAL);
 
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
     }
@@ -324,9 +324,9 @@ public class GameLobby {
     public void setupPlayers() {
         GameScoreboard gameScoreboard = this.getGame().getGameScoreboard();
         this.game.getAlive().addAll(this.game.getPlayers());
-        for (PlayerData playerData : this.game.getAlive()) {
-            playerData.setFlag(PlayerData.Flags.FEED, this.game.doSaturation());
-            playerData.setFlag(PlayerData.Flags.HEAL, false);
+        for (SlimePlayer playerData : this.game.getAlive()) {
+            playerData.setFlag(SlimePlayer.Flags.FEED, this.game.doSaturation());
+            playerData.setFlag(SlimePlayer.Flags.HEAL, false);
 
             Player player = playerData.toBukkit();
             player.setGameMode(GameMode.ADVENTURE);
@@ -339,7 +339,7 @@ public class GameLobby {
         }
     }
 
-    public boolean vote(PlayerData player, MapInformation map) {
+    public boolean vote(SlimePlayer player, MapInformation map) {
         if (map.equals(this.votes.get(player))) return false;
         this.votes.put(player, map);
 

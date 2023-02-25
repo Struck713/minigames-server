@@ -9,7 +9,7 @@ import com.noah.mg.game.games.ma.MicroArcade;
 import com.noah.mg.game.games.murder.MurderMystery;
 import com.noah.mg.game.games.tnttag.TNTTag;
 import com.noah.mg.game.games.zombie.ZombieSurvival;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import lombok.Getter;
@@ -73,8 +73,8 @@ public enum GameItems {
         final ItemBuilder ib = new ItemBuilder(this.material)
                 .name(ServerConstants.PRIMARY_COLOR + this.name + ChatColor.GRAY + " (#" + gameLobby.getId() + ")");
 
-        Ranks required = game.getRequiredRank();
-        if (required == Ranks.MEMBER) {
+        SlimeRank required = game.getRequiredRank();
+        if (required == SlimeRank.MEMBER) {
             ib.lore((lobbies.isBoosted() ? Lang.DOUBLE_COINS : ChatColor.DARK_GRAY + this.category),
                     " ",
                     ChatColor.GRAY + this.getInfo(game),

@@ -8,7 +8,7 @@ import com.comphenix.protocol.wrappers.WrappedChatComponent;
 import com.comphenix.protocol.wrappers.WrappedDataValue;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import com.comphenix.protocol.wrappers.WrappedWatchableObject;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
@@ -23,9 +23,9 @@ public class UpdatedArmorStand {
 
     private String lastText;
     private ArmorStand stand;
-    private Function<PlayerData, String> update;
+    private Function<SlimePlayer, String> update;
 
-    public UpdatedArmorStand( Location location, String defaultName, Function<PlayerData, String> update) {
+    public UpdatedArmorStand( Location location, String defaultName, Function<SlimePlayer, String> update) {
         this.update = update;
         this.lastText = defaultName;
 
@@ -37,7 +37,7 @@ public class UpdatedArmorStand {
         this.stand.setGravity(false);
     }
 
-    public void update(PlayerData playerData) {
+    public void update(SlimePlayer playerData) {
         Player player = playerData.toBukkit();
 
         final ProtocolManager protocolManager = ProtocolLibrary.getProtocolManager();

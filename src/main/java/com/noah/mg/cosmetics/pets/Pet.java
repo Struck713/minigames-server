@@ -2,6 +2,7 @@ package com.noah.mg.cosmetics.pets;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
+import com.noah.mg.cosmetics.CosmeticType;
 import org.bukkit.Material;
 import org.bukkit.profile.PlayerProfile;
 
@@ -51,6 +52,11 @@ public class Pet implements Cosmetic {
     @Override
     public Rarity getRarity() {
         return this.rarity;
+    }
+
+    @Override
+    public CosmeticType getType() {
+        return CosmeticType.PET;
     }
 
     @Override

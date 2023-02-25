@@ -4,7 +4,7 @@ import com.noah.mg.Hub;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.statistics.StatisticsManager;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -45,7 +45,7 @@ public class PlayerGameListener implements Listener {
         if (!(damagerEntity instanceof Player)) return;
 
         Player damager = (Player) damagerEntity;
-        PlayerData damagerPlayerData = this.playerManager.getByPlayer(damager);
+        SlimePlayer damagerPlayerData = this.playerManager.getByPlayer(damager);
         if (damagerPlayerData == null) return;
         if (!damagerPlayerData.isGame()) return;
 
@@ -57,7 +57,7 @@ public class PlayerGameListener implements Listener {
 
         if (damagedEntity instanceof Player) {
             Player damaged = (Player) damagedEntity;
-            PlayerData damagedPlayerData = this.playerManager.getByPlayer(damaged);
+            SlimePlayer damagedPlayerData = this.playerManager.getByPlayer(damaged);
             if (damagedPlayerData == null) return;
             if (!game.equals(damagedPlayerData.getGame())) return;
 
@@ -104,7 +104,7 @@ public class PlayerGameListener implements Listener {
         if (!(passenger instanceof Player)) return;
 
         Player player = (Player) passenger;
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
@@ -129,7 +129,7 @@ public class PlayerGameListener implements Listener {
         if (!(sourceEntity instanceof Player)) return;
 
         Player player = (Player) sourceEntity;
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
@@ -160,7 +160,7 @@ public class PlayerGameListener implements Listener {
     public void onItemPickup(EntityPickupItemEvent event) {
         LivingEntity entity = event.getEntity();
         if (!(entity instanceof Player)) return;
-        PlayerData player = this.playerManager.getByPlayer((Player) entity);
+        SlimePlayer player = this.playerManager.getByPlayer((Player) entity);
 
         if (!player.isGame()) return;
 
@@ -182,7 +182,7 @@ public class PlayerGameListener implements Listener {
         if (!(source instanceof Player)) return;
 
         Player player = (Player)source;
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
@@ -197,7 +197,7 @@ public class PlayerGameListener implements Listener {
         if (!(source instanceof Player)) return;
 
         Player player = (Player)source;
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
@@ -216,7 +216,7 @@ public class PlayerGameListener implements Listener {
         LivingEntity whoExited = event.getExited();
         if (!(whoExited instanceof Player)) return;
         Player player = (Player) whoExited;
-        PlayerData playerData = this.playerManager.getByPlayer(player);
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();

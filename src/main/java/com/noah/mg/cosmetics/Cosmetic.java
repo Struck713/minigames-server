@@ -47,6 +47,7 @@ public interface Cosmetic {
     String getDescription();
     String getCategory();
     Rarity getRarity();
+    CosmeticType getType();
     CosmeticAdapter getAdapter();
 
 }

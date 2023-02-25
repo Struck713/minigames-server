@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
@@ -18,15 +18,15 @@ public class CoinCommand extends Command {
     private PlayerManager playerManager;
 
     public CoinCommand(final PlayerManager playerManager) {
-        super("coin", Ranks.ADMIN.getPower(), Lang.get("Coin", "/coin <player> <add|remove|set> <amount>"));
+        super("coin", SlimeRank.ADMIN.getPower(), Lang.get("Coin", "/coin <player> <add|remove|set> <amount>"));
         this.playerManager = playerManager;
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String[] args) {
+    public CommandReturn execute(final SlimePlayer player, final String[] args) {
         if (args.length == 3) {
 
-            PlayerData target = this.playerManager.getByName(args[0]);
+            SlimePlayer target = this.playerManager.getByName(args[0]);
             if (target == null) {
                 player.sendMessage(Lang.wrong("Coin", "The player with the name, %s, doesn't exist!", args[0]));
                 return CommandReturn.EXIT;
@@ -61,7 +61,7 @@ public class CoinCommand extends Command {
     }
 
     @Override
-    public List<String> tabComplete(PlayerData data, String[] args) {
+    public List<String> tabComplete(SlimePlayer data, String[] args) {
         if (args.length == 1) return PlayerUtil.getOnlinePlayersNames();
         if (args.length == 2) return Arrays.asList("add", "remove", "set");
         return ImmutableList.of();

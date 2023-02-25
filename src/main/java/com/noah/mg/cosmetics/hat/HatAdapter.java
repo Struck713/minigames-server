@@ -1,20 +1,23 @@
 package com.noah.mg.cosmetics.hat;
 
+import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
+import com.noah.mg.player.SlimePlayer;
 
 public class HatAdapter implements CosmeticAdapter {
+
     @Override
-    public void spawn() {
-        // set head
+    public void spawn(Cosmetic cosmetic, SlimePlayer player) {
+        player.getInventory().setHelmet(cosmetic.getItem());
     }
 
     @Override
-    public void update() {
+    public void update(Cosmetic cosmetic, SlimePlayer player) {
 
     }
 
     @Override
-    public void destroy() {
+    public void destroy(Cosmetic cosmetic, SlimePlayer player) {
 
     }
 }

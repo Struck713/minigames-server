@@ -1,7 +1,7 @@
 package com.noah.mg.player.friends;
 
 import com.noah.mg.database.Serializable;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 
 import java.util.Collections;
@@ -21,7 +21,7 @@ public class FriendData implements Serializable<FriendData> {
     private List<UUID> requests;
     private List<UUID> sentRequests;
 
-    public int evaluate(PlayerData data) {
+    public int evaluate(SlimePlayer data) {
         return this.evaluate(data.getUUID());
     }
 

@@ -3,15 +3,12 @@ package com.noah.mg.listeners;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.LevelData;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimeLevel;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.util.Lang;
-import com.noah.mg.util.player.MessageBuilder;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -37,10 +34,10 @@ public class PlayerChatListener implements Listener {
 
         Player player = event.getPlayer();
         String message = event.getMessage();
-        PlayerData sender = this.playerManager.getByPlayer(player);
-        LevelData levelData = sender.getLevels();
+        SlimePlayer sender = this.playerManager.getByPlayer(player);
+        SlimeLevel levels = sender.getLevels();
 
-        String level = levelData.getLevelColor().toString() + levelData.getLevel();
+        String level = levels.getLevelColor().toString() + levels.getLevel();
         String format = level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;
 //        BaseComponent format = MessageBuilder.of()
 //                .add(level)
@@ -50,9 +47,9 @@ public class PlayerChatListener implements Listener {
 //                .build();
         event.setCancelled(true);
 
-        if (sender.getFlag(PlayerData.Flags.MUTED)) {
+        if (sender.getFlag(SlimePlayer.Flags.MUTED)) {
             player.sendMessage(Lang.get("Mute", "You are current muted. If you believe this is unfair, please appeal at %s.", ServerConstants.SERVER_URL));
-            this.playerManager.sendStaffMessage(Ranks.MOD, "Chat", "%s (muted) tried to say: %s", sender.getName(), message);
+            this.playerManager.sendStaffMessage(SlimeRank.MOD, "Chat", "%s (muted) tried to say: %s", sender.getName(), message);
             this.logManager.log(new LogData(player.getUniqueId(), new Date(), message, Arrays.asList(LogData.Flags.MUTED)));
             return;
         }
@@ -64,15 +61,15 @@ public class PlayerChatListener implements Listener {
             if (!game.getAlive().contains(sender) && game.getState() == Game.State.STARTED) {
 //                BaseComponent deadFormat = new TextComponent(ChatColor.DARK_GRAY + "[DEAD] ");
 //                deadFormat.addExtra(format);
-                for (PlayerData data : game.getPlayers()) {
+                for (SlimePlayer data : game.getPlayers()) {
                     if (game.getAlive().contains(data)) continue;
                     data.sendMessage(ChatColor.DARK_GRAY + "[DEAD] " + format);
                 }
-            } else for (PlayerData data : game.getPlayers()) data.sendMessage(format);
+            } else for (SlimePlayer data : game.getPlayers()) data.sendMessage(format);
             return;
         }
 
-        for (PlayerData playerData : this.playerManager.getPlayers()) {
+        for (SlimePlayer playerData : this.playerManager.getPlayers()) {
             if (playerData.isGame()) continue;
             playerData.sendMessage(format);
         }

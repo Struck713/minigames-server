@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
 
@@ -20,7 +20,7 @@ public class RankCommand extends Command {
     private PlayerManager playerManager;
 
     public RankCommand(PlayerManager playerManager) {
-        super("rank", Ranks.ADMIN.getPower(),
+        super("rank", SlimeRank.ADMIN.getPower(),
                 Lang.helpMenu("Rank",
                     "/rank <name> view",
                     "/rank <name> set <rank>",
@@ -29,13 +29,13 @@ public class RankCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData player, final String[] args) {
+    public CommandReturn execute(SlimePlayer player, final String[] args) {
 
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
                 player.sendMessage(Lang.regMenu("Rank",
                         "Listing ranks:",
-                        Ranks.getRankNames().toArray(new String[] {})
+                        SlimeRank.getRankNames().toArray(new String[] {})
                 ));
                 return CommandReturn.EXIT;
             }
@@ -43,13 +43,13 @@ public class RankCommand extends Command {
 
         if (args.length == 2) {
             if (args[1].equalsIgnoreCase("view")) {
-                PlayerData target = this.playerManager.getByName(args[0]);
+                SlimePlayer target = this.playerManager.getByName(args[0]);
                 if (target == null) {
                     player.sendMessage(Lang.get("Rank", "The player with the name, %s doesn't exist!", args[0]));
                     return CommandReturn.EXIT;
                 }
 
-                Ranks data = target.getRank();
+                SlimeRank data = target.getRank();
                 player.sendMessage(Lang.get("Rank", "%s's rank is %s.", target.getName(), data.getName()));
                 return CommandReturn.EXIT;
             }
@@ -58,20 +58,20 @@ public class RankCommand extends Command {
         if (args.length == 3) {
             if (args[1].equalsIgnoreCase("set")) {
 
-                Ranks rank = Ranks.getByName(args[2]);
+                SlimeRank rank = SlimeRank.getByName(args[2]);
                 if (rank == null) {
                     player.sendMessage(Lang.wrong("Rank", "Unknown rank, %s.", args[2]));
                     return CommandReturn.EXIT;
                 }
 
-                PlayerData target = this.playerManager.getByName(args[0]);
+                SlimePlayer target = this.playerManager.getByName(args[0]);
                 if (target == null) {
                     player.sendMessage(Lang.wrong("Rank", "The player with the name, %s doesn't exist!", args[0]));
                     return CommandReturn.EXIT;
                 }
 
-                Ranks playerRank = player.getRank();
-                Ranks selectedRank = target.getRank();
+                SlimeRank playerRank = player.getRank();
+                SlimeRank selectedRank = target.getRank();
 
                 if (playerRank.getPower() < selectedRank.getPower()) {
                     player.sendMessage(Lang.wrong("Rank", "You cannot modify this player's rank."));
@@ -93,10 +93,10 @@ public class RankCommand extends Command {
     }
 
     @Override
-    public List<String> tabComplete(PlayerData data, String[] args) {
+    public List<String> tabComplete(SlimePlayer data, String[] args) {
         if (args.length == 1) return PlayerUtil.getOnlinePlayersNames();
         if (args.length == 2) return Arrays.asList("view", "set");
-        if (args.length == 3) return Ranks.getRankNames();
+        if (args.length == 3) return SlimeRank.getRankNames();
         return ImmutableList.of();
     }
 }

@@ -5,7 +5,7 @@ import com.mongodb.client.model.Filters;
 import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;
 import com.noah.mg.database.Serializable;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import org.bson.Document;
 
 import java.time.LocalDateTime;
@@ -21,21 +21,22 @@ public class PunishmentManager {
         this.database = database;
     }
 
-    public PunishmentData load(PlayerData target) {
+    public PunishmentData load(SlimePlayer target) {
         return this.load(target.getUUID());
     }
 
     public PunishmentData load(UUID uuid) {
-        final MongoCollection<Document> punishmentCollection = this.database.get("punishments");
-        Document punishmentDataCollection = punishmentCollection.find(new Document("uuid", uuid.toString())).first();
+        Document punishmentDataCollection = this.database.get("punishments")
+                .find(new Document("uuid", uuid.toString()))
+                .first();
+
         return Serializable.from(
-                punishmentCollection,
                 punishmentDataCollection,
                 new PunishmentData()
         );
     }
 
-    public Punishment createBan(PlayerData player, UUID target, String reason, LocalDateTime expiration) {
+    public Punishment createBan(SlimePlayer player, UUID target, String reason, LocalDateTime expiration) {
         Punishment punishment = new Punishment(
                 player.getUUID(),
                 player.getDisplayName(),
@@ -54,7 +55,7 @@ public class PunishmentManager {
         punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.unset("ban"), Queries.UPSERT);
     }
 
-    public Punishment createMute(PlayerData player, UUID target, String reason, LocalDateTime expiration) {
+    public Punishment createMute(SlimePlayer player, UUID target, String reason, LocalDateTime expiration) {
         Punishment punishment = new Punishment(
                 player.getUUID(),
                 player.getDisplayName(),
@@ -73,7 +74,7 @@ public class PunishmentManager {
         punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.unset("mute"), Queries.UPSERT);
     }
 
-    public Punishment createWarning(PlayerData player, UUID target, String reason) {
+    public Punishment createWarning(SlimePlayer player, UUID target, String reason) {
         Punishment punishment = new Punishment(
                 player.getUUID(),
                 player.getDisplayName(),

@@ -1,8 +1,8 @@
 package com.noah.mg.player.updater;
 
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.LevelData;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimeLevel;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.SoundUtil;
 import org.bukkit.ChatColor;
@@ -20,13 +20,13 @@ public class LevelUpdater extends BukkitRunnable {
 
     @Override
     public void run() {
-        for (PlayerData player : playerManager.getPlayers()) {
+        for (SlimePlayer player : playerManager.getPlayers()) {
             this.levelUp(player);
         }
     }
 
-    public void levelUp(PlayerData playerData) {
-        LevelData levels = playerData.getLevels();
+    public void levelUp(SlimePlayer playerData) {
+        SlimeLevel levels = playerData.getLevels();
         if (levels.getLevel() <= -1) {
             return;
         }
@@ -34,8 +34,8 @@ public class LevelUpdater extends BukkitRunnable {
         int exp = levels.getExp();
         int level = levels.getLevel();
 
-        while (exp >= LevelData.getExp(level)) {
-            exp = (int) (exp - LevelData.getExp(level));
+        while (exp >= SlimeLevel.getExp(level)) {
+            exp = (int) (exp - SlimeLevel.getExp(level));
             level++;
         }
         if (level > 100) {
@@ -49,7 +49,7 @@ public class LevelUpdater extends BukkitRunnable {
             bukkitPlayer.sendMessage(ChatColor.GREEN + ChatColor.BOLD.toString() + "Level up!");
             bukkitPlayer.sendMessage(" ");
             bukkitPlayer.sendMessage(ChatColor.GRAY + "You are now " + ChatColor.WHITE + "Level " + level + ChatColor.GRAY + "!");
-            bukkitPlayer.sendMessage(ChatColor.GRAY + "You need " + ChatColor.WHITE + LevelData.getExp(level) + " exp" + ChatColor.GRAY + " to get to the next level.");
+            bukkitPlayer.sendMessage(ChatColor.GRAY + "You need " + ChatColor.WHITE + SlimeLevel.getExp(level) + " exp" + ChatColor.GRAY + " to get to the next level.");
             bukkitPlayer.sendMessage(" ");
             bukkitPlayer.sendMessage(Lang.DIVIDER);
             SoundUtil.send(bukkitPlayer, Sound.ENTITY_PLAYER_LEVELUP);
@@ -58,7 +58,7 @@ public class LevelUpdater extends BukkitRunnable {
         }
 
         levels.setLevel(level);
-        bukkitPlayer.setExp((float) (1.0D * exp / LevelData.getExp(level)));
+        bukkitPlayer.setExp((float) (1.0D * exp / SlimeLevel.getExp(level)));
         bukkitPlayer.setLevel(level);
     }
 

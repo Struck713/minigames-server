@@ -1,26 +1,22 @@
 package com.noah.mg.game.objects;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.world.EntityUtil;
 import net.minecraft.world.entity.ai.control.ControllerMove;
 import net.minecraft.world.entity.animal.EntitySheep;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.craftbukkit.v1_19_R2.entity.CraftSheep;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
 
-import java.util.ArrayDeque;
 import java.util.LinkedList;
-import java.util.Queue;
 
 public class Snake {
 
-    private PlayerData player;
+    private SlimePlayer player;
     private LinkedList<Sheep> sheep;
 
-    public Snake(PlayerData player) {
+    public Snake(SlimePlayer player) {
         this.player = player;
         this.sheep = new LinkedList<>();
     }

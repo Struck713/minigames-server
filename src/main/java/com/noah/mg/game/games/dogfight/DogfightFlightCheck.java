@@ -1,6 +1,6 @@
 package com.noah.mg.game.games.dogfight;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -12,7 +12,7 @@ public class DogfightFlightCheck extends BukkitRunnable {
 
     @Override
     public void run() {
-        for (PlayerData data : game.getAlive()) {
+        for (SlimePlayer data : game.getAlive()) {
             Player bukkitPlayer = data.toBukkit();
             int food = bukkitPlayer.getFoodLevel();
             if (bukkitPlayer.isGliding()) {

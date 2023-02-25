@@ -1,4 +1,4 @@
-package com.noah.mg.player.data;
+package com.noah.mg.player;
 
 import org.bukkit.ChatColor;
 
@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-public enum Ranks {
+public enum SlimeRank {
 
     MEMBER("Member", "", 0),
 
@@ -27,23 +27,23 @@ public enum Ranks {
     private String prefix;
     private int power;
 
-    Ranks(String name, String prefix, int power) {
+    SlimeRank(String name, String prefix, int power) {
         this.name = name;
         this.prefix = prefix;
         this.power = power;
     }
 
-    public static Ranks getByPower(final int power) {
-        for (final Ranks rank : values()) {
+    public static SlimeRank getByPower(final int power) {
+        for (final SlimeRank rank : values()) {
             if (rank.getPower() == power) {
                 return rank;
             }
         }
-        return Ranks.MEMBER;
+        return SlimeRank.MEMBER;
     }
 
-    public static Ranks getByName(final String name) {
-        for (final Ranks rank : values()) {
+    public static SlimeRank getByName(final String name) {
+        for (final SlimeRank rank : values()) {
             if (rank.getName().equalsIgnoreCase(name)) {
                 return rank;
             }
@@ -52,15 +52,15 @@ public enum Ranks {
     }
 
     public static List<String> getRankNames() {
-        return Arrays.stream(Ranks.values()).map(Ranks::getName).collect(Collectors.toList());
+        return Arrays.stream(SlimeRank.values()).map(SlimeRank::getName).collect(Collectors.toList());
     }
 
     public static List<String> getPrefixes() {
-        return Arrays.stream(Ranks.values()).map(Ranks::getPrefix).collect(Collectors.toList());
+        return Arrays.stream(SlimeRank.values()).map(SlimeRank::getPrefix).collect(Collectors.toList());
     }
 
     public String getDisplayName(String name, ChatColor separator) {
-        if (this == Ranks.MEMBER) return separator + name;
+        if (this == SlimeRank.MEMBER) return separator + name;
         return this.getPrefix() + separator.toString() + " " + name;
     }
 
@@ -76,7 +76,7 @@ public enum Ranks {
         return this.power;
     }
 
-    public static double getMultiplier(Ranks rank) {
+    public static double getMultiplier(SlimeRank rank) {
         switch (rank) {
             case DEVELOPER:
             case OWNER: return 2;
@@ -91,8 +91,8 @@ public enum Ranks {
         }
     }
 
-    public static void forEach(Consumer<Ranks> dataConsumer) {
-        for (Ranks data : Ranks.values()) dataConsumer.accept(data);
+    public static void forEach(Consumer<SlimeRank> dataConsumer) {
+        for (SlimeRank data : SlimeRank.values()) dataConsumer.accept(data);
     }
 
 }

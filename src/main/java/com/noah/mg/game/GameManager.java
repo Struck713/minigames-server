@@ -2,13 +2,11 @@ package com.noah.mg.game;
 
 import com.noah.mg.Hub;
 import com.noah.mg.game.map.Map;
-import com.noah.mg.game.map.MapInformation;
-import com.noah.mg.game.map.MapStore;
 import com.noah.mg.hub.entity.InteractableManager;
 import com.noah.mg.hub.entity.portal.GamePortal;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
@@ -73,7 +71,7 @@ public class GameManager {
         return newLobby;
     }
 
-    public void join(PlayerData player, GameItems gameItem) {
+    public void join(SlimePlayer player, GameItems gameItem) {
         GameLobbyCollection lobbies = this.findAll(gameItem);
         GameLobby lobby = lobbies.stream()
                 .filter(needle -> !needle.isFull())

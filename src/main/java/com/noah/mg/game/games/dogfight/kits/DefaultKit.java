@@ -2,7 +2,7 @@ package com.noah.mg.game.games.dogfight.kits;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.kit.Kit;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -30,7 +30,7 @@ public class DefaultKit extends Kit {
     }
 
     @Override
-    public void apply(PlayerData player) {
+    public void apply(SlimePlayer player) {
         Player bukkitPlayer = player.toBukkit();
         PlayerInventory inventory = bukkitPlayer.getInventory();
         inventory.setHeldItemSlot(0);
@@ -45,11 +45,11 @@ public class DefaultKit extends Kit {
     }
 
     @Override
-    public void activate(PlayerData player) {
+    public void activate(SlimePlayer player) {
     }
 
     @Override
-    public void update(PlayerData player) {
+    public void update(SlimePlayer player) {
         player.toBukkit().getInventory().addItem(BomberKit.BOMB);
     }
 }

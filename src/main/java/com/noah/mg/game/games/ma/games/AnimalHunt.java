@@ -2,12 +2,10 @@ package com.noah.mg.game.games.ma.games;
 
 import com.noah.mg.game.Game;
 import com.noah.mg.game.games.ma.MicroGame;
-import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.TitleUtil;
-import com.noah.mg.util.world.Cuboid;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -28,7 +26,7 @@ public class AnimalHunt extends MicroGame {
     public static final int DEFAULT_UPDATE_TIMER = 2;
 
     private List<LivingEntity> spawned;
-    private Map<PlayerData, Integer> points;
+    private Map<SlimePlayer, Integer> points;
     private List<Location> spawns;
 
     @Override
@@ -42,7 +40,7 @@ public class AnimalHunt extends MicroGame {
                 .map(point -> point.toLocation(world))
                 .collect(Collectors.toList());
 
-        for (PlayerData player : this.getGame().getPlayers()) {
+        for (SlimePlayer player : this.getGame().getPlayers()) {
             player.teleport(RandomUtil.random(this.spawns));
             player.getInventory().setItem(0, STICK);
         }
@@ -80,7 +78,7 @@ public class AnimalHunt extends MicroGame {
         this.spawns = null;
     }
 
-    public boolean entityDeath(PlayerData player, LivingEntity entity) {
+    public boolean entityDeath(SlimePlayer player, LivingEntity entity) {
         EntityType type = entity.getType();
 
         if (entity.isCustomNameVisible()) return false;
@@ -99,7 +97,7 @@ public class AnimalHunt extends MicroGame {
         return true;
     }
 
-    public boolean entityDamage(PlayerData player, LivingEntity entity) {
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity) {
         if (entity.isCustomNameVisible()) {
             this.setPoints(player, this.getPoints(player) / 2);
             EntityUtil.kill(entity);
@@ -128,15 +126,15 @@ public class AnimalHunt extends MicroGame {
 
     }
 
-    private void addPoints(PlayerData player, int points) {
+    private void addPoints(SlimePlayer player, int points) {
         setPoints(player, this.getPoints(player) + points);
     }
 
-    private void setPoints(PlayerData player, int points) {
+    private void setPoints(SlimePlayer player, int points) {
         this.points.put(player, points);
     }
 
-    private int getPoints(PlayerData player) {
+    private int getPoints(SlimePlayer player) {
         return this.points.getOrDefault(player, 0);
     }
 

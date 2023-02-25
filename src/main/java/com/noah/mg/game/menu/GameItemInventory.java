@@ -6,7 +6,7 @@ import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
@@ -80,7 +80,7 @@ public class GameItemInventory implements Listener {
             List<GameLobby> lobbies = this.gameManager.findAll(this.gameItem);
             if (lobbies.size() <= clickedSlot) return;
 
-            PlayerData player = this.playerManager.getByPlayer(bukkitPlayer);
+            SlimePlayer player = this.playerManager.getByPlayer(bukkitPlayer);
             this.playerManager.transport(player, lobbies.get(clickedSlot));
         }
     }

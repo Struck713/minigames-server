@@ -3,14 +3,13 @@ package com.noah.mg.command.commands.admin;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Server;
 
 import java.util.Arrays;
 
@@ -20,7 +19,7 @@ public class ServerCommand extends Command {
     private long initialized;
 
     public ServerCommand() {
-        super("server", Ranks.ADMIN.getPower(), Lang.important("Server", "/server"));
+        super("server", SlimeRank.ADMIN.getPower(), Lang.important("Server", "/server"));
 
         StringBuilder builder = new StringBuilder();
         builder.append(Lang.DIVIDER + "\n");
@@ -39,7 +38,7 @@ public class ServerCommand extends Command {
     }
 
     @Override
-    public CommandReturn execute(PlayerData data, String[] args) {
+    public CommandReturn execute(SlimePlayer data, String[] args) {
 
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("clean")) {

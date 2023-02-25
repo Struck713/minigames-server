@@ -93,7 +93,7 @@ public class Hub extends JavaPlugin {
 
         this.playerManager = new PlayerManager(this, this.database, this.logManager, this.statisticsManager = new StatisticsManager(this.database));
         this.friendManager = new FriendManager(this.database);
-        this.cosmeticManager = new CosmeticManager();
+        this.cosmeticManager = new CosmeticManager(this.database);
         this.punishmentManager = new PunishmentManager(this.database);
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
@@ -131,7 +131,7 @@ public class Hub extends JavaPlugin {
         // avoid concurrent modification
         this.playerManager.getPlayers().stream()
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList())
+                .toList()
                 .forEach(this.playerManager::save);
 
         //this.petManager.clean();

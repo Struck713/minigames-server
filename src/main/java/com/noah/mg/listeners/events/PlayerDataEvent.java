@@ -1,6 +1,6 @@
 package com.noah.mg.listeners.events;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.event.Event;
@@ -21,7 +21,7 @@ public class PlayerDataEvent extends Event {
 
     private static final HandlerList handlers = new HandlerList();
 
-    private PlayerData playerData;
+    private SlimePlayer playerData;
     private Status status;
 
     public HandlerList getHandlers() {

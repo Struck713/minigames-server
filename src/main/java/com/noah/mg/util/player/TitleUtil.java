@@ -1,6 +1,6 @@
 package com.noah.mg.util.player;
 
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.entity.Player;
@@ -19,15 +19,15 @@ public class TitleUtil {
         player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(msg));
     }
 
-    public static void sendTitle(PlayerData player, String title, String subtitle) {
+    public static void sendTitle(SlimePlayer player, String title, String subtitle) {
         sendTitle(player, title, subtitle, 1, 3, 1);
     }
 
-    public static void sendTitle(PlayerData player, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
+    public static void sendTitle(SlimePlayer player, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
         sendTitle(player.toBukkit(), title, subtitle, fadeIn, stay, fadeOut);
     }
 
-    public static void sendActionBar(PlayerData player, String msg) {
+    public static void sendActionBar(SlimePlayer player, String msg) {
         sendActionBar(player.toBukkit(), msg);
     }
 

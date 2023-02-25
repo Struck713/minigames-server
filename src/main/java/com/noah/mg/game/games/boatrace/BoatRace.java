@@ -5,7 +5,7 @@ import com.noah.mg.game.games.boatrace.kits.BoatKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.map.Map;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 public class BoatRace extends Game {
 
-    private java.util.Map<PlayerData, LapData> laps;
+    private java.util.Map<SlimePlayer, LapData> laps;
     private List<Cuboid> states;
     private List<String> topPlayers;
 
@@ -42,7 +42,7 @@ public class BoatRace extends Game {
             return ChatColor.GREEN + "Lap " + this.lap + " of 3" + ChatColor.GRAY + " | " + ChatColor.WHITE + TimeUtil.formatHHMM(lapTime - this.lastLapTime);
         }
 
-        public Pair<PlayerData, Integer> score(List<Cuboid> states, PlayerData player) {
+        public Pair<SlimePlayer, Integer> score(List<Cuboid> states, SlimePlayer player) {
             Location location = player.toBukkit().getLocation();
             Cuboid region = states.get(this.lapState);
             return Pair.of(player, ((int)Math.pow(lap, lap) * ((lapState + 1) * 120)) + (int)location.distance(region.getMidpoint()));
@@ -93,7 +93,7 @@ public class BoatRace extends Game {
         }
 
         Cuboid region = this.states.get(0);
-        for (PlayerData player : this.getAlive()) {
+        for (SlimePlayer player : this.getAlive()) {
             player.teleport(region.getRandom());
             this.laps.put(player, new LapData(1, 0, 0));
         }
@@ -107,7 +107,7 @@ public class BoatRace extends Game {
 
     @Override
     public void preUpdate() {
-        for (PlayerData player : this.getAlive()) this.spawnBoat(player.toBukkit());
+        for (SlimePlayer player : this.getAlive()) this.spawnBoat(player.toBukkit());
     }
 
     private boolean freeze = true;
@@ -139,12 +139,12 @@ public class BoatRace extends Game {
     }
 
     @Override
-    public void leave(PlayerData data) {
+    public void leave(SlimePlayer data) {
        this.laps.remove(data);
     }
 
     @Override
-    public boolean playerMove(PlayerData playerData) {
+    public boolean playerMove(SlimePlayer playerData) {
         Player player = playerData.toBukkit();
         Entity vehicle = player.getVehicle();
         if (!(vehicle instanceof Boat boat)) return super.playerMove(playerData);
@@ -194,12 +194,12 @@ public class BoatRace extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData playerData, PlayerData attacker) {
+    public boolean playerDamage(SlimePlayer playerData, SlimePlayer attacker) {
         return true;
     }
 
     @Override
-    public boolean playerInteractAtBlock(PlayerData playerData, Block block) {
+    public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) {
         Material material = block.getType();
         if (material != Material.WARPED_PRESSURE_PLATE) return false;
 
@@ -212,7 +212,7 @@ public class BoatRace extends Game {
     }
 
     @Override
-    public boolean vehicleExit(PlayerData playerData) {
+    public boolean vehicleExit(SlimePlayer playerData) {
         if (!this.getAlive().contains(playerData)) return false;
         TitleUtil.sendActionBar(playerData.toBukkit(), ChatColor.RED + "You cannot leave the boat!");
         return true;
@@ -244,7 +244,7 @@ public class BoatRace extends Game {
         World world = this.getMap().getWorld();
         Location location = player.getLocation();
 
-        PlayerData playerData = this.getPlayerManager().getByPlayer(player);
+        SlimePlayer playerData = this.getPlayerManager().getByPlayer(player);
         final KitManager kitManager = this.getKitManager();
         BoatKit kit = (BoatKit) kitManager.get(playerData);
 
@@ -256,14 +256,14 @@ public class BoatRace extends Game {
     }
 
     private void recalculateTopPlayers() {
-        java.util.Map<PlayerData, LapData> scores = new HashMap<>(this.laps);
+        java.util.Map<SlimePlayer, LapData> scores = new HashMap<>(this.laps);
         this.topPlayers = scores.entrySet()
                 .stream()
                 .map(entry -> entry.getValue().score(this.states, entry.getKey()))
                 .sorted(Comparator.comparingInt(Pair::getRight))
                 .limit(3)
                 .map(java.util.Map.Entry::getKey)
-                .map(PlayerData::getName)
+                .map(SlimePlayer::getName)
                 .collect(Collectors.toList());
     }
 

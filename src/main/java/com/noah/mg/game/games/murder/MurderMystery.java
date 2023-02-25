@@ -2,12 +2,11 @@ package com.noah.mg.game.games.murder;
 
 import com.noah.mg.game.Game;
 import com.noah.mg.game.cooldown.CooldownManager;
-import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
@@ -71,8 +70,8 @@ public class MurderMystery extends Game {
     private CooldownManager cooldownManager;
     private List<CorpseUtil> corpses;
 
-    private PlayerData murder;
-    private PlayerData sheriff;
+    private SlimePlayer murder;
+    private SlimePlayer sheriff;
     private int kills;
 
     @Override
@@ -82,13 +81,13 @@ public class MurderMystery extends Game {
         World world = map.getWorld();
 
         this.murder = RandomUtil.random(this.getAlive());
-        List<PlayerData> clone = new ArrayList<>(this.getAlive());
+        List<SlimePlayer> clone = new ArrayList<>(this.getAlive());
         clone.remove(this.murder);
         this.sheriff = RandomUtil.random(clone);
         clone.clear();
 
         List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
-        for (PlayerData player : this.getAlive()) {
+        for (SlimePlayer player : this.getAlive()) {
             MapPoint point = RandomUtil.random(filePoints);
             player.teleport(point.toLocation(world));
             filePoints.remove(point);
@@ -108,7 +107,7 @@ public class MurderMystery extends Game {
 
     @Override
     public void preUpdate() {
-        for (PlayerData player : this.getPlayers()) {
+        for (SlimePlayer player : this.getPlayers()) {
             Player bukkitPlayer = player.toBukkit();
             bukkitPlayer.removePotionEffect(PotionEffectType.BLINDNESS);
             PlayerInventory playerInventory = bukkitPlayer.getInventory();
@@ -159,7 +158,7 @@ public class MurderMystery extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
         if (attacker.equals(this.murder)) {
             ItemStack hand = attacker.toBukkit().getInventory().getItemInMainHand();
             String name = ItemUtil.getName(hand);
@@ -181,7 +180,7 @@ public class MurderMystery extends Game {
     }
 
     @Override
-    public boolean playerInteractWithItem(PlayerData player, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(SlimePlayer player, PlayerGameListener.ClickType type, ItemStack itemStack) {
         String name = ItemUtil.getName(itemStack);
         if (name == null) return true;
 
@@ -223,7 +222,7 @@ public class MurderMystery extends Game {
     }
 
     @Override
-    public boolean playerPickupItem(PlayerData player, Item item) {
+    public boolean playerPickupItem(SlimePlayer player, Item item) {
         ItemStack itemStack = item.getItemStack();
         String name = ItemUtil.getName(itemStack);
         if (name == null) return true;
@@ -252,7 +251,7 @@ public class MurderMystery extends Game {
     }
 
     @Override
-    public void kill(PlayerData player, String reason) {
+    public void kill(SlimePlayer player, String reason) {
         super.kill(player, reason);
 
         CorpseUtil corpse = new CorpseUtil(player.toBukkit());
@@ -260,7 +259,7 @@ public class MurderMystery extends Game {
         this.corpses.add(corpse);
     }
 
-    private void shoot(PlayerData playerData, int blocks) {
+    private void shoot(SlimePlayer playerData, int blocks) {
         Player player = playerData.toBukkit();
         World world = player.getWorld();
 
@@ -292,7 +291,7 @@ public class MurderMystery extends Game {
         if (!(entity instanceof Player target)) return;
 
         PlayerManager playerManager = this.getPlayerManager();
-        PlayerData targetData = playerManager.getByPlayer(target);
+        SlimePlayer targetData = playerManager.getByPlayer(target);
         if (targetData.equals(this.murder)) {
             kill(this.murder, "was caught.");
         } else {

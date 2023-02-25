@@ -2,8 +2,8 @@ package com.noah.mg.command.commands.admin;
 
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -13,11 +13,11 @@ import org.bukkit.entity.Player;
 public class GameModeCommands extends Command {
 
     public GameModeCommands() {
-        super("gamemode", Ranks.BUILDER.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
+        super("gamemode", SlimeRank.BUILDER.getPower(), Lang.get("GameMode", "/gamemode <a|c|sp|s>"));
     }
 
     @Override
-    public CommandReturn execute(final PlayerData player, final String[] args) {
+    public CommandReturn execute(final SlimePlayer player, final String[] args) {
         if (args.length >= 1) {
             GameMode newGameMode = null;
             final String type = args[0];
@@ -51,7 +51,7 @@ public class GameModeCommands extends Command {
         return CommandReturn.HELP;
     }
 
-    public void changeGameMode(PlayerData player, String name, GameMode newGameMode) {
+    public void changeGameMode(SlimePlayer player, String name, GameMode newGameMode) {
         final Player found = Bukkit.getPlayer(name);
         if (found == null) {
             player.sendMessage(Lang.get("GameMode", "Could not find the specified player."));
@@ -61,7 +61,7 @@ public class GameModeCommands extends Command {
         found.sendMessage(this.gameModeChange(found.getName(), newGameMode, false));
     }
 
-    public void changeGameMode(PlayerData player, GameMode newGameMode) {
+    public void changeGameMode(SlimePlayer player, GameMode newGameMode) {
         player.toBukkit().setGameMode(newGameMode);
         player.sendMessage(this.gameModeChange("your", newGameMode, true));
     }

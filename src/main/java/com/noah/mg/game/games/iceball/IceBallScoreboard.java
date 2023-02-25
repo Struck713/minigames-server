@@ -1,7 +1,7 @@
 package com.noah.mg.game.games.iceball;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
@@ -30,10 +30,10 @@ public class IceBallScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
-        List<PlayerData> players = this.iceBall.getPlayers();
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
+        List<SlimePlayer> players = this.iceBall.getPlayers();
         int i = players.size() + 2;
-        for (PlayerData target : players) {
+        for (SlimePlayer target : players) {
             if (this.iceBall.getAlive().contains(target)) wrapper.setLine(i, ChatColor.WHITE + target.getName());
             else wrapper.setLine(i, ChatColor.GRAY.toString() + ChatColor.ITALIC + target.getName());
             i--;

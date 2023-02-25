@@ -1,7 +1,7 @@
 package com.noah.mg.scoreboard;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -62,7 +62,7 @@ public class ScoreboardWrapper {
         this.setType(type);
     }
 
-    public void update(PlayerData player) {
+    public void update(SlimePlayer player) {
         this.type.update(this, player);
     }
 
@@ -111,7 +111,7 @@ public class ScoreboardWrapper {
                 .orElse(null);
     }
 
-    public void updateTeam(PlayerData playerData) { this.type.team(this, playerData); }
+    public void updateTeam(SlimePlayer playerData) { this.type.team(this, playerData); }
     public void resetTeams() {
         this.scoreboard.getTeams().forEach(team -> {
             if (lines.stream().anyMatch(line -> line.getTeam().equals(team))) return;

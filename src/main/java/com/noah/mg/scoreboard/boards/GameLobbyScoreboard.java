@@ -4,8 +4,8 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.kit.Kit;
 import com.noah.mg.game.kit.KitManager;
-import com.noah.mg.player.data.LevelData;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimeLevel;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import org.bukkit.ChatColor;
@@ -46,8 +46,8 @@ public class GameLobbyScoreboard implements ScoreboardType {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
-        LevelData levelData = player.getLevels();
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
+        SlimeLevel levels = player.getLevels();
         Player bukkitPlayer = player.toBukkit();
         wrapper.setLine(13, this.formatLine("Name", bukkitPlayer.getName()));
         wrapper.setLine(12, this.formatLine("Rank", player.getRank().getName()));
@@ -61,9 +61,9 @@ public class GameLobbyScoreboard implements ScoreboardType {
         wrapper.setLine(7, this.formatLine("Coins", player.getCoins()));
         wrapper.setLine(6, this.formatLine("Crates", player.getCrates()));
 
-        int level = levelData.getLevel();
+        int level = levels.getLevel();
         wrapper.setLine(4, this.formatLine("Level", level));
-        wrapper.setLine(3, this.formatLine("Exp", levelData.toString()));
+        wrapper.setLine(3, this.formatLine("Exp", levels.toString()));
     }
 
     @Override

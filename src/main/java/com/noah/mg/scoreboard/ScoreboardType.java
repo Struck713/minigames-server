@@ -1,8 +1,8 @@
 package com.noah.mg.scoreboard;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
@@ -12,10 +12,10 @@ import java.util.List;
 public interface ScoreboardType {
 
     List<String> init();
-    void update(ScoreboardWrapper wrapper, PlayerData player);
-    default void team(ScoreboardWrapper wrapper, PlayerData playerData) {
+    void update(ScoreboardWrapper wrapper, SlimePlayer player);
+    default void team(ScoreboardWrapper wrapper, SlimePlayer playerData) {
         String name = playerData.getName();
-        Ranks rank = playerData.getRank();
+        SlimeRank rank = playerData.getRank();
 
         // check if they're on the right team
         Scoreboard scoreboard = wrapper.getScoreboard();

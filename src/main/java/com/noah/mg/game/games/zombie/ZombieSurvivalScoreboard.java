@@ -3,7 +3,7 @@ package com.noah.mg.game.games.zombie;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import org.bukkit.ChatColor;
@@ -35,7 +35,7 @@ public class ZombieSurvivalScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void update(ScoreboardWrapper wrapper, PlayerData player) {
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
 
         if (this.zombieSurvival.getState() == Game.State.PRE_STARTED) return;
 
@@ -47,7 +47,7 @@ public class ZombieSurvivalScoreboard extends GameScoreboard {
     }
 
     @Override
-    public void team(ScoreboardWrapper wrapper, PlayerData player) {
+    public void team(ScoreboardWrapper wrapper, SlimePlayer player) {
         Scoreboard scoreboard = wrapper.getScoreboard();
 
         String teamName = player.getUUID().toString();

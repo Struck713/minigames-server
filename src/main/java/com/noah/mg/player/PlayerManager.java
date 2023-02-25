@@ -9,8 +9,6 @@ import com.noah.mg.database.Queries;
 import com.noah.mg.database.Serializable;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
-import com.noah.mg.player.data.PlayerData;
-import com.noah.mg.player.data.Ranks;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.statistics.StatisticsManager;
@@ -34,7 +32,7 @@ public class PlayerManager {
     private Database database;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
-    private List<PlayerData> players;
+    private List<SlimePlayer> players;
 
     public PlayerManager(Hub plugin, Database database, LogManager logManager, StatisticsManager statisticsManager) {
         this.plugin = plugin;
@@ -44,19 +42,19 @@ public class PlayerManager {
         this.players = new ArrayList<>();
     }
 
-    public PlayerData getByUUID(UUID uuid) {
+    public SlimePlayer getByUUID(UUID uuid) {
         return this.players.stream()
                 .filter(player -> player.getUUID().equals(uuid))
                 .findFirst()
                 .orElse(null);
     }
 
-    public PlayerData getByPlayer(Player player) {
+    public SlimePlayer getByPlayer(Player player) {
         return this.getByUUID(player.getUniqueId());
     }
 
-    public PlayerData getByName(String name) {
-        for (final PlayerData player : this.players) {
+    public SlimePlayer getByName(String name) {
+        for (final SlimePlayer player : this.players) {
             final Player bukkitPlayer = player.toBukkit();
             if (bukkitPlayer.getName().equalsIgnoreCase(name)) {
                 return player;
@@ -65,12 +63,12 @@ public class PlayerManager {
         return null;
     }
 
-    public PlayerData load(Player player) {
+    public SlimePlayer load(Player player) {
         UUID uuid = player.getUniqueId();
-        PlayerData playerData = this.loadOfflinePlayer(uuid);
+        SlimePlayer playerData = this.loadOfflinePlayer(uuid);
 
         playerData.setPlayer(player);
-        playerData.setFlags(PlayerData.Flags.defaults());
+        playerData.setFlags(SlimePlayer.Flags.defaults());
 
         TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
         timeStats.setLast(System.currentTimeMillis());
@@ -80,32 +78,32 @@ public class PlayerManager {
         return playerData;
     }
 
-    public PlayerData loadOfflinePlayer(UUID uuid) {
+    public SlimePlayer loadOfflinePlayer(UUID uuid) {
         final MongoCollection<Document> playersCollection = this.database.get("players");
         Document playerDataDocument = playersCollection.find(new Document("uuid", uuid.toString())).first();
-        return Serializable.from(playersCollection, playerDataDocument, new PlayerData(uuid));
+        return Serializable.from(playerDataDocument, new SlimePlayer(uuid));
     }
 
-    public void save(PlayerData playerData) {
+    public void save(SlimePlayer playerData) {
         TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
         timeStats.compute();
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
         final MongoCollection<Document> collection = this.database.get("players");
-        collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Queries.set(playerData.serialize()));
+        collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Queries.set(playerData.serialize()), Queries.UPSERT);
 
         this.players.remove(playerData);
         playerData.destroy();
     }
 
-    public void sendStaffMessage(Ranks lowest, String module, String message, String... args) {
+    public void sendStaffMessage(SlimeRank lowest, String module, String message, String... args) {
         String staffMessage = Lang.important(module, message, args);
-        for (final PlayerData player : this.players) {
+        for (final SlimePlayer player : this.players) {
             if (player.getRank().getPower() >= lowest.getPower()) player.sendMessage(staffMessage);
         }
     }
 
-    public void transport(PlayerData player) {
+    public void transport(SlimePlayer player) {
         if (!player.isGame()) {
             player.sendMessage(Lang.wrong("Transport", "You are already in the hub!"));
             return;
@@ -123,7 +121,7 @@ public class PlayerManager {
         player.sendMessage(Lang.get("Transport", "You returned to the hub."));
     }
 
-    public void transport(PlayerData player, PlayerData target) {
+    public void transport(SlimePlayer player, SlimePlayer target) {
         if (isSameLocation(player, target)) {
             player.sendMessage(Lang.wrong("Transport", "You are already in the same lobby as %s!", target.getName()));
             return;
@@ -137,13 +135,13 @@ public class PlayerManager {
         this.transport(player);
     }
 
-    public void transport(PlayerData player, GameLobby lobby) {
+    public void transport(SlimePlayer player, GameLobby lobby) {
         if (isSameLocation(player, lobby.getGame())) {
             player.sendMessage(Lang.wrong("Transport", "You are already in that game lobby."));
             return;
         }
 
-        Ranks requiredRank = lobby.getGame().getRequiredRank();
+        SlimeRank requiredRank = lobby.getGame().getRequiredRank();
         if (requiredRank.getPower() > player.getRank().getPower()) {
             player.sendMessage(Lang.wrong("Transport", "This lobby requires you to be ranked %s or higher!", requiredRank.getPrefix()));
             return;
@@ -157,13 +155,13 @@ public class PlayerManager {
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[JOINED: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
-    private boolean isSameLocation(PlayerData player, Game game) { return player.isGame() && player.getGame().equals(game); }
-    private boolean isSameLocation(PlayerData player, PlayerData target) {
+    private boolean isSameLocation(SlimePlayer player, Game game) { return player.isGame() && player.getGame().equals(game); }
+    private boolean isSameLocation(SlimePlayer player, SlimePlayer target) {
         if (!(target.isGame() || player.isGame())) return true;
         return isSameLocation(player, target.getGame());
     }
 
-    private void leaveGame(PlayerData player) {
+    private void leaveGame(SlimePlayer player) {
         Game game = player.getGame();
         GameLobby lobby = game.getLobby();
 
@@ -172,7 +170,7 @@ public class PlayerManager {
         this.logManager.log(new LogData(player.getUUID(), new Date(), "[LEFT: " + lobby.getName() + "]", LogData.Flags.STATUS));
     }
 
-    public void updateVisibility(PlayerData playerData) {
+    public void updateVisibility(SlimePlayer playerData) {
         Player bukkitPlayer = playerData.toBukkit();
         initialHide(bukkitPlayer);
 
@@ -181,7 +179,7 @@ public class PlayerManager {
             this.players
                     .stream()
                     .filter(player -> !player.isGame())
-                    .map(PlayerData::toBukkit)
+                    .map(SlimePlayer::toBukkit)
                     .forEach(player -> {
                         showPlayer(player, bukkitPlayer);
                         showPlayer(bukkitPlayer, player);
@@ -191,7 +189,7 @@ public class PlayerManager {
 
         game.getPlayers()
                 .stream()
-                .map(PlayerData::toBukkit)
+                .map(SlimePlayer::toBukkit)
                 .forEach(player -> {
                     showPlayer(player, bukkitPlayer);
                     showPlayer(bukkitPlayer, player);
@@ -217,7 +215,7 @@ public class PlayerManager {
         player.hidePlayer(this.plugin, toHide);
     }
 
-    public List<PlayerData> getPlayers() {
+    public List<SlimePlayer> getPlayers() {
         return this.players;
     }
 }

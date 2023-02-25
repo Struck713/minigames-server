@@ -1,10 +1,9 @@
 package com.noah.mg.game.games.ma;
 
 import com.noah.mg.game.Game;
-import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.PlayerUtil;
@@ -120,23 +119,23 @@ public class MicroArcade extends Game {
     }
 
     @Override
-    public boolean playerDamage(PlayerData player) {
+    public boolean playerDamage(SlimePlayer player) {
         return true;
     }
 
     @Override
-    public boolean playerDamage(PlayerData player, PlayerData attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
         return true;
     }
 
     @Override
-    public boolean entityDeath(PlayerData player, LivingEntity entity) {
+    public boolean entityDeath(SlimePlayer player, LivingEntity entity) {
         if (this.active == null) return true;
         return this.active.entityDeath(player, entity);
     }
 
     @Override
-    public boolean entityDamage(PlayerData player, LivingEntity entity) {
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity) {
         if (this.active == null) return true;
         return this.active.entityDamage(player, entity);
     }
@@ -145,7 +144,7 @@ public class MicroArcade extends Game {
         Map map = this.getMap();
         World world = map.getWorld();
         List<MapPoint> points = map.getPoints();
-        for (PlayerData player : this.getAlive()) {
+        for (SlimePlayer player : this.getAlive()) {
             PlayerUtil.clear(player.toBukkit());
 
             MapPoint point = RandomUtil.random(points);

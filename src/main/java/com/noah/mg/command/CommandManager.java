@@ -2,7 +2,7 @@ package com.noah.mg.command;
 
 import com.noah.mg.Hub;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.data.PlayerData;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import org.bukkit.Bukkit;
@@ -53,7 +53,7 @@ public class CommandManager implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSend(PlayerCommandSendEvent event) {
         Player player = event.getPlayer();
-        PlayerData data = playerManager.getByPlayer(player);
+        SlimePlayer data = playerManager.getByPlayer(player);
         if (data == null) return;
 
         event.getCommands().removeIf(filter -> {
@@ -66,7 +66,7 @@ public class CommandManager implements Listener {
     @EventHandler
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
-        PlayerData data = playerManager.getByPlayer(player);
+        SlimePlayer data = playerManager.getByPlayer(player);
         String string = event.getMessage();
 
 //        this.playerManager.sendFlaggedMessage(
