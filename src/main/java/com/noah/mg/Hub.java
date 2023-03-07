@@ -11,7 +11,7 @@ import com.noah.mg.command.commands.admin.punish.WarningCommand;
 import com.noah.mg.command.commands.test.ParseCommand;
 import com.noah.mg.command.commands.test.TestCommand;
 import com.noah.mg.cosmetics.CosmeticManager;
-import com.noah.mg.cosmetics.CosmeticWell;
+import com.noah.mg.cosmetics.arm.Tendril;
 import com.noah.mg.database.Database;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobbyCollection;
@@ -43,23 +43,17 @@ import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.player.updater.LevelUpdater;
 import com.noah.mg.scoreboard.ScoreboardUpdater;
-import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Slime;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
-import java.io.File;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Hub extends JavaPlugin {
 
@@ -114,7 +108,7 @@ public class Hub extends JavaPlugin {
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         EntityUtil.clearAll(hub);
 
-        new CosmeticWell(new Location(hub, 73.5, 68, -61.5)).runTaskTimer(this, 0L, 3L);
+        new Tendril(new Location(hub, 134.5, 66, 0.5)).runTaskTimer(this, 0L, 1L);
 
         this.registerInteractables();
         this.registerCommands();
