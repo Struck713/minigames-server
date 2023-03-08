@@ -2,6 +2,7 @@ package com.noah.mg.game.cooldown;
 
 import com.noah.mg.game.Game;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
 import org.bukkit.ChatColor;
@@ -35,6 +36,7 @@ public class CooldownManager {
             Cooldown cooldown = this.cooldowns.get(uuid);
             if (cooldown.isDone()) {
                 this.cooldowns.remove(uuid);
+                player.sendMessage(Lang.get("Cooldown", "You can now use %s.", cooldown.getName()));
                 SoundUtil.send(player, Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 1f);
                 return;
             }

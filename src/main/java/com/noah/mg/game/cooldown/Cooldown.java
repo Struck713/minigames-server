@@ -1,14 +1,19 @@
 package com.noah.mg.game.cooldown;
 
+import lombok.Getter;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 
 public class Cooldown {
 
+    @Getter
     private String name;
 
     private int scale;
+
+    @Getter
     private int time;
+
     private int max;
 
     public Cooldown(String name, int max, int scale) {
@@ -29,10 +34,6 @@ public class Cooldown {
         final String timeLeft = StringUtils.repeat("▬", percent);
         final String overall = StringUtils.repeat("▬", overallPercent);
         return ChatColor.WHITE + this.name + ChatColor.GRAY + " | " + full + timeLeft + left + overall + ChatColor.GRAY + " | " + ChatColor.WHITE + this.time + "s";
-    }
-
-    public int getTimeLeft() {
-        return this.time;
     }
 
     public boolean isDone() {

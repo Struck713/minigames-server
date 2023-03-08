@@ -6,6 +6,7 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
+import com.noah.mg.util.Lang;
 import org.bukkit.ChatColor;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
@@ -30,7 +31,6 @@ public class MurderMysteryScoreboard extends GameScoreboard {
                 "Your role is undecided.",
                 ScoreboardWrapper.BLANK,
                 ScoreboardWrapper.BLANK,
-                ScoreboardWrapper.BLANK,
                 ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL
         );
     }
@@ -38,7 +38,18 @@ public class MurderMysteryScoreboard extends GameScoreboard {
     @Override
     public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
 
-        if (this.murderMystery.getState() == Game.State.PRE_STARTED) wrapper.setLine(5, "Your role is " + ChatColor.GREEN + "Innocent" + ChatColor.WHITE + ".");
+        if (this.murderMystery.getState() == Game.State.PRE_STARTED) {
+            String role;
+            if (this.murderMystery.isMurder(player)) role = MurderMystery.MURDERER_TAG;
+            else if (this.murderMystery.isSheriff(player)) role = MurderMystery.SHERIFF_TAG;
+            else role = MurderMystery.INNOCENT_TAG;
+            wrapper.setLine(4, "Your role is " + role + ChatColor.WHITE + ".");
+        }
+
+        if (this.murderMystery.getState() == Game.State.STARTED) {
+            if (!this.murderMystery.isMurder(player)) return;
+            wrapper.setLine(3, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number( this.murderMystery.getKills(), "kill") + ChatColor.WHITE + ".");
+        }
 
     }
 

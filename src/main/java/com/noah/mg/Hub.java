@@ -108,7 +108,9 @@ public class Hub extends JavaPlugin {
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         EntityUtil.clearAll(hub);
 
-        new Tendril(new Location(hub, 134.5, 66, 0.5)).runTaskTimer(this, 0L, 1L);
+        Tendril tendril = new Tendril(new Location(hub, 129, 65, 0), new Location(hub, 134.5, 66, 0.5));
+        tendril.runTaskTimer(this, 0L, 1L);
+        this.registerEvents(tendril);
 
         this.registerInteractables();
         this.registerCommands();
@@ -153,14 +155,13 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new WorldCommand(this.worldManager));
         this.commandManager.register(new MapCommand());
         this.commandManager.register(new RankCommand(this.playerManager));
-        //this.commandManager.register(new StopCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
-        //this.commandManager.register(new ReloadCommand(this.gameHandler, this.worldManager, this.playerManager, this.database));
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
         this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager, this.friendManager, this.punishmentManager));
         this.commandManager.register(new GameModeCommands());
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());
         this.commandManager.register(new ServerCommand());
+        this.commandManager.register(new SendCommand(this.playerManager));
 
         // punishment
         this.commandManager.register(new WarningCommand(this.uuidManager, this.playerManager, this.punishmentManager));

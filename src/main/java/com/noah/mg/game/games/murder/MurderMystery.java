@@ -4,6 +4,9 @@ import com.noah.mg.game.Game;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.game.payout.Payout;
+import com.noah.mg.game.payout.PayoutItem;
+import com.noah.mg.game.payout.PayoutType;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
@@ -34,6 +37,10 @@ public class MurderMystery extends Game {
     public static final ItemStack KNIFE = new ItemBuilder(Material.IRON_SWORD).name(ChatColor.RED + "Knife").build();
     public static final ItemStack GUN = new ItemBuilder(Material.DIAMOND_HOE).name(ChatColor.DARK_AQUA + "Gun").build();
 
+    public static final String MURDERER_TAG = ChatColor.RED + "Murderer";
+    public static final String SHERIFF_TAG = ChatColor.DARK_AQUA + "Sheriff";
+    public static final String INNOCENT_TAG = ChatColor.GREEN + "Innocent";
+
     public static final int COOLDOWN = 22;
     public static final int SPAWN_PARTS_TIMER = 25;
     public static final int REQUIRED_TO_CRAFT = 10;
@@ -45,9 +52,9 @@ public class MurderMystery extends Game {
         this.setShortName("MM");
         this.setInformation(
                 "Catch the killer before it's too late!",
-                ChatColor.RED + "Murderer" + ChatColor.GRAY + " - " + ChatColor.WHITE + "Take out all of the innocent as quickly and swiftly as possible.",
-                ChatColor.DARK_AQUA + "Sheriff" + ChatColor.GRAY + " - " + ChatColor.WHITE + "Catch the murderer before it's too late.",
-                ChatColor.GREEN + "Innocent" + ChatColor.GRAY + " - " + ChatColor.WHITE + "Run for your life! Help the Sheriff find the murderer."
+                MURDERER_TAG + ChatColor.GRAY + " - " + ChatColor.WHITE + "Take out all of the innocent as quickly and swiftly as possible.",
+                SHERIFF_TAG + ChatColor.GRAY + " - " + ChatColor.WHITE + "Catch the murderer before it's too late.",
+                INNOCENT_TAG + ChatColor.GRAY + " - " + ChatColor.WHITE + "Run for your life! Help the Sheriff find the murderer."
         );
 
         this.setMinPlayers(3);
@@ -94,9 +101,9 @@ public class MurderMystery extends Game {
 
             Player bukkitPlayer = player.toBukkit();
             bukkitPlayer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 100 * 20, 10, true, false));
-            if (player.equals(this.murder)) TitleUtil.sendTitle(bukkitPlayer,  ChatColor.RED + "Murderer", ChatColor.GRAY + "Stay secretive, get as many eliminations as possible.", 1, 5, 1);
-            else if (player.equals(this.sheriff)) TitleUtil.sendTitle(bukkitPlayer, ChatColor.DARK_AQUA + "Sheriff", ChatColor.GRAY + "Catch the murderer before it's too late!", 1, 5, 1);
-            else TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Innocent", ChatColor.GRAY + "Stay alive as long as possible.", 1, 5, 1);
+            if (player.equals(this.murder)) TitleUtil.sendTitle(bukkitPlayer,  MURDERER_TAG, ChatColor.GRAY + "Stay secretive, get as many eliminations as possible.", 1, 5, 1);
+            else if (player.equals(this.sheriff)) TitleUtil.sendTitle(bukkitPlayer, SHERIFF_TAG, ChatColor.GRAY + "Catch the murderer before it's too late!", 1, 5, 1);
+            else TitleUtil.sendTitle(bukkitPlayer, INNOCENT_TAG, ChatColor.GRAY + "Stay alive as long as possible.", 1, 5, 1);
         }
 
         this.corpses = new ArrayList<>();
@@ -155,6 +162,13 @@ public class MurderMystery extends Game {
         this.corpses.forEach(CorpseUtil::destroy); // for (CorpseUtil corpse : this.corpses) corpse.destroy();
         this.corpses = null;
         this.cooldownManager.reset();
+    }
+
+    @Override
+    public Payout getPayout(SlimePlayer player) {
+        Payout payout = super.getPayout(player);
+        if (isMurder(player)) payout.add(new PayoutItem(PayoutType.COIN, (this.kills * 25), Lang.number(this.kills, "kill")));
+        return payout;
     }
 
     @Override
@@ -252,11 +266,11 @@ public class MurderMystery extends Game {
 
     @Override
     public void kill(SlimePlayer player, String reason) {
-        super.kill(player, reason);
-
         CorpseUtil corpse = new CorpseUtil(player.toBukkit());
         corpse.spawn();
         this.corpses.add(corpse);
+
+        super.kill(player, reason);
     }
 
     private void shoot(SlimePlayer playerData, int blocks) {
@@ -299,4 +313,17 @@ public class MurderMystery extends Game {
             kill(targetData, "was caught in the crossfire.");
         }
     }
+
+    public boolean isMurder(SlimePlayer player) {
+        return player.equals(this.murder);
+    }
+
+    public boolean isSheriff(SlimePlayer player) {
+        return player.equals(this.sheriff);
+    }
+
+    public int getKills() {
+        return this.kills;
+    }
+
 }

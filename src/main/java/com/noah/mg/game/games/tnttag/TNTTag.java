@@ -223,7 +223,7 @@ public class TNTTag extends Game {
     }
 
     public int getExplodeTime() {
-        return this.explosion.getTimeLeft();
+        return this.explosion.getTime();
     }
 
 }

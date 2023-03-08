@@ -67,4 +67,11 @@ public class BlockUtil {
         block.getState().update();
     }
 
+    public static boolean equals(Location a, Location b) {
+        return a.getWorld().equals(b.getWorld())
+                && a.getX() == b.getX()
+                && a.getY() == b.getY()
+                && a.getZ() == b.getZ();
+    }
+
 }
