@@ -165,7 +165,7 @@ public class MurderMystery extends Game {
         this.murder = null;
         this.sheriff = null;
         this.parts = null;
-        this.corpses.forEach(CorpseUtil::destroy); // for (CorpseUtil corpse : this.corpses) corpse.destroy();
+        this.corpses.forEach(corpse -> corpse.destroy(this.getPlayers()));
         this.corpses = null;
         this.cooldownManager.reset();
     }
@@ -267,7 +267,7 @@ public class MurderMystery extends Game {
     @Override
     public void kill(SlimePlayer player, String reason) {
         CorpseUtil corpse = new CorpseUtil(player.toBukkit());
-        corpse.spawn();
+        corpse.spawn(this.getPlayers());
         this.corpses.add(corpse);
 
         super.kill(player, reason);

@@ -4,12 +4,9 @@ import com.comphenix.protocol .PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
-import com.comphenix.protocol.injector.PacketConstructor;
 import com.comphenix.protocol.wrappers.*;
-import com.noah.mg.command.CommandReturn;
+import com.noah.mg.player.SlimePlayer;
 import net.minecraft.network.protocol.game.PacketPlayOutEntity;
-import net.minecraft.network.protocol.game.PacketPlayOutEntityTeleport;
-import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -38,7 +35,7 @@ public class CorpseUtil {
         this.skinSignature = property.getSignature();
     }
 
-    public void spawn() {
+    public void spawn(List<SlimePlayer> receivers) {
         final ProtocolManager protocolManager = ProtocolLibrary.getProtocolManager();
 
         // spawn fake player with skin
@@ -93,20 +90,23 @@ public class CorpseUtil {
         );
 
         // send the packets!
-        protocolManager.broadcastServerPacket(playOutPlayerInfo);
-        protocolManager.broadcastServerPacket(playOutNamedSpawn);
-        protocolManager.broadcastServerPacket(playoutMetadata);
-        protocolManager.broadcastServerPacket(playOutRelMove);
+        receivers.forEach(player -> {
+            Player bukkitPlayer = player.toBukkit();
+            protocolManager.sendServerPacket(bukkitPlayer, playOutPlayerInfo);
+            protocolManager.sendServerPacket(bukkitPlayer, playOutNamedSpawn);
+            protocolManager.sendServerPacket(bukkitPlayer, playoutMetadata);
+            protocolManager.sendServerPacket(bukkitPlayer, playOutRelMove);
+        });
     }
 
-    public void destroy() {
+    public void destroy(List<SlimePlayer> receivers) {
         final ProtocolManager protocolManager = ProtocolLibrary.getProtocolManager();
 
         PacketContainer destroyEntity = protocolManager.createPacket(PacketType.Play.Server.ENTITY_DESTROY);
         //destroyEntity.getIntegers().write(0, ids.length);
         destroyEntity.getIntLists().write(0, Arrays.asList(this.entityId));
 
-        protocolManager.broadcastServerPacket(destroyEntity);
+        receivers.forEach(player -> protocolManager.sendServerPacket(player.toBukkit(), destroyEntity));
     }
 
 }
