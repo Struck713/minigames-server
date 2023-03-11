@@ -47,8 +47,11 @@ public class MurderMysteryScoreboard extends GameScoreboard {
         }
 
         if (this.murderMystery.getState() == Game.State.STARTED) {
-            if (!this.murderMystery.isMurder(player)) return;
-            wrapper.setLine(3, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number( this.murderMystery.getKills(), "kill") + ChatColor.WHITE + ".");
+            if (this.murderMystery.isMurder(player)) {
+                wrapper.setLine(3, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number(this.murderMystery.getKills(), "kill") + ChatColor.WHITE + ".");
+                wrapper.setLine(2, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number(this.murderMystery.getParts(player), "part") + ChatColor.WHITE + ".");
+            }
+            else wrapper.setLine(3, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number(this.murderMystery.getParts(player), "part") + ChatColor.WHITE + ".");
         }
 
     }

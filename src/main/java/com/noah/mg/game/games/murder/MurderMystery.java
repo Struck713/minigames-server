@@ -21,7 +21,6 @@ import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
@@ -30,7 +29,9 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 public class MurderMystery extends Game {
 
@@ -43,8 +44,8 @@ public class MurderMystery extends Game {
 
     public static final int COOLDOWN = 22;
     public static final int SPAWN_PARTS_TIMER = 25;
-    public static final int REQUIRED_TO_CRAFT = 10;
-    public static final ItemStack GUN_PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Gun Parts").build();
+    public static final ItemStack PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Parts").build();
+    public static final ItemStack SHOP = new ItemBuilder(Material.CHEST).name(ChatColor.DARK_AQUA + "Shop").build();
 
     @Override
     public void load() {
@@ -75,6 +76,7 @@ public class MurderMystery extends Game {
     }
 
     private CooldownManager cooldownManager;
+    private java.util.Map<UUID, Integer> parts;
     private List<CorpseUtil> corpses;
 
     private SlimePlayer murder;
@@ -107,6 +109,7 @@ public class MurderMystery extends Game {
         }
 
         this.corpses = new ArrayList<>();
+        this.parts = new HashMap<>();
 
         this.spawnParts = SPAWN_PARTS_TIMER;
         this.kills = 0;
@@ -123,6 +126,8 @@ public class MurderMystery extends Game {
             if (player.equals(this.murder)) playerInventory.addItem(MurderMystery.KNIFE);
             else if (player.equals(this.sheriff)) playerInventory.addItem(MurderMystery.GUN);
             else playerInventory.clear();
+
+            playerInventory.setItem(8, MurderMystery.SHOP);
         }
 
         this.cooldownManager.add(this.sheriff, "Gun", (COOLDOWN / 3));
@@ -145,10 +150,10 @@ public class MurderMystery extends Game {
         if (this.spawnParts <= 0) {
             this.spawnParts = SPAWN_PARTS_TIMER;
             World world = getMap().getWorld();
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < (this.getPlayers().size()) * 2; i++) {
                 MapPoint random = RandomUtil.random(getMap().getPoints());
                 Location location = random.toLocation(world);
-                world.dropItemNaturally(location.add(0, 2, 0), GUN_PART);
+                world.dropItemNaturally(location.add(0, 2, 0), PART);
             }
         }
 
@@ -159,6 +164,7 @@ public class MurderMystery extends Game {
     public void stop() {
         this.murder = null;
         this.sheriff = null;
+        this.parts = null;
         this.corpses.forEach(CorpseUtil::destroy); // for (CorpseUtil corpse : this.corpses) corpse.destroy();
         this.corpses = null;
         this.cooldownManager.reset();
@@ -209,27 +215,29 @@ public class MurderMystery extends Game {
             return true;
         }
 
-        if (name.equalsIgnoreCase("Gun Parts")) {
-            if (player.equals(this.murder)) {
-                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
-                return true;
-            }
+        if (name.equalsIgnoreCase("Shop")) {
+            new MurderMysteryShop(this, player);
+//            if (player.equals(this.murder)) {
+//                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
+//                return true;
+//            }
+//
+//            int amount = itemStack.getAmount();
+//            int needed = REQUIRED_TO_CRAFT - amount;
+//            if (needed > 0) {
+//                player.sendMessage(Lang.get("Crafting", "You need %s more parts to craft a gun!", Integer.toString(needed)));
+//                return true;
+//            }
+//
+//            itemStack.setAmount(Math.abs(needed));
+//
+//            Inventory inventory = player.toBukkit().getInventory();
+//            inventory.remove(itemStack);
+//            if (needed < 0) inventory.addItem(itemStack);
+//
+//            player.toBukkit().getInventory().addItem(GUN);
+//            player.sendMessage(Lang.get("Crafting", "Crafted a gun! Go hunt down that murderer!"));
 
-            int amount = itemStack.getAmount();
-            int needed = REQUIRED_TO_CRAFT - amount;
-            if (needed > 0) {
-                player.sendMessage(Lang.get("Crafting", "You need %s more parts to craft a gun!", Integer.toString(needed)));
-                return true;
-            }
-
-            itemStack.setAmount(Math.abs(needed));
-
-            Inventory inventory = player.toBukkit().getInventory();
-            inventory.remove(itemStack);
-            if (needed < 0) inventory.addItem(itemStack);
-
-            player.toBukkit().getInventory().addItem(GUN);
-            player.sendMessage(Lang.get("Crafting", "Crafted a gun! Go hunt down that murderer!"));
         }
 
         return false;
@@ -246,18 +254,10 @@ public class MurderMystery extends Game {
             return true;
         }
 
-        if (name.equalsIgnoreCase("Gun Parts")) {
-            if (player.equals(this.murder)) return false;
-
-            Player bukkitPlayer = player.toBukkit();
-            Inventory inventory = bukkitPlayer.getInventory();
-
-            int index = inventory.first(GUN_PART);
-            if (index == -1) return false;
-            int amount = inventory.getItem(index).getAmount();
-            if (amount < REQUIRED_TO_CRAFT) return false;
-
-            player.sendMessage(Lang.get("Crafting", ChatColor.GREEN + "You have enough gun parts! " + ChatColor.WHITE + "Right-click" + ChatColor.GREEN + " your gun parts to craft a gun!"));
+        if (name.equalsIgnoreCase("Parts")) {
+            UUID uuid = player.getUUID();
+            this.parts.put(uuid, this.parts.getOrDefault(uuid, 0) + 1);
+            item.remove();
             return false;
         }
 
@@ -314,16 +314,9 @@ public class MurderMystery extends Game {
         }
     }
 
-    public boolean isMurder(SlimePlayer player) {
-        return player.equals(this.murder);
-    }
-
-    public boolean isSheriff(SlimePlayer player) {
-        return player.equals(this.sheriff);
-    }
-
-    public int getKills() {
-        return this.kills;
-    }
+    public boolean isMurder(SlimePlayer player) { return player.equals(this.murder); }
+    public boolean isSheriff(SlimePlayer player) { return player.equals(this.sheriff); }
+    public int getParts(SlimePlayer player) { return this.parts.getOrDefault(player.getUUID(), 0); }
+    public int getKills() { return this.kills; }
 
 }

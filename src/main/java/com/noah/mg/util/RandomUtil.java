@@ -73,7 +73,7 @@ public class RandomUtil {
     }
 
     public static int random(final int min, final int max) {
-        RANDOM.setSeed(System.currentTimeMillis());
+        RANDOM.setSeed(System.nanoTime());
         return RANDOM.ints(min, max).findFirst().getAsInt();
     }
 
