@@ -2,7 +2,6 @@ package com.noah.mg.game.games.iceball;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
-import com.noah.mg.game.games.dogfight.kits.DefaultKit;
 import com.noah.mg.game.games.iceball.kits.LeaperKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
@@ -45,7 +44,7 @@ public class IceBall extends Game {
 
         this.setKitManager(new KitManager(
                 this,
-                new DefaultKit(),
+                KitManager.DEFAULT_KIT,
                 new LeaperKit()
         ));
     }
