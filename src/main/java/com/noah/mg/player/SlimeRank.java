@@ -71,7 +71,7 @@ public enum SlimeRank {
     }
 
     public String getPrefix() {
-        return ChatColor.RESET.toString() + this.unicode;
+        return ChatColor.WHITE.toString() + this.unicode;
     }
 
     public int getPower() {

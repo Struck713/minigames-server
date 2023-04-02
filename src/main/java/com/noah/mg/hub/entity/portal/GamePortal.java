@@ -8,11 +8,10 @@ import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.menu.GameItemInventory;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
-import com.noah.mg.util.particle.ValuedParticle;
+import com.noah.mg.util.particle.set.ParticleSets;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
@@ -35,7 +34,6 @@ public class GamePortal extends Portal {
     private ArmorStand header;
     private ArmorStand rightClick;
     private ArmorStand hopIn;
-    private ArrayList<ValuedParticle> particles;
 
     public GamePortal(Hub plugin,
                       GameItems gameItem,
@@ -94,28 +92,11 @@ public class GamePortal extends Portal {
         if (itemStack.getType().isBlock()) entityEquipment.setHelmet(itemStack);
         else entityEquipment.setItemInMainHand(itemStack);
 
-        this.particles = new ArrayList<>();
-        Particle effect = Particle.FIREWORKS_SPARK;
-        final int radius = 1;
-        for (int i = 0; i < 72; ++i) {
-            double radians = Math.toRadians(i * 5);
-            double x = Math.cos(radians) * radius;
-            double z = Math.sin(radians) * radius;
-            Location newLocation = this.getLocation().clone().add(x, 0.0, z);
-            this.particles.add(new ValuedParticle(newLocation, effect, 25));
-        }
-
         this.task = new BukkitRunnable() {
-
             int value = 0;
-
             public void run() {
-                final ValuedParticle particle = particles.get(this.value);
-                particle.play();
-                ++this.value;
-                if (this.value >= particles.size()) {
-                    this.value = 0;
-                }
+                ParticleSets.FIREWORK_SPARK_CIRCLE.play(GamePortal.this.getLocation(), this.value++);
+                if (this.value >= ParticleSets.FIREWORK_SPARK_CIRCLE.size()) this.value = 0;
             }
         }.runTaskTimer(this.getPlugin(), 0L, 1L);
     }
