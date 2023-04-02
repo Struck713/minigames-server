@@ -27,6 +27,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 
 import java.util.Date;
 import java.util.UUID;
@@ -69,7 +70,6 @@ public class PlayerLoginListener implements Listener {
 
     @EventHandler
     public void onJoin(final PlayerJoinEvent event) {
-        String join = event.getJoinMessage();
         event.setJoinMessage(null);
 
         final Player player = event.getPlayer();
@@ -128,6 +128,8 @@ public class PlayerLoginListener implements Listener {
             TitleUtil.sendTitle(player,
                     ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME,
                     ChatColor.WHITE + "Welcome back, " + playerData.getDisplayName(ChatColor.WHITE) + "!");
+
+            player.setResourcePack(ServerConstants.RESOURCE_PACK);
             return;
         }
 
@@ -144,6 +146,14 @@ public class PlayerLoginListener implements Listener {
             this.playerManager.sendStaffMessage(SlimeRank.MEMBER, "Leave", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
         }
+    }
+
+    @EventHandler
+    public void onResourcePack(PlayerResourcePackStatusEvent event) {
+        PlayerResourcePackStatusEvent.Status status = event.getStatus();
+        Player player = event.getPlayer();
+        if (status == PlayerResourcePackStatusEvent.Status.DECLINED) player.kickPlayer("Please accept the resource pack!");
+        if (status == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD) player.kickPlayer("Failed to download the resource pack. Please try again.");
     }
 
 }

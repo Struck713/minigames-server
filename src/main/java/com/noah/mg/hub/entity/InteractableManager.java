@@ -45,7 +45,7 @@ public class InteractableManager implements Listener {
                         Bukkit.getOnlinePlayers().forEach(player -> {
                             Location location = player.getLocation();
                             if (!portalLocation.getWorld().equals(player.getWorld())) return;
-                            if (portalLocation.distance(location) > 1.0) return;
+                            if (portalLocation.distanceSquared(location) > 1.0) return;
                             if (!portal.isActive()) {
                                 player.sendMessage(Lang.wrong("Game", "This game is currently %s.", "inactive"));
                                 return;

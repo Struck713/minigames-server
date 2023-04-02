@@ -18,6 +18,8 @@ public class ServerConstants {
     public static final Locale LOCALE = Locale.ENGLISH;
     public static final ZoneId TIME_ZONE = ZoneId.of("US/Eastern");
 
+    public static final String RESOURCE_PACK = "https://www.dropbox.com/s/pnvvnboxnpy77l4/SlimeCraft.zip?dl=1";
+
     public static final String HUB_WORLD = "world";
     public static final MapPoint SPAWN_POINT = new MapPoint(73.5, 80, 0.5, -90, 0);
 

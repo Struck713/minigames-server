@@ -8,6 +8,7 @@ import com.noah.mg.game.payout.Payout;
 import com.noah.mg.game.payout.PayoutItem;
 import com.noah.mg.game.payout.PayoutType;
 import com.noah.mg.listeners.PlayerGameListener;
+import com.noah.mg.menu.Menu;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
@@ -46,6 +47,33 @@ public class MurderMystery extends Game {
     public static final int SPAWN_PARTS_TIMER = 25;
     public static final ItemStack PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Parts").build();
     public static final ItemStack SHOP = new ItemBuilder(Material.CHEST).name(ChatColor.DARK_AQUA + "Shop").build();
+
+    public class Shop extends Menu {
+
+        public Shop(SlimePlayer player) {
+            super(player, "Crafting", 9);
+
+            int parts = MurderMystery.this.getParts(player);
+            this.addButton(0, new ItemBuilder(Material.DIAMOND_HOE)
+                    .name(ChatColor.GRAY + "Gun")
+                    .lore(
+                            ChatColor.GRAY + "This item can be crafted with " + ChatColor.WHITE + "10 parts" + ChatColor.GRAY + ".",
+                            " ",
+                            (parts >= 10) ? ChatColor.GREEN + "Click to craft!" : ChatColor.RED + "You don't have enough parts to craft."
+                    ).build());
+
+            this.addButton(1, new ItemBuilder(Material.POTION)
+                    .name(ChatColor.GRAY + "Revive Kit")
+                    .lore(
+                            ChatColor.GRAY + "This item can be crafted with " + ChatColor.WHITE + "15 parts" + ChatColor.GRAY + ".",
+                            " ",
+                            (parts >= 15) ? ChatColor.GREEN + "Click to craft!" : ChatColor.RED + "You don't have enough parts to craft."
+                    ).build());
+
+            this.open();
+        }
+
+    }
 
     @Override
     public void load() {
@@ -216,7 +244,7 @@ public class MurderMystery extends Game {
         }
 
         if (name.equalsIgnoreCase("Shop")) {
-            new MurderMysteryShop(this, player);
+            new Shop(player);
 //            if (player.equals(this.murder)) {
 //                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
 //                return true;
@@ -257,6 +285,7 @@ public class MurderMystery extends Game {
         if (name.equalsIgnoreCase("Parts")) {
             UUID uuid = player.getUUID();
             this.parts.put(uuid, this.parts.getOrDefault(uuid, 0) + 1);
+            SoundUtil.send(player, Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 0.5f);
             item.remove();
             return false;
         }

@@ -46,6 +46,7 @@ public class Menu {
     public Menu addButton(int index, ItemStack itemStack, Consumer<ClickType> clickable) {
         if (this.inventory == null) return this;
         if (!clickable.equals(EMPTY)) this.buttons.put(index, clickable);
+        //this.player.sendMessage(!itemStack.hasItemMeta() ? "NO ITEM META" : (!itemStack.getItemMeta().hasDisplayName() ? "NO DISPLAY NAME" : itemStack.getItemMeta().getDisplayName()));
         this.inventory.setItem(index, itemStack);
         return this;
     }

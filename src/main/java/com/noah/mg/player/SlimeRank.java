@@ -9,27 +9,29 @@ import java.util.stream.Collectors;
 
 public enum SlimeRank {
 
-    MEMBER("Member", "", 0),
+    MEMBER("Member", "", '\u0000', 0),
 
 //    BOUNCE("Bounce", ChatColor.GREEN + "Bounce", 10),
-    REAL("Real", ChatColor.GOLD + "Real", 15),
+    REAL("Real", ChatColor.GOLD + "Real", '\uE000', 15),
 
-    STREAMER("Streamer", ChatColor.DARK_PURPLE + "Streamer", 20),
+    STREAMER("Streamer", ChatColor.DARK_PURPLE + "Streamer", '\uE001', 20),
 
-    BUILDER("Builder", ChatColor.AQUA + "Builder", 30),
-    HELPER("Helper", ChatColor.DARK_AQUA + "Helper", 50),
-    MOD("Mod", ChatColor.LIGHT_PURPLE + "Mod", 65),
-    ADMIN("Admin", ChatColor.RED + "Admin", 80),
-    OWNER("Owner", ChatColor.RED + "Owner", 100),
-    DEVELOPER("Developer", ChatColor.RED + "Dev", 101);
+    BUILDER("Builder", ChatColor.AQUA + "Builder", '\uE002', 30),
+    HELPER("Helper", ChatColor.DARK_AQUA + "Helper", '\uE003', 50),
+    MOD("Mod", ChatColor.LIGHT_PURPLE + "Mod", '\uE004', 65),
+    ADMIN("Admin", ChatColor.RED + "Admin", '\uE005', 80),
+    OWNER("Owner", ChatColor.RED + "Owner", '\uE006', 100),
+    DEVELOPER("Developer", ChatColor.RED + "Dev", '\uE007', 101);
 
     private String name;
-    private String prefix;
+    //private String prefix;
+    private char unicode;
     private int power;
 
-    SlimeRank(String name, String prefix, int power) {
+    SlimeRank(String name, String prefix, char unicode, int power) {
         this.name = name;
-        this.prefix = prefix;
+        //this.prefix = prefix;
+        this.unicode = unicode;
         this.power = power;
     }
 
@@ -69,7 +71,7 @@ public enum SlimeRank {
     }
 
     public String getPrefix() {
-        return this.prefix;
+        return ChatColor.RESET.toString() + this.unicode;
     }
 
     public int getPower() {
@@ -77,18 +79,14 @@ public enum SlimeRank {
     }
 
     public static double getMultiplier(SlimeRank rank) {
-        switch (rank) {
-            case DEVELOPER:
-            case OWNER: return 2;
-            case ADMIN:
-            case MOD: return 0.5;
-            case BUILDER:
-            case HELPER: return 0.4;
+        return switch (rank) {
+            case DEVELOPER, OWNER -> 2;
+            case ADMIN, MOD -> 0.5;
+            case BUILDER, HELPER -> 0.4;
 //            case BOUNCE:
-            case STREAMER:
-            case REAL: return 0.3;
-            default: return 0;
-        }
+            case STREAMER, REAL -> 0.3;
+            default -> 0;
+        };
     }
 
     public static void forEach(Consumer<SlimeRank> dataConsumer) {

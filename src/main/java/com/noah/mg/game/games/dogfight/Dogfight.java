@@ -249,13 +249,19 @@ public class Dogfight extends Game {
         Vector vector = p2.clone().subtract(p1).normalize().multiply(space);
         double length = 0;
 
-        Particle.DustOptions dustOptions = team.getDustOptions();
+        SoundUtil.send(player, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 2f, 0.5f);
         for (; length < distance; p1.add(vector)) {
-            world.spawnParticle(Particle.REDSTONE, p1.getX(), p1.getY(), p1.getZ(), 1, 0, 0, 0, 0, dustOptions);
+            world.spawnParticle(Particle.REDSTONE, p1.getX(), p1.getY(), p1.getZ(), 1, 0, 0, 0, 0, team.getDustOptions());
+//            Location point = p1.toLocation(world);
+//            Chunk chunk = world.getChunkAt(point);
+//            for (Entity entity : chunk.getEntities()) {
+//                if (!(entity instanceof Player target) || target.equals(player)) continue;
+//                if (target.getLocation().distanceSquared(point) > 1) continue;
+//
+//            }
             length += space;
         }
 
-        SoundUtil.send(player, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 2f, 0.5f);
         RayTraceResult result = world.rayTraceEntities(start, direction, blocks, entity -> !entity.equals(player));
         if (result == null) return;
 
@@ -269,6 +275,54 @@ public class Dogfight extends Game {
         living.setGlowing(true);
         this.glowing.add(living);
     }
+
+//    public List<Player> getTargetV3(final Player player, int maxRange, final double aiming, final boolean wallHack) {
+//        final ArrayList<Player> target = new ArrayList<>();
+//        final Location playerEyes = player.getEyeLocation();
+//        final Vector direction = playerEyes.getDirection().normalize();
+//        final ArrayList<Player> targets = new ArrayList<>();
+//        final Location loc = playerEyes.clone();
+//        final Vector progress = direction.clone().multiply(0.7);
+//        maxRange = 100 * maxRange / 70;
+//        int loop = 0;
+//        while (loop < maxRange) {
+//            ++loop;
+//            loc.add(progress);
+//            final Block block = loc.getBlock();
+//            if (!wallHack && block.getType().isSolid()) {
+//                break;
+//            }
+//            for (final Entity ent : block.getChunk().getEntities()) {
+//                if (!ent.getType().equals(EntityType.PLAYER) && ent.getLocation().distance(loc) < 1.0 && ent instanceof LivingEntity && arena._allowEntityKill.contains(ent.getType())) {
+//                    final LivingEntity le = (LivingEntity)ent;
+//                }
+//            }
+//            final double lx = loc.getX();
+//            final double ly = loc.getY();
+//            final double lz = loc.getZ();
+//            loc.getWorld().spawnParticle(Particle.FIREWORKS_SPARK, loc, 0, 0.1, 0.1, 0.1, 0.05);
+//            for (final Player possibleTarget : targets) {
+//                if (possibleTarget.getUniqueId() == player.getUniqueId()) {
+//                    continue;
+//                }
+//                final Location testLoc = possibleTarget.getLocation().add(0.0, 0.85, 0.0);
+//                final double px = testLoc.getX();
+//                final double py = testLoc.getY();
+//                final double pz = testLoc.getZ();
+//                final boolean dX = Math.abs(lx - px) < 0.7 * aiming;
+//                final boolean dY = Math.abs(ly - py) < 1.7 * aiming;
+//                final boolean dZ = Math.abs(lz - pz) < 0.7 * aiming;
+//                if (!dX || !dY || !dZ) {
+//                    continue;
+//                }
+//                if (target.contains(possibleTarget)) {
+//                    continue;
+//                }
+//                target.add(possibleTarget);
+//            }
+//        }
+//        return target;
+//    }
 
     private void generatePlatform(Team team, Location location) {
         Material material = team.getMaterial();
