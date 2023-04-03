@@ -1,14 +1,22 @@
 package com.noah.mg.game.games.zombie;
 
+import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.player.TitleUtil;
+import com.noah.mg.util.world.EntityUtil;
 import lombok.AccessLevel;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.World;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Zombie;
 
@@ -32,15 +40,23 @@ public class ZombieSurvival extends Game {
         this.setLobbyTime(60);
         this.setUnending(true);
         this.setGameScoreboard(new ZombieSurvivalScoreboard(this, this.getPlayerManager()));
+
+        this.bossBar = Bukkit.createBossBar("Waiting for game to start..", BarColor.GREEN, BarStyle.SOLID);
+        this.bossBar.setProgress(1);
+        this.bossBar.setVisible(true);
     }
 
     @Getter(AccessLevel.PACKAGE) private int wave;
+    private BossBar bossBar;
+
     private java.util.Map<SlimePlayer, Integer> gems;
+    private List<Zombie> zombies;
+    private int maxZombies;
 
     @Override
     public void start() {
 
-        this.setCompetitive(true);
+        this.setTimeMode(true);
 
         Map map = this.getMap();
         World world = map.getWorld();
@@ -55,33 +71,53 @@ public class ZombieSurvival extends Game {
             filePoints.remove(point);
 
             this.gems.put(player, 0);
+            this.bossBar.addPlayer(player.toBukkit());
         }
+
+        this.zombies = new ArrayList<>();
+        this.wave = 0;
+    }
+
+    @Override
+    public void preUpdate() {
+        this.nextWave();
     }
 
     @Override
     public void update() {
-
     }
 
     @Override
     public void stop() {
-
+        for (SlimePlayer player : this.getPlayers()) this.bossBar.removePlayer(player.toBukkit());
     }
 
     @Override
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
         return true;
     }
 
     @Override
-    public boolean entityDamage(SlimePlayer player, LivingEntity entity) {
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity, double damage) {
         if (!(entity instanceof Zombie)) return true;
-        giveGems(player, 3);
+        giveGems(player, (int)damage / 2);
         return false;
     }
 
     @Override
-    public boolean playerDamage(SlimePlayer player) {
+    public boolean entityDeath(SlimePlayer player, LivingEntity entity) {
+        if (!(entity instanceof Zombie zombie)) return true;
+        giveGems(player, 10);
+
+        this.zombies.remove(zombie);
+        if (this.zombies.isEmpty()) this.nextWave();
+        this.updateBossBar();
+
+        return false;
+    }
+
+    @Override
+    public boolean playerDamage(SlimePlayer player, double damage) {
         return false;
     }
 
@@ -92,6 +128,30 @@ public class ZombieSurvival extends Game {
 
     public int getGems(SlimePlayer player) {
         return this.gems.getOrDefault(player, 0);
+    }
+
+    private void nextWave() {
+
+        for (Zombie zombie : this.zombies) EntityUtil.kill(zombie);
+        this.zombies.clear();
+        this.wave++;
+        this.maxZombies = 10;
+
+        Map map = this.getMap();
+        World world = map.getWorld();
+        List<MapPoint> zombieSpawns = map.getPoints("zombie");
+        for (int i = 0; i < this.maxZombies; i++) {
+            Zombie zombie = world.spawn(RandomUtil.random(zombieSpawns).toLocation(world), Zombie.class);
+            this.zombies.add(zombie);
+        }
+
+        for (SlimePlayer player : this.getPlayers()) TitleUtil.sendTitle(player, ChatColor.GREEN.toString() + ChatColor.BOLD + "Wave " + this.wave, Lang.number(this.zombies.size(), "zombie", "zombies"));
+        this.updateBossBar();
+    }
+
+    private void updateBossBar() {
+        this.bossBar.setTitle(ChatColor.GREEN.toString() + ChatColor.BOLD + "Wave " + this.wave + ChatColor.RESET + ChatColor.GRAY + " - " + ChatColor.WHITE + Lang.number(this.zombies.size(), "zombie", "zombies"));
+        this.bossBar.setProgress(this.zombies.size() / (double)this.maxZombies);
     }
 
 }

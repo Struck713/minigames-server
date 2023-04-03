@@ -45,8 +45,10 @@ import com.noah.mg.player.updater.LevelUpdater;
 import com.noah.mg.scoreboard.ScoreboardUpdater;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -130,6 +132,8 @@ public class Hub extends JavaPlugin {
 
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         EntityUtil.clearAll(hub);
+
+        Bukkit.getBossBars().forEachRemaining(BossBar::removeAll);
 
         // avoid concurrent modification
         this.playerManager.getPlayers().stream()

@@ -21,7 +21,9 @@ import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -44,7 +46,7 @@ public class GameLobby {
     @Getter private int id;
     @Getter private Game game;
 
-    @Getter private MapStore mapStore;
+    @Getter @Setter(AccessLevel.PACKAGE) private MapStore mapStore;
     private java.util.Map<SlimePlayer, MapInformation> votes;
     @Getter private MapVoteInventory mapVoteInventory;
 
@@ -100,6 +102,8 @@ public class GameLobby {
         this.pregameTime = this.game.getPregameTime();
         this.votingTime = this.game.getLobbyTime() - 10;
 
+        this.game.setTrackedTime(new HashMap<>());
+
         this.loop = new BukkitRunnable() {
             public void run() {
                 Game.State state = game.getState();
@@ -134,7 +138,7 @@ public class GameLobby {
                         broadcastFormatted("You cannot move.");
 
                         game.setState(pregameTime == 0 ? Game.State.STARTED : Game.State.PRE_STARTED);
-                        game.setCompetitive(game.getAlive().size() > 1); // if there is more than 1 player, competitive mode!
+                        game.setSoloMode(game.getAlive().size() <= 1); // if there is 1 player, solo mode!
                         game.start();
                     }
                 }
@@ -145,7 +149,9 @@ public class GameLobby {
                     if (pregameTime <= 0) {
                         broadcastFormatted("You can now move.");
                         game.preUpdate();
+
                         game.setState(Game.State.STARTED);
+                        game.setStartTime(System.currentTimeMillis());
                     }
                 }
 
@@ -218,6 +224,7 @@ public class GameLobby {
 
                     game.setState(Game.State.LOBBY);
                     game.setWinners(Collections.emptyList());
+                    game.setTrackedTime(new HashMap<>());
                     new Fireworks().runTaskTimer(plugin, 0l, 20l);
 
                     Map map = game.getMap();

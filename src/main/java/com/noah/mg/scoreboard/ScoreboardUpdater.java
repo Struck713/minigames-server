@@ -17,6 +17,7 @@ public class ScoreboardUpdater extends BukkitRunnable {
     public void run() {
         this.playerManager.getPlayers().forEach(player -> {
             ScoreboardWrapper wrapper = player.getScoreboardWrapper();
+            if (wrapper == null) return;
             wrapper.update(player);
 
             // update all teams on this player instance

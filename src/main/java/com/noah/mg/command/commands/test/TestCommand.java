@@ -10,6 +10,7 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -76,6 +77,13 @@ public class TestCommand extends Command implements Listener {
                     this.cosmeticManager.addCosmetic(player, cosmetic);
                     player.sendMessage(Lang.get("Cosmetic", "Gave you the %s hat!", cosmetic.getName()));
                 }
+            }
+
+            if (args[0].equalsIgnoreCase("item")) {
+                player.getInventory().addItem(new ItemBuilder(Material.IRON_SWORD)
+                        .name("Custom Item")
+                        .modify(meta -> meta.setCustomModelData(15))
+                        .build());
             }
 
 //            if (args[0].equalsIgnoreCase("clearsnake")) {

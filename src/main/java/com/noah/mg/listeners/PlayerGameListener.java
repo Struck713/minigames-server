@@ -55,20 +55,21 @@ public class PlayerGameListener implements Listener {
             return;
         }
 
+        double damage = event.getDamage();
         if (damagedEntity instanceof Player) {
             Player damaged = (Player) damagedEntity;
             SlimePlayer damagedPlayerData = this.playerManager.getByPlayer(damaged);
             if (damagedPlayerData == null) return;
             if (!game.equals(damagedPlayerData.getGame())) return;
 
-            if (damaged.getHealth() - event.getDamage() <= 0) {
+            if (damaged.getHealth() - damage <= 0) {
                 game.playerDeath(damagedPlayerData, damagerPlayerData);
                 game.kill(damagedPlayerData, "died by the hand of " + ChatColor.WHITE + damager.getName() + ChatColor.GRAY + ".");
                 event.setCancelled(true);
                 return;
             }
 
-            boolean cancelled = game.playerDamage(damagedPlayerData, damagerPlayerData);
+            boolean cancelled = game.playerDamage(damagedPlayerData, damagerPlayerData, damage);
             event.setCancelled(cancelled);
             return;
         }
@@ -81,7 +82,7 @@ public class PlayerGameListener implements Listener {
                 return;
             }
 
-            event.setCancelled(game.entityDamage(damagerPlayerData, livingEntity));
+            event.setCancelled(game.entityDamage(damagerPlayerData, livingEntity, damage));
         }
 
     }

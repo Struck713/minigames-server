@@ -103,10 +103,14 @@ public class Lang {
         return Character.toUpperCase(string.charAt(0)) + string.substring(1);
     }
 
-    public static String number(long value, String name) {
-        String formatted = Lang.groupNumber(value) + " " + name;
-        if (value == 1) return formatted;
-        return formatted + 's';
+    public static String number(long value, String singular) {
+        return Lang.number(value, singular, singular + "s");
+    }
+
+    public static String number(long value, String singular, String plural) {
+        String formatted = Lang.groupNumber(value) + " ";
+        if (value == 1) return formatted + singular;
+        return formatted + plural;
     }
 
     public static String groupNumber(long value) {

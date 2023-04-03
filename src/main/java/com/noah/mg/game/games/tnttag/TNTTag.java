@@ -143,7 +143,7 @@ public class TNTTag extends Game {
     }
 
     @Override
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
         if (this.tagged == null || attacker == null) return true;
 
         Player taggedBukkit = this.tagged.toBukkit();

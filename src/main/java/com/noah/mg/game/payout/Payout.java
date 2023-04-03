@@ -1,6 +1,7 @@
 package com.noah.mg.game.payout;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.game.Game;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
@@ -25,12 +26,12 @@ public class Payout {
 
     private SlimePlayer player;
     private List<PayoutItem> items;
-    private boolean competitive;
+    private boolean soloMode;
 
-    public Payout(SlimePlayer player, boolean competitive) {
+    public Payout(SlimePlayer player, boolean soloMode) {
         this.player = player;
         this.items = new ArrayList<>();
-        this.competitive = competitive;
+        this.soloMode = soloMode;
     }
 
     public void add(PayoutItem item) {
@@ -44,7 +45,7 @@ public class Payout {
         this.player.sendMessage(ChatColor.WHITE + ChatColor.BOLD.toString() + "Payout");
         this.player.sendMessage(" ");
 
-        if (!this.competitive) {
+        if (this.soloMode) {
             this.player.sendMessage(ChatColor.WHITE + "You are playing in " + ServerConstants.PRIMARY_COLOR + "Solo Mode" + ChatColor.WHITE + ".");
             this.player.sendMessage(ChatColor.WHITE + "Play in " + ServerConstants.PRIMARY_COLOR + "Competitive Mode" + ChatColor.WHITE + " to earn more rewards!");
             this.player.sendMessage(" ");

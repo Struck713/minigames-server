@@ -23,7 +23,7 @@ public class GameInventory implements Listener {
     private List<GameItemInventory> gameItemInventories;
 
     public GameInventory(Hub hub, GameManager gameManager, PlayerManager playerManager) {
-        this.inventory = Bukkit.createInventory(null, 45, "Game Selector");
+        this.inventory = Bukkit.createInventory(null, 36, "Game Selector");
 
         this.gameItemInventories = new ArrayList<>();
         GameItems.all(item -> gameItemInventories.add(new GameItemInventory(hub, this, item, gameManager, playerManager)));
@@ -31,15 +31,12 @@ public class GameInventory implements Listener {
         new BukkitRunnable() {
 
             public void run() {
-                inventory.setItem(11, GameItems.TNTTAG.getItem(gameManager));
-                inventory.setItem(12, GameItems.BOAT_RACE.getItem(gameManager));
+                inventory.setItem(12, GameItems.TNTTAG.getItem(gameManager));
                 inventory.setItem(13, GameItems.DOGFIGHT.getItem(gameManager));
                 inventory.setItem(14, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
-                inventory.setItem(15, GameItems.ICE_BALL.getItem(gameManager));
-
-                inventory.setItem(30, GameItems.MURDER_MYSTERY.getItem(gameManager));
-                inventory.setItem(31, GameItems.MICRO_ARCADE.getItem(gameManager));
-                inventory.setItem(32, GameItems.INTO_THE_DARKNESS.getItem(gameManager));
+                inventory.setItem(21, GameItems.ICE_BALL.getItem(gameManager));
+                inventory.setItem(22, GameItems.MURDER_MYSTERY.getItem(gameManager));
+                inventory.setItem(23, GameItems.INTO_THE_DARKNESS.getItem(gameManager));
 
                 gameItemInventories.forEach(GameItemInventory::update);
             }

@@ -9,13 +9,19 @@ import java.util.ArrayList;
 @Getter
 public class GameLobbyCollection extends ArrayList<GameLobby> {
 
-    @Getter @Setter
-    private boolean boosted;
+    private GameItems item;
     private MapStore mapStore;
+    @Setter private boolean boosted;
 
     public GameLobbyCollection(GameItems item) {
+        this.item = item;
         this.boosted = false;
-        this.mapStore = new MapStore(item);
+        this.mapStore = new MapStore(this.item);
     }
+
+//    public void reload() {
+//        this.mapStore = new MapStore(this.item);
+//        for (GameLobby lobby : this) lobby.setMapStore(this.mapStore);
+//    }
 
 }

@@ -4,6 +4,7 @@ import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.chat.hover.content.Text;
+import org.apache.commons.lang.StringUtils;
 
 import java.util.Arrays;
 import java.util.List;
@@ -15,16 +16,12 @@ public class MessageBuilder {
         return new MessageBuilder(text);
     }
 
-    public static MessageBuilder of() {
-        return MessageBuilder.of("");
-    }
-
     private BaseComponent head;
     private BaseComponent current;
 
     private MessageBuilder(String text) {
-        this.head = new TextComponent(text);
-        this.current = this.head;
+        this.head = new TextComponent();
+        this.add(text);
     }
 
     public MessageBuilder hover(String... text) {
@@ -34,15 +31,17 @@ public class MessageBuilder {
     public MessageBuilder hover(List<String> text) {
         this.current.setHoverEvent(new HoverEvent(
                 HoverEvent.Action.SHOW_TEXT,
-                text.stream()
-                        .map(Text::new)
-                        .collect(Collectors.toList())
+                new Text(StringUtils.join(text, "\n"))
         ));
         return this;
     }
 
     public MessageBuilder add(String text) {
-        this.current = new TextComponent(text);
+        return this.add(new TextComponent(text));
+    }
+
+    public MessageBuilder add(TextComponent text) {
+        this.current = text;
         this.head.addExtra(this.current);
         return this;
     }

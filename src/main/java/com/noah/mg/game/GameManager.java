@@ -39,13 +39,11 @@ public class GameManager {
         GameItems.all(item -> this.lobbies.put(item, new GameLobbyCollection(item)));
 
         for (int i = 0; i < 2; i++) this.create(GameItems.TNTTAG);
-        //for (int i = 0; i < 2; i++) this.create(GameItems.BOAT_RACE);
         for (int i = 0; i < 2; i++) this.create(GameItems.DOGFIGHT);
         for (int i = 0; i < 2; i++) this.create(GameItems.ICE_BALL);
 
         this.create(GameItems.ZOMBIE_SURVIVAL);
         this.create(GameItems.MURDER_MYSTERY);
-        this.create(GameItems.MICRO_ARCADE);
 
         this.logger.info("Setup " + this.lobbies.size() + " game collections.");
     }

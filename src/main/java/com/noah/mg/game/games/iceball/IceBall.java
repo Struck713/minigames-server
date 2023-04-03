@@ -129,7 +129,7 @@ public class IceBall extends Game {
     }
 
     @Override
-    public boolean playerDamage(SlimePlayer player) {
+    public boolean playerDamage(SlimePlayer player, double damage) {
         return false;
     }
 
@@ -146,7 +146,7 @@ public class IceBall extends Game {
     }
 
     @Override
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
         return false;
     }
 }

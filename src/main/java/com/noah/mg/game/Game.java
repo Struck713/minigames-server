@@ -13,6 +13,7 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.TitleUtil;
 import lombok.Getter;
@@ -25,10 +26,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @Getter @Setter
 public abstract class Game {
@@ -89,12 +87,15 @@ public abstract class Game {
     @Accessors(fluent = true) private boolean canSwapHands = false;
     @Accessors(fluent = true) private boolean doSaturation = true;
     private boolean unending = false;
-    private boolean competitive = true;
 
+    private boolean soloMode;
+    private boolean timeMode;
 
     private List<SlimePlayer> winners = Collections.emptyList();
-    private GameScoreboard gameScoreboard;
+    private java.util.Map<SlimePlayer, Long> trackedTime;
+    private long startTime;
 
+    private GameScoreboard gameScoreboard;
     private KitManager kitManager;
 
     //base methods
@@ -110,8 +111,8 @@ public abstract class Game {
      */
     public void leave(SlimePlayer data) {}
 
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) { return false; }
-    public boolean playerDamage(SlimePlayer player) { return true; }
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) { return false; }
+    public boolean playerDamage(SlimePlayer player, double damage) { return true; }
     public boolean playerDeath(SlimePlayer playerData, SlimePlayer killer) { return false; }
     public boolean playerMove(SlimePlayer playerData) { return false; }
 
@@ -122,7 +123,7 @@ public abstract class Game {
     public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) { return true; }
     public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) { return true; }
 
-    public boolean entityDamage(SlimePlayer player, LivingEntity entity) { return true; }
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity, double damage) { return true; }
     public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return true; }
 
     public boolean vehicleExit(SlimePlayer playerData) {
@@ -131,6 +132,11 @@ public abstract class Game {
 
     public void kill(SlimePlayer player, String reason) {
         if (!this.getAlive().contains(player)) return;
+
+        if (this.isTimeMode()) {
+            if (this.trackedTime == null) this.trackedTime = new HashMap<>();
+            this.trackedTime.put(player, (System.currentTimeMillis() - this.startTime));
+        }
 
         Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
@@ -157,18 +163,16 @@ public abstract class Game {
     }
 
     public Payout getPayout(SlimePlayer player) {
-        Payout payout = new Payout(player, this.isCompetitive());
+        Payout payout = new Payout(player, this.isSoloMode());
 
         payout.add(new PayoutItem(PayoutType.COIN, 25, "Participation"));
         payout.add(new PayoutItem(PayoutType.EXPERIENCE, 5, "Participation"));
 
         // "⭐ DOUBLE COINS"
-        if (this.isBoosted()) {
-            payout.add(new PayoutMultiplier(PayoutType.COIN, 2, Lang.DOUBLE_COINS));
-        }
+        if (this.isBoosted()) payout.add(new PayoutMultiplier(PayoutType.COIN, 2, Lang.DOUBLE_COINS));
 
         // competitive only!
-        if (this.isCompetitive()) {
+        if (!this.isSoloMode()) {
             if (isWinner(player)) {
                 payout.add(new PayoutItem(PayoutType.COIN, 100, "Winning"));
                 payout.add(new PayoutItem(PayoutType.EXPERIENCE, 20, "Winning"));
@@ -179,6 +183,18 @@ public abstract class Game {
                 String reason = player.getRank().getPrefix() + ChatColor.WHITE + " rank";
                 payout.add(new PayoutMultiplier(PayoutType.COIN, multiplier, reason));
                 payout.add(new PayoutMultiplier(PayoutType.EXPERIENCE, multiplier, reason));
+            }
+
+        }
+
+        if (this.isTimeMode()) {
+            long time = this.trackedTime.getOrDefault(player, 0L) / 1000;
+            if (time > 0) {
+                String reason = "surviving " + Lang.number(time, "second");
+                int coins = (int) (time / RandomUtil.random(5, 10));
+                int exp = (int) (time / RandomUtil.random(15, 20));
+                payout.add(new PayoutItem(PayoutType.COIN, coins, reason));
+                payout.add(new PayoutItem(PayoutType.EXPERIENCE, exp, reason));
             }
         }
 
@@ -200,7 +216,6 @@ public abstract class Game {
     public boolean hasKitManager() { return this.kitManager != null; }
     public boolean isWinner(SlimePlayer player) { return this.winners != null && this.winners.contains(player); }
     public boolean isBoosted() { return this.gameManager.isBoosted(this.gameItem); }
-    public boolean isCompetitive() { return this.competitive; }
 
     public void setUnending(boolean unending) { this.unending = unending; this.gameTime = 1; }
     public void setInformation(String... information) { this.setInformation(Arrays.asList(information)); }

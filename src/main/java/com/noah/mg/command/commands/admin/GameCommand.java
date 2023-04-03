@@ -3,10 +3,7 @@ package com.noah.mg.command.commands.admin;
 import com.google.common.collect.ImmutableList;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.game.Game;
-import com.noah.mg.game.GameItems;
-import com.noah.mg.game.GameLobby;
-import com.noah.mg.game.GameManager;
+import com.noah.mg.game.*;
 import com.noah.mg.game.map.MapInformation;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
@@ -116,9 +113,9 @@ public class GameCommand extends Command {
         if (args.length == 1) return Arrays.asList("map", "force", "create", "list", "stop");
         if (args.length >= 2) {
             if (args[0].equalsIgnoreCase("map")) {
-                GameLobby lobby = data.getGame().getLobby();
-                if (lobby == null) return ImmutableList.of();
-                return lobby.getMapStore()
+                Game game = data.getGame();
+                if (game == null) return ImmutableList.of("reload");
+                return game.getLobby().getMapStore()
                         .getMaps()
                         .stream()
                         .map(MapInformation::getName)

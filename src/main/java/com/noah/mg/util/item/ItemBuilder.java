@@ -17,18 +17,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class ItemBuilder {
-    private static final HashMap<String, PotionEffect> effects;
-    private static boolean listener;
 
-    static {
-        ItemBuilder.listener = false;
-        effects = new HashMap<String, PotionEffect>();
-    }
-
-    private final ItemStack is;
+    private ItemStack is;
 
     public ItemBuilder(final Material mat) {
         this.is = new ItemStack(mat);
@@ -44,34 +39,22 @@ public class ItemBuilder {
     }
 
     public ItemBuilder name(final String name) {
-        final ItemMeta meta = this.is.getItemMeta();
-        meta.setDisplayName(name);
-        this.is.setItemMeta(meta);
-        return this;
+        return this.modify(meta -> meta.setDisplayName(name));
     }
 
     public ItemBuilder lore(String... lines) {
-        ItemMeta meta = this.is.getItemMeta();
-        List<String> lore = Arrays.asList(lines);
-        meta.setLore(lore.stream()
-                .map(item -> item.split("\n"))
-                .flatMap(Arrays::stream)
-                .collect(Collectors.toList())
-        );
-        this.is.setItemMeta(meta);
-        return this;
-    }
-
-    public ItemBuilder durability(final int durability) {
-        this.is.setDurability((short) durability);
-        return this;
+        return this.modify(meta -> {
+            List<String> lore = Arrays.asList(lines);
+            meta.setLore(lore.stream()
+                    .map(item -> item.split("\n"))
+                    .flatMap(Arrays::stream)
+                    .collect(Collectors.toList())
+            );
+        });
     }
 
     public ItemBuilder unbreakable(boolean unbreakable) {
-        ItemMeta meta = this.is.getItemMeta();
-        meta.setUnbreakable(unbreakable);
-        this.is.setItemMeta(meta);
-        return this;
+        return this.modify(meta -> meta.setUnbreakable(unbreakable));
     }
 
     public ItemBuilder data(final int data) {
@@ -79,47 +62,19 @@ public class ItemBuilder {
         return this;
     }
 
-    public ItemBuilder glow() {
-        return this.enchantment(Enchantment.DAMAGE_ALL).flags(ItemFlag.HIDE_ENCHANTS);
-    }
-
-    public ItemBuilder enchantment(final Enchantment enchantment, final int level) {
+    public ItemBuilder enchantment(Enchantment enchantment, int level) {
         this.is.addUnsafeEnchantment(enchantment, level);
         return this;
     }
 
-    public ItemBuilder enchantment(final Enchantment enchantment) {
+    public ItemBuilder enchantment(Enchantment enchantment) {
         this.is.addUnsafeEnchantment(enchantment, 1);
         return this;
     }
 
-    public ItemBuilder type(final Material material) {
+    public ItemBuilder type(Material material) {
         this.is.setType(material);
         return this;
-    }
-
-    public ItemBuilder clearLore() {
-        final ItemMeta meta = this.is.getItemMeta();
-        meta.setLore((List) new ArrayList());
-        this.is.setItemMeta(meta);
-        return this;
-    }
-
-    public ItemBuilder clearEnchantments() {
-        for (final Enchantment e : this.is.getEnchantments().keySet()) {
-            this.is.removeEnchantment(e);
-        }
-        return this;
-    }
-
-    public ItemBuilder color(final Color color) {
-        if (this.is.getType() == Material.LEATHER_BOOTS || this.is.getType() == Material.LEATHER_CHESTPLATE || this.is.getType() == Material.LEATHER_HELMET || this.is.getType() == Material.LEATHER_LEGGINGS) {
-            final LeatherArmorMeta meta = (LeatherArmorMeta) this.is.getItemMeta();
-            meta.setColor(color);
-            this.is.setItemMeta((ItemMeta) meta);
-            return this;
-        }
-        throw new IllegalArgumentException("color() only applicable for leather armor!");
     }
 
     public ItemBuilder headOptions(Player player) {
@@ -128,47 +83,22 @@ public class ItemBuilder {
     }
 
     public ItemBuilder headOptions(PlayerProfile profile) {
-        SkullMeta im = (SkullMeta)this.is.getItemMeta();
-        im.setOwnerProfile(profile);
-        this.is.setItemMeta(im);
-        return this;
-    }
-
-    public ItemBuilder headValue(String skullTexture) {
-
-        if (is.getType() != Material.PLAYER_HEAD) {
-            is.setType(Material.PLAYER_HEAD);
-        }
-
-//        if (!skullTexture.contains("http://textures.minecraft.net/texture/")) {
-//            skullTexture = "http://textures.minecraft.net/texture/" + skullTexture;
-//        }
-
-        ItemMeta im = this.is.getItemMeta();
-//        GameProfile profile = new GameProfile(UUID.randomUUID(), null);
-//        byte[] encodedData = Base64.getEncoder().encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", skullTexture).getBytes());
-//        profile.getProperties().put("textures", new Property("textures", new String(encodedData)));
-//        Field profileField = null;
-//        try {
-//            profileField = im.getClass().getDeclaredField("profile");
-//            profileField.setAccessible(true);
-//            profileField.set(im, profile);
-//        } catch (NoSuchFieldException | IllegalArgumentException | IllegalAccessException e1) {
-//            e1.printStackTrace();
-//        }
-        this.is.setItemMeta(im);
-        return this;
+        return this.<SkullMeta>modify((meta) -> meta.setOwnerProfile(profile));
     }
 
     public ItemBuilder flags(ItemFlag... flags) {
-        ItemMeta itemMeta = this.is.getItemMeta();
-        itemMeta.addItemFlags(flags);
-        this.is.setItemMeta(itemMeta);
-        return this;
+        return this.modify((meta) -> meta.addItemFlags(flags));
     }
 
+    public <T extends ItemMeta> ItemBuilder modify(Consumer<T> update) {
+        T meta = (T) this.is.getItemMeta();
+        update.accept(meta);
+        this.is.setItemMeta(meta);
+        return this;
+    }
 
     public ItemStack build() {
         return this.is;
     }
+
 }

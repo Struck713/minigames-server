@@ -17,6 +17,7 @@ import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Events;
+import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.TitleUtil;
 import org.bukkit.ChatColor;
@@ -86,8 +87,10 @@ public class PlayerLoginListener implements Listener {
         PunishmentData punishmentData = this.punishmentManager.load(playerData);
         if (punishmentData.isMuted()) playerData.setFlag(SlimePlayer.Flags.MUTED, true);
 
+        // resource pack!
+        player.setResourcePack(ServerConstants.RESOURCE_PACK, ServerConstants.RESOURCE_PACK_HASH, "Please accept the resource pack.", true);
         this.playerManager.updateVisibility(playerData);
-        Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
+        PlayerUtil.reset(player);
     }
 
     @EventHandler
@@ -109,8 +112,6 @@ public class PlayerLoginListener implements Listener {
         if (status == PlayerDataEvent.Status.JOIN_SERVER) {
 
             playerData.setScoreboard(new LobbyScoreboard());
-
-            PlayerUtil.reset(player);
             PlayerUtil.giveJoinItems(player);
 
             for (Cosmetic.Serialized serialized : this.cosmeticManager.loadActive(playerData)) {
@@ -130,8 +131,6 @@ public class PlayerLoginListener implements Listener {
             TitleUtil.sendTitle(player,
                     ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + ServerConstants.SERVER_NAME,
                     ChatColor.WHITE + "Welcome back, " + playerData.getDisplayName(ChatColor.WHITE) + "!");
-
-            player.setResourcePack(ServerConstants.RESOURCE_PACK);
             return;
         }
 
@@ -154,8 +153,14 @@ public class PlayerLoginListener implements Listener {
     public void onResourcePack(PlayerResourcePackStatusEvent event) {
         PlayerResourcePackStatusEvent.Status status = event.getStatus();
         Player player = event.getPlayer();
-        if (status == PlayerResourcePackStatusEvent.Status.DECLINED) player.kickPlayer("Please accept the resource pack!");
-        if (status == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD) player.kickPlayer("Failed to download the resource pack. Please try again.");
+        if (status == PlayerResourcePackStatusEvent.Status.ACCEPTED) return;
+        if (status == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
+            SlimePlayer playerData = this.playerManager.getByPlayer(player);
+            Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
+            return;
+        }
+
+        player.kickPlayer("Resource pack failed to load. Please try rejoining.");
     }
 
 }

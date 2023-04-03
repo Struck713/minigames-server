@@ -186,6 +186,7 @@ public class PlayerStateListener implements Listener {
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (playerData == null) return;
 
+        double damage = event.getDamage();
         if (playerData.isGame()) {
 
             Game game = playerData.getGame();
@@ -194,7 +195,7 @@ public class PlayerStateListener implements Listener {
                 return;
             }
 
-            if (player.getHealth() - event.getDamage() <= 0) {
+            if (player.getHealth() - damage <= 0) {
                 game.playerDeath(playerData, null);
                 game.kill(playerData, "died.");
                 event.setCancelled(true);
@@ -204,7 +205,7 @@ public class PlayerStateListener implements Listener {
             EntityDamageEvent.DamageCause cause = event.getCause();
             if (cause == EntityDamageEvent.DamageCause.CONTACT || cause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
 
-            boolean cancelled = game.playerDamage(playerData);
+            boolean cancelled = game.playerDamage(playerData, damage);
             event.setCancelled(cancelled);
             return;
         }

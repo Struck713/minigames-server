@@ -9,6 +9,9 @@ import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.player.MessageBuilder;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,16 +38,7 @@ public class PlayerChatListener implements Listener {
         Player player = event.getPlayer();
         String message = event.getMessage();
         SlimePlayer sender = this.playerManager.getByPlayer(player);
-        SlimeLevel levels = sender.getLevels();
 
-        String level = levels.getLevelColor().toString() + levels.getLevel();
-        String format = level + " " + sender.getDisplayName(ChatColor.GRAY) + ChatColor.WHITE + " " + message;
-//        BaseComponent format = MessageBuilder.of()
-//                .add(level)
-//                .add(" ")
-//                .add(sender.getDisplayName(ChatColor.GRAY))
-//                .add(" " + ChatColor.WHITE + message)
-//                .build();
         event.setCancelled(true);
 
         if (sender.getFlag(SlimePlayer.Flags.MUTED)) {
@@ -54,16 +48,29 @@ public class PlayerChatListener implements Listener {
             return;
         }
 
+        SlimeLevel levels = sender.getLevels();
+        String level = levels.getLevelColor().toString() + levels.getLevel();
+        BaseComponent format = MessageBuilder.of(level)
+                .hover(
+                        ServerConstants.PRIMARY_COLOR + "Level " + levels.getLevel(),
+                        ChatColor.WHITE + "Progress: " + ServerConstants.PRIMARY_COLOR +  levels
+                )
+                .add(" ")
+                .add(sender.getDisplayName(ChatColor.GRAY))
+                .hover(ChatColor.WHITE + "Rank and NAME")
+                .add(" " + ChatColor.WHITE + message)
+                .build();
+
         this.logManager.log(new LogData(player.getUniqueId(), new Date(), message));
 
         if (sender.isGame()) {
             Game game = sender.getGame();
             if (!game.getAlive().contains(sender) && game.getState() == Game.State.STARTED) {
-//                BaseComponent deadFormat = new TextComponent(ChatColor.DARK_GRAY + "[DEAD] ");
-//                deadFormat.addExtra(format);
+                BaseComponent deadFormat = new TextComponent(ChatColor.DARK_GRAY + ChatColor.BOLD.toString() + "D " + ChatColor.RESET);
+                deadFormat.addExtra(format);
                 for (SlimePlayer data : game.getPlayers()) {
                     if (game.getAlive().contains(data)) continue;
-                    data.sendMessage(ChatColor.DARK_GRAY + "[DEAD] " + format);
+                    data.sendMessage(deadFormat);
                 }
             } else for (SlimePlayer data : game.getPlayers()) data.sendMessage(format);
             return;

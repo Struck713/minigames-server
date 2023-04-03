@@ -206,7 +206,7 @@ public class MurderMystery extends Game {
     }
 
     @Override
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker) {
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
         if (attacker.equals(this.murder)) {
             ItemStack hand = attacker.toBukkit().getInventory().getItemInMainHand();
             String name = ItemUtil.getName(hand);
