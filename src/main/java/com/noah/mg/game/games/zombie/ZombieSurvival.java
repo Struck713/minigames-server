@@ -41,9 +41,7 @@ public class ZombieSurvival extends Game {
         this.setUnending(true);
         this.setGameScoreboard(new ZombieSurvivalScoreboard(this, this.getPlayerManager()));
 
-        this.bossBar = Bukkit.createBossBar("Waiting for game to start..", BarColor.GREEN, BarStyle.SOLID);
-        this.bossBar.setProgress(1);
-        this.bossBar.setVisible(true);
+        this.bossBar = Bukkit.createBossBar("Loading..", BarColor.GREEN, BarStyle.SOLID);
     }
 
     @Getter(AccessLevel.PACKAGE) private int wave;
@@ -76,6 +74,10 @@ public class ZombieSurvival extends Game {
 
         this.zombies = new ArrayList<>();
         this.wave = 0;
+
+        this.bossBar.setTitle("Waiting for game to start...");
+        this.bossBar.setProgress(1);
+        this.bossBar.setVisible(true);
     }
 
     @Override
