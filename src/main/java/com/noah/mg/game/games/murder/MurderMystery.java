@@ -22,6 +22,7 @@ import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
@@ -46,11 +47,11 @@ public class MurderMystery extends Game {
     public static final int COOLDOWN = 22;
     public static final int SPAWN_PARTS_TIMER = 25;
     public static final ItemStack PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Parts").build();
-    public static final ItemStack SHOP = new ItemBuilder(Material.CHEST).name(ChatColor.DARK_AQUA + "Shop").build();
+    public static final ItemStack SHOP = new ItemBuilder(Material.CRAFTING_TABLE).name(ChatColor.DARK_AQUA + "Craft").build();
 
-    public class Shop extends Menu {
+    public class CraftingMenu extends Menu {
 
-        public Shop(SlimePlayer player) {
+        public CraftingMenu(SlimePlayer player) {
             super(player, "Crafting", 9);
 
             int parts = MurderMystery.this.getParts(player);
@@ -64,6 +65,7 @@ public class MurderMystery extends Game {
 
             this.addButton(1, new ItemBuilder(Material.POTION)
                     .name(ChatColor.GRAY + "Revive Kit")
+                    .flags(ItemFlag.HIDE_POTION_EFFECTS, ItemFlag.HIDE_ATTRIBUTES)
                     .lore(
                             ChatColor.GRAY + "This item can be crafted with " + ChatColor.WHITE + "15 parts" + ChatColor.GRAY + ".",
                             " ",
@@ -244,7 +246,7 @@ public class MurderMystery extends Game {
         }
 
         if (name.equalsIgnoreCase("Shop")) {
-            new Shop(player);
+            new CraftingMenu(player);
 //            if (player.equals(this.murder)) {
 //                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
 //                return true;
@@ -284,7 +286,7 @@ public class MurderMystery extends Game {
 
         if (name.equalsIgnoreCase("Parts")) {
             UUID uuid = player.getUUID();
-            this.parts.put(uuid, this.parts.getOrDefault(uuid, 0) + 1);
+            this.parts.put(uuid, this.parts.getOrDefault(uuid, 0) + itemStack.getAmount());
             SoundUtil.send(player, Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 0.5f);
             item.remove();
             return false;

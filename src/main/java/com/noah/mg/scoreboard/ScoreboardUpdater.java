@@ -16,6 +16,8 @@ public class ScoreboardUpdater extends BukkitRunnable {
 
     public void run() {
         this.playerManager.getPlayers().forEach(player -> {
+            if (player == null) return;
+
             ScoreboardWrapper wrapper = player.getScoreboardWrapper();
             if (wrapper == null) return;
             wrapper.update(player);
