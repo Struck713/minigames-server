@@ -152,6 +152,8 @@ public class PlayerManager {
         }
 
         if (player.isGame()) this.leaveGame(player);
+
+        player.setParkour(null); // clear parkour
         player.sendMessage(Lang.get("Transport", "You are being sent to " + ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + "."));
         lobby.join(player);
 
@@ -160,10 +162,7 @@ public class PlayerManager {
     }
 
     private boolean isSameLocation(SlimePlayer player, Game game) { return player.isGame() && player.getGame().equals(game); }
-    private boolean isSameLocation(SlimePlayer player, SlimePlayer target) {
-        if (!(target.isGame() || player.isGame())) return true;
-        return isSameLocation(player, target.getGame());
-    }
+    private boolean isSameLocation(SlimePlayer player, SlimePlayer target) { return !(target.isGame() || player.isGame()) || isSameLocation(player, target.getGame()); }
 
     private void leaveGame(SlimePlayer player) {
         Game game = player.getGame();
