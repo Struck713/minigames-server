@@ -32,10 +32,24 @@ public class TimeUtil {
         return times.substring(0, times.length() - separator.length());
     }
 
-    public static String formatHHMM(int time) {
-        int minutes = time / 60;
-        int seconds = time % 60;
-        return (minutes < 10 ? "0" + minutes : minutes) + ":" + (seconds < 10 ? "0" + seconds : seconds);
+    public static String formatSmall(long millis) {
+        return formatSmall(millis, ", ");
+    }
+
+    public static String formatSmall(long millis, String separator) {
+        long days = TimeUnit.MILLISECONDS.toDays(millis);
+        long hours = TimeUnit.MILLISECONDS.toHours(millis) % 24;
+        long minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60;
+        long seconds = TimeUnit.MILLISECONDS.toSeconds(millis) % 60;
+
+        StringBuilder times = new StringBuilder();
+        if (days != 0) times.append(days + "d" + separator);
+        if (hours != 0) times.append(hours + "h" + separator);
+        if (minutes != 0) times.append(minutes + "m" + separator);
+        if (seconds != 0) times.append(seconds + "s" + separator);
+
+        if (times.length() == 0) return "None";
+        return times.substring(0, times.length() - separator.length());
     }
 
 

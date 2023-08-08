@@ -21,7 +21,7 @@ public class ParkourCommand extends Command {
     public ParkourCommand(ParkourManager parkourManager) {
         super("parkour", Lang.helpMenu("Parkour",
                 "/parkour list",
-                "/parkour start <parkour name>",
+                "/parkour join <parkour name>",
                 "/parkour leave"));
         this.parkourManager = parkourManager;
     }
@@ -46,12 +46,13 @@ public class ParkourCommand extends Command {
                 }
 
                 player.setParkour(null);
+                player.teleport(ServerConstants.getSpawnLocation());
                 player.sendMessage(Lang.get("Parkour", "You left %s.", parkour.getName()));
                 return CommandReturn.EXIT;
             }
         }
         if (args.length == 2) {
-            if (args[0].equalsIgnoreCase("start")) {
+            if (args[0].equalsIgnoreCase("join")) {
                 if (player.getParkour() != null) {
                     player.sendMessage(Lang.wrong("Parkour", "You must leave your parkour before starting another!"));
                     return CommandReturn.EXIT;
@@ -65,8 +66,9 @@ public class ParkourCommand extends Command {
                 }
 
                 World hubWorld = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-                player.toBukkit().teleport(parkour.getLocation(hubWorld));
+                player.toBukkit().teleport(parkour.getSpawn(hubWorld));
                 player.setParkour(parkour);
+                player.setParkourCheckpoint(0);
                 player.sendMessage(Lang.get("Parkour", "Joined the parkour, %s.", name));
                 return CommandReturn.EXIT;
             }
@@ -76,7 +78,7 @@ public class ParkourCommand extends Command {
 
     @Override
     public List<String> tabComplete(SlimePlayer data, String[] args) {
-        if (args.length == 1) return Arrays.asList("list", "start", "leave");
+        if (args.length == 1) return Arrays.asList("list", "join", "leave");
         if (args.length == 2) return this.parkourManager.getNames();
         return ImmutableList.of();
     }

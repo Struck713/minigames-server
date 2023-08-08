@@ -251,9 +251,10 @@ public class PlayerStateListener implements Listener {
 
         Parkour parkour = playerData.getParkour();
         if (parkour == null) return;
+        parkour.doCheckpoint(playerData);
 
         if (!(y < parkour.getLowBound())) return;
-        player.teleport(playerData.getParkour().getLocation(player.getWorld()));
+        player.teleport(parkour.getCheckpoint(playerData));
     }
 
     @EventHandler

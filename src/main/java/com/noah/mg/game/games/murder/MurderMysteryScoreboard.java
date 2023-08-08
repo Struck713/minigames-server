@@ -7,6 +7,7 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameScoreboard;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.TimeUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
@@ -28,6 +29,8 @@ public class MurderMysteryScoreboard extends GameScoreboard {
     @Override
     public List<String> init() {
         return Arrays.asList(
+                "The game has not started.",
+                ScoreboardWrapper.BLANK,
                 "Your role is undecided.",
                 ScoreboardWrapper.BLANK,
                 ScoreboardWrapper.BLANK,
@@ -47,11 +50,9 @@ public class MurderMysteryScoreboard extends GameScoreboard {
         }
 
         if (this.murderMystery.getState() == Game.State.STARTED) {
-            if (this.murderMystery.isMurder(player)) {
-                wrapper.setLine(3, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number(this.murderMystery.getKills(), "kill") + ChatColor.WHITE + ".");
-                wrapper.setLine(2, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number(this.murderMystery.getParts(player), "part") + ChatColor.WHITE + ".");
-            }
+            if (this.murderMystery.isMurder(player)) wrapper.setLine(3, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number(this.murderMystery.getKills(), "kill") + ChatColor.WHITE + ".");
             else wrapper.setLine(3, ChatColor.WHITE + "You have " + ServerConstants.PRIMARY_COLOR + Lang.number(this.murderMystery.getParts(player), "part") + ChatColor.WHITE + ".");
+            wrapper.setLine(6, ChatColor.WHITE + "Game ends in " + ServerConstants.PRIMARY_COLOR + TimeUtil.formatSmall(this.murderMystery.getLobby().getTime() * 1000L) + ChatColor.WHITE + ".");
         }
 
     }

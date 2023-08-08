@@ -3,6 +3,7 @@ package com.noah.mg.game.games.tnttag;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.cooldown.Cooldown;
+import com.noah.mg.game.games.tnttag.kit.DefaultKit;
 import com.noah.mg.game.games.tnttag.kit.JumperKit;
 import com.noah.mg.game.games.tnttag.kit.SpeedDemonKit;
 import com.noah.mg.game.kit.Kit;
@@ -58,7 +59,7 @@ public class TNTTag extends Game {
         this.setGameScoreboard(new TNTTagScoreboard(this));
         this.setKitManager(new KitManager(
                 this,
-                KitManager.DEFAULT_KIT,
+                new DefaultKit(),
                 new SpeedDemonKit(),
                 new JumperKit()
         ));

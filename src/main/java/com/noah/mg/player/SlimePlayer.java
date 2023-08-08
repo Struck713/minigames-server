@@ -60,6 +60,7 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
     @Setter private transient Player player;
     @Setter private transient Game game;
     @Setter private transient Parkour parkour;
+    @Setter private transient int parkourCheckpoint;
     @Setter private transient List<Cosmetic> cosmetics;
 
     @Setter private transient List<Flags> flags;

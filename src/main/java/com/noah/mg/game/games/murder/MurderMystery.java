@@ -61,7 +61,23 @@ public class MurderMystery extends Game {
                             ChatColor.GRAY + "This item can be crafted with " + ChatColor.WHITE + "10 parts" + ChatColor.GRAY + ".",
                             " ",
                             (parts >= 10) ? ChatColor.GREEN + "Click to craft!" : ChatColor.RED + "You don't have enough parts to craft."
-                    ).build());
+                    ).build(),
+                    clickType -> {
+                        if (parts < 10 || isMurder(player) || isSheriff(player)) {
+                            player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
+                            return;
+                        }
+
+                        MurderMystery.this.setParts(player, parts - 10);
+
+                        ItemStack parts10 = PART.clone();
+                        parts10.setAmount(10);
+                        player.getInventory().removeItem(parts10);
+
+                        player.toBukkit().getInventory().addItem(GUN);
+                        player.sendMessage(Lang.get("Crafting", "Crafted a gun! Go hunt down that murderer!"));
+                        SoundUtil.send(player, Sound.BLOCK_ANVIL_USE);
+                    });
 
             this.addButton(1, new ItemBuilder(Material.POTION)
                     .name(ChatColor.GRAY + "Revive Kit")
@@ -133,7 +149,7 @@ public class MurderMystery extends Game {
 
             Player bukkitPlayer = player.toBukkit();
             bukkitPlayer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 100 * 20, 10, true, false));
-            if (player.equals(this.murder)) TitleUtil.sendTitle(bukkitPlayer,  MURDERER_TAG, ChatColor.GRAY + "Stay secretive, get as many eliminations as possible.", 1, 5, 1);
+            if (player.equals(this.murder)) TitleUtil.sendTitle(bukkitPlayer,  MURDERER_TAG, ChatColor.GRAY + "Stay secretive: do what you have to.", 1, 5, 1);
             else if (player.equals(this.sheriff)) TitleUtil.sendTitle(bukkitPlayer, SHERIFF_TAG, ChatColor.GRAY + "Catch the murderer before it's too late!", 1, 5, 1);
             else TitleUtil.sendTitle(bukkitPlayer, INNOCENT_TAG, ChatColor.GRAY + "Stay alive as long as possible.", 1, 5, 1);
         }
@@ -245,7 +261,7 @@ public class MurderMystery extends Game {
             return true;
         }
 
-        if (name.equalsIgnoreCase("Shop")) {
+        if (name.equalsIgnoreCase("Craft")) {
             new CraftingMenu(player);
 //            if (player.equals(this.murder)) {
 //                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
@@ -348,6 +364,7 @@ public class MurderMystery extends Game {
     public boolean isMurder(SlimePlayer player) { return player.equals(this.murder); }
     public boolean isSheriff(SlimePlayer player) { return player.equals(this.sheriff); }
     public int getParts(SlimePlayer player) { return this.parts.getOrDefault(player.getUUID(), 0); }
+    public void setParts(SlimePlayer player, int parts) { this.parts.put(player.getUUID(), parts); }
     public int getKills() { return this.kills; }
 
 }

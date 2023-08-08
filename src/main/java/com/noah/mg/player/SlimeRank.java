@@ -4,12 +4,14 @@ import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public enum SlimeRank {
 
-    MEMBER("Member", "", '\u0000', 0),
+    MEMBER("Member", "", '\0', 0),
 
 //    BOUNCE("Bounce", ChatColor.GREEN + "Bounce", 10),
     REAL("Real", ChatColor.GOLD + "Real", '\uE000', 15),
@@ -24,13 +26,13 @@ public enum SlimeRank {
     DEVELOPER("Developer", ChatColor.RED + "Dev", '\uE007', 101);
 
     private String name;
-    //private String prefix;
+    private String prefix;
     private char unicode;
     private int power;
 
     SlimeRank(String name, String prefix, char unicode, int power) {
         this.name = name;
-        //this.prefix = prefix;
+        this.prefix = prefix;
         this.unicode = unicode;
         this.power = power;
     }
@@ -71,8 +73,9 @@ public enum SlimeRank {
     }
 
     public String getPrefix() {
-        return ChatColor.WHITE.toString() + this.unicode;
+        return this.getPrefix(false);
     }
+    public String getPrefix(boolean traditional) { return traditional ? ChatColor.WHITE + this.prefix : ChatColor.WHITE.toString() + this.unicode; }
 
     public int getPower() {
         return this.power;
