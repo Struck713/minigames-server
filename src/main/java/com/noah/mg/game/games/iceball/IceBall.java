@@ -98,7 +98,9 @@ public class IceBall extends Game {
     @Override
     public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) {
         if (!(projectile instanceof Arrow)) return false;
+        
         projectile.remove();
+        player.getInventory().remove(ARROW); // no shot this works
 
         Player bukkitPlayer = player.toBukkit();
         Snowball snowball = bukkitPlayer.launchProjectile(Snowball.class);
@@ -142,6 +144,11 @@ public class IceBall extends Game {
 
         }
 
+        return false;
+    }
+
+    @Override
+    public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) {
         return false;
     }
 
