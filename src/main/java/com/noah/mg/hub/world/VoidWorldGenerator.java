@@ -15,7 +15,7 @@ public class VoidWorldGenerator extends ChunkGenerator {
         return false;
     }
 
-    public ChunkGenerator.ChunkData generateChunkData(final World world, final Random random, final int chunkX, final int chunkZ, final ChunkGenerator.BiomeGrid biome) {
+    public ChunkGenerator.ChunkData generateChunkData(final World world, final Random random, final int chunkX, final int chunkZ, final ChunkGenerator.ChunkData biome) {
         final ChunkGenerator.ChunkData data = Bukkit.createChunkData(world);
         for (int x = 0; x < 16; ++x) {
             for (int y = 0; y < 16; ++y) {

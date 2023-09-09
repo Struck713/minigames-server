@@ -44,6 +44,7 @@ public class GameManager {
 
         this.create(GameItems.ZOMBIE_SURVIVAL);
         this.create(GameItems.MURDER_MYSTERY);
+        this.create(GameItems.HUNGER_GAMES);
 
         this.logger.info("Setup " + this.lobbies.size() + " game collections.");
     }

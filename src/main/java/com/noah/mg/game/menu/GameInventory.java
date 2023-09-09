@@ -34,6 +34,7 @@ public class GameInventory implements Listener {
                 inventory.setItem(12, GameItems.TNTTAG.getItem(gameManager));
                 inventory.setItem(13, GameItems.DOGFIGHT.getItem(gameManager));
                 inventory.setItem(14, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
+                inventory.setItem(16, GameItems.HUNGER_GAMES.getItem(gameManager));
                 inventory.setItem(21, GameItems.ICE_BALL.getItem(gameManager));
                 inventory.setItem(22, GameItems.MURDER_MYSTERY.getItem(gameManager));
                 inventory.setItem(23, GameItems.INTO_THE_DARKNESS.getItem(gameManager));

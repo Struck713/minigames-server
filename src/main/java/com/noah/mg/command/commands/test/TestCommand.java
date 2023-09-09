@@ -1,37 +1,44 @@
 package com.noah.mg.command.commands.test;
 
-import com.noah.mg.Hub;
-import com.noah.mg.ServerConstants;
-import com.noah.mg.command.Command;
-import com.noah.mg.command.CommandReturn;
-import com.noah.mg.cosmetics.Cosmetic;
-import com.noah.mg.cosmetics.CosmeticManager;
-import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.SlimeRank;
-import com.noah.mg.util.Lang;
-import com.noah.mg.util.RandomUtil;
-import com.noah.mg.util.item.ItemBuilder;
-import com.noah.mg.util.player.SoundUtil;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
-import net.md_5.bungee.api.chat.hover.content.Text;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringUtils;
-import org.bukkit.*;
-import org.bukkit.event.Listener;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang.StringUtils;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
+
+import com.noah.mg.Hub;
+import com.noah.mg.ServerConstants;
+import com.noah.mg.command.Command;
+import com.noah.mg.command.CommandReturn;
+import com.noah.mg.cosmetics.CosmeticManager;
+import com.noah.mg.game.games.hg.HungerGames;
+import com.noah.mg.game.games.hg.HungerGames.ChestType;
+import com.noah.mg.game.games.hg.loot.LootItem;
+import com.noah.mg.game.games.hg.loot.LootTable;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.SlimeRank;
+import com.noah.mg.util.Lang;
+import com.noah.mg.util.item.ItemBuilder;
+import com.noah.mg.util.player.SoundUtil;
+
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.hover.content.Text;
 
 public class TestCommand extends Command implements Listener {
 
@@ -69,15 +76,29 @@ public class TestCommand extends Command implements Listener {
                 player.toBukkit().spigot().sendMessage(component);
             }
 
-            if (args[0].equalsIgnoreCase("random")) {
-                Cosmetic cosmetic = RandomUtil.random(this.cosmeticManager.ofType(Cosmetic.Type.HAT));
-                if (this.cosmeticManager.hasCosmetic(player, cosmetic)) {
-                    player.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
-                } else {
-                    this.cosmeticManager.addCosmetic(player, cosmetic);
-                    player.sendMessage(Lang.get("Cosmetic", "Gave you the %s hat!", cosmetic.getName()));
+            if (args[0].equalsIgnoreCase("loottables")) {
+                player.sendMessage("Showing loot table information:");
+                for (ChestType type : HungerGames.ChestType.values()) {
+                    player.sendMessage("--------------------");
+                    player.sendMessage(ChatColor.BOLD + type.getKey() + ":");
+                    LootTable table = type.getTable();
+                    for (LootItem item : table.getItems()) {
+                        ItemStack itemStack = item.getItem();
+                        double chance = (((double)item.getChance() / table.getTotalChance()) * 100D);
+                        player.sendMessage(" - " + itemStack.getAmount() + "x " + Lang.NUMBER_FORMAT.format(itemStack.getType().name()) + ": " + chance + "%");
+                    }
                 }
             }
+
+            // if (args[0].equalsIgnoreCase("random")) {
+            //     Cosmetic cosmetic = RandomUtil.random(this.cosmeticManager.ofType(Cosmetic.Type.HAT));
+            //     if (this.cosmeticManager.hasCosmetic(player, cosmetic)) {
+            //         player.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
+            //     } else {
+            //         this.cosmeticManager.addCosmetic(player, cosmetic);
+            //         player.sendMessage(Lang.get("Cosmetic", "Gave you the %s hat!", cosmetic.getName()));
+            //     }
+            // }
 
             if (args[0].equalsIgnoreCase("item")) {
                 player.getInventory().addItem(new ItemBuilder(Material.IRON_SWORD)

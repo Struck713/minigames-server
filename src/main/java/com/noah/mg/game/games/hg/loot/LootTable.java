@@ -5,19 +5,14 @@ import org.bukkit.inventory.ItemStack;
 
 import com.noah.mg.util.RandomUtil;
 
-public class LootTable {
+import lombok.Getter;
 
-    public static final LootTable BASIC = new LootTable(
-        new LootItem(Material.ACACIA_BOAT, 10, 10),
-        new LootItem(Material.ACACIA_BOAT, 10, 10),
-        new LootItem(Material.ACACIA_BOAT, 10, 10),
-        new LootItem(Material.ACACIA_BOAT, 10, 10),
-        new LootItem(Material.ACACIA_BOAT, 10, 10)
-    );
+@Getter
+public class LootTable {
 
     private int totalChance;
     private LootItem[] items;
-
+    
     public LootTable(LootItem... items) {
         this.items = items;
         for (LootItem item : items) totalChance += item.getChance();
@@ -25,7 +20,8 @@ public class LootTable {
 
     public ItemStack random() {
         int index = 0;
-        for (int weight = RandomUtil.random(0, totalChance); weight  < items.length; weight++) {
+        int weight = RandomUtil.random(0, totalChance);
+        for (; index < items.length; index++) {
             weight -= items[index].getChance();
             if (weight <= 0) break;
         }

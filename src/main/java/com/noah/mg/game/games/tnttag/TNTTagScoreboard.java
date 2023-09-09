@@ -23,7 +23,7 @@ public class TNTTagScoreboard extends GameScoreboard {
     @Override
     public List<String> init() {
         return Arrays.asList(
-                ChatColor.WHITE + "A tagger will be chosen in " + ChatColor.WHITE + "10s",
+                ChatColor.WHITE + "A tagger will be chosen in " + ServerConstants.PRIMARY_COLOR + "10s",
                 ChatColor.WHITE + "The TNT is not ignited.",
                 ScoreboardWrapper.BLANK,
                 ChatColor.WHITE + "Run away from the tagger as fast",
