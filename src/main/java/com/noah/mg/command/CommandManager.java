@@ -1,10 +1,10 @@
 package com.noah.mg.command;
 
-import com.noah.mg.Hub;
-import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.log.LogData;
-import com.noah.mg.player.log.LogManager;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.command.CommandMap;
@@ -15,10 +15,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerCommandSendEvent;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import com.noah.mg.Hub;
+import com.noah.mg.player.PlayerManager;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.log.LogData;
+import com.noah.mg.player.log.LogManager;
 
 public class CommandManager implements Listener {
 

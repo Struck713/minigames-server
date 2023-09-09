@@ -1,10 +1,15 @@
 package com.noah.mg.util;
 
-import com.noah.mg.game.map.MapPoint;
+import java.util.AbstractMap;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.stream.Stream;
+
 import org.bukkit.Location;
 
-import java.util.*;
-import java.util.stream.Stream;
+import com.noah.mg.game.map.MapPoint;
 
 public class RandomUtil {
 

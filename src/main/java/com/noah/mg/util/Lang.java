@@ -1,13 +1,14 @@
 package com.noah.mg.util;
 
-import com.noah.mg.ServerConstants;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.List;
+
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+
+import com.noah.mg.ServerConstants;
 
 public class Lang {
 

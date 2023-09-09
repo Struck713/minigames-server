@@ -1,10 +1,43 @@
 package com.noah.mg;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.boss.BossBar;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.java.JavaPlugin;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.noah.mg.command.CommandManager;
-import com.noah.mg.command.commands.*;
-import com.noah.mg.command.commands.admin.*;
+import com.noah.mg.command.commands.CrateCommand;
+import com.noah.mg.command.commands.FriendCommand;
+import com.noah.mg.command.commands.GameJoinCommand;
+import com.noah.mg.command.commands.HelpCommand;
+import com.noah.mg.command.commands.HeyCommand;
+import com.noah.mg.command.commands.HubCommand;
+import com.noah.mg.command.commands.MessageCommand;
+import com.noah.mg.command.commands.ParkourCommand;
+import com.noah.mg.command.commands.admin.AnnounceCommand;
+import com.noah.mg.command.commands.admin.CoinCommand;
+import com.noah.mg.command.commands.admin.EditCommand;
+import com.noah.mg.command.commands.admin.GameCommand;
+import com.noah.mg.command.commands.admin.GameModeCommands;
+import com.noah.mg.command.commands.admin.LogCommand;
+import com.noah.mg.command.commands.admin.MapCommand;
+import com.noah.mg.command.commands.admin.ProfileCommand;
+import com.noah.mg.command.commands.admin.RankCommand;
+import com.noah.mg.command.commands.admin.SendCommand;
+import com.noah.mg.command.commands.admin.ServerCommand;
+import com.noah.mg.command.commands.admin.StaffChatCommand;
+import com.noah.mg.command.commands.admin.WorldCommand;
 import com.noah.mg.command.commands.admin.punish.BanCommand;
 import com.noah.mg.command.commands.admin.punish.MuteCommand;
 import com.noah.mg.command.commands.admin.punish.WarningCommand;
@@ -44,18 +77,6 @@ import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.player.updater.LevelUpdater;
 import com.noah.mg.scoreboard.ScoreboardUpdater;
 import com.noah.mg.util.world.EntityUtil;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.World;
-import org.bukkit.boss.BossBar;
-import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.plugin.PluginManager;
-import org.bukkit.plugin.java.JavaPlugin;
-
-import java.util.*;
 
 public class Hub extends JavaPlugin {
 

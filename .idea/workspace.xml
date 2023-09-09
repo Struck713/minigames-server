@@ -6,7 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/PlayerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/PlayerManager.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -240,7 +239,8 @@
       <workItem from="1691294198918" duration="3718000" />
       <workItem from="1691307425669" duration="776000" />
       <workItem from="1691354190057" duration="5285000" />
-      <workItem from="1691455043711" duration="4710000" />
+      <workItem from="1691455043711" duration="5318000" />
+      <workItem from="1693169162552" duration="1000" />
     </task>
     <servers />
   </component>

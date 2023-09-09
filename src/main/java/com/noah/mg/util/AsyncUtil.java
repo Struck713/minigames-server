@@ -1,10 +1,11 @@
 package com.noah.mg.util;
 
-import com.noah.mg.Hub;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import org.bukkit.scheduler.BukkitRunnable;
+
+import com.noah.mg.Hub;
 
 public class AsyncUtil {
 
