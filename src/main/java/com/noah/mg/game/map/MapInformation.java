@@ -48,8 +48,10 @@ public class MapInformation {
 
         World world = Bukkit.createWorld(new WorldCreator(name));
         world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        world.setGameRule(GameRule.DO_MOB_LOOT, false);
         world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
         world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+        world.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
         world.setClearWeatherDuration(Integer.MAX_VALUE);
         map.setWorld(world);
 
