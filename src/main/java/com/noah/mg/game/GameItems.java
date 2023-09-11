@@ -1,39 +1,39 @@
 package com.noah.mg.game;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+
 import com.noah.mg.ServerConstants;
-import com.noah.mg.game.games.dogfight.Dogfight;
 import com.noah.mg.game.games.hg.HungerGames;
 import com.noah.mg.game.games.iceball.IceBall;
-import com.noah.mg.game.games.itd.IntoTheDarkness;
 import com.noah.mg.game.games.murder.MurderMystery;
 import com.noah.mg.game.games.tnttag.TNTTag;
 import com.noah.mg.game.games.zombie.ZombieSurvival;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
-import lombok.Getter;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
+import lombok.Getter;
 
 @Getter
 public enum GameItems {
 
     TNTTAG(TNTTag.class, "TNT Tag", "Tag", "Blow up your friends in this fast paced game of tag!", Material.TNT),
     ZOMBIE_SURVIVAL(ZombieSurvival.class, "Zombie Survival", "Survival", "You vs 50 waves of zombies. Do you think you can survive?", Material.ZOMBIE_HEAD),
-    DOGFIGHT(Dogfight.class, "Dogfight", "Combat", "This game will make you feel like Tom Cruise.", Material.ELYTRA),
-    HUNGER_GAMES(HungerGames.class, "Hunger Games", "Combat", "Our take on the Mincraft classic.", Material.DIAMOND_AXE),
+    //DOGFIGHT(Dogfight.class, "Dogfight", "Combat", "This game will make you feel like Tom Cruise.", Material.ELYTRA),
+    HUNGER_GAMES(HungerGames.class, "Hunger Games", "Combat", "Our take on the Minecraft classic.", Material.DIAMOND_AXE),
     //BOAT_RACE(BoatRace.class, "Boat Race", "Race", "Think of any racing game you've ever played. Now make it 10x harder. That's this game.", Material.OAK_BOAT),
     MURDER_MYSTERY(MurderMystery.class, "Murder Mystery", "Mystery", "This is our take on a classic game. Solve the murder mystery before it's too late!", Material.IRON_SWORD),
-    ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW),
+    ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW);
     //MICRO_ARCADE(MicroArcade.class, "Micro Arcade", "Arcade", "The mini-mini-games! Players play \"micro\"-games to collect points. The person with the most points at the end wins!", Material.COMMAND_BLOCK_MINECART),
-    INTO_THE_DARKNESS(IntoTheDarkness.class, "Into The Darkness", "Horror", "Our first adventure story game: Something evil is lurking. Will you be able to stop it?", Material.SCULK_CATALYST);
+    //INTO_THE_DARKNESS(IntoTheDarkness.class, "Into The Darkness", "Horror", "Our first adventure story game: Something evil is lurking. Will you be able to stop it?", Material.SCULK_CATALYST);
 
     private Class<? extends Game> clazz;
     private String name;

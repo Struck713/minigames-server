@@ -118,7 +118,7 @@ public class PlayerStateListener implements Listener {
             case "My Profile": new StatisticsMenu(this.plugin, playerData, this.statisticsManager); break;
         }
 
-        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
+        event.setCancelled(!playerData.isEdit());
     }
 
     @EventHandler
@@ -133,12 +133,9 @@ public class PlayerStateListener implements Listener {
                 return;
             }
 
-            if (game.getState() == Game.State.STARTED) {
-                event.setCancelled(!game.canDropItems());
-                return;
-            }
+            if (game.getState() == Game.State.STARTED && game.canDropItems()) return;
         }
-        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
+        event.setCancelled(!playerData.isEdit());
     }
 
     @EventHandler
@@ -147,33 +144,39 @@ public class PlayerStateListener implements Listener {
         SlimePlayer playerData = playerManager.getByPlayer(player);
         if (playerData.isGame()) {
             Game game = playerData.getGame();
-            if (game.getState() == Game.State.STARTED) {
-                event.setCancelled(!game.canSwapHands());
+            if (game.getState() == Game.State.STARTED && game.canSwapHands()) 
                 return;
-            }
         }
 
-        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
+        event.setCancelled(!playerData.isEdit());
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
         SlimePlayer playerData = playerManager.getByPlayer(player);
-        //if (playerData.isGame()) return;
+        if (playerData.isGame()) {
+            Game game = playerData.getGame();
+            if (game.getState() == Game.State.STARTED && game.canManageInventory()) 
+                return;
+        }
 
         final Inventory inventory = event.getClickedInventory();
         if (inventory == null) return;
         if (inventory != player.getInventory()) return;
 
-        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
+        event.setCancelled(!playerData.isEdit());
     }
 
     @EventHandler
     public void onFood(FoodLevelChangeEvent event) {
         final Player player = (Player) event.getEntity();
         final SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.getFlag(SlimePlayer.Flags.FEED)) return;
+        if (playerData.isGame()) {
+            Game game = playerData.getGame();
+            if (game.getState() == Game.State.STARTED && game.doSaturation()) 
+                return;
+        }
 
         event.setFoodLevel(20);
         event.setCancelled(true);
@@ -212,10 +215,8 @@ public class PlayerStateListener implements Listener {
             return;
         }
 
-        if (playerData.getFlag(SlimePlayer.Flags.HEAL)) {
-            event.setDamage(0.0);
-            event.setCancelled(true);
-        }
+        event.setDamage(0.0);
+        event.setCancelled(true);
     }
 
     @EventHandler
@@ -268,7 +269,7 @@ public class PlayerStateListener implements Listener {
     public void onArmorStand(PlayerArmorStandManipulateEvent event) {
         Player player = event.getPlayer();
         SlimePlayer playerData = playerManager.getByPlayer(player);
-        event.setCancelled(!playerData.getFlag(SlimePlayer.Flags.EDIT));
+        event.setCancelled(!playerData.isEdit());
     }
 
 }

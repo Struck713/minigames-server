@@ -15,8 +15,8 @@ public class EditCommand extends Command {
 
     @Override
     public CommandReturn execute(final SlimePlayer player, final String[] args) {
-        boolean edit = player.getFlag(SlimePlayer.Flags.EDIT);
-        player.setFlag(SlimePlayer.Flags.EDIT, !edit);
+        boolean edit = player.isEdit();
+        player.setEdit(!edit);
         player.sendMessage(Lang.get("Edit", edit ? (ChatColor.RED + "False") : (ChatColor.GREEN + "True")));
         return CommandReturn.EXIT;
     }

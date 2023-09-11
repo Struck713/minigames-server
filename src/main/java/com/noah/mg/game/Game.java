@@ -85,7 +85,9 @@ public abstract class Game {
     private SlimeRank requiredRank = SlimeRank.MEMBER;
     @Accessors(fluent = true) private boolean canDropItems = false;
     @Accessors(fluent = true) private boolean canSwapHands = false;
-    @Accessors(fluent = true) private boolean doSaturation = true;
+    @Accessors(fluent = true) private boolean canManageInventory = false;
+    @Accessors(fluent = true) private boolean doDamage = false;
+    @Accessors(fluent = true) private boolean doSaturation = false;
     private boolean unending = false;
 
     private boolean soloMode;
@@ -111,20 +113,20 @@ public abstract class Game {
      */
     public void leave(SlimePlayer data) {}
 
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) { return false; }
-    public boolean playerDamage(SlimePlayer player, double damage) { return true; }
-    public boolean playerDeath(SlimePlayer playerData, SlimePlayer killer) { return false; }
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) { return !this.doDamage; }
+    public boolean playerDamage(SlimePlayer player, double damage) { return !this.doDamage; }
+    public boolean playerDeath(SlimePlayer playerData, SlimePlayer killer) { return !this.doDamage; }
     public boolean playerMove(SlimePlayer playerData) { return false; }
 
     public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) { return false; }
     public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
-    public boolean playerPickupItem(SlimePlayer playerData, Item item) { return true; }
+    public boolean playerPickupItem(SlimePlayer playerData, Item item) { return !this.canDropItems(); }
 
     public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) { return true; }
     public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) { return true; }
 
-    public boolean entityDamage(SlimePlayer player, LivingEntity entity, double damage) { return true; }
-    public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return true; }
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity, double damage) { return !this.doDamage; }
+    public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return !this.doDamage; }
 
     public boolean vehicleExit(SlimePlayer playerData) {
         return true;

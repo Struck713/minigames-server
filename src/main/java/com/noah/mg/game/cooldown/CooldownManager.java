@@ -20,6 +20,14 @@ public class CooldownManager {
     private ChatColor full;
     private ChatColor left;
 
+    /**
+     * Create a cooldown manager for a game. You can customize it too.
+     * 
+     * @param game the {@link Game}
+     * @param scale the scale (amount of boxes)
+     * @param full the color for full boxes
+     * @param left the color for empty boxes
+     */
     public CooldownManager(Game game, int scale, ChatColor full, ChatColor left) {
         this.cooldowns =  new HashMap<>();
         this.game = game;
@@ -28,6 +36,10 @@ public class CooldownManager {
         this.left = left;
     }
 
+    /*
+     * This is just the updater for the cooldown, needs to be called
+     * in update.
+     */
     public void update() {
         this.game.getPlayers().forEach(player -> {
             UUID uuid = player.getUUID();
@@ -46,10 +58,23 @@ public class CooldownManager {
         });
     }
 
+    /**
+     * Initialize a cooldown for a {@link SlimePlayer}
+     * 
+     * @param player the {@link SlimePlayer}
+     * @param name the cooldown name
+     * @param time the time (in seconds)
+     */
     public void add(SlimePlayer player, String name, int time) {
         this.cooldowns.put(player.getUUID(), new Cooldown(name, time, this.scale));
     }
 
+    /**
+     * Check if a player is cooling down
+     * 
+     * @param player the {@link SlimePlayer}
+     * @return if the player is cooling down or not
+     */
     public boolean is(SlimePlayer player) {
         return this.cooldowns.containsKey(player.getUUID());
     }

@@ -212,24 +212,4 @@ public class PlayerGameListener implements Listener {
         event.setCancelled(cancelled);
     }
 
-    @EventHandler
-    public void onVehicleExit(VehicleExitEvent event) {
-        LivingEntity whoExited = event.getExited();
-        if (!(whoExited instanceof Player)) return;
-        Player player = (Player) whoExited;
-        SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.isGame()) return;
-
-        Game game = playerData.getGame();
-        boolean cancelled = game.vehicleExit(playerData);
-        event.setCancelled(cancelled);
-    }
-
-    @EventHandler
-    public void onVehicleDamage(VehicleDestroyEvent event) {
-        Vehicle entity = event.getVehicle();
-        if (!(entity instanceof Boat)) return;
-        event.setCancelled(true);
-    }
-
 }

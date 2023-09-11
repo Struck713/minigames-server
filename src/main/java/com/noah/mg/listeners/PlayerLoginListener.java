@@ -85,7 +85,7 @@ public class PlayerLoginListener implements Listener {
 
         SlimePlayer playerData = this.playerManager.load(player);
         PunishmentData punishmentData = this.punishmentManager.load(playerData);
-        if (punishmentData.isMuted()) playerData.setFlag(SlimePlayer.Flags.MUTED, true);
+        if (punishmentData.isMuted()) playerData.setMuted(true);
 
         // resource pack!
         player.setResourcePack(ServerConstants.RESOURCE_PACK, ServerConstants.RESOURCE_PACK_HASH, "Please accept the resource pack.", true);

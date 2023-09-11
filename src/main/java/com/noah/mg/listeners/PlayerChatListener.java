@@ -41,7 +41,7 @@ public class PlayerChatListener implements Listener {
 
         event.setCancelled(true);
 
-        if (sender.getFlag(SlimePlayer.Flags.MUTED)) {
+        if (sender.isMuted()) {
             player.sendMessage(Lang.get("Mute", "You are current muted. If you believe this is unfair, please appeal at %s.", ServerConstants.SERVER_URL));
             this.playerManager.sendStaffMessage(SlimeRank.MOD, "Chat", "%s (muted) tried to say: %s", sender.getName(), message);
             this.logManager.log(new LogData(player.getUniqueId(), new Date(), message, Arrays.asList(LogData.Flags.MUTED)));

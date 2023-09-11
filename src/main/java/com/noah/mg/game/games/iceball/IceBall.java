@@ -2,23 +2,28 @@ package com.noah.mg.game.games.iceball;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.games.iceball.kits.LeaperKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
+import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.world.BlockUtil;
 import com.noah.mg.util.world.Cuboid;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.util.List;
 
@@ -26,6 +31,8 @@ public class IceBall extends Game {
 
     private static final ItemStack BOW = new ItemBuilder(Material.BOW).name(ServerConstants.PRIMARY_COLOR + "Snowball Cannon").build();
     private static final ItemStack ARROW = new ItemBuilder(Material.ARROW).name(ServerConstants.PRIMARY_COLOR + "Snowball").build();
+
+    private CooldownManager cooldownManager;
 
     @Override
     public void load() {
@@ -47,6 +54,8 @@ public class IceBall extends Game {
                 KitManager.DEFAULT_KIT,
                 new LeaperKit()
         ));
+
+        this.cooldownManager = new CooldownManager(this, 20, ChatColor.DARK_AQUA, ChatColor.WHITE);
     }
 
     @Override
@@ -77,6 +86,8 @@ public class IceBall extends Game {
     @Override
     public void update() {
 
+        this.cooldownManager.update();
+
         if (this.getAlive().size() <= 1) {
             setState(State.ENDED);
             setWinners(this.getAlive());
@@ -86,6 +97,9 @@ public class IceBall extends Game {
         this.arrows++;
         if (this.arrows >= 5) {
             this.arrows = 0;
+
+            // one more arrow every 60 seconds
+            ARROW.setAmount((int) Math.ceil(this.getLobby().getTime() / 60D));
             this.getAlive().forEach(player -> player.getInventory().addItem(ARROW));
         }
     }
@@ -100,7 +114,12 @@ public class IceBall extends Game {
         if (!(projectile instanceof Arrow)) return false;
         
         projectile.remove();
-        player.getInventory().remove(ARROW); // no shot this works
+        
+        PlayerInventory inventory = player.getInventory();
+        int arrowSlot = inventory.first(Material.ARROW);
+        ItemStack arrows = inventory.getItem(arrowSlot);
+        arrows.setAmount(arrows.getAmount() - 1);
+        inventory.setItem(arrowSlot, arrows);
 
         Player bukkitPlayer = player.toBukkit();
         Snowball snowball = bukkitPlayer.launchProjectile(Snowball.class);
@@ -132,7 +151,12 @@ public class IceBall extends Game {
 
     @Override
     public boolean playerDamage(SlimePlayer player, double damage) {
-        return false;
+        return damage > 1;
+    }
+
+    @Override
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
+        return true;
     }
 
     @Override
@@ -141,7 +165,9 @@ public class IceBall extends Game {
         if (name == null) return false;
 
         if (name.equalsIgnoreCase("Leaping Axe")) {
-
+            if (this.cooldownManager.is(playerData)) return false;
+            this.cooldownManager.add(playerData, "Leap", 10);
+            this.getKitManager().activate(playerData); // thats easy
         }
 
         return false;
@@ -152,8 +178,4 @@ public class IceBall extends Game {
         return false;
     }
 
-    @Override
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
-        return false;
-    }
 }

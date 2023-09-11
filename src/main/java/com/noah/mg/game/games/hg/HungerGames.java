@@ -10,8 +10,11 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import com.noah.mg.ServerConstants;
@@ -22,12 +25,14 @@ import com.noah.mg.game.games.tnttag.kit.DefaultKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.listeners.PlayerGameListener.ClickType;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
+import com.noah.mg.util.world.BlockUtil;
 
 import lombok.Getter;
 
@@ -147,6 +152,12 @@ public class HungerGames extends Game {
         this.setLobbyTime(60);
         this.setGameTime(2100); // 35 min
 
+        this.canDropItems(true);
+        this.canSwapHands(true);
+        this.canManageInventory(true);
+        this.doDamage(true);
+        this.doSaturation(true);
+
         this.setGameScoreboard(new HungerGamesScoreboard(this));
         this.setKitManager(new KitManager(
                 this,
@@ -215,9 +226,9 @@ public class HungerGames extends Game {
         List<MapPoint> chests = map.getPoints(chestType.getKey());
         for (MapPoint chestPoint : chests) {
             Location location = chestPoint.toLocation(world);
+
             Block block = location.getBlock();
-            if (block == null || block.getType() != Material.CHEST)
-                continue;
+            BlockUtil.setBlock(block, Material.CHEST, false);
 
             Chest chest = (Chest) block.getState();
             Inventory inventory = chest.getInventory();
@@ -229,8 +240,30 @@ public class HungerGames extends Game {
         }
     }
 
+    
+
     @Override
     public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
+        return isGracePeriod();
+    }
+
+    @Override
+    public boolean playerInteractWithItem(SlimePlayer playerData, ClickType type, ItemStack itemStack) {
+        return false;
+    }
+
+    @Override
+    public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) {
+        return false;
+    }
+
+    @Override
+    public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) {
+        return false;
+    }
+
+    @Override
+    public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) {
         return isGracePeriod();
     }
 

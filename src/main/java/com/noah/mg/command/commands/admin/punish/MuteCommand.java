@@ -50,7 +50,7 @@ public class MuteCommand {
                 Punishment punishment = this.punishmentManager.createMute(player, uuid, reason, null);
                 if (target != null) {
                     target.sendMessage(punishment.toString());
-                    target.setFlag(SlimePlayer.Flags.MUTED, true);
+                    target.setMuted(true);
                     this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
                 } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
 
@@ -98,7 +98,7 @@ public class MuteCommand {
 
                 this.punishmentManager.revokeMute(uuid);
                 if (target != null) {
-                    target.setFlag(SlimePlayer.Flags.MUTED, false);
+                    target.setMuted(true);
                     this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was unmuted by %s.", target.getDisplayName(), player.getDisplayName());
                 } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was unmuted by %s.", args[0], player.getDisplayName());
 

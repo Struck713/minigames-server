@@ -35,10 +35,8 @@ public class ChatCommand extends Command {
         return CommandReturn.HELP;
     }
 
-    public void changeFlag(String name, SlimePlayer data, SlimePlayer.Flags flag) {
-        boolean last = !data.getFlag(flag);
-        data.setFlag(flag, last);
-        data.sendMessage(Lang.important("Chat", name + " are now %s.", (last ? "shown" : "hidden")));
+    public void changeFlag(String name, SlimePlayer data) {
+        // data.sendMessage(Lang.important("Chat", name + " are now %s.", (false ? "shown" : "hidden")));
     }
 
 }

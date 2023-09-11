@@ -72,7 +72,8 @@ public class PlayerManager {
         SlimePlayer playerData = this.loadOfflinePlayer(uuid);
 
         playerData.setPlayer(player);
-        playerData.setFlags(SlimePlayer.Flags.defaults());
+        playerData.setEdit(false);
+        playerData.setMuted(false);
 
         TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
         timeStats.setLast(System.currentTimeMillis());

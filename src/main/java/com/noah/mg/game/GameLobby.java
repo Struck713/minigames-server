@@ -195,9 +195,6 @@ public class GameLobby {
                         inventory.setItem(1, GameLobby.KIT_ITEM);
                         inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", game.getName()));
 
-                        player.setFlag(SlimePlayer.Flags.FEED, SlimePlayer.Flags.FEED.getDefault());
-                        player.setFlag(SlimePlayer.Flags.HEAL, SlimePlayer.Flags.HEAL.getDefault());
-
                         bukkitPlayer.teleport(gameLobby);
 
                         if (!game.getSpectators().contains(player)) {
@@ -244,7 +241,6 @@ public class GameLobby {
 
         PlayerUtil.reset(bukkitPlayer);
         PlayerUtil.giveJoinItems(bukkitPlayer);
-        player.setDefaultFlag(SlimePlayer.Flags.FEED, SlimePlayer.Flags.HEAL);
 
         this.game.getPlayers().add(player);
 
@@ -289,8 +285,6 @@ public class GameLobby {
         this.broadcastFormatted("%s left the lobby.", player.getDisplayName());
 
         player.setGame(null);
-        player.setDefaultFlag(SlimePlayer.Flags.FEED, SlimePlayer.Flags.HEAL);
-
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
     }
 
@@ -332,9 +326,6 @@ public class GameLobby {
         GameScoreboard gameScoreboard = this.getGame().getGameScoreboard();
         this.game.getAlive().addAll(this.game.getPlayers());
         for (SlimePlayer playerData : this.game.getAlive()) {
-            playerData.setFlag(SlimePlayer.Flags.FEED, this.game.doSaturation());
-            playerData.setFlag(SlimePlayer.Flags.HEAL, false);
-
             Player player = playerData.toBukkit();
             player.setGameMode(GameMode.ADVENTURE);
             player.setHealth(20.0);

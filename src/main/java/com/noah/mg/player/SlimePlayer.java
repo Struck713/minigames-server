@@ -23,30 +23,6 @@ import java.util.UUID;
 @Getter
 public class SlimePlayer implements Serializable<SlimePlayer> {
 
-    @AllArgsConstructor
-    public enum Flags {
-
-        EDIT("edit", false),
-        HEAL("heal", true),
-        FEED("feed", true),
-        MUTED("muted", false);
-
-        private final String name;
-        private final boolean defaultValue;
-
-        public String getName() { return this.name; }
-        public boolean getDefault() { return this.defaultValue; }
-
-        public static List<Flags> defaults() {
-            List<Flags> flags = new ArrayList<>();
-            for (Flags flag : values()) {
-                if (flag.getDefault()) flags.add(flag);
-            }
-            return flags;
-        }
-
-    }
-
     private final UUID uuid;
     private SlimeRank rank;
     @Setter private int coins;
@@ -63,7 +39,9 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
     @Setter private transient int parkourCheckpoint;
     @Setter private transient List<Cosmetic> cosmetics;
 
-    @Setter private transient List<Flags> flags;
+    @Setter private transient boolean edit;
+    @Setter private transient boolean muted;
+
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
     public SlimePlayer(UUID uuid) {
@@ -79,7 +57,6 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
         this.parkour = null;
         this.cosmetics = null;
         this.scoreboardWrapper = null;
-        this.flags.clear();
     }
 
     public UUID getUUID() { return this.uuid; }
@@ -88,23 +65,6 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
     public void setRank(SlimeRank rank) {
         this.rank = rank;
         this.toBukkit().updateCommands();
-    }
-
-    public void setDefaultFlag(Flags... flags) {
-        for (Flags flag : flags) this.setFlag(flag, flag.getDefault());
-    }
-
-    public boolean getFlag(Flags flag) {
-        return this.flags.contains(flag);
-    }
-
-    public void setFlag(Flags flag, boolean value) {
-        if (value) {
-            if (!this.flags.contains(flag)) this.flags.add(flag);
-            return;
-        }
-
-        this.flags.remove(flag);
     }
 
     public Player toBukkit() { return this.player; }
