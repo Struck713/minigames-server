@@ -3,7 +3,6 @@ package com.noah.mg.cosmetics.pets;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
 import com.noah.mg.player.SlimePlayer;
-import org.bukkit.Material;
 
 public class PetBabyWither implements CosmeticAdapter {
 

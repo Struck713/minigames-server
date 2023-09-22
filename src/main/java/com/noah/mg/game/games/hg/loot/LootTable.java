@@ -1,11 +1,8 @@
 package com.noah.mg.game.games.hg.loot;
 
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-
 import com.noah.mg.util.RandomUtil;
-
 import lombok.Getter;
+import org.bukkit.inventory.ItemStack;
 
 @Getter
 public class LootTable {

@@ -7,9 +7,9 @@ import com.noah.mg.game.Game;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
+import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.punish.Punishment;
@@ -17,7 +17,6 @@ import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Events;
-import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.TitleUtil;
 import org.bukkit.ChatColor;
@@ -30,9 +29,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {

@@ -4,8 +4,6 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
-import com.noah.mg.cosmetics.Cosmetic;
-import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;
 import com.noah.mg.database.Serializable;

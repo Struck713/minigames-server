@@ -4,8 +4,8 @@ import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.statistics.StatisticsManager;
@@ -21,9 +21,10 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.profile.PlayerProfile;
 
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 public class FriendMenu extends Menu {
 

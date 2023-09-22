@@ -7,7 +7,6 @@ import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import net.md_5.bungee.api.chat.BaseComponent;

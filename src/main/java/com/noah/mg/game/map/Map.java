@@ -1,20 +1,14 @@
 package com.noah.mg.game.map;
 
-import com.google.common.collect.Multimap;
 import com.noah.mg.ServerConstants;
-import com.noah.mg.game.GameLobby;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
-import org.bukkit.GameRule;
 import org.bukkit.World;
-import org.bukkit.WorldCreator;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.util.Collection;
 import java.util.List;
 
 public class Map {

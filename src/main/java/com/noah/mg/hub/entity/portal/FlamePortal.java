@@ -3,12 +3,8 @@ package com.noah.mg.hub.entity.portal;
 import com.noah.mg.Hub;
 import com.noah.mg.util.particle.set.ParticleSets;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
-
-import java.util.ArrayList;
 
 public class FlamePortal {
 

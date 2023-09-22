@@ -4,7 +4,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.mg.Hub;
 import com.noah.mg.cosmetics.hat.Hat;
-import com.noah.mg.cosmetics.pets.*;
+import com.noah.mg.cosmetics.pets.Pet;
 import com.noah.mg.cosmetics.trail.Trail;
 import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;

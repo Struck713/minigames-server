@@ -1,13 +1,13 @@
 package com.noah.mg.util.world;
 
-import java.util.function.Predicate;
-
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
+
+import java.util.function.Predicate;
 
 public class EntityUtil {
 

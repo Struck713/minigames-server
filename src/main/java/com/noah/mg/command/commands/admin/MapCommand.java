@@ -16,7 +16,10 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.io.File;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.UUID;
 
 public class MapCommand extends Command {
 

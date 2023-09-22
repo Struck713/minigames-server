@@ -2,7 +2,6 @@ package com.noah.mg.hub.entity.entities;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.hub.entity.Interactable;
-import com.noah.mg.hub.message.MessageManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.ChatColor;

@@ -1,7 +1,6 @@
 package com.noah.mg.game.payout;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.game.Game;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;

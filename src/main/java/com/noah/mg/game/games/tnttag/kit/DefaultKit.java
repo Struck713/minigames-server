@@ -5,11 +5,9 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.RandomUtil;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.List;
-import java.util.Random;
 
 public class DefaultKit extends Kit {
 

@@ -1,6 +1,6 @@
 package com.noah.mg.util.player;
 
-import com.comphenix.protocol .PacketType;
+import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;

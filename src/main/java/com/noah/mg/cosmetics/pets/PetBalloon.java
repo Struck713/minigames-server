@@ -6,7 +6,6 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.inventory.ItemStack;

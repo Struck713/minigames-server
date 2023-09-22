@@ -4,11 +4,9 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.world.EntityUtil;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
 
 import java.util.List;
@@ -43,9 +41,21 @@ public class Parkour {
         for (int i = 0; i < this.checkpoints.size(); i++) {
             MapPoint checkpoint = this.checkpoints.get(i);
             if (checkpoint.toLocation(world).distanceSquared(location) <= 1) {
-                if (player.getParkourCheckpoint() == i) return;
+                if (player.getParkourCheckpoint() >= i) return;
+
+                if (i == this.checkpoints.size() - 1) {                    
+                    player.setParkour(null);
+                    player.teleport(ServerConstants.getSpawnLocation());
+
+                    player.setCoins(player.getCoins() + this.prize);
+                    player.sendMessage(Lang.get("Parkour", "You completed %s! Here +is %s.", this.name, Lang.number(this.prize, "coin")));
+                    SoundUtil.send(player, Sound.ENTITY_PLAYER_LEVELUP, 2f, 1f);
+                    return;
+                }
+
                 player.setParkourCheckpoint(i);
                 player.sendMessage(Lang.get("Parkour", "Reached %s!", "Checkpoint #" + i));
+                SoundUtil.send(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
                 return;
             }
         }

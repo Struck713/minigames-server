@@ -1,6 +1,5 @@
 package com.noah.mg.game.games.zombie;
 
-import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;

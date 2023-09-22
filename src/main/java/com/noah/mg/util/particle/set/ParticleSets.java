@@ -1,6 +1,5 @@
 package com.noah.mg.util.particle.set;
 
-import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.util.Vector;
 
