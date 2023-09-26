@@ -4,6 +4,7 @@ import com.noah.mg.game.map.MapPoint;
 import org.bukkit.Location;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public class RandomUtil {
@@ -87,6 +88,10 @@ public class RandomUtil {
 
     public static <T> T random(List<T> list) {
         return list.get(random(0, list.size()));
+    }
+
+    public static <T> T random(List<T> list, Predicate<T> predicate) {
+        return random(list.stream().filter(predicate).toList());
     }
 
     public static <T> T random(T... list) {

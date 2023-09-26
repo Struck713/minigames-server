@@ -10,7 +10,7 @@ import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.PlayerKitManager;
+import com.noah.mg.player.KitManager;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
@@ -32,11 +32,11 @@ public class ProfileCommand extends Command {
     private UUIDManager uuidManager;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
-    private PlayerKitManager playerKitManager;
+    private KitManager playerKitManager;
     private FriendManager friendManager;
     private PunishmentManager punishmentManager;
 
-    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, PlayerKitManager playerKitManager, FriendManager friendManager, PunishmentManager punishmentManager) {
+    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, KitManager playerKitManager, FriendManager friendManager, PunishmentManager punishmentManager) {
         super("profile", SlimeRank.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
         this.uuidManager = uuidManager;
         this.playerManager = playerManager;

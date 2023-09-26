@@ -5,7 +5,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.PlayerKitManager;
+import com.noah.mg.player.KitManager;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;
@@ -21,7 +21,7 @@ public class StatisticsMenu extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
 
-    public StatisticsMenu(Hub plugin, SlimePlayer playerData, StatisticsManager statisticsManager, PlayerKitManager playerKitManager) {
+    public StatisticsMenu(Hub plugin, SlimePlayer playerData, StatisticsManager statisticsManager, KitManager playerKitManager) {
         super(playerData, "My Profile", 45);
 
         AsyncUtil.runAsync(plugin, () -> {

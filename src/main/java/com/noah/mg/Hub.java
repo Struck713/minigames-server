@@ -38,7 +38,7 @@ import com.noah.mg.menu.MenuListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.PlayerKitManager;
+import com.noah.mg.player.KitManager;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.StatisticsManager;
@@ -69,7 +69,7 @@ public class Hub extends JavaPlugin {
     private FriendManager friendManager;
     private CosmeticManager cosmeticManager;
     private PunishmentManager punishmentManager;
-    private PlayerKitManager playerKitManager;
+    private KitManager playerKitManager;
 
     private GameManager gameManager;
 
@@ -101,7 +101,7 @@ public class Hub extends JavaPlugin {
         this.uuidManager = new UUIDManager(this.database);
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
         this.cosmeticManager = new CosmeticManager(this.database);
-        this.playerKitManager = new PlayerKitManager(this.database);
+        this.playerKitManager = new KitManager(this.database);
 
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);

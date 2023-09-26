@@ -112,6 +112,12 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
     }
 
     @Override
+    public boolean equals(Object obj) {
+        if (obj == null || !(obj instanceof SlimePlayer player)) return false;
+        return player.getUUID().equals(this.uuid);
+    }
+
+    @Override
     public Class<SlimePlayer> getType() {
         return SlimePlayer.class;
     }

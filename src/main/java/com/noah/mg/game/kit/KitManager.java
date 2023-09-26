@@ -4,7 +4,6 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.PlayerKitManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
@@ -33,7 +32,7 @@ public class KitManager {
         this.selectedKit = new HashMap<>();
     }
 
-    public void open(SlimePlayer playerData, PlayerKitManager playerKitManager) {
+    public void open(SlimePlayer playerData, com.noah.mg.player.KitManager playerKitManager) {
         Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(this.kits.size() / 9D) * 9));
         List<String> kits = playerKitManager.load(playerData, this.game.getName());
 

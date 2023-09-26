@@ -3,12 +3,15 @@ package com.noah.mg.game.games.iceball;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.cooldown.CooldownManager;
+import com.noah.mg.game.games.iceball.kits.HotSwapKit;
 import com.noah.mg.game.games.iceball.kits.LeaperKit;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.Lang;
+import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.world.BlockUtil;
@@ -49,7 +52,8 @@ public class IceBall extends Game {
         this.setKitManager(new KitManager(
                 this,
                 KitManager.DEFAULT_KIT,
-                new LeaperKit()
+                new LeaperKit(),
+                new HotSwapKit()
         ));
 
         this.cooldownManager = new CooldownManager(this, 20, ChatColor.DARK_AQUA, ChatColor.WHITE);
@@ -104,6 +108,7 @@ public class IceBall extends Game {
     @Override
     public void stop() {
         this.arrows = 0;
+        this.cooldownManager.reset();
     }
 
     @Override
@@ -165,6 +170,25 @@ public class IceBall extends Game {
             if (this.cooldownManager.is(playerData)) return false;
             this.cooldownManager.add(playerData, "Leap", 10);
             this.getKitManager().activate(playerData); // thats easy
+        }
+
+        if (name.equalsIgnoreCase("Hot Swap")) {
+            if (this.cooldownManager.is(playerData)) return false;
+            this.cooldownManager.add(playerData, "Hot Swap", 35);
+
+            SlimePlayer target = RandomUtil.random(this.getAlive(), other -> !playerData.equals(other));
+            Location targetLocation = target.toBukkit().getLocation();
+            Location playerLocation = playerData.toBukkit().getLocation();
+
+            // same player or random chance it fails
+            if (RandomUtil.random()) {
+                target.teleport(playerLocation);
+                playerData.teleport(targetLocation);
+                playerData.sendMessage(Lang.get("Hot Swap", "Swapped with %s!", target.getName()));
+            } else playerData.sendMessage(Lang.get("Hot Swap", "Failed to swap with a player."));
+
+            // can't do this sadly
+            // this.getKitManager().activate(playerData);
         }
 
         return false;

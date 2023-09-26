@@ -5,7 +5,6 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
-import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.game.menu.MapVoteInventory;
 import com.noah.mg.hub.parkour.Parkour;
@@ -16,7 +15,7 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.PlayerKitManager;
+import com.noah.mg.player.KitManager;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemUtil;
@@ -45,7 +44,7 @@ public class PlayerStateListener implements Listener {
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
-    private PlayerKitManager playerKitManager;
+    private KitManager playerKitManager;
     private CosmeticManager cosmeticsManager;
     private GameInventory gameInventory;
 
@@ -77,7 +76,7 @@ public class PlayerStateListener implements Listener {
                             player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
                             break;
                         }
-                        KitManager kitManager = game.getKitManager();
+                        com.noah.mg.game.kit.KitManager kitManager = game.getKitManager();
                         kitManager.open(playerData, this.playerKitManager);
                         break;
                     case "How To Play": game.showInformation(playerData); break;

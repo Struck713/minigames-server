@@ -61,7 +61,6 @@ public class StatisticsManager {
         private static final String KEY = "rewards";
 
         private static final long DAY_IN_MILLIS = 86400000L;
-        private static final long TWO_DAY_IN_MILLIS = 172800000L;
 
         private long nextDailyReward;
         private long lastDailyReward;
@@ -73,7 +72,7 @@ public class StatisticsManager {
 
         public void setNextDailyReward() {
             long currentTime = System.currentTimeMillis();
-            if (currentTime - this.lastDailyReward >= TWO_DAY_IN_MILLIS || this.lastDailyReward == 0) this.streakDailyReward++;
+            if (currentTime - this.lastDailyReward <= DAY_IN_MILLIS || this.lastDailyReward == 0) this.streakDailyReward++;
             else this.streakDailyReward = 0;
 
             this.lastDailyReward = currentTime;
