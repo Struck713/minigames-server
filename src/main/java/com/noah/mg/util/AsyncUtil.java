@@ -19,7 +19,7 @@ public class AsyncUtil {
         }.runTaskAsynchronously(plugin);
     }
 
-    public static <T> void runAsync(Hub plugin, Runnable runnable) {
+    public static void runAsync(Hub plugin, Runnable runnable) {
         new BukkitRunnable() {
 
             @Override

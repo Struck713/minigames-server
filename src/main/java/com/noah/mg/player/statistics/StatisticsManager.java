@@ -31,12 +31,6 @@ public class StatisticsManager {
         this.save(player, StatisticsManager.GAME_KEY + "." + gameName, gameData);
     }
 
-    public void addKit(SlimePlayer player, String gameName, Kit kit) {
-        GameStatistics gameData = this.getGameStatistic(player, gameName);
-        gameData.add(kit);
-        this.save(player, StatisticsManager.GAME_KEY + "." + gameName, gameData);
-    }
-
     public void setTimeStatistics(SlimePlayer data, TimeStats stats) {
         this.save(data, StatisticsManager.TIME_KEY, stats);
     }
@@ -48,10 +42,10 @@ public class StatisticsManager {
     public GameStatistics getGameStatistic(UUID uuid, String gameName) {
         Document document = this.load(uuid);
         Document gameData = document.get(StatisticsManager.GAME_KEY, Document.class);
-        if (gameData == null) return new GameStatistics(0, 0, new ArrayList<>());
+        if (gameData == null) return new GameStatistics(0, 0);
 
         Document gameDataDocument = gameData.get(gameName, Document.class);
-        return Serializable.from(gameDataDocument, new GameStatistics(0, 0, new ArrayList<>()));
+        return Serializable.from(gameDataDocument, new GameStatistics(0, 0));
     }
 
     public GameStatistics getGameStatistic(SlimePlayer player, String gameName) {
@@ -70,9 +64,9 @@ public class StatisticsManager {
         for (GameItems item : GameItems.values()) {
             String name = item.getName();
             if (gameData == null) {
-                list.add(Pair.of(name, new GameStatistics(0, 0, Collections.emptyList())));
+                list.add(Pair.of(name, new GameStatistics(0, 0)));
             } else {
-                GameStatistics stats = Serializable.from(gameData.get(name, Document.class), new GameStatistics(0, 0, new ArrayList<>()));
+                GameStatistics stats = Serializable.from(gameData.get(name, Document.class), new GameStatistics(0, 0));
                 list.add(Pair.of(name, stats));
             }
         }

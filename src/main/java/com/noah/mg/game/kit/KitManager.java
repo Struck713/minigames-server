@@ -4,6 +4,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.kit.PlayerKitManager;
 import com.noah.mg.player.statistics.GameStatistics;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
@@ -28,20 +29,20 @@ public class KitManager {
     private HashMap<SlimePlayer, Kit> selectedKit;
     @Getter private List<Kit> kits;
 
-    public KitManager(Game game, Kit... kits) {
+    public KitManager(Game game,  Kit... kits) {
         this.game = game;
         this.kits = new ArrayList<>(Arrays.asList(kits));
         this.selectedKit = new HashMap<>();
     }
 
-    public void open(SlimePlayer playerData, StatisticsManager statisticsManager) {
+    public void open(SlimePlayer playerData, PlayerKitManager playerKitManager) {
         Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(this.kits.size() / 9D) * 9));
-        GameStatistics gameStats = statisticsManager.getGameStatistic(playerData, this.game.getName());
+        List<String> kits = playerKitManager.load(playerData, this.game.getName());
 
         int i = 0;
         for (Kit kit : this.getKits()) {
             int price = kit.getPrice();
-            boolean owns = gameStats.has(kit);
+            boolean owns = kits.contains(kit.getName());
             ItemBuilder builder = new ItemBuilder(kit.getMaterial()).name(ServerConstants.PRIMARY_COLOR + kit.getName());
             if (owns) builder.lore(
                     ChatColor.GRAY + kit.getDescription(),
@@ -70,7 +71,7 @@ public class KitManager {
                     return;
                 }
 
-                statisticsManager.addKit(playerData, game.getName(), kit);
+                playerKitManager.add(playerData, game.getName(), kit);
                 this.select(playerData, kit);
 
                 playerData.setCoins(coins - price);

@@ -14,22 +14,10 @@ public class GameStatistics implements Serializable<GameStatistics> {
 
     private int played;
     private int won;
-    private List<String> kits;
 
     public void add(boolean won) {
         if (won) this.won++;
         this.played++;
-    }
-
-    public boolean has(Kit kit) {
-        if (kit.getPrice() == 0) return true;
-        if (this.kits == null) return false;
-        return this.kits.contains(kit.getName());
-    }
-
-    public void add(Kit kit) {
-        if (this.kits == null) this.kits = new ArrayList<>();
-        this.kits.add(kit.getName());
     }
 
     public int getLosses() {

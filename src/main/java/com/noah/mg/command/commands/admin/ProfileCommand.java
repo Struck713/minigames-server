@@ -10,6 +10,7 @@ import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
+import com.noah.mg.player.kit.PlayerKitManager;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
@@ -34,14 +35,16 @@ public class ProfileCommand extends Command {
     private UUIDManager uuidManager;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
+    private PlayerKitManager playerKitManager;
     private FriendManager friendManager;
     private PunishmentManager punishmentManager;
 
-    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, FriendManager friendManager, PunishmentManager punishmentManager) {
+    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, PlayerKitManager playerKitManager, FriendManager friendManager, PunishmentManager punishmentManager) {
         super("profile", SlimeRank.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
         this.uuidManager = uuidManager;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
+        this.playerKitManager = playerKitManager;
         this.friendManager = friendManager;
         this.punishmentManager = punishmentManager;
     }
@@ -98,12 +101,12 @@ public class ProfileCommand extends Command {
         StringBuilder list = new StringBuilder();
         for (Pair<String, GameStatistics> gameStat : gameStats) {
             GameStatistics stats = gameStat.getValue();
-            List<String> kits = stats.getKits();
+            List<String> kits = this.playerKitManager.load(target, gameStat.getKey());
             list.append(ChatColor.WHITE + gameStat.getKey() + ":\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed() + "\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)\n");
-            list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Kits: " + ChatColor.WHITE + (kits == null || kits.isEmpty() ? "None" : StringUtils.join(kits, ", ")) + "\n");
+            list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Kits: " + ChatColor.WHITE + Lang.list(kits) + "\n");
             list.append("\n");
         }
 

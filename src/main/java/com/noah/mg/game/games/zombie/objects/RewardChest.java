@@ -1,4 +1,4 @@
-package com.noah.mg.game.objects;
+package com.noah.mg.game.games.zombie.objects;
 
 import com.noah.mg.util.world.BlockUtil;
 import com.noah.mg.util.world.EntityUtil;

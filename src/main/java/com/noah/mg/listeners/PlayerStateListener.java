@@ -16,6 +16,7 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendManager;
+import com.noah.mg.player.kit.PlayerKitManager;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemUtil;
@@ -44,6 +45,7 @@ public class PlayerStateListener implements Listener {
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
+    private PlayerKitManager playerKitManager;
     private CosmeticManager cosmeticsManager;
     private GameInventory gameInventory;
 
@@ -76,7 +78,7 @@ public class PlayerStateListener implements Listener {
                             break;
                         }
                         KitManager kitManager = game.getKitManager();
-                        kitManager.open(playerData, this.statisticsManager);
+                        kitManager.open(playerData, this.playerKitManager);
                         break;
                     case "How To Play": game.showInformation(playerData); break;
                 }
@@ -113,7 +115,7 @@ public class PlayerStateListener implements Listener {
             case "Cosmetics": new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
             case "Game Selector": this.gameInventory.openInventory(player); break;
             case "Friends": new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
-            case "My Profile": new StatisticsMenu(this.plugin, playerData, this.statisticsManager); break;
+            case "My Profile": new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.playerKitManager); break;
         }
 
         event.setCancelled(!playerData.isEdit());
