@@ -8,8 +8,7 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.statistics.StatisticsManager;
-import com.noah.mg.player.statistics.TimeStats;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
@@ -90,7 +89,7 @@ public class FriendMenu extends Menu {
 
             int index = 9;
             for (SlimePlayer player : context) {
-                TimeStats timeStats = statisticsManager.getTimeStatistic(player);
+                StatisticsManager.TimeStatistics timeStats = statisticsManager.getTimeStatistic(player);
                 PlayerProfile profile = player.toBukkit().getPlayerProfile();
                 this.addButton(index, ItemUtil.createHead(player, profile, timeStats),
                         type -> {
@@ -106,7 +105,7 @@ public class FriendMenu extends Menu {
             for (UUID friendUUID : allFriends) {
                 SlimePlayer offline = this.playerManager.loadOfflinePlayer(friendUUID);
                 PlayerProfile profile = this.uuidManager.getPlayerProfile(friendUUID);
-                TimeStats timeStats = statisticsManager.getTimeStatistic(friendUUID);
+                StatisticsManager.TimeStatistics timeStats = statisticsManager.getTimeStatistic(friendUUID);
                 this.addButton(index,
                         ItemUtil.createHead(offline, profile, timeStats),
                         type -> playerData.sendMessage(Lang.wrong("Friend", "%s is not online!", profile.getName()))

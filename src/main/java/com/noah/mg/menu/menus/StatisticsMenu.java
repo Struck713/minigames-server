@@ -5,10 +5,8 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.kit.PlayerKitManager;
-import com.noah.mg.player.statistics.GameStatistics;
-import com.noah.mg.player.statistics.StatisticsManager;
-import com.noah.mg.player.statistics.TimeStats;
+import com.noah.mg.player.PlayerKitManager;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
@@ -30,7 +28,7 @@ public class StatisticsMenu extends Menu {
             int index = 10;
             int totalGamesPlayed = 0;
             for (GameItems item : GameItems.values()) {
-                GameStatistics stats = statisticsManager.getGameStatistic(playerData, item.getName());
+                StatisticsManager.GameStatistics stats = statisticsManager.getGameStatistic(playerData, item.getName());
                 List<String> kits = playerKitManager.load(playerData, item.getName());
                 this.addButton(index,
                         new ItemBuilder(item.getMaterial())
@@ -50,7 +48,7 @@ public class StatisticsMenu extends Menu {
                 index += (index % 9 == 7 ? 3 : 1);
             }
 
-            TimeStats timeStats = statisticsManager.getTimeStatistic(playerData);
+            StatisticsManager.TimeStatistics timeStats = statisticsManager.getTimeStatistic(playerData);
             this.addButton(44,
                     new ItemBuilder(Material.PLAYER_HEAD)
                             .headOptions(playerData.toBukkit())

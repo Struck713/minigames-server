@@ -6,7 +6,7 @@ import com.noah.mg.hub.entity.Interactable;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.menu.menus.RewardsMenu;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.statistics.StatisticsManager;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.world.EntityUtil;
 import com.noah.mg.util.world.UpdatedArmorStand;
 import org.bukkit.ChatColor;

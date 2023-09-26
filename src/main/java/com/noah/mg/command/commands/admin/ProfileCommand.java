@@ -10,18 +10,15 @@ import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.kit.PlayerKitManager;
+import com.noah.mg.player.PlayerKitManager;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
-import com.noah.mg.player.statistics.GameStatistics;
-import com.noah.mg.player.statistics.StatisticsManager;
-import com.noah.mg.player.statistics.TimeStats;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -72,7 +69,7 @@ public class ProfileCommand extends Command {
             }
 
             SlimePlayer target = this.playerManager.getByUUID(uuid);
-            TimeStats timeStats = statisticsManager.getTimeStatistic(uuid);
+            StatisticsManager.TimeStatistics timeStats = statisticsManager.getTimeStatistic(uuid);
 
             PlayerProfile profile;
             if (target == null) {
@@ -97,10 +94,10 @@ public class ProfileCommand extends Command {
     }
 
     public void addGameStatistics(Menu menu, SlimePlayer target) {
-        List<Pair<String, GameStatistics>> gameStats = this.statisticsManager.getAllGameStatistics(target);
+        List<Pair<String, StatisticsManager.GameStatistics>> gameStats = this.statisticsManager.getAllGameStatistics(target);
         StringBuilder list = new StringBuilder();
-        for (Pair<String, GameStatistics> gameStat : gameStats) {
-            GameStatistics stats = gameStat.getValue();
+        for (Pair<String, StatisticsManager.GameStatistics> gameStat : gameStats) {
+            StatisticsManager.GameStatistics stats = gameStat.getValue();
             List<String> kits = this.playerKitManager.load(target, gameStat.getKey());
             list.append(ChatColor.WHITE + gameStat.getKey() + ":\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed() + "\n");

@@ -5,7 +5,7 @@ import com.noah.mg.game.Game;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.statistics.StatisticsManager;
+import com.noah.mg.player.StatisticsManager;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;

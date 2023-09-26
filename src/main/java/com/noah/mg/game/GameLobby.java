@@ -12,7 +12,7 @@ import com.noah.mg.game.payout.Payout;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.statistics.StatisticsManager;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.scoreboard.boards.GameLobbyScoreboard;
 import com.noah.mg.scoreboard.boards.GameScoreboard;

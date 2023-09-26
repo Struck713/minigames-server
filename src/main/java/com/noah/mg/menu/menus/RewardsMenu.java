@@ -4,8 +4,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.SlimeLevel;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.statistics.RewardsStats;
-import com.noah.mg.player.statistics.StatisticsManager;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
@@ -17,7 +16,7 @@ public class RewardsMenu extends Menu {
 
     public RewardsMenu(SlimePlayer playerData, StatisticsManager statisticsManager) {
         super(playerData, "Bubba The Slime", 27);
-        RewardsStats rewardsStats = statisticsManager.getRewardStatistic(playerData);
+        StatisticsManager.RewardsStatistics rewardsStats = statisticsManager.getRewardStatistic(playerData);
         long compute = rewardsStats.getNextDailyReward() - System.currentTimeMillis();
         int dailyRewardStreak = rewardsStats.getStreakDailyReward();
         int dailyRewardBonus = (dailyRewardStreak != 0 ? (dailyRewardStreak * 5) : 1);

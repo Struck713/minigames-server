@@ -10,7 +10,7 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.statistics.StatisticsManager;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
 
 import java.util.Arrays;

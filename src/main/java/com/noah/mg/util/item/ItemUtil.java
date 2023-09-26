@@ -4,7 +4,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.player.SlimeLevel;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.statistics.TimeStats;
+import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import org.bukkit.ChatColor;
@@ -53,7 +53,7 @@ public class ItemUtil {
         return stack;
     }
 
-    public static ItemStack createHead(SlimePlayer player, PlayerProfile profile, TimeStats timeStats) {
+    public static ItemStack createHead(SlimePlayer player, PlayerProfile profile, StatisticsManager.TimeStatistics timeStats) {
         Game game = player.getGame();
         SlimeLevel levels = player.getLevels();
 

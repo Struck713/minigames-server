@@ -11,8 +11,6 @@ import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
-import com.noah.mg.player.statistics.StatisticsManager;
-import com.noah.mg.player.statistics.TimeStats;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
@@ -73,7 +71,7 @@ public class PlayerManager {
         playerData.setEdit(false);
         playerData.setMuted(false);
 
-        TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
+        StatisticsManager.TimeStatistics timeStats = this.statisticsManager.getTimeStatistic(playerData);
         timeStats.setLast(System.currentTimeMillis());
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
@@ -88,7 +86,7 @@ public class PlayerManager {
     }
 
     public void save(SlimePlayer playerData) {
-        TimeStats timeStats = this.statisticsManager.getTimeStatistic(playerData);
+        StatisticsManager.TimeStatistics timeStats = this.statisticsManager.getTimeStatistic(playerData);
         timeStats.compute();
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 

@@ -1,11 +1,10 @@
-package com.noah.mg.player.kit;
+package com.noah.mg.player;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;
 import com.noah.mg.game.kit.Kit;
-import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 import org.bson.Document;
 
@@ -14,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @AllArgsConstructor
-public class PlayerKitManager {
+public class KitManager {
 
     private Database database;
 
