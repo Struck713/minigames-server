@@ -12,6 +12,7 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 
@@ -29,7 +30,7 @@ public class StatisticsMenu extends Menu {
             int totalGamesPlayed = 0;
             for (GameItems item : GameItems.values()) {
                 StatisticsManager.GameStatistics stats = statisticsManager.getGameStatistic(playerData, item.getName());
-                List<String> kits = playerKitManager.load(playerData, item.getName());
+                Pair<String, List<String>> kits = playerKitManager.load(playerData, item.getName());
                 this.addButton(index,
                         new ItemBuilder(item.getMaterial())
                                 .name(ServerConstants.PRIMARY_COLOR + item.getName())
@@ -39,7 +40,9 @@ public class StatisticsMenu extends Menu {
                                         ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)",
                                         ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
                                         " ",
-                                        ChatColor.GRAY + "Kits: " + ChatColor.WHITE + Lang.list(kits),
+                                        " ",
+                                        ChatColor.GRAY + "Default Kit: " + ChatColor.WHITE + (kits.getKey() == null ? "None" : kits.getKey()),
+                                        ChatColor.GRAY + "Kits: " + ChatColor.WHITE + Lang.list(kits.getValue()),
                                         " "
                                 ).build(),
                         Menu.EMPTY

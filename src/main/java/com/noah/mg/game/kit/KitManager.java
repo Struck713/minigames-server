@@ -9,6 +9,7 @@ import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -34,7 +35,7 @@ public class KitManager {
 
     public void open(SlimePlayer playerData, com.noah.mg.player.KitManager playerKitManager) {
         Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(this.kits.size() / 9D) * 9));
-        List<String> kits = playerKitManager.load(playerData, this.game.getName());
+        List<String> kits = playerKitManager.load(playerData, this.game.getName()).getValue();
 
         int i = 0;
         for (Kit kit : this.getKits()) {

@@ -4,6 +4,7 @@ import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.games.hg.HungerGames;
 import com.noah.mg.game.games.hg.HungerGames.ChestType;
@@ -12,12 +13,16 @@ import com.noah.mg.game.games.hg.loot.LootTable;
 import com.noah.mg.game.games.zombie.gun.Gun;
 import com.noah.mg.game.games.zombie.gun.GunData;
 import com.noah.mg.game.games.zombie.gun.GunSingleShot;
+import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
+import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.SoundUtil;
+import com.noah.mg.util.player.TitleUtil;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -56,13 +61,15 @@ public class TestCommand extends Command implements Listener {
 
     private Hub plugin;
     private CosmeticManager cosmeticManager;
+    private PlayerManager playerManager;
 //    private Snake snake;
 //    private BukkitTask snakeUpdater;
 
-    public TestCommand(final Hub plugin, CosmeticManager cosmeticManager) {
+    public TestCommand(final Hub plugin, PlayerManager playerManager, CosmeticManager cosmeticManager) {
         super("test", SlimeRank.ADMIN.getPower(), Lang.get("Test", "/test <testable object>"));
         this.plugin = plugin;
         this.cosmeticManager = cosmeticManager;
+        this.playerManager = playerManager;
         this.plugin.registerEvents(this);
 
         this.activeGuns = new ArrayList<>();
@@ -96,6 +103,23 @@ public class TestCommand extends Command implements Listener {
                 Pair<String, ItemStack> item = ItemUtil.addUnique(this.plugin, SINGLE_SHOT.getItem());
                 player.getInventory().addItem(item.getValue());
                 this.activeGuns.add(GunData.of(item.getKey(), item.getValue(), SINGLE_SHOT, player));
+            }
+
+            if (args[0].equalsIgnoreCase("event")) {
+                for (SlimePlayer target : this.playerManager.getPlayers()) {
+                    SoundUtil.send(target, Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 1f);
+                    Cosmetic cosmetic = RandomUtil.random(this.cosmeticManager.ofType(Cosmetic.Type.HAT));
+                    TitleUtil.sendTitle(target,
+                            ChatColor.RED.toString() + ChatColor.BOLD + "Event",
+                            ChatColor.GRAY + "You got the " + ChatColor.WHITE + cosmetic.getName() + ChatColor.GRAY + " hat!");
+
+                    if (this.cosmeticManager.hasCosmetic(target, cosmetic)) {
+                        target.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
+                    } else {
+                        this.cosmeticManager.addCosmetic(target, cosmetic);
+                        target.sendMessage(Lang.get("Cosmetic", "You got the %s hat!", cosmetic.getName()));
+                    }
+                }
             }
 
         }

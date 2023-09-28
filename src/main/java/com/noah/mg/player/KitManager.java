@@ -6,6 +6,7 @@ import com.noah.mg.database.Database;
 import com.noah.mg.database.Queries;
 import com.noah.mg.game.kit.Kit;
 import lombok.AllArgsConstructor;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bson.Document;
 
 import java.util.Collections;
@@ -21,7 +22,11 @@ public class KitManager {
         final MongoCollection<Document> kitsCollection = this.database.get("kits");
 
         UUID uuid = player.getUUID();
-        kitsCollection.updateOne(Filters.eq("uuid", uuid.toString()), Queries.pushData(uuid, kit.getName(), gameName + ".own"), Queries.UPSERT);
+        kitsCollection.updateOne(
+                Filters.eq("uuid", uuid.toString()),
+                Queries.pushData(uuid, kit.getName(), gameName + ".own"),
+                Queries.UPSERT
+        );
     }
 //    public boolean has(SlimePlayer player, Kit kit) {
 //        if (kit.getPrice() == 0) return true;
@@ -41,7 +46,7 @@ public class KitManager {
         //if (gameSpecificDocument == null) return Collections.empty();
     }
 
-    public List<String> load(SlimePlayer player, String gameName) {
+    public Pair<String, List<String>> load(SlimePlayer player, String gameName) {
         UUID uuid = player.getUUID();
         MongoCollection<Document> kitsCollection = this.database.get("kits");
         Document kitsDocument = kitsCollection.find(Filters.eq("uuid", uuid.toString())).first();
@@ -51,11 +56,15 @@ public class KitManager {
         }
 
         Document gameSpecificDocument = kitsDocument.get(gameName, Document.class);
-        if (gameSpecificDocument == null) return Collections.emptyList();
+        if (gameSpecificDocument == null) return Pair.of(null, Collections.emptyList());
 
-        List<String> kits = kitsDocument.getList(gameName, String.class);
-        if (kits == null) return Collections.emptyList();
-        return kits;
+        List<String> kits = gameSpecificDocument.getList("own", String.class);
+        if (kits == null) return Pair.of(null, Collections.emptyList());
+
+        String defaultKit = gameSpecificDocument.getString("default");
+        if (defaultKit == null) return Pair.of(null, kits);
+
+        return Pair.of(defaultKit, kits);
     }
 
 }

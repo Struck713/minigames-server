@@ -98,7 +98,7 @@ public class ProfileCommand extends Command {
         StringBuilder list = new StringBuilder();
         for (Pair<String, StatisticsManager.GameStatistics> gameStat : gameStats) {
             StatisticsManager.GameStatistics stats = gameStat.getValue();
-            List<String> kits = this.playerKitManager.load(target, gameStat.getKey());
+            List<String> kits = this.playerKitManager.load(target, gameStat.getKey()).getValue();
             list.append(ChatColor.WHITE + gameStat.getKey() + ":\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed() + "\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)\n");
