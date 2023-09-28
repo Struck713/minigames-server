@@ -47,6 +47,7 @@ import com.noah.mg.scoreboard.ScoreboardUpdater;
 import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;

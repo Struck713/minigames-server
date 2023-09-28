@@ -72,7 +72,7 @@ public class StatisticsManager {
 
         public void setNextDailyReward() {
             long currentTime = System.currentTimeMillis();
-            if (currentTime - this.lastDailyReward <= DAY_IN_MILLIS || this.lastDailyReward == 0) this.streakDailyReward++;
+            if (currentTime - this.lastDailyReward <= (2 * DAY_IN_MILLIS) || this.lastDailyReward == 0) this.streakDailyReward++;
             else this.streakDailyReward = 0;
 
             this.lastDailyReward = currentTime;

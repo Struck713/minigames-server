@@ -21,9 +21,8 @@ public class KitManager {
         final MongoCollection<Document> kitsCollection = this.database.get("kits");
 
         UUID uuid = player.getUUID();
-        kitsCollection.updateOne(Filters.eq("uuid", uuid.toString()), Queries.pushData(uuid, kit.getName(), gameName), Queries.UPSERT);
+        kitsCollection.updateOne(Filters.eq("uuid", uuid.toString()), Queries.pushData(uuid, kit.getName(), gameName + ".own"), Queries.UPSERT);
     }
-
 //    public boolean has(SlimePlayer player, Kit kit) {
 //        if (kit.getPrice() == 0) return true;
 //
@@ -31,6 +30,16 @@ public class KitManager {
 //        if (this.kits == null) return false;
 //        return this.kits.contains(kit.getName());
 //    }
+
+    public void getDefault(SlimePlayer player, String gameName, Kit kit) {
+        final MongoCollection<Document> kitsCollection = this.database.get("kits");
+
+        UUID uuid = player.getUUID();
+        Document kitsDocument = kitsCollection.find(Filters.eq("uuid", uuid.toString())).first();
+
+        Document gameSpecificDocument = kitsDocument.get(gameName, Document.class);
+        //if (gameSpecificDocument == null) return Collections.empty();
+    }
 
     public List<String> load(SlimePlayer player, String gameName) {
         UUID uuid = player.getUUID();
@@ -40,6 +49,9 @@ public class KitManager {
             kitsDocument = new Document("uuid", uuid.toString());
             kitsCollection.insertOne(kitsDocument);
         }
+
+        Document gameSpecificDocument = kitsDocument.get(gameName, Document.class);
+        if (gameSpecificDocument == null) return Collections.emptyList();
 
         List<String> kits = kitsDocument.getList(gameName, String.class);
         if (kits == null) return Collections.emptyList();

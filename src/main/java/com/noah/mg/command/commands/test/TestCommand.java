@@ -9,10 +9,14 @@ import com.noah.mg.game.games.hg.HungerGames;
 import com.noah.mg.game.games.hg.HungerGames.ChestType;
 import com.noah.mg.game.games.hg.loot.LootItem;
 import com.noah.mg.game.games.hg.loot.LootTable;
+import com.noah.mg.game.games.zombie.gun.Gun;
+import com.noah.mg.game.games.zombie.gun.GunData;
+import com.noah.mg.game.games.zombie.gun.GunSingleShot;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
+import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.SoundUtil;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -21,11 +25,16 @@ import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.chat.hover.content.Text;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.Sound;
+import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.*;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -33,12 +42,17 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 public class TestCommand extends Command implements Listener {
+
+    public static final Gun SINGLE_SHOT = new GunSingleShot(5, 10);
+
+    private List<GunData> activeGuns;
+    private BukkitTask reloadTask;
 
     private Hub plugin;
     private CosmeticManager cosmeticManager;
@@ -50,6 +64,17 @@ public class TestCommand extends Command implements Listener {
         this.plugin = plugin;
         this.cosmeticManager = cosmeticManager;
         this.plugin.registerEvents(this);
+
+        this.activeGuns = new ArrayList<>();
+        this.reloadTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                for (GunData gunData : activeGuns) {
+                    gunData.tick();
+                }
+                activeGuns.removeIf(item -> Objects.isNull(item.getOwner()));
+            }
+        }.runTaskTimer(this.plugin, 5, 5);
     }
 
     @Override
@@ -67,62 +92,11 @@ public class TestCommand extends Command implements Listener {
                 return CommandReturn.EXIT;
             }
 
-            if (args[0].equalsIgnoreCase("hover")) {
-                BaseComponent component = new TextComponent("test");
-                component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("some content")));
-                component.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://slimecraft.net"));
-                player.toBukkit().spigot().sendMessage(component);
+            if (args[0].equalsIgnoreCase("gun")) {
+                Pair<String, ItemStack> item = ItemUtil.addUnique(this.plugin, SINGLE_SHOT.getItem());
+                player.getInventory().addItem(item.getValue());
+                this.activeGuns.add(GunData.of(item.getKey(), item.getValue(), SINGLE_SHOT, player));
             }
-
-            if (args[0].equalsIgnoreCase("loottables")) {
-                player.sendMessage("Showing loot table information:");
-                for (ChestType type : HungerGames.ChestType.values()) {
-                    player.sendMessage("--------------------");
-                    player.sendMessage(ChatColor.BOLD + type.getKey() + ":");
-                    LootTable table = type.getTable();
-                    for (LootItem item : table.getItems()) {
-                        ItemStack itemStack = item.getItem();
-                        double chance = (((double)item.getChance() / table.getTotalChance()) * 100D);
-                        player.sendMessage(" - " + itemStack.getAmount() + "x " + Lang.NUMBER_FORMAT.format(itemStack.getType().name()) + ": " + chance + "%");
-                    }
-                }
-            }
-
-            // if (args[0].equalsIgnoreCase("random")) {
-            //     Cosmetic cosmetic = RandomUtil.random(this.cosmeticManager.ofType(Cosmetic.Type.HAT));
-            //     if (this.cosmeticManager.hasCosmetic(player, cosmetic)) {
-            //         player.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
-            //     } else {
-            //         this.cosmeticManager.addCosmetic(player, cosmetic);
-            //         player.sendMessage(Lang.get("Cosmetic", "Gave you the %s hat!", cosmetic.getName()));
-            //     }
-            // }
-
-            if (args[0].equalsIgnoreCase("item")) {
-                player.getInventory().addItem(new ItemBuilder(Material.IRON_SWORD)
-                        .name("Custom Item")
-                        .modify(meta -> meta.setCustomModelData(15))
-                        .build());
-            }
-
-//            if (args[0].equalsIgnoreCase("clearsnake")) {
-//                if (this.snake != null) this.snake.remove();
-//                this.snake = null;
-//                this.snakeUpdater.cancel();
-//            }
-//
-//            if (args[0].equalsIgnoreCase("addsnake")) {
-//                if (this.snake == null) {
-//                    this.snake = new Snake(player);
-//                    this.snakeUpdater = new BukkitRunnable() {
-//                        @Override
-//                        public void run() {
-//                            snake.update();
-//                        }
-//                    }.runTaskTimer(this.plugin, 0l, 10l);
-//                }
-//                this.snake.add();
-//            }
 
         }
 
@@ -174,17 +148,23 @@ public class TestCommand extends Command implements Listener {
         }
     }
 
-//    @EventHandler
-//    public void onItemClick(PlayerInteractEvent event) {
-//        ItemStack itemStack = event.getItem();
-//        if (itemStack == null) return;
-//
-//        Player player = event.getPlayer();
-//        Location location = player.getLocation();
-//        World world = location.getWorld();
-//        PlayerInventory inventory = player.getInventory();
-//        String name = ItemUtil.getName(itemStack);
-//        if (name == null) return;
-//    }
+    @EventHandler
+    public void onItemClick(PlayerInteractEvent event) {
+        ItemStack itemStack = event.getItem();
+        if (itemStack == null) return;
+
+        Player player = event.getPlayer();
+        String unique = ItemUtil.readUnique(this.plugin, itemStack);
+        if (unique == null) return;
+
+        GunData data = this.activeGuns.stream()
+                .filter(pair -> pair.getKey().equalsIgnoreCase(unique))
+                .findFirst()
+                .orElse(null);
+
+        if (data == null) return;
+        data.fire();
+
+    }
 
 }

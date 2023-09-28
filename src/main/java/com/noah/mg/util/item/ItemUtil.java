@@ -7,21 +7,46 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
+import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.craftbukkit.v1_19_R2.inventory.CraftItemStack;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataHolder;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.profile.PlayerProfile;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Random;
+import java.util.UUID;
 
 public class ItemUtil {
 
     public static String getName(ItemStack clicked) {
         if (clicked == null || !clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return null;
         return ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
+    }
+
+    public static Pair<String, ItemStack> addUnique(JavaPlugin plugin, ItemStack itemStack) {
+        ItemMeta meta = itemStack.getItemMeta();
+        String randomId = UUID.randomUUID().toString();
+        meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "unique"), PersistentDataType.STRING, randomId);
+        itemStack.setItemMeta(meta);
+        return Pair.of(randomId, itemStack);
+    }
+
+    public static String readUnique(JavaPlugin plugin, ItemStack itemStack) {
+        ItemMeta meta = itemStack.getItemMeta();
+        NamespacedKey key = new NamespacedKey(plugin, "unique");
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        if (!container.has(key, PersistentDataType.STRING)) return null;
+        return container.get(key, PersistentDataType.STRING);
     }
 
     public static Material randomWoolColor() {

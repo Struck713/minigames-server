@@ -1,0 +1,32 @@
+package com.noah.mg.game.games.zombie.gun;
+
+import com.noah.mg.util.item.ItemBuilder;
+import com.noah.mg.util.player.SoundUtil;
+import com.noah.mg.util.world.EntityUtil;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.entity.Snowball;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
+
+public class GunSingleShot extends Gun {
+
+    public GunSingleShot(int reload, int ammo) {
+        super(reload, ammo);
+    }
+
+    @Override
+    public void fire(Location location) {
+        Vector direction = location.getDirection();
+        SoundUtil.send(location, Sound.ENTITY_FIREWORK_ROCKET_BLAST_FAR, .5f, 1f);
+        Snowball snowball = EntityUtil.spawn(location, Snowball.class);
+        snowball.setVelocity(direction.multiply(5));
+    }
+
+    @Override
+    public ItemStack getItem() {
+        return new ItemBuilder(Material.IRON_HOE).name("Single Shot").build();
+    }
+}

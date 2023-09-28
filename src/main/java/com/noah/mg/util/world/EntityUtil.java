@@ -2,10 +2,7 @@ package com.noah.mg.util.world;
 
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.*;
 
 import java.util.function.Predicate;
 
@@ -46,13 +43,17 @@ public class EntityUtil {
     }
 
     public static ArmorStand spawnStand(Location location, String name) {
-        World world = location.getWorld();
-        ArmorStand stand = world.spawn(location, ArmorStand.class);
+        ArmorStand stand = EntityUtil.spawn(location, ArmorStand.class);
         stand.setVisible(false);
         stand.setGravity(false);
         stand.setCustomNameVisible(true);
         stand.setCustomName(name);
         return stand;
+    }
+
+    public static <T extends Entity> T spawn(Location location, Class<T> clazz) {
+        World world = location.getWorld();
+        return world.spawn(location, clazz);
     }
 
 }
