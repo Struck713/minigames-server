@@ -15,18 +15,24 @@ import org.bukkit.inventory.meta.Damageable;
 public class GunData {
 
     public static GunData of(String key, ItemStack item, Gun gun, SlimePlayer player) {
-        return new GunData(key, player.getPlayer(), item, gun);
+        return new GunData(key, player.getPlayer(), item, gun, gun.getAmmo());
     }
 
     @Getter @NonNull private String key;
     @Getter @NonNull private Player owner;
     @NonNull private ItemStack itemStack;
     @NonNull private Gun gun;
+    @NonNull private int ammo;
     private int reload = 0;
 
     public void fire() {
         if (this.isReloading()) {
-            SoundUtil.send(this.owner.getLocation(), Sound.ENTITY_ENDER_DRAGON_FLAP, 2f, 0.5f);
+            SoundUtil.send(this.owner.getLocation(), Sound.ENTITY_VILLAGER_WORK_TOOLSMITH, 2f, 0.5f);
+            return;
+        }
+
+        if (!this.isAmmo()) {
+            SoundUtil.send(this.owner.getLocation(), Sound.ENTITY_VILLAGER_WORK_TOOLSMITH, 2f, 0.5f);
             return;
         }
 
@@ -39,6 +45,13 @@ public class GunData {
         PlayerInventory inventory = this.owner.getInventory();
 
         int slot = inventory.first(this.itemStack);
+        if (slot == -1) return;
+
+        if (this.itemStack.getAmount() != this.ammo) {
+            if (this.isAmmo()) this.itemStack.setAmount(this.ammo);
+            this.owner.updateInventory();
+        }
+
         if (this.itemStack.getItemMeta() instanceof Damageable damageable) {
             damageable.setDamage((int) ((this.reload / (double) this.gun.getReload()) * this.itemStack.getType().getMaxDurability()));
             this.itemStack.setItemMeta(damageable);
@@ -49,9 +62,14 @@ public class GunData {
 
     public void reload() {
         this.reload = this.gun.getReload();
+        this.ammo--;
     }
 
     public boolean isReloading() {
         return this.reload > 0;
     }
+    public boolean isAmmo() {
+        return this.ammo > 0;
+    }
+
 }

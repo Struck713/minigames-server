@@ -12,6 +12,7 @@ import com.noah.mg.game.games.hg.loot.LootItem;
 import com.noah.mg.game.games.hg.loot.LootTable;
 import com.noah.mg.game.games.zombie.gun.Gun;
 import com.noah.mg.game.games.zombie.gun.GunData;
+import com.noah.mg.game.games.zombie.gun.GunMultishot;
 import com.noah.mg.game.games.zombie.gun.GunSingleShot;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
@@ -55,6 +56,7 @@ import java.util.zip.ZipOutputStream;
 public class TestCommand extends Command implements Listener {
 
     public static final Gun SINGLE_SHOT = new GunSingleShot(5, 10);
+    public static final Gun MULTI_SHOT = new GunMultishot(5, 10);
 
     private List<GunData> activeGuns;
     private BukkitTask reloadTask;
@@ -103,6 +105,10 @@ public class TestCommand extends Command implements Listener {
                 Pair<String, ItemStack> item = ItemUtil.addUnique(this.plugin, SINGLE_SHOT.getItem());
                 player.getInventory().addItem(item.getValue());
                 this.activeGuns.add(GunData.of(item.getKey(), item.getValue(), SINGLE_SHOT, player));
+
+                Pair<String, ItemStack> item2 = ItemUtil.addUnique(this.plugin, MULTI_SHOT.getItem());
+                player.getInventory().addItem(item2.getValue());
+                this.activeGuns.add(GunData.of(item2.getKey(), item2.getValue(), MULTI_SHOT, player));
             }
 
             if (args[0].equalsIgnoreCase("event")) {

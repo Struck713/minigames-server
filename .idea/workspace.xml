@@ -5,14 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/modules/minigames-server.StrucksMinigames.main.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/iceball/kits/IceKingKit.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunMultishot.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/Hub.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/Hub.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/ProfileCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/admin/ProfileCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/TestCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/TestCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/kit/KitManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/kit/KitManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/menu/menus/StatisticsMenu.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/menu/menus/StatisticsMenu.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/KitManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/player/KitManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/util/Lang.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/util/Lang.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunSingleShot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunSingleShot.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,23 +35,7 @@
         </task>
         <projects_view>
           <tree_state>
-            <expand>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="StrucksMinigames" type="f1a62948:ProjectNode" />
-              </path>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="StrucksMinigames" type="f1a62948:ProjectNode" />
-                <item name="Tasks" type="e4a08cd1:TasksNode" />
-              </path>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="StrucksMinigames" type="f1a62948:ProjectNode" />
-                <item name="Tasks" type="e4a08cd1:TasksNode" />
-                <item name="shadow" type="c8890929:TasksNode$1" />
-              </path>
-            </expand>
+            <expand />
             <select />
           </tree_state>
         </projects_view>
@@ -69,6 +56,9 @@
   <component name="MarkdownSettingsMigration">
     <option name="stateVersion" value="1" />
   </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6
+}</component>
   <component name="ProjectId" id="2LTxAeowHHGMag3Vc3lWE3EL2kW" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -80,6 +70,7 @@
   &quot;keyToString&quot;: {
     &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/Noah/Programming/Java/Melon&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -105,6 +96,7 @@
       <recent name="com.noah.mg.game.cooldown" />
     </key>
     <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="com.noah.mg.game.games.zombie.gun" />
       <recent name="com.noah.mg.game.games.iceball.kits" />
       <recent name="com.noah.mg.game.games.tnttag.kit" />
       <recent name="com.noah.mg.hub.entity.entities" />
@@ -131,6 +123,7 @@
       <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
       <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
       <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
       <method v="2" />
     </configuration>
     <configuration name="StrucksMinigames [knows]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
@@ -152,6 +145,7 @@
       <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
       <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
       <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
       <method v="2" />
     </configuration>
     <configuration name="StrucksMinigames [shadowJar]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
@@ -173,6 +167,7 @@
       <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
       <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
       <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
       <method v="2" />
     </configuration>
     <list>
@@ -260,7 +255,11 @@
       <workItem from="1695769723060" duration="1324000" />
       <workItem from="1695833228874" duration="3437000" />
       <workItem from="1695877514724" duration="5859000" />
-      <workItem from="1695928556702" duration="1891000" />
+      <workItem from="1695928556702" duration="3291000" />
+      <workItem from="1696049955548" duration="152000" />
+      <workItem from="1696050177824" duration="496000" />
+      <workItem from="1696307766202" duration="3054000" />
+      <workItem from="1696382860859" duration="2093000" />
     </task>
     <servers />
   </component>

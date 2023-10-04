@@ -27,6 +27,6 @@ public class GunSingleShot extends Gun {
 
     @Override
     public ItemStack getItem() {
-        return new ItemBuilder(Material.IRON_HOE).name("Single Shot").build();
+        return new ItemBuilder(Material.IRON_HOE).amount(this.getReload()).name("Single Shot").build();
     }
 }

@@ -4,6 +4,7 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/StrucksMinigames.main.iml" filepath="$PROJECT_DIR$/.idea/modules/StrucksMinigames.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/com.noah.mg.StrucksMinigames.main.iml" filepath="$PROJECT_DIR$/.idea/modules/com.noah.mg.StrucksMinigames.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/minigames-server.StrucksMinigames.main.iml" filepath="$PROJECT_DIR$/.idea/modules/minigames-server.StrucksMinigames.main.iml" />
     </modules>
   </component>
 </project>

@@ -40,7 +40,7 @@ shadowJar {
     exclude "META-INF/*.DSA"
     exclude "META-INF/*.RSA"
 
-    destinationDir = file("C:/Users/Noah/Desktop/minigames-server/plugins/")
+    destinationDir = file("C:/Users/Noah/Desktop/Servers/minigames-server/plugins/")
     classifier = null
 
 }
