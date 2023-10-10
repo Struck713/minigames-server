@@ -2,6 +2,7 @@ package com.noah.mg.game.games.zombie;
 
 import com.noah.mg.game.Game;
 import com.noah.mg.game.games.zombie.gun.GunManager;
+import com.noah.mg.game.games.zombie.gun.GunSingleShot;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.listeners.PlayerGameListener;
@@ -74,6 +75,7 @@ public class ZombieSurvival extends Game {
 
             this.gems.put(player, 0);
             this.bossBar.addPlayer(player.toBukkit());
+            this.gunManager.give(player, GunSingleShot.INSTANCE);
         }
 
         this.zombies = new ArrayList<>();

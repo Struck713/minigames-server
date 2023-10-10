@@ -5,12 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="756311a9-4839-4a70-99ad-144a99ee6b90" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunManager.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/TestCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/command/commands/test/TestCommand.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/ZombieSurvival.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/ZombieSurvival.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunMultishot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunMultishot.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunSingleShot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunSingleShot.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/noah/mg/game/games/zombie/gun/GunManager.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -255,7 +252,7 @@
       <workItem from="1696050177824" duration="496000" />
       <workItem from="1696307766202" duration="3054000" />
       <workItem from="1696382860859" duration="2786000" />
-      <workItem from="1696960767953" duration="805000" />
+      <workItem from="1696960767953" duration="1091000" />
     </task>
     <servers />
   </component>

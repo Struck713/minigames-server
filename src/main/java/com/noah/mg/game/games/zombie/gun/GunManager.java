@@ -36,6 +36,12 @@ public class GunManager extends BukkitRunnable {
         this.reloadTask = this.runTaskTimer(this.plugin, 5, 5);
     }
 
+    public void give(SlimePlayer player, Gun gun) {
+        Pair<String, ItemStack> item = ItemUtil.addUnique(this.plugin, gun.getItem());
+        player.getInventory().addItem(item.getValue());
+        this.guns.add(GunData.of(item.getKey(), item.getValue(), gun, player));
+    }
+
     public boolean handle(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
         String unique = ItemUtil.readUnique(this.plugin, itemStack);
         if (unique == null) return false;
