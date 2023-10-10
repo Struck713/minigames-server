@@ -13,7 +13,9 @@ import org.bukkit.util.Vector;
 
 public class GunSingleShot extends Gun {
 
-    public GunSingleShot(int reload, int ammo) {
+    public static final Gun INSTANCE = new GunSingleShot(5, 10);
+
+    private GunSingleShot(int reload, int ammo) {
         super(reload, ammo);
     }
 

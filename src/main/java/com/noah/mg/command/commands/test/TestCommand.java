@@ -55,12 +55,6 @@ import java.util.zip.ZipOutputStream;
 
 public class TestCommand extends Command implements Listener {
 
-    public static final Gun SINGLE_SHOT = new GunSingleShot(5, 10);
-    public static final Gun MULTI_SHOT = new GunMultishot(5, 10);
-
-    private List<GunData> activeGuns;
-    private BukkitTask reloadTask;
-
     private Hub plugin;
     private CosmeticManager cosmeticManager;
     private PlayerManager playerManager;
@@ -73,17 +67,6 @@ public class TestCommand extends Command implements Listener {
         this.cosmeticManager = cosmeticManager;
         this.playerManager = playerManager;
         this.plugin.registerEvents(this);
-
-        this.activeGuns = new ArrayList<>();
-        this.reloadTask = new BukkitRunnable() {
-            @Override
-            public void run() {
-                for (GunData gunData : activeGuns) {
-                    gunData.tick();
-                }
-                activeGuns.removeIf(item -> Objects.isNull(item.getOwner()));
-            }
-        }.runTaskTimer(this.plugin, 5, 5);
     }
 
     @Override
@@ -99,16 +82,6 @@ public class TestCommand extends Command implements Listener {
                     e.printStackTrace();
                 }
                 return CommandReturn.EXIT;
-            }
-
-            if (args[0].equalsIgnoreCase("gun")) {
-                Pair<String, ItemStack> item = ItemUtil.addUnique(this.plugin, SINGLE_SHOT.getItem());
-                player.getInventory().addItem(item.getValue());
-                this.activeGuns.add(GunData.of(item.getKey(), item.getValue(), SINGLE_SHOT, player));
-
-                Pair<String, ItemStack> item2 = ItemUtil.addUnique(this.plugin, MULTI_SHOT.getItem());
-                player.getInventory().addItem(item2.getValue());
-                this.activeGuns.add(GunData.of(item2.getKey(), item2.getValue(), MULTI_SHOT, player));
             }
 
             if (args[0].equalsIgnoreCase("event")) {
@@ -176,25 +149,6 @@ public class TestCommand extends Command implements Listener {
                 IOUtils.closeQuietly(in);
             }
         }
-    }
-
-    @EventHandler
-    public void onItemClick(PlayerInteractEvent event) {
-        ItemStack itemStack = event.getItem();
-        if (itemStack == null) return;
-
-        Player player = event.getPlayer();
-        String unique = ItemUtil.readUnique(this.plugin, itemStack);
-        if (unique == null) return;
-
-        GunData data = this.activeGuns.stream()
-                .filter(pair -> pair.getKey().equalsIgnoreCase(unique))
-                .findFirst()
-                .orElse(null);
-
-        if (data == null) return;
-        data.fire();
-
     }
 
 }

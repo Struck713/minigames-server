@@ -1,8 +1,10 @@
 package com.noah.mg.game.games.zombie;
 
 import com.noah.mg.game.Game;
+import com.noah.mg.game.games.zombie.gun.GunManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
@@ -18,6 +20,7 @@ import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Zombie;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,10 +44,12 @@ public class ZombieSurvival extends Game {
         this.setGameScoreboard(new ZombieSurvivalScoreboard(this, this.getPlayerManager()));
 
         this.bossBar = Bukkit.createBossBar("Loading..", BarColor.GREEN, BarStyle.SOLID);
+        this.gunManager = new GunManager(this.getPlugin());
     }
 
     @Getter(AccessLevel.PACKAGE) private int wave;
     private BossBar bossBar;
+    private GunManager gunManager;
 
     private java.util.Map<SlimePlayer, Integer> gems;
     private List<Zombie> zombies;
@@ -77,6 +82,8 @@ public class ZombieSurvival extends Game {
         this.bossBar.setTitle("Waiting for game to start...");
         this.bossBar.setProgress(1);
         this.bossBar.setVisible(true);
+
+        this.gunManager.initialize();
     }
 
     @Override
@@ -91,6 +98,7 @@ public class ZombieSurvival extends Game {
     @Override
     public void stop() {
         for (SlimePlayer player : this.getPlayers()) this.bossBar.removePlayer(player.toBukkit());
+        this.gunManager.reset();
     }
 
     @Override
@@ -119,6 +127,12 @@ public class ZombieSurvival extends Game {
 
     @Override
     public boolean playerDamage(SlimePlayer player, double damage) {
+        return false;
+    }
+
+    @Override
+    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+        if (this.gunManager.handle(playerData, type, itemStack)) return true;
         return false;
     }
 
