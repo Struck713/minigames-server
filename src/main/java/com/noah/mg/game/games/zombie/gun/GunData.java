@@ -36,7 +36,7 @@ public class GunData {
             return;
         }
 
-        this.gun.fire(this.owner.getEyeLocation());
+        this.gun.fire(this.owner, this.owner.getEyeLocation());
         this.reload();
     }
 
@@ -63,6 +63,10 @@ public class GunData {
     public void reload() {
         this.reload = this.gun.getReload();
         this.ammo--;
+    }
+
+    public void addAmmo(int amount) {
+        this.ammo += amount;
     }
 
     public boolean isReloading() {

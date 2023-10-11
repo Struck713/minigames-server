@@ -9,6 +9,7 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Snowball;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.Vector;
 
 public class GunSingleShot extends Gun {
@@ -20,11 +21,12 @@ public class GunSingleShot extends Gun {
     }
 
     @Override
-    public void fire(Location location) {
+    public void fire(ProjectileSource source, Location location) {
         Vector direction = location.getDirection();
         SoundUtil.send(location, Sound.ENTITY_FIREWORK_ROCKET_BLAST_FAR, .5f, 1f);
         Snowball snowball = EntityUtil.spawn(location, Snowball.class);
         snowball.setVelocity(direction.multiply(5));
+        snowball.setShooter(source);
     }
 
     @Override

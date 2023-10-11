@@ -55,13 +55,13 @@ public class GameManager {
 
         int id = collection.size();
         GameLobby newLobby = new GameLobby(this.plugin, this, this.playerManager, this.statisticsManager, game, id, collection.getMapStore());
-        newLobby.loop();
-
         game.setPlugin(this.plugin);
         game.setPlayerManager(this.playerManager);
         game.setGameManager(this);
         game.setLobby(newLobby);
         game.setGameItem(item);
+
+        newLobby.loop();
 
         collection.add(newLobby);
         this.lobbies.put(item, collection);

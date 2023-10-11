@@ -8,10 +8,9 @@ import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import org.apache.commons.lang3.tuple.Pair;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.*;
 import org.bukkit.craftbukkit.v1_19_R2.inventory.CraftItemStack;
+import org.bukkit.entity.Item;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -31,6 +30,14 @@ public class ItemUtil {
     public static String getName(ItemStack clicked) {
         if (clicked == null || !clicked.hasItemMeta() || !clicked.getItemMeta().hasDisplayName()) return null;
         return ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
+    }
+
+    public static void drop(Location location, ItemStack itemStack) {
+        Item item = location.getWorld().dropItem(location, itemStack);
+        if (itemStack.hasItemMeta() && itemStack.getItemMeta().hasDisplayName()) {
+            item.setCustomName(itemStack.getItemMeta().getDisplayName());
+            item.setCustomNameVisible(true);
+        }
     }
 
     public static Pair<String, ItemStack> addUnique(JavaPlugin plugin, ItemStack itemStack) {

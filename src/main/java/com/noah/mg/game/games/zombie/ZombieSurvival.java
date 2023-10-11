@@ -9,18 +9,19 @@ import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.item.ItemBuilder;
+import com.noah.mg.util.item.ItemUtil;
+import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
 import com.noah.mg.util.world.EntityUtil;
 import lombok.AccessLevel;
 import lombok.Getter;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.World;
+import org.bukkit.*;
+import org.bukkit.block.Block;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Zombie;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -29,6 +30,8 @@ import java.util.List;
 
 public class ZombieSurvival extends Game {
 
+    public static final ItemStack SINGLE_AMMO = new ItemBuilder(Material.CLAY_BALL).name("Bullet").amount(1).build();
+    public static final ItemStack SHELLS_AMMO = new ItemBuilder(Material.BRICK).name("Shells").amount(1).build();
 
     @Override
     public void load() {
@@ -104,7 +107,50 @@ public class ZombieSurvival extends Game {
     }
 
     @Override
+    public void leave(SlimePlayer data) {
+        this.bossBar.removePlayer(data.toBukkit());
+    }
+
+    @Override
     public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
+        return true;
+    }
+
+    @Override
+    public boolean playerDamage(SlimePlayer player, double damage) {
+        return false;
+    }
+
+    @Override
+    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+        if (this.gunManager.handle(playerData, type, itemStack)) return true;
+        return false;
+    }
+
+    @Override
+    public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) {
+        if (!(target instanceof Zombie zombie)) return true;
+        zombie.damage(15, player.toBukkit());
+        return false;
+    }
+
+    @Override
+    public boolean playerPickupItem(SlimePlayer playerData, Item item) {
+        String name = ItemUtil.getName(item.getItemStack());
+        if (name == null) return true;
+
+        if (name.equalsIgnoreCase("Bullet")) {
+            this.gunManager.giveAmmo(playerData, 5);
+            SoundUtil.send(playerData, Sound.ENTITY_CHICKEN_EGG);
+            item.remove();
+        }
+
+        if (name.equalsIgnoreCase("Shells")) {
+            this.gunManager.giveAmmo(playerData, 5);
+            SoundUtil.send(playerData, Sound.ENTITY_CHICKEN_EGG);
+            item.remove();
+        }
+
         return true;
     }
 
@@ -122,19 +168,9 @@ public class ZombieSurvival extends Game {
 
         this.zombies.remove(zombie);
         if (this.zombies.isEmpty()) this.nextWave();
+        if (RandomUtil.random(0, 10) <= 3) ItemUtil.drop(zombie.getLocation(), RandomUtil.random(SINGLE_AMMO, SHELLS_AMMO));
         this.updateBossBar();
 
-        return false;
-    }
-
-    @Override
-    public boolean playerDamage(SlimePlayer player, double damage) {
-        return false;
-    }
-
-    @Override
-    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
-        if (this.gunManager.handle(playerData, type, itemStack)) return true;
         return false;
     }
 

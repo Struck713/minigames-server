@@ -42,6 +42,14 @@ public class GunManager extends BukkitRunnable {
         this.guns.add(GunData.of(item.getKey(), item.getValue(), gun, player));
     }
 
+    public void giveAmmo(SlimePlayer player, int amount) {
+        List<GunData> guns = this.getGuns(player);
+        if (guns.isEmpty()) return;
+
+        guns.get(0).addAmmo(amount);
+        player.toBukkit().updateInventory();
+    }
+
     public boolean handle(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
         String unique = ItemUtil.readUnique(this.plugin, itemStack);
         if (unique == null) return false;
@@ -52,9 +60,16 @@ public class GunManager extends BukkitRunnable {
                 .orElse(null);
 
         if (data == null) return false;
+        if (type == PlayerGameListener.ClickType.LEFT) return false;
         data.fire();
 
         return true;
+    }
+
+    public List<GunData> getGuns(SlimePlayer player) {
+        return this.guns.stream()
+                .filter(gun -> gun.getOwner().equals(player.toBukkit()))
+                .toList();
     }
 
     @Override
