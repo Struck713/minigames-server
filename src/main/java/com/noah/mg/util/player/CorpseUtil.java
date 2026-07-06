@@ -1,16 +1,33 @@
 package com.noah.mg.util.player;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
+
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
-import com.comphenix.protocol.wrappers.*;
+import com.comphenix.protocol.wrappers.BlockPosition;
+import com.comphenix.protocol.wrappers.EnumWrappers;
+import com.comphenix.protocol.wrappers.PlayerInfoData;
+import com.comphenix.protocol.wrappers.WrappedChatComponent;
+import com.comphenix.protocol.wrappers.WrappedDataValue;
+import com.comphenix.protocol.wrappers.WrappedDataWatcher;
+import com.comphenix.protocol.wrappers.WrappedGameProfile;
+import com.comphenix.protocol.wrappers.WrappedSignedProperty;
+import com.comphenix.protocol.wrappers.WrappedWatchableObject;
 import com.noah.mg.player.SlimePlayer;
-import net.minecraft.network.protocol.game.PacketPlayOutEntity;
-import org.bukkit.Location;
-import org.bukkit.entity.Player;
 
-import java.util.*;
+import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 
 public class CorpseUtil {
 
@@ -86,7 +103,7 @@ public class CorpseUtil {
         playoutMetadata.getDataValueCollectionModifier().write(0, wrappedDataValueList);
 
         PacketContainer playOutRelMove = PacketContainer.fromPacket(
-                new PacketPlayOutEntity.PacketPlayOutRelEntityMove(this.entityId, (short)0, (short) -61.8, (short)0, false)
+                new ClientboundMoveEntityPacket.Pos(this.entityId, (short)0, (short) -61.8, (short)0, false)
         );
 
         // send the packets!

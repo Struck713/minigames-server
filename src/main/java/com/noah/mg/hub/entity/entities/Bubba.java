@@ -1,14 +1,5 @@
 package com.noah.mg.hub.entity.entities;
 
-import com.noah.mg.Hub;
-import com.noah.mg.ServerConstants;
-import com.noah.mg.hub.entity.Interactable;
-import com.noah.mg.listeners.events.PlayerDataEvent;
-import com.noah.mg.menu.menus.RewardsMenu;
-import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
-import com.noah.mg.util.world.EntityUtil;
-import com.noah.mg.util.world.UpdatedArmorStand;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -23,6 +14,16 @@ import org.bukkit.event.entity.SlimeSplitEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+
+import com.noah.mg.Hub;
+import com.noah.mg.ServerConstants;
+import com.noah.mg.hub.entity.Interactable;
+import com.noah.mg.listeners.events.PlayerDataEvent;
+import com.noah.mg.menu.menus.RewardsMenu;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.util.world.EntityUtil;
+import com.noah.mg.util.world.UpdatedArmorStand;
 
 public class Bubba implements Interactable, Listener {
 
@@ -51,7 +52,7 @@ public class Bubba implements Interactable, Listener {
         this.slime.setCollidable(false);
         this.slime.setSize(2);
         this.slime.setRemoveWhenFarAway(false);
-        this.slime.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
+        this.slime.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0);
 
         EntityEquipment entityEquipment = this.slime.getEquipment();
         entityEquipment.setItemInMainHand(new ItemStack(Material.DIRT));

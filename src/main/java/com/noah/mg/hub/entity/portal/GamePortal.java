@@ -1,5 +1,19 @@
 package com.noah.mg.hub.entity.portal;
 
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Skeleton;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
+
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
@@ -10,15 +24,6 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.particle.set.ParticleSets;
 import com.noah.mg.util.world.EntityUtil;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.*;
-import org.bukkit.inventory.EntityEquipment;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 
 public class GamePortal extends Portal {
 
@@ -82,7 +87,7 @@ public class GamePortal extends Portal {
         skeleton.setInvulnerable(true);
         skeleton.setLootTable(null);
         skeleton.setCollidable(false);
-        skeleton.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
+        skeleton.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0);
 
         EntityEquipment entityEquipment = skeleton.getEquipment();
         entityEquipment.setItemInMainHand(null);

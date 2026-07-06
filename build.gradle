@@ -1,46 +1,36 @@
 plugins {
     id 'java'
-    id 'com.github.johnrengelman.shadow' version '7.1.2'
+    id 'com.gradleup.shadow' version '9.0.2'
 }
 
 compileJava.options.encoding = 'UTF-8'
 
-tasks.withType(JavaCompile) {
-    options.encoding = 'UTF-8'
-}
-
-group 'com.noah.mg'
-version '1.0-SNAPSHOT'
+group = 'com.noah.mg'
+version = '1.0-SNAPSHOT'
 
 repositories {
-    maven { url 'https://jitpack.io' }
+    maven { url = 'https://jitpack.io' }
+
+    maven { url = 'https://libraries.minecraft.net' }
+    maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
     maven { url = 'https://oss.sonatype.org/content/repositories/snapshots' }
-    maven { url = 'https://oss.sonatype.org/content/repositories/central' }
+    maven { url = 'https://repo.codemc.org/repository/nms/' }
+    maven { url = 'https://repo.dmulloy2.net/repository/public/' }
 
     mavenCentral()
     mavenLocal() // This is needed for CraftBukkit and Spigot
 }
 
 dependencies {
-    compileOnly 'org.spigotmc:spigot:1.19.3-R0.1-SNAPSHOT' // The full Spigot server with no shadowing. Requires mavenLocal.
+    
+    compileOnly 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT' // The full Spigot server with no shadowing. Requires mavenLocal.
     compileOnly files('libs/ProtocolLib.jar')
-    implementation group: 'org.mongodb', name: 'mongodb-driver-sync', version: '4.8.1'
+    implementation 'org.mongodb:mongodb-driver-sync:4.8.1'
 
-    compileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.26'
-    annotationProcessor group: 'org.projectlombok', name: 'lombok', version: '1.18.26'
+    compileOnly 'org.projectlombok:lombok:1.18.38'
+    annotationProcessor 'org.projectlombok:lombok:1.18.38'
 }
 
 shadowJar {
-
-    manifest {
-        attributes 'Main-Class': 'com.noah.mg.Hub'
-    }
-
-    exclude "META-INF/*.SF"
-    exclude "META-INF/*.DSA"
-    exclude "META-INF/*.RSA"
-
-    destinationDir = file("C:/Users/Noah/Desktop/Servers/minigames-server/plugins/")
-    classifier = null
-
+    destinationDirectory = file("out/build")
 }

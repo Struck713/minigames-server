@@ -39,7 +39,7 @@ public class GameLeavePortal extends Portal {
         this.entity = world.spawn(location, Villager.class);
         this.entity.setRemoveWhenFarAway(false);
         this.entity.setCollidable(false);
-        this.entity.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(0);
+        this.entity.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0);
 
         this.task = new BukkitRunnable() {
             int value = 0;

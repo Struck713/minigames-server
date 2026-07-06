@@ -1,15 +1,21 @@
 package com.noah.mg.game.map;
 
+import java.io.File;
+import java.util.List;
+
+import org.apache.commons.io.FileUtils;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.GameRule;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+
 import com.noah.mg.Hub;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.util.FileUtil;
+
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.io.FileUtils;
-import org.bukkit.*;
-
-import java.io.File;
-import java.util.List;
 
 @Getter
 public class MapInformation {
@@ -41,11 +47,11 @@ public class MapInformation {
         }
 
         World world = Bukkit.createWorld(new WorldCreator(name));
-        world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
-        world.setGameRule(GameRule.DO_MOB_LOOT, false);
-        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
-        world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
-        world.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
+        world.setGameRule(GameRule.SPAWN_MOBS, false);
+        world.setGameRule(GameRule.MOB_DROPS, false);
+        world.setGameRule(GameRule.ADVANCE_TIME, false);
+        world.setGameRule(GameRule.ADVANCE_WEATHER, false);
+        world.setGameRule(GameRule.SHOW_ADVANCEMENT_MESSAGES, false);
         world.setClearWeatherDuration(Integer.MAX_VALUE);
         map.setWorld(world);
 

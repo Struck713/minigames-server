@@ -1,5 +1,28 @@
 package com.noah.mg.game.games.tnttag;
 
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
+import java.util.UUID;
+
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Skull;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.profile.PlayerProfile;
+
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.cooldown.Cooldown;
@@ -15,18 +38,6 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
-import org.bukkit.*;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockState;
-import org.bukkit.block.Skull;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.profile.PlayerProfile;
-
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.*;
 
 public class TNTTag extends Game {
 
@@ -134,7 +145,7 @@ public class TNTTag extends Game {
         this.powerup--;
         if (this.explosion.isDone()) {
             Location location = this.tagged.toBukkit().getLocation();
-            location.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, location, 10);
+            location.getWorld().spawnParticle(Particle.EXPLOSION, location, 10);
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
             this.kill(this.tagged, "blew up!");
 

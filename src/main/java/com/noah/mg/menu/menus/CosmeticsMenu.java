@@ -1,5 +1,13 @@
 package com.noah.mg.menu.menus;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+
 import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
@@ -7,14 +15,8 @@ import com.noah.mg.menu.Menu;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
-import net.md_5.bungee.api.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.enchantments.Enchantment;
-import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import net.md_5.bungee.api.ChatColor;
 
 public class CosmeticsMenu {
 
@@ -41,7 +43,7 @@ public class CosmeticsMenu {
     private static final ItemStack SHOW_ALL = new ItemBuilder(Material.ENDER_EYE)
             .name(ChatColor.GREEN + "Showing What You Own")
             .lore(ChatColor.GRAY + "Click to show all of the cosmetics.")
-            .enchantment(Enchantment.DAMAGE_ALL)
+            .enchantment(Enchantment.SHARPNESS)
             .flags(ItemFlag.HIDE_ENCHANTS)
             .build();
 

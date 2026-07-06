@@ -1,14 +1,15 @@
 package com.noah.mg.util.world;
 
-import com.noah.mg.util.player.SoundUtil;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.noah.mg.util.player.SoundUtil;
 
 public class BlockUtil {
 
@@ -61,7 +62,7 @@ public class BlockUtil {
         if (doEffects) {
             Location location = block.getLocation();
             SoundUtil.send(location, block.getBlockData().getSoundGroup().getBreakSound());
-            block.getWorld().spawnParticle(Particle.BLOCK_DUST, location, 10, block.getBlockData());
+            block.getWorld().spawnParticle(Particle.DUST, location, 10, block.getBlockData());
         }
         block.setType(material);
         block.getState().update();

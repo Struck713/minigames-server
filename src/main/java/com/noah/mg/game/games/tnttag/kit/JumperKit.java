@@ -1,10 +1,11 @@
 package com.noah.mg.game.games.tnttag.kit;
 
-import com.noah.mg.game.kit.Kit;
-import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
+
+import com.noah.mg.game.kit.Kit;
+import com.noah.mg.player.SlimePlayer;
 
 public class JumperKit extends Kit {
 
@@ -15,7 +16,7 @@ public class JumperKit extends Kit {
     @Override
     public void activate(SlimePlayer player) {
         Player bukkitPlayer = player.toBukkit();
-        bukkitPlayer.addPotionEffect(PotionEffectType.JUMP.createEffect(5 * 20, 3));
+        bukkitPlayer.addPotionEffect(PotionEffectType.JUMP_BOOST.createEffect(5 * 20, 3));
     }
 
 }

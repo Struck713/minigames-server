@@ -1,5 +1,29 @@
 package com.noah.mg.game.games.murder;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.UUID;
+
+import org.bukkit.ChatColor;
+import org.bukkit.Color;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
+
 import com.noah.mg.game.Game;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.map.Map;
@@ -18,22 +42,6 @@ import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.CorpseUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
-import org.bukkit.*;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
-import org.bukkit.util.RayTraceResult;
-import org.bukkit.util.Vector;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
 
 public class MurderMystery extends Game {
 
@@ -81,7 +89,7 @@ public class MurderMystery extends Game {
 
             this.addButton(1, new ItemBuilder(Material.POTION)
                     .name(ChatColor.GRAY + "Revive Kit")
-                    .flags(ItemFlag.HIDE_POTION_EFFECTS, ItemFlag.HIDE_ATTRIBUTES)
+                    .flags(ItemFlag.HIDE_POTION_CONTENTS, ItemFlag.HIDE_ATTRIBUTES)
                     .lore(
                             ChatColor.GRAY + "This item can be crafted with " + ChatColor.WHITE + "15 parts" + ChatColor.GRAY + ".",
                             " ",
@@ -340,7 +348,7 @@ public class MurderMystery extends Game {
         double length = 0;
 
         for (; length < distance; p1.add(vector)) {
-            world.spawnParticle(Particle.REDSTONE, p1.getX(), p1.getY(), p1.getZ(), 1, new Particle.DustOptions(Color.WHITE, 1));
+            world.spawnParticle(Particle.DUST, p1.getX(), p1.getY(), p1.getZ(), 1, new Particle.DustOptions(Color.WHITE, 1));
             length += space;
         }
 

@@ -1,14 +1,14 @@
 package com.noah.mg.util.particle.set;
 
-import org.bukkit.Particle;
-import org.bukkit.util.Vector;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import org.bukkit.Particle;
+import org.bukkit.util.Vector;
+
 public class ParticleSets {
 
-    public static final ParticleSet FIREWORK_SPARK_CIRCLE = new ParticleSet(Particle.FIREWORKS_SPARK, 20, () -> {
+    public static final ParticleSet FIREWORK_SPARK_CIRCLE = new ParticleSet(Particle.FIREWORK, 20, () -> {
         List<Vector> particles = new ArrayList<>();
         for (int i = 0; i < 72; ++i) {
             double radians = Math.toRadians(i * 5);
