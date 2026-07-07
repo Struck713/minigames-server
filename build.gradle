@@ -32,5 +32,5 @@ dependencies {
 }
 
 shadowJar {
-    destinationDirectory = file("out/build")
+    destinationDirectory = file("E:\\Servers\\minigames-server\\plugins")
 }

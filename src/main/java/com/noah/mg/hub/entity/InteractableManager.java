@@ -1,10 +1,9 @@
 package com.noah.mg.hub.entity;
 
-import com.noah.mg.Hub;
-import com.noah.mg.hub.entity.portal.Portal;
-import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.util.Lang;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -13,16 +12,22 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Pose;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.*;
+import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityPoseChangeEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
+import com.noah.mg.Hub;
+import com.noah.mg.hub.entity.portal.Portal;
+import com.noah.mg.player.PlayerManager;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.Lang;
 
 public class InteractableManager implements Listener {
 
@@ -83,6 +88,7 @@ public class InteractableManager implements Listener {
                 .filter(iter -> iter.isEntity(livingEntity))
                 .findFirst()
                 .orElse(null);
+
         if (interactable == null) return;
 
         SlimePlayer playerData = this.playerManager.getByPlayer(player);

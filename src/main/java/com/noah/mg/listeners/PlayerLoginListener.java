@@ -1,5 +1,18 @@
 package com.noah.mg.listeners;
 
+import java.util.Date;
+import java.util.UUID;
+
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
+
 import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
@@ -19,18 +32,6 @@ import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Events;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.TitleUtil;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerResourcePackStatusEvent;
-
-import java.util.Date;
-import java.util.UUID;
 
 public class PlayerLoginListener implements Listener {
 
@@ -151,6 +152,7 @@ public class PlayerLoginListener implements Listener {
         PlayerResourcePackStatusEvent.Status status = event.getStatus();
         Player player = event.getPlayer();
         if (status == PlayerResourcePackStatusEvent.Status.ACCEPTED) return;
+        if (status == PlayerResourcePackStatusEvent.Status.DOWNLOADED) return;
         if (status == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
             SlimePlayer playerData = this.playerManager.getByPlayer(player);
             Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));

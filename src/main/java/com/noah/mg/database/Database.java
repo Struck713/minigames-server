@@ -16,7 +16,7 @@ public class Database {
     private String databaseName;
     private String url;
 
-    public Database(Hub plugin, String databaseName, String password) {
+    public Database(Hub plugin, String databaseName) {
         this.plugin = plugin;
         this.databaseName = databaseName;
         this.url = "mongodb://localhost:27017/" + databaseName;

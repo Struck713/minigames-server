@@ -1,16 +1,17 @@
 package com.noah.mg.hub.entity.entities;
 
-import com.noah.mg.hub.entity.Interactable;
-import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.util.Lang;
-import com.noah.mg.util.world.EntityUtil;
+import java.util.Random;
+
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Frog;
 
-import java.util.Random;
+import com.noah.mg.hub.entity.Interactable;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.Lang;
+import com.noah.mg.util.world.EntityUtil;
 
 public class Marty implements Interactable {
 
@@ -46,7 +47,7 @@ public class Marty implements Interactable {
 
     @Override
     public boolean isEntity(Entity entity) {
-        return entity.equals(this.frog);
+        return entity.getUniqueId().equals(this.frog.getUniqueId());
     }
 
 }

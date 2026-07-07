@@ -80,7 +80,7 @@ public class Bubba implements Interactable, Listener {
 
     @Override
     public boolean isEntity(Entity entity) {
-        return this.slime.equals(entity);
+        return this.slime.getUniqueId().equals(entity.getUniqueId());
     }
 
     @EventHandler
@@ -98,7 +98,7 @@ public class Bubba implements Interactable, Listener {
 
     @EventHandler
     public void onSplit(SlimeSplitEvent event) {
-        if (!event.getEntity().equals(this.slime)) return;
+        if (!isEntity(event.getEntity())) return;
         event.setCancelled(true);
     }
 

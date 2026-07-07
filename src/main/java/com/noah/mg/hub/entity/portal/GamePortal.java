@@ -124,7 +124,7 @@ public class GamePortal extends Portal {
 
     @Override
     public boolean isEntity(Entity entity) {
-        return entity.equals(this.entity);
+        return entity.getUniqueId().equals(this.entity.getUniqueId());
     }
 
 }

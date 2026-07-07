@@ -1,10 +1,5 @@
 package com.noah.mg.hub.entity.portal;
 
-import com.noah.mg.Hub;
-import com.noah.mg.player.PlayerManager;
-import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.util.particle.set.ParticleSets;
-import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -15,6 +10,12 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Villager;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+
+import com.noah.mg.Hub;
+import com.noah.mg.player.PlayerManager;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.particle.set.ParticleSets;
+import com.noah.mg.util.world.EntityUtil;
 
 public class GameLeavePortal extends Portal {
 
@@ -57,7 +58,7 @@ public class GameLeavePortal extends Portal {
 
     @Override
     public boolean isEntity(Entity entity) {
-        return entity.equals(this.entity);
+        return entity.getUniqueId().equals(this.entity.getUniqueId());
     }
 
     @Override
