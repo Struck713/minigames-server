@@ -8,6 +8,13 @@ compileJava.options.encoding = 'UTF-8'
 group = 'com.noah.mg'
 version = '1.0-SNAPSHOT'
 
+java {
+    toolchain {
+        // Spigot 26.1.2 is compiled for Java 25.
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
 repositories {
     maven { url = 'https://jitpack.io' }
 
@@ -22,15 +29,36 @@ repositories {
 }
 
 dependencies {
-    
     compileOnly 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT' // The full Spigot server with no shadowing. Requires mavenLocal.
     compileOnly files('libs/ProtocolLib.jar')
     implementation 'org.mongodb:mongodb-driver-sync:4.8.1'
 
     compileOnly 'org.projectlombok:lombok:1.18.38'
     annotationProcessor 'org.projectlombok:lombok:1.18.38'
+
+    testCompileOnly 'org.projectlombok:lombok:1.18.38'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.38'
+    testImplementation 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT'
+    testImplementation files('libs/ProtocolLib.jar')
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    testImplementation platform('org.testcontainers:testcontainers-bom:1.20.4')
+    testImplementation 'org.testcontainers:testcontainers'
+    testImplementation 'org.testcontainers:mongodb'
+    testImplementation 'org.testcontainers:postgresql'
+}
+
+test {
+    useJUnitPlatform()
 }
 
 shadowJar {
-    destinationDirectory = file("E:\\Servers\\minigames-server\\plugins")
+    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+        destinationDirectory = file("E:\\Servers\\minigames-server\\plugins")
+    } else {
+        destinationDirectory = layout.buildDirectory.dir('libs')
+    }
 }
