@@ -85,6 +85,9 @@ configurations {
 dependencies {
     // Only the one-off importer reads MongoDB; the plugin jar must not ship the driver.
     migrationImplementation 'org.mongodb:mongodb-driver-sync:4.8.1'
+    // The plugin gets Spigot from the server at runtime (compileOnly), but the importer runs on its own,
+    // and SlimeRank, Punishment and ServerConstants load org.bukkit.ChatColor in their static initializers.
+    migrationRuntimeOnly 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT'
 }
 
 tasks.register('importMongo', JavaExec) {
