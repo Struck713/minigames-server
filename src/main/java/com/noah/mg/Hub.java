@@ -1,8 +1,10 @@
 package com.noah.mg;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -46,7 +48,7 @@ import com.noah.mg.command.commands.test.ParseCommand;
 import com.noah.mg.command.commands.test.TestCommand;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.arm.Tendril;
-import com.noah.mg.database.mongo.MongoDataStore;
+import com.noah.mg.database.postgres.PostgresDataStore;
 import com.noah.mg.database.repository.DataStore;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobbyCollection;
@@ -108,7 +110,17 @@ public class Hub extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        this.dataStore = new MongoDataStore("mongodb://localhost:27017/database", "database");
+        this.saveDefaultConfig();
+        String url = this.getConfig().getString("database.url");
+        try {
+            this.dataStore = PostgresDataStore.open(url,
+                    this.getConfig().getString("database.user"),
+                    this.getConfig().getString("database.password"));
+        } catch (SQLException | RuntimeException e) {
+            this.getLogger().log(Level.SEVERE, "Could not open the database at " + url + ". Disabling the plugin.", e);
+            this.getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         this.worldManager = new WorldManager(this);
         this.logManager = new LogManager(this, this.dataStore.logs());
@@ -155,26 +167,29 @@ public class Hub extends JavaPlugin {
 
     @Override
     public void onDisable() {
-
+        // Startup can stop part way (for example if the database is unreachable), so every step checks what exists.
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-        EntityUtil.clearAll(hub);
+        if (hub != null) EntityUtil.clearAll(hub);
 
         Bukkit.getBossBars().forEachRemaining(BossBar::removeAll);
 
-        // avoid concurrent modification
-        this.playerManager.getPlayers().stream()
-                .filter(Objects::nonNull)
-                .toList()
-                .forEach(this.playerManager::save);
+        if (this.playerManager != null) {
+            // avoid concurrent modification
+            this.playerManager.getPlayers().stream()
+                    .filter(Objects::nonNull)
+                    .toList()
+                    .forEach(this.playerManager::save);
+        }
 
         //this.petManager.clean();
-        this.parkourManager.clean();
-        this.interactableManager.clean();
-        this.gameManager.clean();
+        if (this.parkourManager != null) this.parkourManager.clean();
+        if (this.interactableManager != null) this.interactableManager.clean();
+        if (this.gameManager != null) this.gameManager.clean();
 
-        this.worldManager.saveWorlds();
-        this.logManager.flush();
-        this.dataStore.close();
+        if (this.worldManager != null) this.worldManager.saveWorlds();
+        // Flush queued logs before the database closes, or they are lost.
+        if (this.logManager != null) this.logManager.flush();
+        if (this.dataStore != null) this.dataStore.close();
     }
 
     public void registerCommands() {
