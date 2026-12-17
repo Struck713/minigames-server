@@ -57,6 +57,17 @@ public class SlimePlayer {
         this.scoreboardWrapper = null;
     }
 
+    /** Rebuilds a player from stored values. Does not touch a Bukkit player, so it is safe offline. */
+    public static SlimePlayer restore(UUID uuid, SlimeRank rank, int coins, int crates, int level, int exp) {
+        SlimePlayer player = new SlimePlayer(uuid);
+        player.rank = rank;
+        player.coins = coins;
+        player.crates = crates;
+        player.levels.setLevel(level);
+        player.levels.setExp(exp);
+        return player;
+    }
+
     public UUID getUUID() { return this.uuid; }
     public SlimeLevel getLevels() { return this.levels; }
 
