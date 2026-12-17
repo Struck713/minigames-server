@@ -1,12 +1,7 @@
 package com.noah.mg.player.punish;
 
-import com.mongodb.client.MongoCollection;
-import com.mongodb.client.model.Filters;
-import com.noah.mg.database.Database;
-import com.noah.mg.database.Queries;
-import com.noah.mg.database.Serializable;
+import com.noah.mg.database.repository.PunishmentRepository;
 import com.noah.mg.player.SlimePlayer;
-import org.bson.Document;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -15,10 +10,10 @@ import java.util.UUID;
 
 public class PunishmentManager {
 
-    private Database database;
+    private PunishmentRepository punishments;
 
-    public PunishmentManager(Database database) {
-        this.database = database;
+    public PunishmentManager(PunishmentRepository punishments) {
+        this.punishments = punishments;
     }
 
     public PunishmentData load(SlimePlayer target) {
@@ -26,14 +21,8 @@ public class PunishmentManager {
     }
 
     public PunishmentData load(UUID uuid) {
-        Document punishmentDataCollection = this.database.get("punishments")
-                .find(new Document("uuid", uuid.toString()))
-                .first();
-
-        return Serializable.from(
-                punishmentDataCollection,
-                new PunishmentData()
-        );
+        PunishmentData stored = this.punishments.find(uuid);
+        return stored == null ? new PunishmentData() : stored;
     }
 
     public Punishment createBan(SlimePlayer player, UUID target, String reason, LocalDateTime expiration) {
@@ -45,14 +34,12 @@ public class PunishmentManager {
                 expiration == null ? null : Date.from(expiration.toInstant(ZoneOffset.UTC)),
                 new Date()
         );
-        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
-        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.set(new Document("ban", punishment.serialize())), Queries.UPSERT);
+        this.punishments.setBan(target, punishment);
         return punishment;
     }
 
     public void revokeBan(UUID target) {
-        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
-        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.unset("ban"), Queries.UPSERT);
+        this.punishments.clearBan(target);
     }
 
     public Punishment createMute(SlimePlayer player, UUID target, String reason, LocalDateTime expiration) {
@@ -64,14 +51,12 @@ public class PunishmentManager {
                 expiration == null ? null : Date.from(expiration.toInstant(ZoneOffset.UTC)),
                 new Date()
         );
-        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
-        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.set(new Document("mute", punishment.serialize())), Queries.UPSERT);
+        this.punishments.setMute(target, punishment);
         return punishment;
     }
 
     public void revokeMute(UUID target) {
-        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
-        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.unset("mute"), Queries.UPSERT);
+        this.punishments.clearMute(target);
     }
 
     public Punishment createWarning(SlimePlayer player, UUID target, String reason) {
@@ -83,8 +68,7 @@ public class PunishmentManager {
                 null,
                 new Date()
         );
-        final MongoCollection<Document> punishmentsCollection = this.database.get("punishments");
-        punishmentsCollection.updateOne(Filters.eq("uuid", target.toString()), Queries.pushData(target, punishment.serialize(), "warnings"), Queries.UPSERT);
+        this.punishments.addWarning(target, punishment);
         return punishment;
     }
 

@@ -1,19 +1,15 @@
 package com.noah.mg.player;
 
-import com.mongodb.client.MongoCollection;
-import com.mongodb.client.model.Filters;
-import com.noah.mg.database.Database;
-import com.noah.mg.database.Serializable;
+import com.noah.mg.database.repository.StatisticsRepository;
 import com.noah.mg.game.GameItems;
-import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.tuple.Pair;
-import org.bson.Document;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @AllArgsConstructor
@@ -21,9 +17,7 @@ public class StatisticsManager {
 
     @Getter
     @AllArgsConstructor
-    public static class GameStatistics implements Serializable<GameStatistics> {
-
-        private static final String KEY = "game";
+    public static class GameStatistics {
 
         private int played;
         private int won;
@@ -47,18 +41,11 @@ public class StatisticsManager {
             return 100D - this.getWinPercentage();
         }
 
-        @Override
-        public Class<GameStatistics> getType() {
-            return GameStatistics.class;
-        }
-
     }
 
     @AllArgsConstructor
     @Getter
-    public static class RewardsStatistics implements Serializable<RewardsStatistics> {
-
-        private static final String KEY = "rewards";
+    public static class RewardsStatistics {
 
         private static final long DAY_IN_MILLIS = 86400000L;
 
@@ -79,19 +66,12 @@ public class StatisticsManager {
             this.nextDailyReward = currentTime + DAY_IN_MILLIS;
         }
 
-
-        @Override
-        public Class<RewardsStatistics> getType() {
-            return RewardsStatistics.class;
-        }
     }
 
     @Getter
     @Setter
     @AllArgsConstructor
-    public static class TimeStatistics implements Serializable<TimeStatistics> {
-
-        private static final String KEY = "time";
+    public static class TimeStatistics {
 
         private long online;
         private long last;
@@ -105,35 +85,24 @@ public class StatisticsManager {
             return this.online + (System.currentTimeMillis() - this.last);
         }
 
-        @Override
-        public Class<TimeStatistics> getType() {
-            return TimeStatistics.class;
-        }
     }
 
-    private Database database;
+    private StatisticsRepository statistics;
 
     public void addGameStatistic(SlimePlayer player, String gameName, boolean won) {
-        GameStatistics gameData = this.getGameStatistic(player, gameName);
-        gameData.add(won);
-        this.save(player, GameStatistics.KEY + "." + gameName, gameData);
+        this.statistics.recordResult(player.getUUID(), gameName, won);
     }
 
     public void setTimeStatistics(SlimePlayer data, TimeStatistics stats) {
-        this.save(data, TimeStatistics.KEY, stats);
+        this.statistics.saveTime(data.getUUID(), stats);
     }
 
     public void setRewardStatistics(SlimePlayer playerData, RewardsStatistics rewardsStats) {
-        this.save(playerData, RewardsStatistics.KEY, rewardsStats);
+        this.statistics.saveRewards(playerData.getUUID(), rewardsStats);
     }
 
     public GameStatistics getGameStatistic(UUID uuid, String gameName) {
-        Document document = this.load(uuid);
-        Document gameData = document.get(GameStatistics.KEY, Document.class);
-        if (gameData == null) return new GameStatistics(0, 0);
-
-        Document gameDataDocument = gameData.get(gameName, Document.class);
-        return Serializable.from(gameDataDocument, new GameStatistics(0, 0));
+        return this.statistics.findGame(uuid, gameName);
     }
 
     public GameStatistics getGameStatistic(SlimePlayer player, String gameName) {
@@ -145,26 +114,18 @@ public class StatisticsManager {
     }
 
     public List<Pair<String, GameStatistics>> getAllGameStatistics(UUID uuid) {
-        Document document = this.load(uuid);
-        Document gameData = document.get(GameStatistics.KEY, Document.class);
+        Map<String, GameStatistics> games = this.statistics.findGames(uuid);
 
         List<Pair<String, GameStatistics>> list = new ArrayList<>();
         for (GameItems item : GameItems.values()) {
             String name = item.getName();
-            if (gameData == null) {
-                list.add(Pair.of(name, new GameStatistics(0, 0)));
-            } else {
-                GameStatistics stats = Serializable.from(gameData.get(name, Document.class), new GameStatistics(0, 0));
-                list.add(Pair.of(name, stats));
-            }
+            list.add(Pair.of(name, games.getOrDefault(name, new GameStatistics(0, 0))));
         }
         return list;
     }
 
     public TimeStatistics getTimeStatistic(UUID uuid) {
-        Document document = this.load(uuid);
-        Document timeStatsDocument = document.get(TimeStatistics.KEY, Document.class);
-        return Serializable.from(timeStatsDocument, new TimeStatistics(0, 0));
+        return this.statistics.findTime(uuid);
     }
 
     public TimeStatistics getTimeStatistic(SlimePlayer player) {
@@ -172,31 +133,11 @@ public class StatisticsManager {
     }
 
     public RewardsStatistics getRewardStatistic(UUID uuid) {
-        Document document = this.load(uuid);
-        Document rewardsStatsDocument = document.get(RewardsStatistics.KEY, Document.class);
-        return Serializable.from(rewardsStatsDocument, new RewardsStatistics(0, 0, 0));
+        return this.statistics.findRewards(uuid);
     }
 
     public RewardsStatistics getRewardStatistic(SlimePlayer player) {
         return this.getRewardStatistic(player.getUUID());
-    }
-
-    public void save(SlimePlayer player, String key, Serializable data) {
-        UUID uuid = player.getUUID();
-        MongoCollection<Document> statisticsCollection = this.database.get("statistics");
-
-        Document update = new Document("$set", new Document(key, data.serialize()));
-        statisticsCollection.updateOne(Filters.eq("uuid", uuid.toString()), update);
-    }
-
-    private Document load(UUID uuid) {
-        MongoCollection<Document> statisticsCollection = this.database.get("statistics");
-        Document statisticsDocument = statisticsCollection.find(Filters.eq("uuid", uuid.toString())).first();
-        if (statisticsDocument == null) {
-            statisticsDocument = new Document("uuid", uuid.toString());
-            statisticsCollection.insertOne(statisticsDocument);
-        }
-        return statisticsDocument;
     }
 
 }

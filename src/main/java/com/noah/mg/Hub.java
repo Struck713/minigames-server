@@ -46,7 +46,8 @@ import com.noah.mg.command.commands.test.ParseCommand;
 import com.noah.mg.command.commands.test.TestCommand;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.arm.Tendril;
-import com.noah.mg.database.Database;
+import com.noah.mg.database.mongo.MongoDataStore;
+import com.noah.mg.database.repository.DataStore;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobbyCollection;
 import com.noah.mg.game.GameManager;
@@ -103,26 +104,26 @@ public class Hub extends JavaPlugin {
     private InteractableManager interactableManager;
     private GameInventory gameInventory;
 
-    private Database database;
+    private DataStore dataStore;
 
     @Override
     public void onEnable() {
-        this.database = new Database(this, "database");
+        this.dataStore = new MongoDataStore("mongodb://localhost:27017/database", "database");
 
         this.worldManager = new WorldManager(this);
-        this.logManager = new LogManager(this, this.database);
-        this.messageManager = new MessageManager(this.database);
+        this.logManager = new LogManager(this, this.dataStore.logs());
+        this.messageManager = new MessageManager(this.dataStore.messages());
 
         this.playerManager = new PlayerManager(this,
-                this.database,
+                this.dataStore.players(),
                 this.logManager,
-                this.statisticsManager = new StatisticsManager(this.database));
-        this.friendManager = new FriendManager(this.database);
-        this.punishmentManager = new PunishmentManager(this.database);
-        this.uuidManager = new UUIDManager(this.database);
+                this.statisticsManager = new StatisticsManager(this.dataStore.statistics()));
+        this.friendManager = new FriendManager(this.dataStore.friends());
+        this.punishmentManager = new PunishmentManager(this.dataStore.punishments());
+        this.uuidManager = new UUIDManager(this.dataStore.names());
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
-        this.cosmeticManager = new CosmeticManager(this.database);
-        this.playerKitManager = new KitManager(this.database);
+        this.cosmeticManager = new CosmeticManager(this.dataStore.cosmetics());
+        this.playerKitManager = new KitManager(this.dataStore.kits());
 
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
@@ -172,7 +173,8 @@ public class Hub extends JavaPlugin {
         this.gameManager.clean();
 
         this.worldManager.saveWorlds();
-        this.database.close();
+        this.logManager.flush();
+        this.dataStore.close();
     }
 
     public void registerCommands() {

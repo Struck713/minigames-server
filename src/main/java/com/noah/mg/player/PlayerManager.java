@@ -1,12 +1,8 @@
 package com.noah.mg.player;
 
-import com.mongodb.client.MongoCollection;
-import com.mongodb.client.model.Filters;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
-import com.noah.mg.database.Database;
-import com.noah.mg.database.Queries;
-import com.noah.mg.database.Serializable;
+import com.noah.mg.database.repository.PlayerRepository;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.player.log.LogData;
@@ -14,7 +10,6 @@ import com.noah.mg.player.log.LogManager;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
-import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -27,16 +22,16 @@ import java.util.UUID;
 public class PlayerManager {
 
     private Hub plugin;
-    private Database database;
+    private PlayerRepository playerRepository;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
     private List<SlimePlayer> players;
 
-    public PlayerManager(Hub plugin, Database database,
+    public PlayerManager(Hub plugin, PlayerRepository players,
                          LogManager logManager,
                          StatisticsManager statisticsManager) {
         this.plugin = plugin;
-        this.database = database;
+        this.playerRepository = players;
         this.logManager = logManager;
         this.statisticsManager = statisticsManager;
         this.players = new ArrayList<>();
@@ -80,9 +75,8 @@ public class PlayerManager {
     }
 
     public SlimePlayer loadOfflinePlayer(UUID uuid) {
-        final MongoCollection<Document> playersCollection = this.database.get("players");
-        Document playerDataDocument = playersCollection.find(new Document("uuid", uuid.toString())).first();
-        return Serializable.from(playerDataDocument, new SlimePlayer(uuid));
+        SlimePlayer stored = this.playerRepository.find(uuid);
+        return stored == null ? new SlimePlayer(uuid) : stored;
     }
 
     public void save(SlimePlayer playerData) {
@@ -90,8 +84,7 @@ public class PlayerManager {
         timeStats.compute();
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
-        final MongoCollection<Document> collection = this.database.get("players");
-        collection.updateOne(Filters.eq("uuid", playerData.getUUID().toString()), Queries.set(playerData.serialize()), Queries.UPSERT);
+        this.playerRepository.save(playerData);
 
         this.players.remove(playerData);
         playerData.destroy();

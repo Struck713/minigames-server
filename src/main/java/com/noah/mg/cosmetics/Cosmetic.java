@@ -4,7 +4,6 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.bson.Document;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -74,12 +73,4 @@ public interface Cosmetic {
     Rarity getRarity();
     Type getType();
     CosmeticAdapter getAdapter();
-
-    default Document serialize() {
-        Document document = new Document();
-        document.put("name", this.getName());
-        document.put("type", this.getType().name());
-        return document;
-    }
-
 }
