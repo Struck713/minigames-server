@@ -49,7 +49,15 @@ public class LogManager {
         while ((next = this.queue.poll()) != null) batch.add(next);
         if (batch.isEmpty()) return;
 
-        this.logs.insertAll(batch);
+        try {
+            this.logs.insertAll(batch);
+        } catch (RuntimeException e) {
+            // Put the batch back so the next flush retries it. Dropping it here would lose
+            // logs for as long as the database is unavailable.
+            this.queue.addAll(batch);
+            this.logger.warning("Could not push " + batch.size() + " messages to the logging database, will retry: " + e.getMessage());
+            return;
+        }
         this.logger.info("Pushed " + batch.size() + " messages to the logging database.");
     }
 
