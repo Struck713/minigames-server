@@ -8,8 +8,9 @@ import org.bson.Document;
 import org.bson.conversions.Bson;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -38,8 +39,9 @@ class MongoLogRepository implements LogRepository {
             filters.add(Filters.regex("message", "^(?i)" + Pattern.quote(query.messageStartsWith())));
         }
         if (query.date() != null) {
-            LocalDateTime lower = query.date().atStartOfDay();
-            LocalDateTime upper = query.date().atTime(23, 59);
+            // Local day boundaries, as Date values: the driver stores LocalDateTime as UTC.
+            Date lower = Date.from(query.date().atStartOfDay(ZoneId.systemDefault()).toInstant());
+            Date upper = Date.from(query.date().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant());
             filters.add(Filters.gte("date", lower));
             filters.add(Filters.lt("date", upper));
         }
