@@ -29,11 +29,13 @@ final class Db {
         try (Connection connection = dataSource.getConnection()) {
             boolean autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
+            Exception failure = null;
             try {
                 T result = work.apply(connection);
                 connection.commit();
                 return result;
             } catch (SQLException | RuntimeException e) {
+                failure = e;
                 try {
                     connection.rollback();
                 } catch (SQLException rollbackFailure) {
@@ -42,7 +44,13 @@ final class Db {
                 }
                 throw e;
             } finally {
-                connection.setAutoCommit(autoCommit);
+                try {
+                    connection.setAutoCommit(autoCommit);
+                } catch (SQLException resetFailure) {
+                    // On a broken connection the reset fails too; it must not replace the error that broke it.
+                    if (failure == null) throw resetFailure;
+                    failure.addSuppressed(resetFailure);
+                }
             }
         } catch (SQLException e) {
             throw new PostgresException("Database write failed", e);
