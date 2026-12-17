@@ -74,6 +74,7 @@ import com.noah.mg.listeners.PlayerStateListener;
 import com.noah.mg.menu.MenuListener;
 import com.noah.mg.player.KitManager;
 import com.noah.mg.player.PlayerManager;
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendManager;
@@ -168,28 +169,39 @@ public class Hub extends JavaPlugin {
     @Override
     public void onDisable() {
         // Startup can stop part way (for example if the database is unreachable), so every step checks what exists.
-        World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
-        if (hub != null) EntityUtil.clearAll(hub);
+        try {
+            World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
+            if (hub != null) EntityUtil.clearAll(hub);
 
-        Bukkit.getBossBars().forEachRemaining(BossBar::removeAll);
+            Bukkit.getBossBars().forEachRemaining(BossBar::removeAll);
 
-        if (this.playerManager != null) {
-            // avoid concurrent modification
-            this.playerManager.getPlayers().stream()
-                    .filter(Objects::nonNull)
-                    .toList()
-                    .forEach(this.playerManager::save);
+            if (this.playerManager != null) {
+                // avoid concurrent modification
+                for (SlimePlayer player : this.playerManager.getPlayers().stream().filter(Objects::nonNull).toList()) {
+                    // One failed save must not stop everyone else's from running.
+                    try {
+                        this.playerManager.save(player);
+                    } catch (RuntimeException e) {
+                        this.getLogger().log(Level.SEVERE, "Could not save player " + player.getUUID() + " on shutdown", e);
+                    }
+                }
+            }
+
+            //this.petManager.clean();
+            if (this.parkourManager != null) this.parkourManager.clean();
+            if (this.interactableManager != null) this.interactableManager.clean();
+            if (this.gameManager != null) this.gameManager.clean();
+
+            if (this.worldManager != null) this.worldManager.saveWorlds();
+        } finally {
+            // Always runs, so a failure above cannot lose queued logs or leak the connection pool.
+            try {
+                // Stop the log timer and flush before the database closes, or logs are lost.
+                if (this.logManager != null) this.logManager.shutdown();
+            } finally {
+                if (this.dataStore != null) this.dataStore.close();
+            }
         }
-
-        //this.petManager.clean();
-        if (this.parkourManager != null) this.parkourManager.clean();
-        if (this.interactableManager != null) this.interactableManager.clean();
-        if (this.gameManager != null) this.gameManager.clean();
-
-        if (this.worldManager != null) this.worldManager.saveWorlds();
-        // Stop the log timer and flush before the database closes, or logs are lost.
-        if (this.logManager != null) this.logManager.shutdown();
-        if (this.dataStore != null) this.dataStore.close();
     }
 
     public void registerCommands() {
