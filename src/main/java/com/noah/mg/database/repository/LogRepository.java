@@ -1,0 +1,18 @@
+package com.noah.mg.database.repository;
+
+import com.noah.mg.player.log.LogData;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+public interface LogRepository {
+
+    void insertAll(List<LogData> logs);
+
+    /** Searches one player's logs. {@code null} message or date means no filter on that field. */
+    List<LogData> search(LogQuery query);
+
+    record LogQuery(UUID uuid, String messageStartsWith, LocalDate date, int limit) { }
+
+}

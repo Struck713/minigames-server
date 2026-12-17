@@ -1,4 +1,4 @@
-package com.noah.mg.database;
+package com.noah.mg.database.mongo;
 
 import com.mongodb.client.model.UpdateOptions;
 import org.bson.Document;

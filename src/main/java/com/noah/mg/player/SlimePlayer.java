@@ -2,7 +2,6 @@ package com.noah.mg.player;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
-import com.noah.mg.database.Serializable;
 import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.scoreboard.ScoreboardType;
@@ -20,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Getter
-public class SlimePlayer implements Serializable<SlimePlayer> {
+public class SlimePlayer {
 
     private final UUID uuid;
     private SlimeRank rank;
@@ -115,11 +114,6 @@ public class SlimePlayer implements Serializable<SlimePlayer> {
     public boolean equals(Object obj) {
         if (obj == null || !(obj instanceof SlimePlayer player)) return false;
         return player.getUUID().equals(this.uuid);
-    }
-
-    @Override
-    public Class<SlimePlayer> getType() {
-        return SlimePlayer.class;
     }
 
 }

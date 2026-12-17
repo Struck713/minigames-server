@@ -1,7 +1,6 @@
 package com.noah.mg.player.punish;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.database.Serializable;
 import com.noah.mg.util.Lang;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,7 +12,7 @@ import java.util.function.Function;
 
 @Getter
 @AllArgsConstructor
-public class Punishment implements Serializable<Punishment> {
+public class Punishment {
 
     private static final String MESSAGE =
             Lang.DIVIDER
@@ -72,10 +71,5 @@ public class Punishment implements Serializable<Punishment> {
     @Override
     public String toString() {
         return this.punishmentType.notify(this);
-    }
-
-    @Override
-    public Class<Punishment> getType() {
-        return Punishment.class;
     }
 }

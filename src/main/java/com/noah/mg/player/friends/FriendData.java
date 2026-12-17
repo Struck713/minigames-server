@@ -1,6 +1,5 @@
 package com.noah.mg.player.friends;
 
-import com.noah.mg.database.Serializable;
 import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 
@@ -9,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 @AllArgsConstructor
-public class FriendData implements Serializable<FriendData> {
+public class FriendData {
 
     public static final int FRIEND = 1;
     public static final int REQUEST = 2;
@@ -49,10 +48,5 @@ public class FriendData implements Serializable<FriendData> {
     public List<UUID> getSentRequests() {
         if (this.sentRequests == null) return Collections.emptyList();
         return this.sentRequests;
-    }
-
-    @Override
-    public Class<FriendData> getType() {
-        return FriendData.class;
     }
 }

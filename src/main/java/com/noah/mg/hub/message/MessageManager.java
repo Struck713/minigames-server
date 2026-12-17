@@ -1,9 +1,6 @@
 package com.noah.mg.hub.message;
 
-import com.mongodb.client.MongoCollection;
-import com.mongodb.client.model.Filters;
-import com.noah.mg.database.Database;
-import org.bson.Document;
+import com.noah.mg.database.repository.MessageRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,21 +32,19 @@ public class MessageManager {
 
     }
 
-    private Database database;
+    private MessageRepository repository;
     private java.util.Map<MessageType, List<String>> messages;
     private Random random;
 
-    public MessageManager(Database database) {
-        this.database = database;
+    public MessageManager(MessageRepository repository) {
+        this.repository = repository;
         this.messages = new HashMap<>();
         this.random = new Random();
 
         if (!this.messages.isEmpty()) this.messages.clear();
 
-        MongoCollection<Document> messageCollection = this.database.get("messages");
         MessageType.forEach(type -> {
-            Document typeDocument = messageCollection.find(new Document("type", type.getName())).first();
-            List<String> items = typeDocument.getList("items", String.class);
+            List<String> items = this.repository.findAll(type.getName());
             if (items == null) return;
             this.messages.put(type, new ArrayList<>(items));
         });
@@ -59,7 +54,7 @@ public class MessageManager {
         List<String> items = this.messages.getOrDefault(type, new ArrayList<>());
         items.add(message);
         this.messages.put(type, items);
-        this.updateDatabase(type, message);
+        this.repository.add(type.getName(), message);
     }
 
     public void remove(MessageType type, String message) {
@@ -68,7 +63,7 @@ public class MessageManager {
         if (!items.remove(message)) return;
         this.messages.put(type, items);
 
-        this.updateDatabase(type, message);
+        this.repository.remove(type.getName(), message);
     }
 
     public String get(MessageType type) {
@@ -78,14 +73,7 @@ public class MessageManager {
     }
 
     public List<String> getAll(MessageType type) {
-        return this.messages.get(type);
-    }
-
-    private void updateDatabase(MessageType type, String message) {
-        MongoCollection<Document> messageCollection = this.database.get("messages");
-        Document update = new Document();
-        update.put("$push", new Document("items", message));
-        messageCollection.updateOne(Filters.eq("type", type.getName()), update);
+        return this.messages.getOrDefault(type, new ArrayList<>());
     }
 
 }
