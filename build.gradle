@@ -64,3 +64,29 @@ shadowJar {
         destinationDirectory = layout.buildDirectory.dir('libs')
     }
 }
+
+// One-off importer from the legacy MongoDB store. Its classes stay out of the plugin jar:
+// the plugin only needs the main source set, and the importer is run with ./gradlew importMongo.
+sourceSets {
+    migration {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+    test {
+        compileClasspath += sourceSets.migration.output
+        runtimeClasspath += sourceSets.migration.output
+    }
+}
+
+configurations {
+    migrationImplementation.extendsFrom implementation
+}
+
+tasks.register('importMongo', JavaExec) {
+    group = 'migration'
+    description = 'Copies the legacy MongoDB data into Postgres. Pass options with -PimportArgs="--zone Europe/London ..."'
+    classpath = sourceSets.migration.runtimeClasspath
+    mainClass = 'com.noah.mg.migration.MongoImport'
+    def raw = project.findProperty('importArgs')
+    args = raw ? raw.trim().split('\\s+').toList() : []
+}
