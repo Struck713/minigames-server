@@ -59,14 +59,16 @@ public final class SchemaMigrator {
     }
 
     private static void migrate(Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement()) {
-            statement.execute("CREATE TABLE IF NOT EXISTS schema_version ("
-                    + "version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
-        }
+        // Take the lock before touching schema_version. Two servers starting together
+        // would otherwise race on CREATE TABLE IF NOT EXISTS, which is not safe concurrently.
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")) {
             statement.setString(1, LOCK_NAME);
             statement.execute();
+        }
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE IF NOT EXISTS schema_version ("
+                    + "version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
         }
 
         int current;
