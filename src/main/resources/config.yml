@@ -1,0 +1,5 @@
+# Database connection. Matches compose.yaml in the project root.
+database:
+  url: jdbc:postgresql://localhost:5433/minigames
+  user: minigames
+  password: minigames
