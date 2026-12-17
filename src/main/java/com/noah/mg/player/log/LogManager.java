@@ -42,8 +42,11 @@ public class LogManager {
         }.runTaskTimerAsynchronously(this.plugin, 0L, (20L * 60L));
     }
 
-    /** Writes everything queued so far. Safe to call from any thread; each entry is written once. */
-    public void flush() {
+    /**
+     * Writes everything queued so far. Safe to call from any thread; each entry is written once.
+     * Synchronized so a caller waits for a flush already running on the timer thread to finish.
+     */
+    public synchronized void flush() {
         List<LogData> batch = new ArrayList<>();
         LogData next;
         while ((next = this.queue.poll()) != null) batch.add(next);
@@ -59,6 +62,16 @@ public class LogManager {
             return;
         }
         this.logger.info("Pushed " + batch.size() + " messages to the logging database.");
+    }
+
+    /**
+     * Stops the timer and writes what is left. Call before the database closes: Bukkit only cancels
+     * plugin tasks after onDisable returns, so the timer could otherwise write to a closed pool.
+     */
+    public void shutdown() {
+        this.task.cancel();
+        // Waits for a timer flush that is already running, then writes anything it left behind.
+        this.flush();
     }
 
     public void force() {

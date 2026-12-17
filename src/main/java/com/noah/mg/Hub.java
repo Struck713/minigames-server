@@ -187,8 +187,8 @@ public class Hub extends JavaPlugin {
         if (this.gameManager != null) this.gameManager.clean();
 
         if (this.worldManager != null) this.worldManager.saveWorlds();
-        // Flush queued logs before the database closes, or they are lost.
-        if (this.logManager != null) this.logManager.flush();
+        // Stop the log timer and flush before the database closes, or logs are lost.
+        if (this.logManager != null) this.logManager.shutdown();
         if (this.dataStore != null) this.dataStore.close();
     }
 
