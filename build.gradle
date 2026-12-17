@@ -32,6 +32,8 @@ dependencies {
     compileOnly 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT' // The full Spigot server with no shadowing. Requires mavenLocal.
     compileOnly files('libs/ProtocolLib.jar')
     implementation 'org.mongodb:mongodb-driver-sync:4.8.1'
+    implementation 'org.postgresql:postgresql:42.7.4'
+    implementation 'com.zaxxer:HikariCP:5.1.0'
 
     compileOnly 'org.projectlombok:lombok:1.18.38'
     annotationProcessor 'org.projectlombok:lombok:1.18.38'
