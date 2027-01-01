@@ -34,11 +34,11 @@ dependencies {
     implementation 'org.postgresql:postgresql:42.7.4'
     implementation 'com.zaxxer:HikariCP:5.1.0'
 
-    compileOnly 'org.projectlombok:lombok:1.18.38'
-    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+    compileOnly 'org.projectlombok:lombok:1.18.48'
+    annotationProcessor 'org.projectlombok:lombok:1.18.48'
 
-    testCompileOnly 'org.projectlombok:lombok:1.18.38'
-    testAnnotationProcessor 'org.projectlombok:lombok:1.18.38'
+    testCompileOnly 'org.projectlombok:lombok:1.18.48'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.48'
     testImplementation 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT'
     testImplementation files('libs/ProtocolLib.jar')
 
