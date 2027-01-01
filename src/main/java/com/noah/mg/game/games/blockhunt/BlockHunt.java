@@ -200,7 +200,11 @@ public class BlockHunt extends Game {
 
         boolean isRoundRunning = this.getState() == State.PRE_STARTED || this.getState() == State.STARTED;
         boolean needsReplacement = wasSeeker && this.roles.seekers().isEmpty() && this.roles.hiders().size() >= 2;
-        if (!isRoundRunning || !needsReplacement) return;
+        if (!isRoundRunning) return;
+        if (!needsReplacement) {
+            this.finishRoundIfDecided();
+            return;
+        }
 
         SlimePlayer replacement = RandomUtil.random(this.roles.hiders());
         this.roles = this.roles.withReplacementSeeker(replacement);
@@ -378,6 +382,7 @@ public class BlockHunt extends Game {
         this.cooldownManager.remove(hider);
         this.prepareSeeker(hider);
         this.showRole(hider);
+        this.finishRoundIfDecided();
     }
 
     private void punishWrongHit(SlimePlayer seeker) {
@@ -396,6 +401,7 @@ public class BlockHunt extends Game {
     private void eliminateSeeker(SlimePlayer seeker, String reason) {
         this.roles = this.roles.withSeekerEliminated(seeker);
         super.kill(seeker, reason);
+        this.finishRoundIfDecided();
     }
 
     private void taunt(SlimePlayer hider) {
@@ -430,6 +436,11 @@ public class BlockHunt extends Game {
         boolean isTakenBySeeker = this.roles.seekers().stream()
                 .anyMatch(seeker -> seeker.toBukkit().getBoundingBox().overlaps(BoundingBox.of(cell)));
         return !isTakenByHider && !isTakenBySeeker;
+    }
+
+    /** Ends the round at once, so nothing in the next second can hand the win to the other side. */
+    private void finishRoundIfDecided() {
+        if (this.getState() == State.STARTED && this.roles.isDecided()) this.finishRound();
     }
 
     private void finishRound() {
