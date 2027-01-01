@@ -9,7 +9,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
 
-/** Shared PostgreSQL container and store factory for the Postgres contract tests. */
+/**
+ * Gives the Postgres repository tests a real database. The container is static, so the whole test
+ * run starts PostgreSQL once; each test then gets its own empty database inside it.
+ */
 final class PostgresContracts {
 
     private static final PostgreSQLContainer POSTGRES =

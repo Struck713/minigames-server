@@ -8,7 +8,8 @@ import java.util.UUID;
 
 /**
  * Base for repository contract tests. Each backend supplies a fresh, empty store per test.
- * The same contracts run unchanged against every backend.
+ * The same contracts run unchanged against every backend: the tests are written here once, and a
+ * subclass such as {@code PostgresFriendRepositoryTest} only chooses the backend to run them on.
  */
 public abstract class StoreContract {
 
