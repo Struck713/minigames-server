@@ -22,6 +22,7 @@ import lombok.experimental.Accessors;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
@@ -30,6 +31,9 @@ import java.util.*;
 
 @Getter @Setter
 public abstract class Game {
+
+    /** A player at or below this height has fallen out of the map. */
+    public static final int VOID_HEIGHT = 5;
 
     public enum State {
         LOBBY("Lobby", ChatColor.YELLOW),
@@ -117,6 +121,23 @@ public abstract class Game {
     public boolean playerDamage(SlimePlayer player, double damage) { return !this.doDamage; }
     public boolean playerDeath(SlimePlayer playerData, SlimePlayer killer) { return !this.doDamage; }
     public boolean playerMove(SlimePlayer playerData) { return false; }
+
+    /**
+     * Lets a game tell walking from looking around, which {@link #playerMove(SlimePlayer)} cannot.
+     * @return true to cancel the movement
+     */
+    public boolean playerMove(SlimePlayer playerData, Location from, Location to) { return this.playerMove(playerData); }
+
+    /**
+     * An alive player swung their main arm, whether or not it hit anything.
+     */
+    public void playerSwing(SlimePlayer playerData) {}
+
+    /**
+     * Anyone in the game, spectators included, right-clicked. Unlike
+     * {@link #playerInteractWithItem}, this is also called for an empty hand.
+     */
+    public void playerRightClick(SlimePlayer playerData) {}
 
     public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) { return false; }
     public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
