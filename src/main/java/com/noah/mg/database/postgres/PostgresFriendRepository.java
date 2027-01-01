@@ -14,16 +14,18 @@ import java.util.UUID;
 class PostgresFriendRepository implements FriendRepository {
 
     private final DataSource dataSource;
+    private final PostgresPlayerRepository repository;
 
-    PostgresFriendRepository(DataSource dataSource) {
+    PostgresFriendRepository(DataSource dataSource, PostgresPlayerRepository repository) {
         this.dataSource = dataSource;
+        this.repository = repository;
     }
 
     @Override
     public FriendData find(UUID uuid) {
         return Db.read(this.dataSource, connection -> {
             // A player with no stored row has no friend data at all, matching the Mongo behaviour.
-            if (!PlayerRows.exists(connection, uuid)) return null;
+            if (!this.repository.exists(connection, uuid)) return null;
 
             List<UUID> friends;
             try (PreparedStatement statement = connection.prepareStatement("""
@@ -57,8 +59,8 @@ class PostgresFriendRepository implements FriendRepository {
     @Override
     public void sendRequest(UUID sender, UUID target) {
         Db.write(this.dataSource, connection -> {
-            PlayerRows.ensureExists(connection, sender);
-            PlayerRows.ensureExists(connection, target);
+            this.repository.ensureExists(connection, sender);
+            this.repository.ensureExists(connection, target);
             try (PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO friend_requests (sender, target) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
                 statement.setObject(1, sender);
@@ -72,8 +74,8 @@ class PostgresFriendRepository implements FriendRepository {
     @Override
     public void acceptRequest(UUID accepter, UUID requester) {
         Db.write(this.dataSource, connection -> {
-            PlayerRows.ensureExists(connection, accepter);
-            PlayerRows.ensureExists(connection, requester);
+            this.repository.ensureExists(connection, accepter);
+            this.repository.ensureExists(connection, requester);
             try (PreparedStatement delete = connection.prepareStatement(
                     "DELETE FROM friend_requests WHERE sender = ? AND target = ?");
                  PreparedStatement insert = connection.prepareStatement("""
