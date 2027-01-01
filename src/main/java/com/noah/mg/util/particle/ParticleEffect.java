@@ -1,5 +1,6 @@
 package com.noah.mg.util.particle;
 
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -71,9 +72,9 @@ public enum ParticleEffect {
         }
     }
 
-    private final String name;
-    private final int id;
-    private final int requiredVersion;
+    @Getter private final String name;
+    @Getter private final int id;
+    @Getter private final int requiredVersion;
     private final List<ParticleProperty> properties;
 
     private ParticleEffect(final String name, final int id, final int requiredVersion, final ParticleProperty[] properties) {
@@ -128,18 +129,6 @@ public enum ParticleEffect {
 
     private static boolean isColorCorrect(final ParticleEffect effect, final ParticleColor color) {
         return ((effect == ParticleEffect.SPELL_MOB || effect == ParticleEffect.SPELL_MOB_AMBIENT || effect == ParticleEffect.REDSTONE) && color instanceof OrdinaryColor) || (effect == ParticleEffect.NOTE && color instanceof NoteColor);
-    }
-
-    public String getName() {
-        return this.name;
-    }
-
-    public int getId() {
-        return this.id;
-    }
-
-    public int getRequiredVersion() {
-        return this.requiredVersion;
     }
 
     public boolean hasProperty(final ParticleProperty property) {
@@ -313,6 +302,7 @@ public enum ParticleEffect {
         COLORABLE;
     }
 
+    @Getter
     public abstract static class ParticleData {
         private final Material material;
         private final byte data;
@@ -322,18 +312,6 @@ public enum ParticleEffect {
             this.material = material;
             this.data = data;
             this.packetData = new int[]{material.getId(), data};
-        }
-
-        public Material getMaterial() {
-            return this.material;
-        }
-
-        public byte getData() {
-            return this.data;
-        }
-
-        public int[] getPacketData() {
-            return this.packetData;
         }
 
         public String getPacketDataString() {
@@ -364,6 +342,7 @@ public enum ParticleEffect {
         public abstract float getValueZ();
     }
 
+    @Getter
     public static final class OrdinaryColor extends ParticleColor {
         private final int red;
         private final int green;
@@ -395,18 +374,6 @@ public enum ParticleEffect {
 
         public OrdinaryColor(final Color color) {
             this(color.getRed(), color.getGreen(), color.getBlue());
-        }
-
-        public int getRed() {
-            return this.red;
-        }
-
-        public int getGreen() {
-            return this.green;
-        }
-
-        public int getBlue() {
-            return this.blue;
         }
 
         @Override
