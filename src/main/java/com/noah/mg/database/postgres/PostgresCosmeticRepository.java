@@ -13,11 +13,9 @@ import java.util.UUID;
 class PostgresCosmeticRepository implements CosmeticRepository {
 
     private final DataSource dataSource;
-    private final PostgresPlayerRepository playersRepository;
 
-    PostgresCosmeticRepository(DataSource dataSource, PostgresPlayerRepository playersRepository) {
+    PostgresCosmeticRepository(DataSource dataSource) {
         this.dataSource = dataSource;
-        this.playersRepository = playersRepository;
     }
 
     @Override
@@ -40,7 +38,6 @@ class PostgresCosmeticRepository implements CosmeticRepository {
     @Override
     public void saveActive(UUID uuid, Map<Cosmetic.Type, String> active) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             try (var delete = connection.prepareStatement("DELETE FROM player_active_cosmetics WHERE player = ?");
                  var insert = connection.prepareStatement(
                          "INSERT INTO player_active_cosmetics (player, type, name) VALUES (?, ?, ?)")) {
@@ -110,7 +107,6 @@ class PostgresCosmeticRepository implements CosmeticRepository {
     @Override
     public void addOwned(UUID uuid, Cosmetic cosmetic) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             try (var statement = connection.prepareStatement(
                     "INSERT INTO player_cosmetics (player, type, name) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
                 statement.setObject(1, uuid);

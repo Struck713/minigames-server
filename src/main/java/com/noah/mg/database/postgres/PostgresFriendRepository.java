@@ -14,19 +14,14 @@ import java.util.UUID;
 class PostgresFriendRepository implements FriendRepository {
 
     private final DataSource dataSource;
-    private final PostgresPlayerRepository playersRepository;
 
-    PostgresFriendRepository(DataSource dataSource, PostgresPlayerRepository playersRepository) {
+    PostgresFriendRepository(DataSource dataSource) {
         this.dataSource = dataSource;
-        this.playersRepository = playersRepository;
     }
 
     @Override
     public FriendData find(UUID uuid) {
         return Db.read(this.dataSource, connection -> {
-            // A player with no stored row has no friend data at all, matching the Mongo behaviour.
-            if (!this.playersRepository.exists(connection, uuid)) return null;
-
             List<UUID> friends;
             try (PreparedStatement statement = connection.prepareStatement("""
                     SELECT CASE WHEN player_a = ? THEN player_b ELSE player_a END
@@ -59,8 +54,6 @@ class PostgresFriendRepository implements FriendRepository {
     @Override
     public void sendRequest(UUID sender, UUID target) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, sender);
-            this.playersRepository.ensureExists(connection, target);
             try (PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO friend_requests (sender, target) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
                 statement.setObject(1, sender);
@@ -74,8 +67,6 @@ class PostgresFriendRepository implements FriendRepository {
     @Override
     public void acceptRequest(UUID accepter, UUID requester) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, accepter);
-            this.playersRepository.ensureExists(connection, requester);
             try (PreparedStatement delete = connection.prepareStatement(
                     "DELETE FROM friend_requests WHERE sender = ? AND target = ?");
                  PreparedStatement insert = connection.prepareStatement("""

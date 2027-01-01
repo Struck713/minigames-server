@@ -11,8 +11,6 @@ public class PunishmentData {
     @Getter private Punishment mute;
     private List<Punishment> warnings;
 
-    public PunishmentData() { }
-
     public PunishmentData(Punishment ban, Punishment mute, List<Punishment> warnings) {
         this.ban = ban;
         this.mute = mute;

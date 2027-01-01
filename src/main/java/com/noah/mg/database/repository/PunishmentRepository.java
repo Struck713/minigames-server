@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public interface PunishmentRepository {
 
-    /** @return the stored punishments, or {@code null} if the player has none. */
+    /** @return the stored punishments, empty if the player has none. Never {@code null}. */
     PunishmentData find(UUID uuid) throws RepositoryException;
 
     void setBan(UUID uuid, Punishment ban) throws RepositoryException;

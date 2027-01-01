@@ -1,6 +1,7 @@
 package com.noah.mg.database.contract;
 
 import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.database.repository.RepositoryException;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +32,7 @@ public abstract class CosmeticRepositoryContract extends StoreContract {
 
     @Test
     void savedActiveCosmeticsAreReturned() {
-        UUID id = uuid();
+        UUID id = storedPlayer();
         store.cosmetics().saveActive(id, Map.of(Cosmetic.Type.HAT, "Crown"));
 
         Map<Cosmetic.Type, String> active = store.cosmetics().findActive(id);
@@ -41,7 +42,7 @@ public abstract class CosmeticRepositoryContract extends StoreContract {
 
     @Test
     void ownershipIsRecordedPerCosmetic() {
-        UUID id = uuid();
+        UUID id = storedPlayer();
         Cosmetic crown = cosmetic("Crown", Cosmetic.Type.HAT);
         assertFalse(store.cosmetics().owns(id, crown));
 
@@ -53,13 +54,23 @@ public abstract class CosmeticRepositoryContract extends StoreContract {
 
     @Test
     void ownedCosmeticsCanBeListedByType() {
-        UUID id = uuid();
+        UUID id = storedPlayer();
         store.cosmetics().addOwned(id, cosmetic("Crown", Cosmetic.Type.HAT));
         store.cosmetics().addOwned(id, cosmetic("Dog", Cosmetic.Type.PET));
 
         assertEquals(2, store.cosmetics().findOwned(id).size());
         assertEquals(List.of("Crown"), store.cosmetics().findOwnedNames(id, Cosmetic.Type.HAT));
         assertTrue(store.cosmetics().findOwnedNames(id, Cosmetic.Type.TRAIL).isEmpty());
+    }
+
+    @Test
+    void writesForAnUnknownPlayerThrow() {
+        UUID unknown = uuid();
+        assertThrows(RepositoryException.class,
+                () -> store.cosmetics().saveActive(unknown, Map.of(Cosmetic.Type.HAT, "Crown")));
+        assertThrows(RepositoryException.class,
+                () -> store.cosmetics().addOwned(unknown, cosmetic("Crown", Cosmetic.Type.HAT)));
+        assertNull(store.players().find(unknown));
     }
 
 }

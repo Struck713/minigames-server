@@ -1,6 +1,7 @@
 package com.noah.mg.database.contract;
 
 import com.noah.mg.database.repository.DataStore;
+import com.noah.mg.player.SlimePlayer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -28,8 +29,16 @@ public abstract class StoreContract {
         this.store.close();
     }
 
+    /** The UUID of a player that is not stored. */
     protected static UUID uuid() {
         return UUID.randomUUID();
+    }
+
+    /** Stores a new player, as joining the server does, and returns their UUID. */
+    protected UUID storedPlayer() {
+        UUID uuid = uuid();
+        this.store.players().save(new SlimePlayer(uuid));
+        return uuid;
     }
 
 }

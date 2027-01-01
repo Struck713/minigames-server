@@ -1,5 +1,6 @@
 package com.noah.mg.database.contract;
 
+import com.noah.mg.database.repository.RepositoryException;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -33,6 +34,13 @@ public abstract class NameRepositoryContract extends StoreContract {
         assertEquals("Alex", store.names().findName(id));
         assertEquals(id, store.names().findUuid("Alex"));
         assertNull(store.names().findUuid("Steve"));
+    }
+
+    @Test
+    void renamingAnUnknownPlayerThrows() {
+        UUID unknown = uuid();
+        assertThrows(RepositoryException.class, () -> store.names().rename(unknown, "Steve", "Alex"));
+        assertNull(store.names().findName(unknown));
     }
 
 }

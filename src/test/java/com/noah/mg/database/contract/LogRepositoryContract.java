@@ -70,4 +70,14 @@ public abstract class LogRepositoryContract extends StoreContract {
         assertEquals(1, store.logs().search(new LogQuery(a, "' OR 1=1", null, 20)).size());
     }
 
+    @Test
+    void anUnknownPlayerDoesNotBlockTheRestOfTheBatch() {
+        UUID known = storedPlayer();
+        UUID unknown = uuid();
+        store.logs().insertAll(List.of(log(known, "one"), log(unknown, "two")));
+
+        assertEquals(1, store.logs().search(new LogQuery(known, null, null, 20)).size());
+        assertEquals(1, store.logs().search(new LogQuery(unknown, null, null, 20)).size());
+    }
+
 }

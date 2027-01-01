@@ -15,9 +15,7 @@ public class FriendManager {
     }
 
     public FriendData load(SlimePlayer player) {
-        UUID uuid = player.getUUID();
-        FriendData stored = this.repository.find(uuid);
-        return stored == null ? new FriendData(uuid, null, null, null) : stored;
+        return this.repository.find(player.getUUID());
     }
 
     public void sendFriendRequest(SlimePlayer player, SlimePlayer target) {
