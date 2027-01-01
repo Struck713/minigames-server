@@ -23,25 +23,26 @@ import java.util.UUID;
 final class MongoReader {
 
     private final MongoDatabase database;
-    private final ImportReport report;
+    private final ImportReport.Builder report = new ImportReport.Builder();
     private final ZoneId zone;
 
-    MongoReader(MongoDatabase database, ImportReport report, ZoneId zone) {
+    MongoReader(MongoDatabase database, ZoneId zone) {
         this.database = database;
-        this.report = report;
         this.zone = zone;
     }
 
-    SourceData read() {
-        return new SourceData(
+    /** Reads every collection. Call once per reader. */
+    Step<SourceData> read() {
+        SourceData source = new SourceData(
                 players(), names(), statistics(), kits(), cosmetics(),
                 friends(), punishments(), logs(), messages()
         );
+        return new Step<>(source, this.report.build());
     }
 
     private List<Document> docs(String collection) {
         List<Document> docs = this.database.getCollection(collection).find().into(new ArrayList<>());
-        this.report.of(collection).source = docs.size();
+        this.report.source(collection, docs.size());
         return docs;
     }
 

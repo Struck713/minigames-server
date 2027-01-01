@@ -17,6 +17,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * Reads the MongoDB data, cleans it, and writes it to an empty Postgres database in one
@@ -27,20 +28,19 @@ public final class Importer {
     private Importer() { }
 
     public static ImportReport run(ImportOptions options) throws SQLException {
-        ImportReport report = new ImportReport();
         try (MongoClient client = MongoClients.create(options.mongoUrl())) {
-            SourceData source = new MongoReader(client.getDatabase(options.mongoDatabase()), report, options.zone()).read();
+            Step<SourceData> source = new MongoReader(client.getDatabase(options.mongoDatabase()), options.zone()).read();
+            if (source.report().hasRejections()) return source.report();
+
+            Step<Plan> plan = Plan.from(source.value());
+            ImportReport report = source.report().plus(plan.report());
             if (report.hasRejections()) return report;
 
-            Plan plan = Plan.from(source, report);
-            if (report.hasRejections()) return report;
-
-            write(options, plan, report);
+            return report.plus(write(options, plan.value()));
         }
-        return report;
     }
 
-    private static void write(ImportOptions options, Plan plan, ImportReport report) throws SQLException {
+    private static ImportReport write(ImportOptions options, Plan plan) throws SQLException {
         PGSimpleDataSource dataSource = new PGSimpleDataSource();
         dataSource.setUrl(options.postgresUrl());
         dataSource.setUser(options.postgresUser());
@@ -52,16 +52,18 @@ public final class Importer {
             connection.setAutoCommit(false);
             try {
                 if (playersExist(connection)) {
-                    report.reject("players", "the players table already has rows; import only into an empty database");
                     connection.rollback();
-                    return;
+                    ImportReport.Builder report = new ImportReport.Builder();
+                    report.reject("players", "the players table already has rows; import only into an empty database");
+                    return report.build();
                 }
-                new Writer(connection, report).write(plan);
+                new Writer(connection).write(plan);
                 if (options.dryRun()) {
                     connection.rollback();
                 } else {
                     connection.commit();
                 }
+                return ImportReport.EMPTY;
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();
                 throw e;
@@ -81,94 +83,126 @@ public final class Importer {
     record ActiveCosmetic(UUID uuid, Cosmetic.Type type, String name) { }
     record OwnedCosmeticRow(UUID uuid, Cosmetic.Type type, String name) { }
 
-    /** The cleaned, de-duplicated data, ready to write. Every UUID here has a players row. */
-    static final class Plan {
+    record PlannedNames(Map<UUID, String> current, Map<UUID, List<String>> previous) { }
+    record PlannedKits(List<KitRow> rows, List<OwnedKit> owned) { }
+    record PlannedCosmetics(List<ActiveCosmetic> active, List<OwnedCosmeticRow> owned) { }
+    record PlannedFriends(List<List<UUID>> friendships, List<List<UUID>> requests) { }
 
-        final Map<UUID, SlimePlayer> players = new LinkedHashMap<>();
-        final Map<UUID, String> names = new LinkedHashMap<>();
-        final Map<UUID, List<String>> previousNames = new LinkedHashMap<>();
-        final List<StatsRow> statistics = new ArrayList<>();
-        final List<KitRow> kits = new ArrayList<>();
-        final List<OwnedKit> ownedKits = new ArrayList<>();
-        final List<ActiveCosmetic> activeCosmetics = new ArrayList<>();
-        final List<OwnedCosmeticRow> ownedCosmetics = new ArrayList<>();
-        final List<List<UUID>> friendships = new ArrayList<>();
-        final List<List<UUID>> requests = new ArrayList<>();
-        final List<PunishmentRow> punishments = new ArrayList<>();
-        final List<LogData> logs = new ArrayList<>();
-        final Map<String, List<String>> messages = new LinkedHashMap<>();
+    /**
+     * The cleaned, de-duplicated data, ready to write. Every UUID here has a players row.
+     * Each step below builds and returns its own result; none of them changes its arguments.
+     */
+    record Plan(
+            Map<UUID, SlimePlayer> players,
+            PlannedNames names,
+            List<StatsRow> statistics,
+            PlannedKits kits,
+            PlannedCosmetics cosmetics,
+            PlannedFriends friends,
+            List<PunishmentRow> punishments,
+            List<LogData> logs,
+            Map<String, List<String>> messages
+    ) {
 
-        static Plan from(SourceData source, ImportReport report) {
-            Plan plan = new Plan();
-            for (SlimePlayer player : source.players()) plan.players.put(player.getUUID(), player);
+        static Step<Plan> from(SourceData source) {
+            Step<PlannedNames> names = planNames(source.names());
+            Step<List<StatsRow>> statistics = planStatistics(source.statistics());
+            Step<PlannedKits> kits = planKits(source.kits());
+            Step<PlannedCosmetics> cosmetics = planCosmetics(source.cosmetics());
+            Step<PlannedFriends> friends = planFriends(source.friends());
+            Step<List<PunishmentRow>> punishments = planPunishments(source.punishments());
+            Step<List<LogData>> logs = planLogs(source.logs());
+            Step<Map<String, List<String>>> messages = planMessages(source.messages());
 
-            planNames(source.names(), plan, report);
-            planStatistics(source.statistics(), plan, report);
-            planKits(source.kits(), plan, report);
-            planCosmetics(source.cosmetics(), plan, report);
-            planFriends(source.friends(), plan, report);
-            planPunishments(source.punishments(), plan, report);
-            planLogs(source.logs(), plan, report);
-            planMessages(source.messages(), plan, report);
-            plan.addPlaceholders(report);
-            return plan;
+            // Every UUID the other steps kept, which all need a players row to reference.
+            Set<UUID> referenced = new LinkedHashSet<>(names.value().current().keySet());
+            statistics.value().forEach(row -> referenced.add(row.uuid()));
+            kits.value().rows().forEach(row -> referenced.add(row.uuid()));
+            cosmetics.value().active().forEach(row -> referenced.add(row.uuid()));
+            cosmetics.value().owned().forEach(row -> referenced.add(row.uuid()));
+            punishments.value().forEach(row -> referenced.add(row.uuid()));
+            logs.value().forEach(log -> referenced.add(log.getUUID()));
+            friends.value().friendships().forEach(referenced::addAll);
+            friends.value().requests().forEach(referenced::addAll);
+            Step<Map<UUID, SlimePlayer>> players = planPlayers(source.players(), referenced);
+
+            Plan plan = new Plan(players.value(), names.value(), statistics.value(), kits.value(),
+                    cosmetics.value(), friends.value(), punishments.value(), logs.value(), messages.value());
+            ImportReport report = Stream.of(names, statistics, kits, cosmetics, friends, punishments, logs, messages, players)
+                    .map(Step::report)
+                    .reduce(ImportReport.EMPTY, ImportReport::plus);
+            return new Step<>(plan, report);
         }
 
-        private static void planNames(List<NameRow> rows, Plan plan, ImportReport report) {
+        private static Step<PlannedNames> planNames(List<NameRow> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            Map<UUID, String> current = new LinkedHashMap<>();
+            Map<UUID, List<String>> previous = new LinkedHashMap<>();
             for (NameRow row : rows) {
-                if (plan.names.containsKey(row.uuid())) {
+                if (current.containsKey(row.uuid())) {
                     report.merge("names", row.uuid() + " appears more than once; kept the first");
                 } else if (row.name() == null) {
                     report.reject("names", row.uuid() + " has no name");
                 } else {
-                    plan.names.put(row.uuid(), row.name());
-                    plan.previousNames.put(row.uuid(), row.previous());
+                    current.put(row.uuid(), row.name());
+                    previous.put(row.uuid(), row.previous());
                 }
             }
-            report.of("names").imported = plan.names.size();
+            report.imported("names", current.size());
+            return new Step<>(new PlannedNames(current, previous), report.build());
         }
 
-        private static void planStatistics(List<StatsRow> rows, Plan plan, ImportReport report) {
+        private static Step<List<StatsRow>> planStatistics(List<StatsRow> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            List<StatsRow> kept = new ArrayList<>();
             Set<UUID> seen = new HashSet<>();
             for (StatsRow row : rows) {
                 if (seen.add(row.uuid())) {
-                    plan.statistics.add(row);
+                    kept.add(row);
                 } else {
                     report.merge("statistics", row.uuid() + " appears more than once; kept the first");
                 }
             }
-            report.of("statistics").imported = plan.statistics.size();
+            report.imported("statistics", kept.size());
+            return new Step<>(kept, report.build());
         }
 
-        private static void planKits(List<KitRow> rows, Plan plan, ImportReport report) {
+        private static Step<PlannedKits> planKits(List<KitRow> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            List<KitRow> kept = new ArrayList<>();
+            List<OwnedKit> ownedKits = new ArrayList<>();
             for (KitRow row : rows) {
                 if (row.game() == null) {
                     report.reject("kits", row.uuid() + " has a kit entry with no game");
                     continue;
                 }
-                plan.kits.add(row);
+                kept.add(row);
                 Set<String> owned = new LinkedHashSet<>();
                 for (String kit : row.owned()) {
                     if (kit == null) {
                         report.reject("kits", row.uuid() + " owns a null kit in " + row.game());
                     } else if (owned.add(kit)) {
-                        plan.ownedKits.add(new OwnedKit(row.uuid(), row.game(), kit));
+                        ownedKits.add(new OwnedKit(row.uuid(), row.game(), kit));
                     } else {
                         report.merge("kits", row.uuid() + " owns " + kit + " in " + row.game() + " twice");
                     }
                 }
             }
-            report.of("kits").imported = plan.kits.size();
+            report.imported("kits", kept.size());
+            return new Step<>(new PlannedKits(kept, ownedKits), report.build());
         }
 
-        private static void planCosmetics(List<CosmeticRow> rows, Plan plan, ImportReport report) {
+        private static Step<PlannedCosmetics> planCosmetics(List<CosmeticRow> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            List<ActiveCosmetic> active = new ArrayList<>();
+            List<OwnedCosmeticRow> ownedCosmetics = new ArrayList<>();
             for (CosmeticRow row : rows) {
                 for (Map.Entry<String, String> entry : row.active().entrySet()) {
                     Cosmetic.Type type = typeByKey(entry.getKey());
                     if (type == null || entry.getValue() == null) {
                         report.reject("cosmetics", row.uuid() + " has an unknown active cosmetic \"" + entry.getKey() + "\"");
                     } else {
-                        plan.activeCosmetics.add(new ActiveCosmetic(row.uuid(), type, entry.getValue()));
+                        active.add(new ActiveCosmetic(row.uuid(), type, entry.getValue()));
                     }
                 }
 
@@ -178,16 +212,18 @@ public final class Importer {
                     if (type == null || cosmetic.name() == null) {
                         report.reject("cosmetics", row.uuid() + " owns an unknown cosmetic " + cosmetic);
                     } else if (owned.add(List.of(type.name(), cosmetic.name()))) {
-                        plan.ownedCosmetics.add(new OwnedCosmeticRow(row.uuid(), type, cosmetic.name()));
+                        ownedCosmetics.add(new OwnedCosmeticRow(row.uuid(), type, cosmetic.name()));
                     } else {
                         report.merge("cosmetics", row.uuid() + " owns " + cosmetic.name() + " twice");
                     }
                 }
             }
-            report.of("cosmetics").imported = rows.size();
+            report.imported("cosmetics", rows.size());
+            return new Step<>(new PlannedCosmetics(active, ownedCosmetics), report.build());
         }
 
-        private static void planFriends(List<FriendRow> rows, Plan plan, ImportReport report) {
+        private static Step<PlannedFriends> planFriends(List<FriendRow> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
             // Which players declared each friendship. One declaration is a one-sided friendship.
             Map<List<UUID>, Set<UUID>> declaredBy = new LinkedHashMap<>();
             for (FriendRow row : rows) {
@@ -202,11 +238,12 @@ public final class Importer {
                     }
                 }
             }
+            Set<List<UUID>> friendships = new LinkedHashSet<>();
             for (Map.Entry<List<UUID>, Set<UUID>> entry : declaredBy.entrySet()) {
                 if (entry.getValue().size() == 1) {
                     report.merge("friends", "one-sided friendship " + entry.getKey() + " made mutual");
                 }
-                plan.friendships.add(entry.getKey());
+                friendships.add(entry.getKey());
             }
 
             // Mongo records a request on both sides, so the same request is seen twice; keep it once.
@@ -215,65 +252,71 @@ public final class Importer {
                 for (UUID sender : row.requests()) requests.add(List.of(sender, row.uuid()));
                 for (UUID target : row.sentRequests()) requests.add(List.of(row.uuid(), target));
             }
-            Set<List<UUID>> friendships = new HashSet<>(plan.friendships);
+            List<List<UUID>> pending = new ArrayList<>();
             for (List<UUID> request : requests) {
                 if (friendships.contains(pair(request.get(0), request.get(1)))) {
                     report.merge("friends", "request " + request + " dropped: they are already friends");
                 } else {
-                    plan.requests.add(request);
+                    pending.add(request);
                 }
             }
-            report.of("friends").imported = plan.friendships.size();
+            report.imported("friends", friendships.size());
+            return new Step<>(new PlannedFriends(List.copyOf(friendships), pending), report.build());
         }
 
-        private static void planPunishments(List<PunishmentRow> rows, Plan plan, ImportReport report) {
+        private static Step<List<PunishmentRow>> planPunishments(List<PunishmentRow> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            List<PunishmentRow> kept = new ArrayList<>();
             Set<String> bansAndMutes = new HashSet<>();
             for (PunishmentRow row : rows) {
-                Punishment ban = keepOne(row.ban(), row.uuid(), Punishment.Type.BAN, bansAndMutes, report);
-                Punishment mute = keepOne(row.mute(), row.uuid(), Punishment.Type.MUTED, bansAndMutes, report);
+                // Only one active ban or mute is allowed per player; a second one is dropped.
+                Map<Punishment.Type, Punishment> active = new EnumMap<>(Punishment.Type.class);
+                for (Punishment.Type type : List.of(Punishment.Type.BAN, Punishment.Type.MUTED)) {
+                    Punishment punishment = type == Punishment.Type.BAN ? row.ban() : row.mute();
+                    if (punishment == null) continue;
+                    if (punishment.getIssued() == null) {
+                        report.reject("punishments", row.uuid() + " has a " + type + " with no issue date");
+                    } else if (!bansAndMutes.add(row.uuid() + ":" + type)) {
+                        report.merge("punishments", row.uuid() + " has a second " + type + "; kept the first");
+                    } else {
+                        active.put(type, punishment);
+                    }
+                }
                 for (Punishment warning : row.warnings()) {
                     if (warning.getIssued() == null) {
                         report.reject("punishments", row.uuid() + " has a warning with no issue date");
                     }
                 }
-                plan.punishments.add(new PunishmentRow(row.uuid(), ban, mute, row.warnings()));
+                kept.add(new PunishmentRow(row.uuid(), active.get(Punishment.Type.BAN),
+                        active.get(Punishment.Type.MUTED), row.warnings()));
             }
-            report.of("punishments").imported = rows.size();
+            report.imported("punishments", rows.size());
+            return new Step<>(kept, report.build());
         }
 
-        /** Only one active ban or mute is allowed per player; a second one is dropped. */
-        private static Punishment keepOne(Punishment punishment, UUID uuid, Punishment.Type type,
-                                          Set<String> seen, ImportReport report) {
-            if (punishment == null) return null;
-            if (punishment.getIssued() == null) {
-                report.reject("punishments", uuid + " has a " + type + " with no issue date");
-                return null;
-            }
-            if (!seen.add(uuid + ":" + type)) {
-                report.merge("punishments", uuid + " has a second " + type + "; kept the first");
-                return null;
-            }
-            return punishment;
-        }
-
-        private static void planLogs(List<LogData> rows, Plan plan, ImportReport report) {
+        private static Step<List<LogData>> planLogs(List<LogData> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            List<LogData> kept = new ArrayList<>();
             for (LogData log : rows) {
                 if (log.getMessage() == null || log.getDate() == null) {
                     report.reject("logs", log.getUUID() + " has a log with no message or date");
                 } else {
-                    plan.logs.add(log);
+                    kept.add(log);
                 }
             }
-            report.of("logs").imported = plan.logs.size();
+            report.imported("logs", kept.size());
+            return new Step<>(kept, report.build());
         }
 
-        private static void planMessages(List<MessageRow> rows, Plan plan, ImportReport report) {
+        private static Step<Map<String, List<String>>> planMessages(List<MessageRow> rows) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            Map<String, List<String>> messages = new LinkedHashMap<>();
             for (MessageRow row : rows) {
                 if (row.type() == null) {
                     report.reject("messages", "a message document has no type");
                     continue;
                 }
-                List<String> items = plan.messages.computeIfAbsent(row.type(), type -> new ArrayList<>());
+                List<String> items = messages.computeIfAbsent(row.type(), type -> new ArrayList<>());
                 for (String item : row.items()) {
                     if (item == null) {
                         report.reject("messages", row.type() + " has a null entry");
@@ -284,33 +327,23 @@ public final class Importer {
                     }
                 }
             }
-            report.of("messages").imported = plan.messages.values().stream().mapToInt(List::size).sum();
+            report.imported("messages", messages.values().stream().mapToInt(List::size).sum());
+            return new Step<>(messages, report.build());
         }
 
-        /** Creates a placeholder player for each UUID that appears in other data but has no player row. */
-        private void addPlaceholders(ImportReport report) {
-            Set<UUID> referenced = new LinkedHashSet<>();
-            referenced.addAll(this.names.keySet());
-            this.statistics.forEach(row -> referenced.add(row.uuid()));
-            this.kits.forEach(row -> referenced.add(row.uuid()));
-            this.activeCosmetics.forEach(row -> referenced.add(row.uuid()));
-            this.ownedCosmetics.forEach(row -> referenced.add(row.uuid()));
-            this.punishments.forEach(row -> referenced.add(row.uuid()));
-            this.logs.forEach(log -> referenced.add(log.getUUID()));
-            this.friendships.forEach(referenced::addAll);
-            this.requests.forEach(referenced::addAll);
+        /** The stored players, plus a placeholder for each referenced UUID that has no player row. */
+        private static Step<Map<UUID, SlimePlayer>> planPlayers(List<SlimePlayer> stored, Set<UUID> referenced) {
+            ImportReport.Builder report = new ImportReport.Builder();
+            Map<UUID, SlimePlayer> players = new LinkedHashMap<>();
+            for (SlimePlayer player : stored) players.put(player.getUUID(), player);
 
-            int created = 0;
-            for (UUID uuid : referenced) {
-                if (!this.players.containsKey(uuid)) {
-                    this.players.put(uuid, SlimePlayer.restore(uuid, SlimeRank.MEMBER, 0, 0, 0, 0));
-                    created++;
-                }
+            List<UUID> missing = referenced.stream().filter(uuid -> !players.containsKey(uuid)).toList();
+            for (UUID uuid : missing) players.put(uuid, SlimePlayer.restore(uuid, SlimeRank.MEMBER, 0, 0, 0, 0));
+            if (!missing.isEmpty()) {
+                report.note("created " + missing.size() + " placeholder players for UUIDs found only in other collections");
             }
-            if (created > 0) {
-                report.note("created " + created + " placeholder players for UUIDs found only in other collections");
-            }
-            report.of("players").imported = this.players.size();
+            report.imported("players", players.size());
+            return new Step<>(players, report.build());
         }
 
         private static Cosmetic.Type typeByKey(String key) {
@@ -340,11 +373,9 @@ public final class Importer {
     static final class Writer {
 
         private final Connection connection;
-        private final ImportReport report;
 
-        Writer(Connection connection, ImportReport report) {
+        Writer(Connection connection) {
             this.connection = connection;
-            this.report = report;
         }
 
         void write(Plan plan) throws SQLException {
@@ -364,9 +395,9 @@ public final class Importer {
                     INSERT INTO players (uuid, name, rank, coins, crates, level, exp)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                     """)) {
-                for (SlimePlayer player : plan.players.values()) {
+                for (SlimePlayer player : plan.players().values()) {
                     statement.setObject(1, player.getUUID());
-                    statement.setString(2, plan.names.get(player.getUUID()));
+                    statement.setString(2, plan.names().current().get(player.getUUID()));
                     statement.setString(3, player.getRank().name());
                     statement.setInt(4, player.getCoins());
                     statement.setInt(5, player.getCrates());
@@ -381,7 +412,7 @@ public final class Importer {
         private void writePreviousNames(Plan plan) throws SQLException {
             try (PreparedStatement statement = this.connection.prepareStatement(
                     "INSERT INTO player_previous_names (player, name) VALUES (?, ?)")) {
-                for (Map.Entry<UUID, List<String>> entry : plan.previousNames.entrySet()) {
+                for (Map.Entry<UUID, List<String>> entry : plan.names().previous().entrySet()) {
                     for (String name : entry.getValue()) {
                         statement.setObject(1, entry.getKey());
                         statement.setString(2, name);
@@ -393,7 +424,7 @@ public final class Importer {
         }
 
         private void writeStatistics(Plan plan) throws SQLException {
-            for (StatsRow row : plan.statistics) {
+            for (StatsRow row : plan.statistics()) {
                 if (row.time() != null) {
                     try (PreparedStatement statement = this.connection.prepareStatement(
                             "INSERT INTO player_time_stats (player, online, last) VALUES (?, ?, ?)")) {
@@ -431,7 +462,7 @@ public final class Importer {
                          "INSERT INTO player_default_kits (player, game, kit) VALUES (?, ?, ?)");
                  PreparedStatement owned = this.connection.prepareStatement(
                          "INSERT INTO player_kits (player, game, kit) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
-                for (KitRow row : plan.kits) {
+                for (KitRow row : plan.kits().rows()) {
                     if (row.defaultKit() == null) continue;
                     defaults.setObject(1, row.uuid());
                     defaults.setString(2, row.game());
@@ -440,7 +471,7 @@ public final class Importer {
                 }
                 defaults.executeBatch();
 
-                for (OwnedKit kit : plan.ownedKits) {
+                for (OwnedKit kit : plan.kits().owned()) {
                     owned.setObject(1, kit.uuid());
                     owned.setString(2, kit.game());
                     owned.setString(3, kit.kit());
@@ -455,7 +486,7 @@ public final class Importer {
                          "INSERT INTO player_active_cosmetics (player, type, name) VALUES (?, ?, ?)");
                  PreparedStatement owned = this.connection.prepareStatement(
                          "INSERT INTO player_cosmetics (player, type, name) VALUES (?, ?, ?)")) {
-                for (ActiveCosmetic cosmetic : plan.activeCosmetics) {
+                for (ActiveCosmetic cosmetic : plan.cosmetics().active()) {
                     active.setObject(1, cosmetic.uuid());
                     active.setString(2, cosmetic.type().name());
                     active.setString(3, cosmetic.name());
@@ -463,7 +494,7 @@ public final class Importer {
                 }
                 active.executeBatch();
 
-                for (OwnedCosmeticRow cosmetic : plan.ownedCosmetics) {
+                for (OwnedCosmeticRow cosmetic : plan.cosmetics().owned()) {
                     owned.setObject(1, cosmetic.uuid());
                     owned.setString(2, cosmetic.type().name());
                     owned.setString(3, cosmetic.name());
@@ -481,7 +512,7 @@ public final class Importer {
                          """);
                  PreparedStatement requests = this.connection.prepareStatement(
                          "INSERT INTO friend_requests (sender, target) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
-                for (List<UUID> pair : plan.friendships) {
+                for (List<UUID> pair : plan.friends().friendships()) {
                     friendships.setObject(1, pair.get(0));
                     friendships.setObject(2, pair.get(1));
                     friendships.setObject(3, pair.get(0));
@@ -490,7 +521,7 @@ public final class Importer {
                 }
                 friendships.executeBatch();
 
-                for (List<UUID> request : plan.requests) {
+                for (List<UUID> request : plan.friends().requests()) {
                     requests.setObject(1, request.get(0));
                     requests.setObject(2, request.get(1));
                     requests.addBatch();
@@ -504,7 +535,7 @@ public final class Importer {
                     INSERT INTO punishments (player, type, issuer_uuid, issuer_name, reason, issued, expires)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                     """)) {
-                for (PunishmentRow row : plan.punishments) {
+                for (PunishmentRow row : plan.punishments()) {
                     List<Punishment> all = new ArrayList<>();
                     if (row.ban() != null) all.add(row.ban());
                     if (row.mute() != null) all.add(row.mute());
@@ -528,7 +559,7 @@ public final class Importer {
         private void writeLogs(Plan plan) throws SQLException {
             try (PreparedStatement statement = this.connection.prepareStatement(
                     "INSERT INTO logs (player, date, message, flags) VALUES (?, ?, ?, ?)")) {
-                for (LogData log : plan.logs) {
+                for (LogData log : plan.logs()) {
                     String[] flags = log.getFlags().stream().map(Enum::name).toArray(String[]::new);
                     statement.setObject(1, log.getUUID());
                     statement.setTimestamp(2, new Timestamp(log.getDate().getTime()));
@@ -543,7 +574,7 @@ public final class Importer {
         private void writeMessages(Plan plan) throws SQLException {
             try (PreparedStatement statement = this.connection.prepareStatement(
                     "INSERT INTO messages (type, text) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
-                for (Map.Entry<String, List<String>> entry : plan.messages.entrySet()) {
+                for (Map.Entry<String, List<String>> entry : plan.messages().entrySet()) {
                     for (String text : entry.getValue()) {
                         statement.setString(1, entry.getKey());
                         statement.setString(2, text);
