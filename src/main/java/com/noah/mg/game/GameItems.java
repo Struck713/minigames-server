@@ -1,6 +1,7 @@
 package com.noah.mg.game;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.game.games.blockhunt.BlockHunt;
 import com.noah.mg.game.games.hg.HungerGames;
 import com.noah.mg.game.games.iceball.IceBall;
 import com.noah.mg.game.games.murder.MurderMystery;
@@ -29,7 +30,8 @@ public enum GameItems {
     HUNGER_GAMES(HungerGames.class, "Hunger Games", "Combat", "Our take on the Minecraft classic.", Material.DIAMOND_AXE),
     //BOAT_RACE(BoatRace.class, "Boat Race", "Race", "Think of any racing game you've ever played. Now make it 10x harder. That's this game.", Material.OAK_BOAT),
     MURDER_MYSTERY(MurderMystery.class, "Murder Mystery", "Mystery", "This is our take on a classic game. Solve the murder mystery before it's too late!", Material.IRON_SWORD),
-    ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW);
+    ICE_BALL(IceBall.class, "Ice Ball", "Spleef", "Bows shooting snowballs! We're just going to act like that's normal.", Material.BOW),
+    BLOCK_HUNT(BlockHunt.class, "Block Hunt", "Hide and Seek", "Disguise yourself as a block and blend in, or sniff out the blocks that are players!", Material.BOOKSHELF);
     //MICRO_ARCADE(MicroArcade.class, "Micro Arcade", "Arcade", "The mini-mini-games! Players play \"micro\"-games to collect points. The person with the most points at the end wins!", Material.COMMAND_BLOCK_MINECART),
     //INTO_THE_DARKNESS(IntoTheDarkness.class, "Into The Darkness", "Horror", "Our first adventure story game: Something evil is lurking. Will you be able to stop it?", Material.SCULK_CATALYST);
 
