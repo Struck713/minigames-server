@@ -79,6 +79,15 @@ public class CooldownManager {
         return this.cooldowns.containsKey(player.getUUID());
     }
 
+    /**
+     * Drop a player's cooldown without telling them it is over
+     *
+     * @param player the {@link SlimePlayer}
+     */
+    public void remove(SlimePlayer player) {
+        this.cooldowns.remove(player.getUUID());
+    }
+
     public void reset() {
         this.cooldowns.clear();
     }
