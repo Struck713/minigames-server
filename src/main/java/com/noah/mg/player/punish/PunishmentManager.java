@@ -10,10 +10,10 @@ import java.util.UUID;
 
 public class PunishmentManager {
 
-    private PunishmentRepository punishments;
+    private PunishmentRepository repository;
 
-    public PunishmentManager(PunishmentRepository punishments) {
-        this.punishments = punishments;
+    public PunishmentManager(PunishmentRepository repository) {
+        this.repository = repository;
     }
 
     public PunishmentData load(SlimePlayer target) {
@@ -21,7 +21,7 @@ public class PunishmentManager {
     }
 
     public PunishmentData load(UUID uuid) {
-        PunishmentData stored = this.punishments.find(uuid);
+        PunishmentData stored = this.repository.find(uuid);
         return stored == null ? new PunishmentData() : stored;
     }
 
@@ -34,12 +34,12 @@ public class PunishmentManager {
                 expiration == null ? null : Date.from(expiration.toInstant(ZoneOffset.UTC)),
                 new Date()
         );
-        this.punishments.setBan(target, punishment);
+        this.repository.setBan(target, punishment);
         return punishment;
     }
 
     public void revokeBan(UUID target) {
-        this.punishments.clearBan(target);
+        this.repository.clearBan(target);
     }
 
     public Punishment createMute(SlimePlayer player, UUID target, String reason, LocalDateTime expiration) {
@@ -51,12 +51,12 @@ public class PunishmentManager {
                 expiration == null ? null : Date.from(expiration.toInstant(ZoneOffset.UTC)),
                 new Date()
         );
-        this.punishments.setMute(target, punishment);
+        this.repository.setMute(target, punishment);
         return punishment;
     }
 
     public void revokeMute(UUID target) {
-        this.punishments.clearMute(target);
+        this.repository.clearMute(target);
     }
 
     public Punishment createWarning(SlimePlayer player, UUID target, String reason) {
@@ -68,7 +68,7 @@ public class PunishmentManager {
                 null,
                 new Date()
         );
-        this.punishments.addWarning(target, punishment);
+        this.repository.addWarning(target, punishment);
         return punishment;
     }
 

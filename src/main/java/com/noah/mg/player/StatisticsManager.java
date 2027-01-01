@@ -87,22 +87,22 @@ public class StatisticsManager {
 
     }
 
-    private StatisticsRepository statistics;
+    private StatisticsRepository repository;
 
     public void addGameStatistic(SlimePlayer player, String gameName, boolean won) {
-        this.statistics.recordResult(player.getUUID(), gameName, won);
+        this.repository.recordResult(player.getUUID(), gameName, won);
     }
 
     public void setTimeStatistics(SlimePlayer data, TimeStatistics stats) {
-        this.statistics.saveTime(data.getUUID(), stats);
+        this.repository.saveTime(data.getUUID(), stats);
     }
 
     public void setRewardStatistics(SlimePlayer playerData, RewardsStatistics rewardsStats) {
-        this.statistics.saveRewards(playerData.getUUID(), rewardsStats);
+        this.repository.saveRewards(playerData.getUUID(), rewardsStats);
     }
 
     public GameStatistics getGameStatistic(UUID uuid, String gameName) {
-        return this.statistics.findGame(uuid, gameName);
+        return this.repository.findGame(uuid, gameName);
     }
 
     public GameStatistics getGameStatistic(SlimePlayer player, String gameName) {
@@ -114,7 +114,7 @@ public class StatisticsManager {
     }
 
     public List<Pair<String, GameStatistics>> getAllGameStatistics(UUID uuid) {
-        Map<String, GameStatistics> games = this.statistics.findGames(uuid);
+        Map<String, GameStatistics> games = this.repository.findGames(uuid);
 
         List<Pair<String, GameStatistics>> list = new ArrayList<>();
         for (GameItems item : GameItems.values()) {
@@ -125,7 +125,7 @@ public class StatisticsManager {
     }
 
     public TimeStatistics getTimeStatistic(UUID uuid) {
-        return this.statistics.findTime(uuid);
+        return this.repository.findTime(uuid);
     }
 
     public TimeStatistics getTimeStatistic(SlimePlayer player) {
@@ -133,7 +133,7 @@ public class StatisticsManager {
     }
 
     public RewardsStatistics getRewardStatistic(UUID uuid) {
-        return this.statistics.findRewards(uuid);
+        return this.repository.findRewards(uuid);
     }
 
     public RewardsStatistics getRewardStatistic(SlimePlayer player) {

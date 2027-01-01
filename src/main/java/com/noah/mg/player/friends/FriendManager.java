@@ -8,15 +8,15 @@ import java.util.UUID;
 
 public class FriendManager {
 
-    private FriendRepository friends;
+    private FriendRepository repository;
 
-    public FriendManager(FriendRepository friends) {
-        this.friends = friends;
+    public FriendManager(FriendRepository repository) {
+        this.repository = repository;
     }
 
     public FriendData load(SlimePlayer player) {
         UUID uuid = player.getUUID();
-        FriendData stored = this.friends.find(uuid);
+        FriendData stored = this.repository.find(uuid);
         return stored == null ? new FriendData(uuid, null, null, null) : stored;
     }
 
@@ -26,7 +26,7 @@ public class FriendManager {
     }
 
     public void sendFriendRequest(SlimePlayer player, UUID uuid, String name) {
-        this.friends.sendRequest(player.getUUID(), uuid);
+        this.repository.sendRequest(player.getUUID(), uuid);
         player.sendMessage(Lang.get("Friends", "Sent a friend request to %s.", name));
     }
 
@@ -36,7 +36,7 @@ public class FriendManager {
     }
 
     public void acceptFriendRequest(SlimePlayer player, UUID uuid, String name) {
-        this.friends.acceptRequest(player.getUUID(), uuid);
+        this.repository.acceptRequest(player.getUUID(), uuid);
         player.sendMessage(Lang.get("Friends", "You accepted the friend request from %s.", name));
     }
 
@@ -45,7 +45,7 @@ public class FriendManager {
     }
 
     public void removeFriend(SlimePlayer player, UUID uuid, String name) {
-        this.friends.remove(player.getUUID(), uuid);
+        this.repository.remove(player.getUUID(), uuid);
         player.sendMessage(Lang.get("Friends", "You removed %s from your friends list.", name));
     }
 

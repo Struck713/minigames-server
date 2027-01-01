@@ -22,16 +22,16 @@ import java.util.UUID;
 public class PlayerManager {
 
     private Hub plugin;
-    private PlayerRepository playerRepository;
+    private PlayerRepository repository;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
     private List<SlimePlayer> players;
 
-    public PlayerManager(Hub plugin, PlayerRepository players,
+    public PlayerManager(Hub plugin, PlayerRepository repository,
                          LogManager logManager,
                          StatisticsManager statisticsManager) {
         this.plugin = plugin;
-        this.playerRepository = players;
+        this.repository = repository;
         this.logManager = logManager;
         this.statisticsManager = statisticsManager;
         this.players = new ArrayList<>();
@@ -75,7 +75,7 @@ public class PlayerManager {
     }
 
     public SlimePlayer loadOfflinePlayer(UUID uuid) {
-        SlimePlayer stored = this.playerRepository.find(uuid);
+        SlimePlayer stored = this.repository.find(uuid);
         return stored == null ? new SlimePlayer(uuid) : stored;
     }
 
@@ -84,7 +84,7 @@ public class PlayerManager {
         timeStats.compute();
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
-        this.playerRepository.save(playerData);
+        this.repository.save(playerData);
 
         this.players.remove(playerData);
         playerData.destroy();
