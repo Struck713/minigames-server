@@ -29,7 +29,7 @@ class PostgresLogRepository implements LogRepository {
         if (logs.isEmpty()) return;
         Db.write(this.dataSource, connection -> {
             for (UUID uuid : logs.stream().map(LogData::getUUID).distinct().toList()) {
-                Db.ensurePlayer(connection, uuid);
+                PlayerRows.ensureExists(connection, uuid);
             }
             try (PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO logs (player, date, message, flags) VALUES (?, ?, ?, ?)")) {

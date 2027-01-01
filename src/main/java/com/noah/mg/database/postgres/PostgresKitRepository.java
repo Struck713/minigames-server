@@ -43,7 +43,7 @@ class PostgresKitRepository implements KitRepository {
     @Override
     public void addOwned(UUID uuid, String game, String kit) {
         Db.write(this.dataSource, connection -> {
-            Db.ensurePlayer(connection, uuid);
+            PlayerRows.ensureExists(connection, uuid);
             try (var statement = connection.prepareStatement(
                     "INSERT INTO player_kits (player, game, kit) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
                 statement.setObject(1, uuid);

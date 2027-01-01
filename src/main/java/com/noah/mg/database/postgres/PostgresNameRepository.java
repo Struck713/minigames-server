@@ -55,7 +55,7 @@ class PostgresNameRepository implements NameRepository {
     @Override
     public void rename(UUID uuid, String previousName, String newName) {
         Db.write(this.dataSource, connection -> {
-            Db.ensurePlayer(connection, uuid);
+            PlayerRows.ensureExists(connection, uuid);
             try (var history = connection.prepareStatement(
                     "INSERT INTO player_previous_names (player, name) VALUES (?, ?)");
                  var update = connection.prepareStatement("UPDATE players SET name = ? WHERE uuid = ?")) {
