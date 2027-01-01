@@ -71,12 +71,6 @@ public class BlockHunt extends Game {
     public static final int COINS_PER_FIND = 25;
     public static final int COINS_PER_TAUNT = 5;
 
-    /** Used by maps that do not list their own disguises. */
-    public static final List<Material> DEFAULT_DISGUISES = List.of(
-            Material.BOOKSHELF, Material.HAY_BLOCK, Material.BARREL, Material.CRAFTING_TABLE, Material.MELON,
-            Material.PUMPKIN, Material.OAK_LOG, Material.OAK_PLANKS, Material.COBBLESTONE
-    );
-
     public static final ItemStack DISGUISE_ITEM = new ItemBuilder(Material.BOOKSHELF).name(ServerConstants.PRIMARY_COLOR + "Change Block").build();
     public static final ItemStack TAUNT_ITEM = new ItemBuilder(Material.NOTE_BLOCK).name(ServerConstants.PRIMARY_COLOR + "Taunt").build();
 
@@ -94,6 +88,12 @@ public class BlockHunt extends Game {
 
     private BlockHuntRoles<SlimePlayer> roles = BlockHuntRoles.none();
     private int hidingSecondsLeft;
+
+    @Override
+    public Class<BlockHuntMap> getMapClass() { return BlockHuntMap.class; }
+
+    @Override
+    public BlockHuntMap getMap() { return (BlockHuntMap) super.getMap(); }
 
     @Override
     public void load() {
@@ -316,10 +316,7 @@ public class BlockHunt extends Game {
         return disguise != null && disguise.canSolidifyHere();
     }
 
-    public List<Material> getDisguiseMaterials() {
-        List<Material> mapDisguises = this.getMap().getDisguises();
-        return mapDisguises.isEmpty() ? DEFAULT_DISGUISES : mapDisguises;
-    }
+    public List<Material> getDisguiseMaterials() { return this.getMap().getDisguises(); }
 
     /** Only works while the seekers are held, even if a menu was left open. */
     public void changeDisguise(SlimePlayer player, Material material) {
