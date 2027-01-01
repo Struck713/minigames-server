@@ -22,13 +22,13 @@ public class LogManager {
 
     private Logger logger = Logger.getLogger("Log");
     private Hub plugin;
-    private LogRepository logs;
+    private LogRepository repository;
     private BukkitTask task;
     private final Queue<LogData> queue;
 
-    public LogManager(Hub plugin, LogRepository logs) {
+    public LogManager(Hub plugin, LogRepository repository) {
         this.plugin = plugin;
-        this.logs = logs;
+        this.repository = repository;
         this.queue = new java.util.concurrent.ConcurrentLinkedQueue<>();
         this.setup();
     }
@@ -49,7 +49,7 @@ public class LogManager {
         while ((next = this.queue.poll()) != null) batch.add(next);
         if (batch.isEmpty()) return;
 
-        this.logs.insertAll(batch);
+        this.repository.insertAll(batch);
         this.logger.info("Pushed " + batch.size() + " messages to the logging database.");
     }
 
@@ -75,7 +75,7 @@ public class LogManager {
             date = LocalDate.parse(flags.get("date"), DATE_FORMAT);
         }
 
-        callback.accept(this.logs.search(new LogQuery(uuid, message, date, limit)));
+        callback.accept(this.repository.search(new LogQuery(uuid, message, date, limit)));
     }
 
     public Queue<LogData> getQueue() {

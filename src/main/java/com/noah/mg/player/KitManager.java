@@ -11,14 +11,14 @@ import java.util.List;
 @AllArgsConstructor
 public class KitManager {
 
-    private KitRepository kits;
+    private KitRepository repository;
 
     public void add(SlimePlayer player, String gameName, Kit kit) {
-        this.kits.addOwned(player.getUUID(), gameName, kit.getName());
+        this.repository.addOwned(player.getUUID(), gameName, kit.getName());
     }
 
     public Pair<String, List<String>> load(SlimePlayer player, String gameName) {
-        OwnedKits owned = this.kits.find(player.getUUID(), gameName);
+        OwnedKits owned = this.repository.find(player.getUUID(), gameName);
         return Pair.of(owned.defaultKit(), owned.owned());
     }
 
