@@ -7,8 +7,8 @@ import java.util.UUID;
 public interface PlayerRepository {
 
     /** @return the stored player, or {@code null} if none exists. */
-    SlimePlayer find(UUID uuid);
+    SlimePlayer find(UUID uuid) throws RepositoryException;
 
-    void save(SlimePlayer player);
+    void save(SlimePlayer player) throws RepositoryException;
 
 }

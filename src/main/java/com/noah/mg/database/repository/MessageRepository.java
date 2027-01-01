@@ -6,10 +6,10 @@ import java.util.List;
 public interface MessageRepository {
 
     /** @return the stored messages for the type, or an empty list. Never {@code null}. */
-    List<String> findAll(String type);
+    List<String> findAll(String type) throws RepositoryException;
 
-    void add(String type, String message);
+    void add(String type, String message) throws RepositoryException;
 
-    void remove(String type, String message);
+    void remove(String type, String message) throws RepositoryException;
 
 }
