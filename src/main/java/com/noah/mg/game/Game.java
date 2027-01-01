@@ -139,6 +139,9 @@ public abstract class Game {
      */
     public void playerRightClick(SlimePlayer playerData) {}
 
+    /** An alive player selected another hotbar slot. */
+    public void playerChangeHeldItem(SlimePlayer playerData) {}
+
     public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) { return false; }
     public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
     public boolean playerPickupItem(SlimePlayer playerData, Item item) { return !this.canDropItems(); }
