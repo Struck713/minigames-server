@@ -23,14 +23,15 @@ public final class PostgresDataStore implements DataStore {
 
     private PostgresDataStore(HikariDataSource dataSource) {
         this.dataSource = dataSource;
-        this.players = new PostgresPlayerRepository(dataSource);
-        this.names = new PostgresNameRepository(dataSource);
-        this.statistics = new PostgresStatisticsRepository(dataSource);
-        this.kits = new PostgresKitRepository(dataSource);
-        this.cosmetics = new PostgresCosmeticRepository(dataSource);
-        this.friends = new PostgresFriendRepository(dataSource);
-        this.punishments = new PostgresPunishmentRepository(dataSource);
-        this.logs = new PostgresLogRepository(dataSource);
+        PostgresPlayerRepository players = new PostgresPlayerRepository(dataSource);
+        this.players = players;
+        this.names = new PostgresNameRepository(dataSource, players);
+        this.statistics = new PostgresStatisticsRepository(dataSource, players);
+        this.kits = new PostgresKitRepository(dataSource, players);
+        this.cosmetics = new PostgresCosmeticRepository(dataSource, players);
+        this.friends = new PostgresFriendRepository(dataSource, players);
+        this.punishments = new PostgresPunishmentRepository(dataSource, players);
+        this.logs = new PostgresLogRepository(dataSource, players);
         this.messages = new PostgresMessageRepository(dataSource);
     }
 

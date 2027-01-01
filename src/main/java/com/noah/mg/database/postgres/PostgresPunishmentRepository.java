@@ -18,9 +18,11 @@ import java.util.UUID;
 class PostgresPunishmentRepository implements PunishmentRepository {
 
     private final DataSource dataSource;
+    private final PostgresPlayerRepository repository;
 
-    PostgresPunishmentRepository(DataSource dataSource) {
+    PostgresPunishmentRepository(DataSource dataSource, PostgresPlayerRepository repository) {
         this.dataSource = dataSource;
+        this.repository = repository;
     }
 
     @Override
@@ -28,7 +30,7 @@ class PostgresPunishmentRepository implements PunishmentRepository {
         return Db.read(this.dataSource, connection -> {
             // Like the Mongo store, data exists once the player has been written to, even if
             // every punishment has since been revoked.
-            if (!PlayerRows.exists(connection, uuid)) return null;
+            if (!this.repository.exists(connection, uuid)) return null;
 
             Punishment ban = null;
             Punishment mute = null;
@@ -76,7 +78,7 @@ class PostgresPunishmentRepository implements PunishmentRepository {
     @Override
     public void addWarning(UUID uuid, Punishment warning) {
         Db.write(this.dataSource, connection -> {
-            PlayerRows.ensureExists(connection, uuid);
+            this.repository.ensureExists(connection, uuid);
             insert(connection, uuid, warning);
             return null;
         });
@@ -85,7 +87,7 @@ class PostgresPunishmentRepository implements PunishmentRepository {
     /** Replaces the single active ban or mute for the player. */
     private void replace(UUID uuid, Punishment punishment, Punishment.Type type) {
         Db.write(this.dataSource, connection -> {
-            PlayerRows.ensureExists(connection, uuid);
+            this.repository.ensureExists(connection, uuid);
             clear(connection, uuid, type);
             insert(connection, uuid, punishment);
             return null;
@@ -94,7 +96,7 @@ class PostgresPunishmentRepository implements PunishmentRepository {
 
     private void clear(UUID uuid, Punishment.Type type) {
         Db.write(this.dataSource, connection -> {
-            PlayerRows.ensureExists(connection, uuid);
+            this.repository.ensureExists(connection, uuid);
             clear(connection, uuid, type);
             return null;
         });

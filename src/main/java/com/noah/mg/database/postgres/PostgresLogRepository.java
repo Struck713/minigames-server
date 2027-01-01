@@ -29,9 +29,11 @@ class PostgresLogRepository implements LogRepository {
             """;
 
     private final DataSource dataSource;
+    private final PostgresPlayerRepository repository;
 
-    PostgresLogRepository(DataSource dataSource) {
+    PostgresLogRepository(DataSource dataSource, PostgresPlayerRepository repository) {
         this.dataSource = dataSource;
+        this.repository = repository;
     }
 
     @Override
@@ -39,7 +41,7 @@ class PostgresLogRepository implements LogRepository {
         if (logs.isEmpty()) return;
         Db.write(this.dataSource, connection -> {
             for (UUID uuid : logs.stream().map(LogData::getUUID).distinct().toList()) {
-                PlayerRows.ensureExists(connection, uuid);
+                this.repository.ensureExists(connection, uuid);
             }
             try (PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO logs (player, date, message, flags) VALUES (?, ?, ?, ?)")) {

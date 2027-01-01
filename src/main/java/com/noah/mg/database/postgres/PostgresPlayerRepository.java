@@ -5,6 +5,8 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.UUID;
 
 class PostgresPlayerRepository implements PlayerRepository {
@@ -56,6 +58,29 @@ class PostgresPlayerRepository implements PlayerRepository {
             }
             return null;
         });
+    }
+
+    /**
+     * Creates the player row if it is missing. Child rows reference players(uuid), so every write
+     * that targets a player goes through here first. Takes the caller's connection so that it runs
+     * inside the caller's transaction.
+     */
+    void ensureExists(Connection connection, UUID uuid) throws SQLException {
+        try (var statement = connection.prepareStatement(
+                "INSERT INTO players (uuid) VALUES (?) ON CONFLICT (uuid) DO NOTHING")) {
+            statement.setObject(1, uuid);
+            statement.executeUpdate();
+        }
+    }
+
+    /** Whether the player has a row, read on the caller's connection. */
+    boolean exists(Connection connection, UUID uuid) throws SQLException {
+        try (var statement = connection.prepareStatement("SELECT 1 FROM players WHERE uuid = ?")) {
+            statement.setObject(1, uuid);
+            try (var rs = statement.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
 }
