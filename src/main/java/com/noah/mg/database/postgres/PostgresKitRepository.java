@@ -9,11 +9,11 @@ import java.util.UUID;
 class PostgresKitRepository implements KitRepository {
 
     private final DataSource dataSource;
-    private final PostgresPlayerRepository repository;
+    private final PostgresPlayerRepository playersRepository;
 
-    PostgresKitRepository(DataSource dataSource, PostgresPlayerRepository repository) {
+    PostgresKitRepository(DataSource dataSource, PostgresPlayerRepository playersRepository) {
         this.dataSource = dataSource;
-        this.repository = repository;
+        this.playersRepository = playersRepository;
     }
 
     @Override
@@ -45,7 +45,7 @@ class PostgresKitRepository implements KitRepository {
     @Override
     public void addOwned(UUID uuid, String game, String kit) {
         Db.write(this.dataSource, connection -> {
-            this.repository.ensureExists(connection, uuid);
+            this.playersRepository.ensureExists(connection, uuid);
             try (var statement = connection.prepareStatement(
                     "INSERT INTO player_kits (player, game, kit) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
                 statement.setObject(1, uuid);
