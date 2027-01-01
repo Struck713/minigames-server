@@ -90,9 +90,10 @@ public class PlayerStateListener implements Listener {
                 }
 
                 Action action = event.getAction();
+                PlayerGameListener.ClickType type = PlayerGameListener.ClickType.LEFT;
+                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = PlayerGameListener.ClickType.RIGHT;
+
                 if (hand != null) {
-                    PlayerGameListener.ClickType type = PlayerGameListener.ClickType.LEFT;
-                    if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = PlayerGameListener.ClickType.RIGHT;
                     boolean cancelled = game.playerInteractWithItem(playerData, type, hand);
                     event.setCancelled(cancelled);
                 }
@@ -101,7 +102,7 @@ public class PlayerStateListener implements Listener {
                     Block block = event.getClickedBlock();
                     if (block == null) return;
 
-                    boolean cancelled = game.playerInteractAtBlock(playerData, block);
+                    boolean cancelled = game.playerInteractAtBlock(playerData, type, block);
                     event.setCancelled(cancelled);
                 }
                 return;

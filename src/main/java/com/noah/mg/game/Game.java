@@ -139,16 +139,17 @@ public abstract class Game {
      */
     public void playerSwing(SlimePlayer playerData) {}
 
-    /**
-     * Anyone in the game, spectators included, right-clicked. Unlike
-     * {@link #playerInteractWithItem}, this is also called for an empty hand.
-     */
-    public void playerRightClick(SlimePlayer playerData) {}
-
     /** An alive player selected another hotbar slot. */
     public void playerChangeHeldItem(SlimePlayer playerData) {}
 
     public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) { return false; }
+
+    /**
+     * Lets a game tell a left-click on a block from a right-click.
+     * @return true to cancel the click
+     */
+    public boolean playerInteractAtBlock(SlimePlayer playerData, PlayerGameListener.ClickType type, Block block) { return this.playerInteractAtBlock(playerData, block); }
+
     public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
     public boolean playerPickupItem(SlimePlayer playerData, Item item) { return !this.canDropItems(); }
 

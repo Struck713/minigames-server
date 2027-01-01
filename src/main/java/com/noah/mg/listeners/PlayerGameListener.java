@@ -11,11 +11,9 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.projectiles.ProjectileSource;
@@ -114,20 +112,6 @@ public class PlayerGameListener implements Listener {
         if (!game.getAlive().contains(playerData)) return;
 
         game.playerChangeHeldItem(playerData);
-    }
-
-    @EventHandler
-    public void onRightClick(PlayerInteractEvent event) {
-        Action action = event.getAction();
-        if (action != Action.RIGHT_CLICK_BLOCK && action != Action.RIGHT_CLICK_AIR) return;
-
-        SlimePlayer playerData = this.playerManager.getByPlayer(event.getPlayer());
-        if (playerData == null || !playerData.isGame()) return;
-
-        Game game = playerData.getGame();
-        if (game.getState() != Game.State.STARTED) return;
-
-        game.playerRightClick(playerData);
     }
 
     @EventHandler
