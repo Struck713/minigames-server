@@ -235,11 +235,11 @@ public class PlayerStateListener implements Listener {
                 if (to.getWorld() != from.getWorld()) return;
                 if (to.getX() != from.getX() || to.getZ() != from.getZ()) event.setCancelled(true);
             } else if (state == Game.State.STARTED) {
-                if (to.getY() <= 5) {
+                if (to.getY() <= Game.VOID_HEIGHT) {
                     game.kill(playerData, "fell into the void.");
                     return;
                 }
-                event.setCancelled(game.playerMove(playerData));
+                event.setCancelled(game.playerMove(playerData, from, to));
             }
             return;
         }
