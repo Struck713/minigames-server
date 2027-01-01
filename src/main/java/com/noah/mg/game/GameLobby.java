@@ -326,7 +326,7 @@ public class GameLobby {
         this.game.getPlayers().remove(player);
         this.votes.remove(player);
 
-        if (game.getState() == Game.State.STARTED) {
+        if (game.getState() != Game.State.LOBBY) {
             this.game.leave(player);
 
             this.game.getSpectators().remove(player);
