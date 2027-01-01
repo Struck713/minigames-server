@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -36,6 +37,7 @@ public class PlayerUtil {
         player.setFoodLevel(20);
         player.setHealth(20.0);
         player.setGameMode(GameMode.SURVIVAL);
+        player.getAttribute(Attribute.SCALE).setBaseValue(1.0);
         for (PotionEffect potionEffect : player.getActivePotionEffects()) player.removePotionEffect(potionEffect.getType());
         PlayerUtil.clear(player);
     }
