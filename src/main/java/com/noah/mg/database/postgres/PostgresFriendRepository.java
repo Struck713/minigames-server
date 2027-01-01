@@ -4,7 +4,6 @@ import com.noah.mg.database.repository.FriendRepository;
 import com.noah.mg.player.friends.FriendData;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -26,7 +25,7 @@ class PostgresFriendRepository implements FriendRepository {
             // A player with no stored row has no friend data at all, matching the Mongo behaviour.
             if (!PlayerRows.exists(connection, uuid)) return null;
 
-            List<UUID> friends = new ArrayList<>();
+            List<UUID> friends;
             try (PreparedStatement statement = connection.prepareStatement("""
                     SELECT CASE WHEN player_a = ? THEN player_b ELSE player_a END
                     FROM friendships WHERE player_a = ? OR player_b = ?
@@ -34,21 +33,21 @@ class PostgresFriendRepository implements FriendRepository {
                 statement.setObject(1, uuid);
                 statement.setObject(2, uuid);
                 statement.setObject(3, uuid);
-                readUuids(statement, friends);
+                friends = readUuids(statement);
             }
 
-            List<UUID> requests = new ArrayList<>();
+            List<UUID> requests;
             try (PreparedStatement statement = connection.prepareStatement(
                     "SELECT sender FROM friend_requests WHERE target = ?")) {
                 statement.setObject(1, uuid);
-                readUuids(statement, requests);
+                requests = readUuids(statement);
             }
 
-            List<UUID> sentRequests = new ArrayList<>();
+            List<UUID> sentRequests;
             try (PreparedStatement statement = connection.prepareStatement(
                     "SELECT target FROM friend_requests WHERE sender = ?")) {
                 statement.setObject(1, uuid);
-                readUuids(statement, sentRequests);
+                sentRequests = readUuids(statement);
             }
 
             return new FriendData(uuid, friends, requests, sentRequests);
@@ -113,10 +112,13 @@ class PostgresFriendRepository implements FriendRepository {
         });
     }
 
-    private static void readUuids(PreparedStatement statement, List<UUID> into) throws SQLException {
+    /** Runs the query and returns the UUIDs in its first column. */
+    private static List<UUID> readUuids(PreparedStatement statement) throws SQLException {
+        List<UUID> uuids = new ArrayList<>();
         try (ResultSet rs = statement.executeQuery()) {
-            while (rs.next()) into.add(rs.getObject(1, UUID.class));
+            while (rs.next()) uuids.add(rs.getObject(1, UUID.class));
         }
+        return uuids;
     }
 
 }
