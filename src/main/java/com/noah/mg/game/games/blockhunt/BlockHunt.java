@@ -229,6 +229,12 @@ public class BlockHunt extends Game {
         Bukkit.getScheduler().runTask(this.getPlugin(), () -> this.disguises.values().forEach(disguise -> disguise.showSolidBlockTo(bukkitPlayer)));
     }
 
+    /** A real crafting table would open and a hider would not, so neither may react to a click. */
+    @Override
+    public boolean playerInteractAtBlock(SlimePlayer player, Block block) {
+        return this.getDisguiseMaterials().contains(block.getType());
+    }
+
     @Override
     public void playerSwing(SlimePlayer player) {
         if (!this.roles.isSeeker(player) || this.isHidingPhase()) return;
