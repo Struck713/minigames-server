@@ -2,6 +2,9 @@ package com.noah.mg.cosmetics.hat;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticAdapter;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -13,6 +16,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.UUID;
 
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class Hat implements Cosmetic {
 
     private static final HatAdapter HAT_ADAPTER = new HatAdapter();
@@ -107,45 +111,17 @@ public class Hat implements Cosmetic {
     public static final Hat NO_ENTRY = new Hat("No Entry", "You may not enter.", "Miscellaneous", Rarity.RARE, "6f04b292ad948c0e9f0d33c64f131f32e3c5188456f778745a00f2b4b5ad0359");
     public static final Hat BRAIN_IN_A_JAR = new Hat("Brain In A Jar", "I c","Miscellaneous", Rarity.UNCOMMON, "ea0a3db3762d9c4e99acd1304b60828d178f6e657bcffdab9a76e0da319659b");
 
-    private String name;
-    private String description;
-    private String category;
-    private Cosmetic.Rarity rarity;
+    @Getter private final String name;
+    @Getter private final String description;
+    @Getter private final String category;
+    @Getter private final Cosmetic.Rarity rarity;
 
-    private String skin;
+    private final String skin;
     private PlayerProfile profile;
-
-    private Hat(String name, String description, String category, Rarity rarity, String skin) {
-        this.name = name;
-        this.description = description;
-        this.category = category;
-        this.rarity = rarity;
-        this.skin = skin;
-    }
 
     @Override
     public Material getMaterial() {
         return Material.PLAYER_HEAD;
-    }
-
-    @Override
-    public String getName() {
-        return this.name;
-    }
-
-    @Override
-    public String getDescription() {
-        return this.description;
-    }
-
-    @Override
-    public String getCategory() {
-        return this.category;
-    }
-
-    @Override
-    public Rarity getRarity() {
-        return this.rarity;
     }
 
     @Override
