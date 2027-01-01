@@ -308,6 +308,11 @@ public class BlockHunt extends Game {
         return disguise != null && disguise.isSolid();
     }
 
+    public boolean canSolidifyHere(SlimePlayer player) {
+        Disguise disguise = this.disguises.get(player);
+        return disguise != null && disguise.canSolidifyHere();
+    }
+
     public List<Material> getDisguiseMaterials() {
         List<Material> mapDisguises = this.getMap().getDisguises();
         return mapDisguises.isEmpty() ? DEFAULT_DISGUISES : mapDisguises;
