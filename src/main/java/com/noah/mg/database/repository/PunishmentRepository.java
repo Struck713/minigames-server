@@ -8,14 +8,14 @@ import java.util.UUID;
 public interface PunishmentRepository {
 
     /** @return the stored punishments, or {@code null} if the player has none. */
-    PunishmentData find(UUID uuid);
+    PunishmentData find(UUID uuid) throws RepositoryException;
 
-    void setBan(UUID uuid, Punishment ban);
-    void clearBan(UUID uuid);
+    void setBan(UUID uuid, Punishment ban) throws RepositoryException;
+    void clearBan(UUID uuid) throws RepositoryException;
 
-    void setMute(UUID uuid, Punishment mute);
-    void clearMute(UUID uuid);
+    void setMute(UUID uuid, Punishment mute) throws RepositoryException;
+    void clearMute(UUID uuid) throws RepositoryException;
 
-    void addWarning(UUID uuid, Punishment warning);
+    void addWarning(UUID uuid, Punishment warning) throws RepositoryException;
 
 }
