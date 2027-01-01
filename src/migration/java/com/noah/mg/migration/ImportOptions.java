@@ -3,6 +3,8 @@ package com.noah.mg.migration;
 import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -24,12 +26,13 @@ record ImportOptions(
     static ImportOptions parse(String... args) {
         Map<String, String> values = new HashMap<>();
         boolean dryRun = false;
-        for (int i = 0; i < args.length; i++) {
-            String arg = args[i];
+        Iterator<String> remaining = List.of(args).iterator();
+        while (remaining.hasNext()) {
+            String arg = remaining.next();
             if (arg.equals("--dry-run")) {
                 dryRun = true;
-            } else if (arg.startsWith("--") && i + 1 < args.length) {
-                values.put(arg.substring(2), args[++i]);
+            } else if (arg.startsWith("--") && remaining.hasNext()) {
+                values.put(arg.substring(2), remaining.next());
             } else {
                 throw new IllegalArgumentException("Unknown or incomplete option: " + arg);
             }
