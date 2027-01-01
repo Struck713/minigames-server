@@ -67,6 +67,8 @@ public class BlockHunt extends Game {
     /** The client also swings when a right-click did something, such as opening a door. */
     public static final long RIGHT_CLICK_SWING_MILLIS = 150;
 
+    private static final List<Long> RESTORE_BLOCK_DELAYS_TICKS = List.of(1L, 3L);
+
     public static final int TAUNT_COOLDOWN_SECONDS = 25;
     public static final int COINS_PER_FIND = 25;
     public static final int COINS_PER_TAUNT = 5;
@@ -225,17 +227,12 @@ public class BlockHunt extends Game {
     }
 
     @Override
-    public void playerRightClick(SlimePlayer player) {
-        this.lastRightClicks.put(player.getUUID(), System.currentTimeMillis());
-
-        // the server answers a right-click with the real block, which would expose a solid hider
-        Player bukkitPlayer = player.toBukkit();
-        Bukkit.getScheduler().runTask(this.getPlugin(), () -> this.disguises.values().forEach(disguise -> disguise.showSolidBlockTo(bukkitPlayer)));
-    }
-
-    /** A real crafting table would open and a hider would not, so neither may react to a click. */
-    @Override
-    public boolean playerInteractAtBlock(SlimePlayer player, Block block) {
+    public boolean playerInteractAtBlock(SlimePlayer player, PlayerGameListener.ClickType type, Block block) {
+        if (type == PlayerGameListener.ClickType.RIGHT) {
+            this.lastRightClicks.put(player.getUUID(), System.currentTimeMillis());
+            this.restoreSolidBlocksFor(player.toBukkit());
+        }
+        // a real crafting table would open and a hider would not, so neither may react to a click
         return this.getDisguiseMaterials().contains(block.getType());
     }
 
@@ -428,6 +425,16 @@ public class BlockHunt extends Game {
             Disguise disguise = this.disguises.get(hider);
             if (disguise != null) disguise.hideHeldItem();
         });
+    }
+
+    /**
+     * The server answers a right-click with the real block, which would expose a solid hider. The
+     * client may click once per hand, and the second click can arrive a tick after the first.
+     */
+    private void restoreSolidBlocksFor(Player viewer) {
+        for (long delayTicks : RESTORE_BLOCK_DELAYS_TICKS) {
+            Bukkit.getScheduler().runTaskLater(this.getPlugin(), () -> this.disguises.values().forEach(disguise -> disguise.showSolidBlockTo(viewer)), delayTicks);
+        }
     }
 
     private void applyKit(SlimePlayer player) {
