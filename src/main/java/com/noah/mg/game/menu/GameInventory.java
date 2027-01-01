@@ -34,8 +34,9 @@ public class GameInventory implements Listener {
                 inventory.setItem(11, GameItems.TNTTAG.getItem(gameManager));
                 inventory.setItem(13, GameItems.HUNGER_GAMES.getItem(gameManager));
                 inventory.setItem(15, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
-                inventory.setItem(21, GameItems.ICE_BALL.getItem(gameManager));
-                inventory.setItem(23, GameItems.MURDER_MYSTERY.getItem(gameManager));
+                inventory.setItem(20, GameItems.ICE_BALL.getItem(gameManager));
+                inventory.setItem(22, GameItems.MURDER_MYSTERY.getItem(gameManager));
+                inventory.setItem(24, GameItems.BLOCK_HUNT.getItem(gameManager));
 
                 gameItemInventories.forEach(GameItemInventory::update);
             }
