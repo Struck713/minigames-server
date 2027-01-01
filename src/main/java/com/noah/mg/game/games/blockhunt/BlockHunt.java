@@ -240,6 +240,9 @@ public class BlockHunt extends Game {
     }
 
     @Override
+    public void playerChangeHeldItem(SlimePlayer player) { this.hideHeldItemNextTick(player); }
+
+    @Override
     public void playerSwing(SlimePlayer player) {
         if (!this.roles.isSeeker(player) || this.isHidingPhase()) return;
         if (isWithin(this.lastRightClicks, player, RIGHT_CLICK_SWING_MILLIS)) return;
@@ -354,6 +357,7 @@ public class BlockHunt extends Game {
                     && holder.getMenu() instanceof DisguiseMenu;
             if (isChoosingBlock) bukkitPlayer.closeInventory();
             bukkitPlayer.getInventory().setItem(0, TAUNT_ITEM);
+            this.hideHeldItemNextTick(hider);
         }
         this.sendGameMessage(ChatColor.WHITE + "The seekers have been released!");
         SoundUtil.sendAll(this.getPlayers(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 1f);
@@ -419,6 +423,14 @@ public class BlockHunt extends Game {
 
         this.tauntCounts.merge(hider.getUUID(), 1, Integer::sum);
         this.cooldownManager.add(hider, "Taunt", this.isJester(hider) ? JesterKit.TAUNT_COOLDOWN_SECONDS : TAUNT_COOLDOWN_SECONDS);
+    }
+
+    /** The server shows the real item to others at the end of this tick, so hide it after that. */
+    private void hideHeldItemNextTick(SlimePlayer hider) {
+        Bukkit.getScheduler().runTask(this.getPlugin(), () -> {
+            Disguise disguise = this.disguises.get(hider);
+            if (disguise != null) disguise.hideHeldItem();
+        });
     }
 
     private void applyKit(SlimePlayer player) {
