@@ -57,8 +57,14 @@ public record BlockHuntRoles<T>(List<T> startingSeekers, List<T> seekers, List<T
 
     public boolean isDecided() { return this.hiders.isEmpty() || this.seekers.isEmpty(); }
 
-    /** The winners if the round ended now: whoever is still hidden, otherwise the starting seekers. */
-    public List<T> winners() { return this.hiders.isEmpty() ? this.startingSeekers : this.hiders; }
+    /**
+     * The winners if the round ended now: whoever is still hidden, otherwise the starting seekers.
+     * If every starting seeker left the game, the seekers who finished the job win instead.
+     */
+    public List<T> winners() {
+        if (!this.hiders.isEmpty()) return this.hiders;
+        return this.startingSeekers.isEmpty() ? this.seekers : this.startingSeekers;
+    }
 
     private static <T> List<T> including(List<T> players, T player) {
         return Stream.concat(players.stream(), Stream.of(player)).distinct().toList();
