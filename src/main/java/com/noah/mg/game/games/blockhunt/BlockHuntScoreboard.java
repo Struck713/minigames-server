@@ -57,7 +57,7 @@ public class BlockHuntScoreboard extends GameScoreboard {
         wrapper.setLine(SEEKERS_LINE, ServerConstants.PRIMARY_COLOR + Lang.number(roles.seekers().size(), "seeker") + ChatColor.WHITE + " left");
         if (state == Game.State.PRE_STARTED) return;
 
-        wrapper.setLine(DISGUISE_LINE, roles.isHider(player) ? describeDisguise(this.blockHunt.isSolid(player)) : ScoreboardWrapper.BLANK);
+        wrapper.setLine(DISGUISE_LINE, roles.isHider(player) ? this.describeDisguise(player) : ScoreboardWrapper.BLANK);
         wrapper.setLine(TIME_LINE, this.blockHunt.isHidingPhase()
                 ? ChatColor.WHITE + "Seekers released in " + ServerConstants.PRIMARY_COLOR + this.blockHunt.getHidingSecondsLeft() + "s"
                 : ChatColor.WHITE + "Game ends in " + ServerConstants.PRIMARY_COLOR + TimeUtil.formatSmall(this.blockHunt.getLobby().getTime() * 1000L));
@@ -82,8 +82,10 @@ public class BlockHuntScoreboard extends GameScoreboard {
         return ChatColor.WHITE + "You are spectating";
     }
 
-    private static String describeDisguise(boolean isSolid) {
-        return isSolid ? ChatColor.GREEN + "You are solid" : ChatColor.YELLOW + "Stand still to go solid";
+    private String describeDisguise(SlimePlayer player) {
+        if (this.blockHunt.isSolid(player)) return ChatColor.GREEN + "You are solid";
+        if (!this.blockHunt.canSolidifyHere(player)) return ChatColor.RED + "You can't go solid here";
+        return ChatColor.YELLOW + "Stand still to go solid";
     }
 
     private static Team hidersTeam(Scoreboard scoreboard) {
