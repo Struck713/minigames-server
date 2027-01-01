@@ -31,7 +31,7 @@ public class MapInformation {
         if (!config.exists()) return null;
 
         String rawJson = FileUtil.read(config);
-        Map map = Hub.GSON.fromJson(rawJson, Map.class);
+        Map map = Hub.GSON.fromJson(rawJson, lobby.getGame().getMapClass());
 
         map.setInformation(this);
         if (map.isLoaded()) {

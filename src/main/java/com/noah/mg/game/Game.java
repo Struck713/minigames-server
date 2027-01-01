@@ -104,6 +104,12 @@ public abstract class Game {
     private GameScoreboard gameScoreboard;
     private KitManager kitManager;
 
+    /**
+     * The type a map's data.json is read into. A game whose maps hold more than points returns
+     * its own {@link Map} subclass, with a field for each extra entry.
+     */
+    public Class<? extends Map> getMapClass() { return Map.class; }
+
     //base methods
     public abstract void load();
     public abstract void start();
