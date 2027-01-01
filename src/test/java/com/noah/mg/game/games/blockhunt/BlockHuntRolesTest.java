@@ -89,6 +89,16 @@ class BlockHuntRolesTest {
     }
 
     @Test
+    void theRemainingSeekersWinIfEveryStartingSeekerLeft() {
+        BlockHuntRoles<String> roles = roles(List.of("quitter"), List.of("found", "last"))
+                .withHiderFound("found")
+                .without("quitter")
+                .withHiderFound("last");
+
+        assertEquals(List.of("found", "last"), roles.winners());
+    }
+
+    @Test
     void theRoundIsDecidedOnceEitherSideIsEmpty() {
         BlockHuntRoles<String> roles = roles(List.of("seeker"), List.of("hider"));
 
