@@ -8,11 +8,9 @@ import java.util.UUID;
 class PostgresNameRepository implements NameRepository {
 
     private final DataSource dataSource;
-    private final PostgresPlayerRepository playersRepository;
 
-    PostgresNameRepository(DataSource dataSource, PostgresPlayerRepository playersRepository) {
+    PostgresNameRepository(DataSource dataSource) {
         this.dataSource = dataSource;
-        this.playersRepository = playersRepository;
     }
 
     @Override
@@ -57,7 +55,6 @@ class PostgresNameRepository implements NameRepository {
     @Override
     public void rename(UUID uuid, String previousName, String newName) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             try (var history = connection.prepareStatement(
                     "INSERT INTO player_previous_names (player, name) VALUES (?, ?)");
                  var update = connection.prepareStatement("UPDATE players SET name = ? WHERE uuid = ?")) {

@@ -25,12 +25,12 @@ public final class PostgresDataStore implements DataStore {
         this.dataSource = dataSource;
         PostgresPlayerRepository playersRepository = new PostgresPlayerRepository(dataSource);
         this.players = playersRepository;
-        this.names = new PostgresNameRepository(dataSource, playersRepository);
-        this.statistics = new PostgresStatisticsRepository(dataSource, playersRepository);
-        this.kits = new PostgresKitRepository(dataSource, playersRepository);
-        this.cosmetics = new PostgresCosmeticRepository(dataSource, playersRepository);
-        this.friends = new PostgresFriendRepository(dataSource, playersRepository);
-        this.punishments = new PostgresPunishmentRepository(dataSource, playersRepository);
+        this.names = new PostgresNameRepository(dataSource);
+        this.statistics = new PostgresStatisticsRepository(dataSource);
+        this.kits = new PostgresKitRepository(dataSource);
+        this.cosmetics = new PostgresCosmeticRepository(dataSource);
+        this.friends = new PostgresFriendRepository(dataSource);
+        this.punishments = new PostgresPunishmentRepository(dataSource);
         this.logs = new PostgresLogRepository(dataSource, playersRepository);
         this.messages = new PostgresMessageRepository(dataSource);
     }

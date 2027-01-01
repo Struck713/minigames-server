@@ -18,20 +18,14 @@ import java.util.UUID;
 class PostgresPunishmentRepository implements PunishmentRepository {
 
     private final DataSource dataSource;
-    private final PostgresPlayerRepository playersRepository;
 
-    PostgresPunishmentRepository(DataSource dataSource, PostgresPlayerRepository playersRepository) {
+    PostgresPunishmentRepository(DataSource dataSource) {
         this.dataSource = dataSource;
-        this.playersRepository = playersRepository;
     }
 
     @Override
     public PunishmentData find(UUID uuid) {
         return Db.read(this.dataSource, connection -> {
-            // Like the Mongo store, data exists once the player has been written to, even if
-            // every punishment has since been revoked.
-            if (!this.playersRepository.exists(connection, uuid)) return null;
-
             Punishment ban = null;
             Punishment mute = null;
             List<Punishment> warnings = new ArrayList<>();
@@ -78,7 +72,6 @@ class PostgresPunishmentRepository implements PunishmentRepository {
     @Override
     public void addWarning(UUID uuid, Punishment warning) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             insert(connection, uuid, warning);
             return null;
         });
@@ -87,7 +80,6 @@ class PostgresPunishmentRepository implements PunishmentRepository {
     /** Replaces the single active ban or mute for the player. */
     private void replace(UUID uuid, Punishment punishment, Punishment.Type type) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             clear(connection, uuid, type);
             insert(connection, uuid, punishment);
             return null;
@@ -96,7 +88,6 @@ class PostgresPunishmentRepository implements PunishmentRepository {
 
     private void clear(UUID uuid, Punishment.Type type) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             clear(connection, uuid, type);
             return null;
         });

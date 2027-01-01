@@ -40,6 +40,7 @@ class PostgresLogRepository implements LogRepository {
     public void insertAll(List<LogData> logs) {
         if (logs.isEmpty()) return;
         Db.write(this.dataSource, connection -> {
+            // A failed batch is retried whole, so one unknown player would otherwise block every log in it.
             for (UUID uuid : logs.stream().map(LogData::getUUID).distinct().toList()) {
                 this.playersRepository.ensureExists(connection, uuid);
             }

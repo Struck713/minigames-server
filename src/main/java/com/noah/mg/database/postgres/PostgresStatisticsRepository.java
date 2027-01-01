@@ -13,11 +13,9 @@ import java.util.UUID;
 class PostgresStatisticsRepository implements StatisticsRepository {
 
     private final DataSource dataSource;
-    private final PostgresPlayerRepository playersRepository;
 
-    PostgresStatisticsRepository(DataSource dataSource, PostgresPlayerRepository playersRepository) {
+    PostgresStatisticsRepository(DataSource dataSource) {
         this.dataSource = dataSource;
-        this.playersRepository = playersRepository;
     }
 
     @Override
@@ -37,7 +35,6 @@ class PostgresStatisticsRepository implements StatisticsRepository {
     @Override
     public void saveTime(UUID uuid, TimeStatistics stats) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             try (var statement = connection.prepareStatement("""
                     INSERT INTO player_time_stats (player, online, last) VALUES (?, ?, ?)
                     ON CONFLICT (player) DO UPDATE SET online = EXCLUDED.online, last = EXCLUDED.last
@@ -68,7 +65,6 @@ class PostgresStatisticsRepository implements StatisticsRepository {
     @Override
     public void saveRewards(UUID uuid, RewardsStatistics stats) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             try (var statement = connection.prepareStatement("""
                     INSERT INTO player_reward_stats (player, next_daily, last_daily, streak) VALUES (?, ?, ?, ?)
                     ON CONFLICT (player) DO UPDATE SET next_daily = EXCLUDED.next_daily,
@@ -119,7 +115,6 @@ class PostgresStatisticsRepository implements StatisticsRepository {
     @Override
     public void recordResult(UUID uuid, String game, boolean won) {
         Db.write(this.dataSource, connection -> {
-            this.playersRepository.ensureExists(connection, uuid);
             try (var statement = connection.prepareStatement("""
                     INSERT INTO player_game_stats (player, game, played, won) VALUES (?, ?, 1, ?)
                     ON CONFLICT (player, game) DO UPDATE SET

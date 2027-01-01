@@ -6,7 +6,7 @@ import java.util.UUID;
 
 public interface FriendRepository {
 
-    /** @return the friend data, or {@code null} if none is stored. */
+    /** @return the friend data, with empty lists if none is stored. Never {@code null}. */
     FriendData find(UUID uuid) throws RepositoryException;
 
     void sendRequest(UUID sender, UUID target) throws RepositoryException;

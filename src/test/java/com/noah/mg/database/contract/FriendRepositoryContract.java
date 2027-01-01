@@ -1,5 +1,7 @@
 package com.noah.mg.database.contract;
 
+import com.noah.mg.database.repository.RepositoryException;
+import com.noah.mg.player.friends.FriendData;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -9,14 +11,17 @@ import static org.junit.jupiter.api.Assertions.*;
 public abstract class FriendRepositoryContract extends StoreContract {
 
     @Test
-    void findReturnsNullWhenAbsent() {
-        assertNull(store.friends().find(uuid()));
+    void unknownPlayerHasNoFriendsOrRequests() {
+        FriendData data = store.friends().find(uuid());
+        assertTrue(data.getFriends().isEmpty());
+        assertTrue(data.getRequests().isEmpty());
+        assertTrue(data.getSentRequests().isEmpty());
     }
 
     @Test
     void sentRequestAppearsOnBothSides() {
-        UUID sender = uuid();
-        UUID target = uuid();
+        UUID sender = storedPlayer();
+        UUID target = storedPlayer();
         store.friends().sendRequest(sender, target);
 
         assertTrue(store.friends().find(target).getRequests().contains(sender));
@@ -25,8 +30,8 @@ public abstract class FriendRepositoryContract extends StoreContract {
 
     @Test
     void acceptingMakesAMutualFriendshipAndClearsRequests() {
-        UUID sender = uuid();
-        UUID target = uuid();
+        UUID sender = storedPlayer();
+        UUID target = storedPlayer();
         store.friends().sendRequest(sender, target);
 
         store.friends().acceptRequest(target, sender);
@@ -39,8 +44,8 @@ public abstract class FriendRepositoryContract extends StoreContract {
 
     @Test
     void removeDeletesTheFriendshipOnBothSides() {
-        UUID a = uuid();
-        UUID b = uuid();
+        UUID a = storedPlayer();
+        UUID b = storedPlayer();
         store.friends().sendRequest(a, b);
         store.friends().acceptRequest(b, a);
 
@@ -48,6 +53,16 @@ public abstract class FriendRepositoryContract extends StoreContract {
 
         assertFalse(store.friends().find(a).getFriends().contains(b));
         assertFalse(store.friends().find(b).getFriends().contains(a));
+    }
+
+    @Test
+    void requestsInvolvingAnUnknownPlayerThrow() {
+        UUID known = storedPlayer();
+        UUID unknown = uuid();
+        assertThrows(RepositoryException.class, () -> store.friends().sendRequest(known, unknown));
+        assertThrows(RepositoryException.class, () -> store.friends().sendRequest(unknown, known));
+        assertThrows(RepositoryException.class, () -> store.friends().acceptRequest(known, unknown));
+        assertNull(store.players().find(unknown));
     }
 
 }

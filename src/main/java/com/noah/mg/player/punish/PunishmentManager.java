@@ -21,8 +21,7 @@ public class PunishmentManager {
     }
 
     public PunishmentData load(UUID uuid) {
-        PunishmentData stored = this.repository.find(uuid);
-        return stored == null ? new PunishmentData() : stored;
+        return this.repository.find(uuid);
     }
 
     public Punishment createBan(SlimePlayer player, UUID target, String reason, LocalDateTime expiration) {
