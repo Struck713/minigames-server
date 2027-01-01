@@ -52,4 +52,22 @@ public abstract class LogRepositoryContract extends StoreContract {
         assertEquals(1, store.logs().search(new LogQuery(a, null, LocalDate.now(), 20)).size());
     }
 
+    @Test
+    void dateFilterExcludesOtherDaysAndCombinesWithTheMessageFilter() {
+        UUID a = uuid();
+        store.logs().insertAll(List.of(log(a, "hello"), log(a, "goodbye")));
+
+        assertEquals(0, store.logs().search(new LogQuery(a, null, LocalDate.now().minusDays(2), 20)).size());
+        assertEquals(1, store.logs().search(new LogQuery(a, "hello", LocalDate.now(), 20)).size());
+    }
+
+    @Test
+    void messageFilterTreatsSqlAndPatternCharactersAsText() {
+        UUID a = uuid();
+        store.logs().insertAll(List.of(log(a, "100% sure"), log(a, "1000 coins"), log(a, "' OR 1=1 --")));
+
+        assertEquals(1, store.logs().search(new LogQuery(a, "100%", null, 20)).size());
+        assertEquals(1, store.logs().search(new LogQuery(a, "' OR 1=1", null, 20)).size());
+    }
+
 }

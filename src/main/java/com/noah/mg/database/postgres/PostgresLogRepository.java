@@ -18,6 +18,16 @@ import java.util.UUID;
 
 class PostgresLogRepository implements LogRepository {
 
+    /** A null message or date bound falls back to a value that matches every row, which turns that filter off. */
+    private static final String SEARCH = """
+            SELECT player, date, message, flags FROM logs
+            WHERE player = ?
+              AND starts_with(lower(message), lower(COALESCE(?, '')))
+              AND date >= COALESCE(?::timestamptz, '-infinity')
+              AND date < COALESCE(?::timestamptz, 'infinity')
+            ORDER BY id LIMIT ?
+            """;
+
     private final DataSource dataSource;
 
     PostgresLogRepository(DataSource dataSource) {
@@ -48,28 +58,17 @@ class PostgresLogRepository implements LogRepository {
 
     @Override
     public List<LogData> search(LogQuery query) {
-        StringBuilder sql = new StringBuilder("SELECT player, date, message, flags FROM logs WHERE player = ?");
-        if (query.messageStartsWith() != null) {
-            sql.append(" AND starts_with(lower(message), lower(?))");
-        }
-        if (query.date() != null) {
-            sql.append(" AND date >= ? AND date < ?");
-        }
-        sql.append(" ORDER BY id LIMIT ?");
+        // Uses the server's local day, the same as the Mongo store did.
+        Timestamp from = query.date() == null ? null : startOfDay(query.date());
+        Timestamp to = query.date() == null ? null : startOfDay(query.date().plusDays(1));
 
         return Db.read(this.dataSource, connection -> {
-            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
-                int index = 1;
-                statement.setObject(index++, query.uuid());
-                if (query.messageStartsWith() != null) {
-                    statement.setString(index++, query.messageStartsWith());
-                }
-                if (query.date() != null) {
-                    // Uses the server's local day, the same as the Mongo store did.
-                    statement.setTimestamp(index++, startOfDay(query.date()));
-                    statement.setTimestamp(index++, startOfDay(query.date().plusDays(1)));
-                }
-                statement.setInt(index, query.limit());
+            try (PreparedStatement statement = connection.prepareStatement(SEARCH)) {
+                statement.setObject(1, query.uuid());
+                statement.setString(2, query.messageStartsWith());
+                statement.setTimestamp(3, from);
+                statement.setTimestamp(4, to);
+                statement.setInt(5, query.limit());
 
                 List<LogData> results = new ArrayList<>();
                 try (ResultSet rs = statement.executeQuery()) {
