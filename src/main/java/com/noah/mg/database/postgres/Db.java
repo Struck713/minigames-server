@@ -3,9 +3,8 @@ package com.noah.mg.database.postgres;
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.UUID;
 
-/** Connection helpers shared by the Postgres repositories. */
+/** Connection and transaction handling shared by the Postgres repositories. Holds no queries. */
 final class Db {
 
     @FunctionalInterface
@@ -41,27 +40,6 @@ final class Db {
             }
         } catch (SQLException e) {
             throw new PostgresException("Database write failed", e);
-        }
-    }
-
-    /**
-     * Creates the player row if it is missing. Child rows reference players(uuid),
-     * so every write that targets a player goes through here first.
-     */
-    static void ensurePlayer(Connection connection, UUID uuid) throws SQLException {
-        try (var statement = connection.prepareStatement(
-                "INSERT INTO players (uuid) VALUES (?) ON CONFLICT (uuid) DO NOTHING")) {
-            statement.setObject(1, uuid);
-            statement.executeUpdate();
-        }
-    }
-
-    static boolean playerExists(Connection connection, UUID uuid) throws SQLException {
-        try (var statement = connection.prepareStatement("SELECT 1 FROM players WHERE uuid = ?")) {
-            statement.setObject(1, uuid);
-            try (var rs = statement.executeQuery()) {
-                return rs.next();
-            }
         }
     }
 

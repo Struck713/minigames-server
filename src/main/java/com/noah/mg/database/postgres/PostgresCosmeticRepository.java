@@ -38,7 +38,7 @@ class PostgresCosmeticRepository implements CosmeticRepository {
     @Override
     public void saveActive(UUID uuid, Map<Cosmetic.Type, String> active) {
         Db.write(this.dataSource, connection -> {
-            Db.ensurePlayer(connection, uuid);
+            PlayerRows.ensureExists(connection, uuid);
             try (var delete = connection.prepareStatement("DELETE FROM player_active_cosmetics WHERE player = ?");
                  var insert = connection.prepareStatement(
                          "INSERT INTO player_active_cosmetics (player, type, name) VALUES (?, ?, ?)")) {
@@ -108,7 +108,7 @@ class PostgresCosmeticRepository implements CosmeticRepository {
     @Override
     public void addOwned(UUID uuid, Cosmetic cosmetic) {
         Db.write(this.dataSource, connection -> {
-            Db.ensurePlayer(connection, uuid);
+            PlayerRows.ensureExists(connection, uuid);
             try (var statement = connection.prepareStatement(
                     "INSERT INTO player_cosmetics (player, type, name) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
                 statement.setObject(1, uuid);

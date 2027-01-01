@@ -24,7 +24,7 @@ class PostgresFriendRepository implements FriendRepository {
     public FriendData find(UUID uuid) {
         return Db.read(this.dataSource, connection -> {
             // A player with no stored row has no friend data at all, matching the Mongo behaviour.
-            if (!Db.playerExists(connection, uuid)) return null;
+            if (!PlayerRows.exists(connection, uuid)) return null;
 
             List<UUID> friends = new ArrayList<>();
             try (PreparedStatement statement = connection.prepareStatement("""
@@ -58,8 +58,8 @@ class PostgresFriendRepository implements FriendRepository {
     @Override
     public void sendRequest(UUID sender, UUID target) {
         Db.write(this.dataSource, connection -> {
-            Db.ensurePlayer(connection, sender);
-            Db.ensurePlayer(connection, target);
+            PlayerRows.ensureExists(connection, sender);
+            PlayerRows.ensureExists(connection, target);
             try (PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO friend_requests (sender, target) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
                 statement.setObject(1, sender);
@@ -73,8 +73,8 @@ class PostgresFriendRepository implements FriendRepository {
     @Override
     public void acceptRequest(UUID accepter, UUID requester) {
         Db.write(this.dataSource, connection -> {
-            Db.ensurePlayer(connection, accepter);
-            Db.ensurePlayer(connection, requester);
+            PlayerRows.ensureExists(connection, accepter);
+            PlayerRows.ensureExists(connection, requester);
             try (PreparedStatement delete = connection.prepareStatement(
                     "DELETE FROM friend_requests WHERE sender = ? AND target = ?");
                  PreparedStatement insert = connection.prepareStatement("""
