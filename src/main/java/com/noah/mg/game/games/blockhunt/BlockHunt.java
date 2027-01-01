@@ -2,10 +2,22 @@ package com.noah.mg.game.games.blockhunt;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.cooldown.CooldownManager;
+import com.noah.mg.game.games.blockhunt.kits.JesterKit;
+import com.noah.mg.game.games.blockhunt.kits.SprinterKit;
+import com.noah.mg.game.kit.Kit;
+import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.game.payout.Payout;
+import com.noah.mg.game.payout.PayoutItem;
+import com.noah.mg.game.payout.PayoutType;
+import com.noah.mg.listeners.PlayerGameListener;
+import com.noah.mg.menu.MenuHolder;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.item.ItemBuilder;
+import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
 import org.bukkit.Bukkit;
@@ -14,10 +26,12 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.BoundingBox;
@@ -53,16 +67,30 @@ public class BlockHunt extends Game {
     /** The client also swings when a right-click did something, such as opening a door. */
     public static final long RIGHT_CLICK_SWING_MILLIS = 150;
 
+    public static final int TAUNT_COOLDOWN_SECONDS = 25;
+    public static final int COINS_PER_FIND = 25;
+    public static final int COINS_PER_TAUNT = 5;
+
     /** Used by maps that do not list their own disguises. */
     public static final List<Material> DEFAULT_DISGUISES = List.of(
             Material.BOOKSHELF, Material.HAY_BLOCK, Material.BARREL, Material.CRAFTING_TABLE, Material.MELON,
             Material.PUMPKIN, Material.OAK_LOG, Material.OAK_PLANKS, Material.COBBLESTONE
     );
 
+    public static final ItemStack DISGUISE_ITEM = new ItemBuilder(Material.BOOKSHELF).name(ServerConstants.PRIMARY_COLOR + "Change Block").build();
+    public static final ItemStack TAUNT_ITEM = new ItemBuilder(Material.NOTE_BLOCK).name(ServerConstants.PRIMARY_COLOR + "Taunt").build();
+
+    private static final List<Sound> TAUNT_SOUNDS = List.of(
+            Sound.ENTITY_CHICKEN_AMBIENT, Sound.ENTITY_VILLAGER_YES, Sound.ENTITY_CAT_AMBIENT, Sound.ENTITY_GOAT_SCREAMING_AMBIENT
+    );
+
     private final Random random = new Random();
     private final Map<SlimePlayer, Disguise> disguises = new HashMap<>();
     private final Map<UUID, Long> lastCountedSwings = new HashMap<>();
     private final Map<UUID, Long> lastRightClicks = new HashMap<>();
+    private final Map<UUID, Integer> findCounts = new HashMap<>();
+    private final Map<UUID, Integer> tauntCounts = new HashMap<>();
+    private CooldownManager cooldownManager;
 
     private BlockHuntRoles<SlimePlayer> roles = BlockHuntRoles.none();
     private int hidingSecondsLeft;
@@ -84,6 +112,14 @@ public class BlockHunt extends Game {
         this.setPregameTime(ROLE_REVEAL_SECONDS);
         this.setGameTime(HIDING_SECONDS + SEEKING_SECONDS);
         this.setGameScoreboard(new BlockHuntScoreboard(this));
+        this.setKitManager(new KitManager(
+                this,
+                KitManager.DEFAULT_KIT,
+                new SprinterKit(),
+                new JesterKit()
+        ));
+
+        this.cooldownManager = new CooldownManager(this, 20, ChatColor.GREEN, ChatColor.WHITE);
 
         if (!Bukkit.getAllowFlight()) {
             LOGGER.warning("allow-flight is off in server.properties. Seekers who stand on a hider's block will be kicked for flying.");
@@ -95,6 +131,8 @@ public class BlockHunt extends Game {
         this.removeDisguises();
         this.lastCountedSwings.clear();
         this.lastRightClicks.clear();
+        this.findCounts.clear();
+        this.tauntCounts.clear();
         this.hidingSecondsLeft = HIDING_SECONDS;
         this.roles = BlockHuntRoles.assign(this.getAlive(), this.random);
 
@@ -116,6 +154,8 @@ public class BlockHunt extends Game {
         for (SlimePlayer hider : this.roles.hiders()) {
             Player bukkitPlayer = hider.toBukkit();
             this.disguises.put(hider, new Disguise(this.getPlugin(), bukkitPlayer, RandomUtil.random(this.getDisguiseMaterials())));
+            bukkitPlayer.getInventory().setItem(0, DISGUISE_ITEM);
+            this.applyKit(hider);
             // an empty slot, as others can see what an invisible player holds
             bukkitPlayer.getInventory().setHeldItemSlot(4);
         }
@@ -139,6 +179,7 @@ public class BlockHunt extends Game {
         }
 
         this.disguises.values().forEach(disguise -> disguise.tick(this.isCellFree(disguise)));
+        this.cooldownManager.update();
     }
 
     @Override
@@ -146,6 +187,7 @@ public class BlockHunt extends Game {
         // the lobby pays out after this, so the find and taunt counts stay until the next start
         this.removeDisguises();
         this.roles = BlockHuntRoles.none();
+        this.cooldownManager.reset();
     }
 
     @Override
@@ -154,6 +196,7 @@ public class BlockHunt extends Game {
         this.removeDisguise(player);
         player.toBukkit().removePotionEffect(PotionEffectType.BLINDNESS);
         this.roles = this.roles.without(player);
+        this.cooldownManager.remove(player);
 
         boolean isRoundRunning = this.getState() == State.PRE_STARTED || this.getState() == State.STARTED;
         boolean needsReplacement = wasSeeker && this.roles.seekers().isEmpty() && this.roles.hiders().size() >= 2;
@@ -201,6 +244,18 @@ public class BlockHunt extends Game {
     }
 
     @Override
+    public boolean playerInteractWithItem(SlimePlayer player, PlayerGameListener.ClickType type, ItemStack itemStack) {
+        if (!this.roles.isHider(player)) return true;
+
+        String name = ItemUtil.getName(itemStack);
+        if (name == null) return true;
+
+        if (name.equals("Change Block") && this.isHidingPhase()) new DisguiseMenu(this, player);
+        if (name.equals("Taunt") && !this.isHidingPhase()) this.taunt(player);
+        return true;
+    }
+
+    @Override
     public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) { return true; }
 
     @Override
@@ -224,6 +279,16 @@ public class BlockHunt extends Game {
         this.eliminateSeeker(player, reason);
     }
 
+    @Override
+    public Payout getPayout(SlimePlayer player) {
+        Payout payout = super.getPayout(player);
+        int finds = this.findCounts.getOrDefault(player.getUUID(), 0);
+        int taunts = this.tauntCounts.getOrDefault(player.getUUID(), 0);
+        if (finds > 0) payout.add(new PayoutItem(PayoutType.COIN, finds * COINS_PER_FIND, "finding " + Lang.number(finds, "hider")));
+        if (taunts > 0) payout.add(new PayoutItem(PayoutType.COIN, taunts * COINS_PER_TAUNT, Lang.number(taunts, "taunt")));
+        return payout;
+    }
+
     public boolean isHidingPhase() { return this.hidingSecondsLeft > 0; }
     public int getHidingSecondsLeft() { return this.hidingSecondsLeft; }
     public BlockHuntRoles<SlimePlayer> getRoles() { return this.roles; }
@@ -236,6 +301,14 @@ public class BlockHunt extends Game {
     public List<Material> getDisguiseMaterials() {
         List<Material> mapDisguises = this.getMap().getDisguises();
         return mapDisguises.isEmpty() ? DEFAULT_DISGUISES : mapDisguises;
+    }
+
+    /** Only works while the seekers are held, even if a menu was left open. */
+    public void changeDisguise(SlimePlayer player, Material material) {
+        Disguise disguise = this.disguises.get(player);
+        if (disguise == null || !this.isHidingPhase()) return;
+        disguise.setMaterial(material);
+        SoundUtil.send(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
     }
 
     private void showRole(SlimePlayer player) {
@@ -258,6 +331,14 @@ public class BlockHunt extends Game {
     private void releaseSeekers() {
         for (SlimePlayer seeker : this.roles.seekers()) {
             seeker.toBukkit().removePotionEffect(PotionEffectType.BLINDNESS);
+            this.applyKit(seeker);
+        }
+        for (SlimePlayer hider : this.roles.hiders()) {
+            Player bukkitPlayer = hider.toBukkit();
+            boolean isChoosingBlock = bukkitPlayer.getOpenInventory().getTopInventory().getHolder() instanceof MenuHolder holder
+                    && holder.getMenu() instanceof DisguiseMenu;
+            if (isChoosingBlock) bukkitPlayer.closeInventory();
+            bukkitPlayer.getInventory().setItem(0, TAUNT_ITEM);
         }
         this.sendGameMessage(ChatColor.WHITE + "The seekers have been released!");
         SoundUtil.sendAll(this.getPlayers(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 1f);
@@ -277,6 +358,7 @@ public class BlockHunt extends Game {
 
     private void findHider(SlimePlayer seeker, SlimePlayer hider) {
         this.sendGameMessage(ChatColor.WHITE + hider.getName() + ChatColor.GRAY + " was found by " + ChatColor.WHITE + seeker.getName() + ChatColor.GRAY + ".");
+        this.findCounts.merge(seeker.getUUID(), 1, Integer::sum);
 
         Player bukkitSeeker = seeker.toBukkit();
         bukkitSeeker.setHealth(Math.min(SEEKER_MAX_HEALTH, bukkitSeeker.getHealth() + HEALTH_PER_FIND));
@@ -287,6 +369,7 @@ public class BlockHunt extends Game {
 
     private void turnIntoSeeker(SlimePlayer hider) {
         this.roles = this.roles.withHiderFound(hider);
+        this.cooldownManager.remove(hider);
         this.prepareSeeker(hider);
         this.showRole(hider);
     }
@@ -309,7 +392,27 @@ public class BlockHunt extends Game {
         super.kill(seeker, reason);
     }
 
+    private void taunt(SlimePlayer hider) {
+        if (this.cooldownManager.is(hider)) return; // the action bar already shows the time left
+
+        Location blockCentre = this.disguises.get(hider).getBoundingBox().getCenter().toLocation(this.getMap().getWorld());
+        World world = blockCentre.getWorld();
+        world.playSound(blockCentre, RandomUtil.random(TAUNT_SOUNDS), 2f, 1f);
+        world.spawnParticle(Particle.NOTE, blockCentre, 12, 0.6, 0.6, 0.6);
+
+        this.tauntCounts.merge(hider.getUUID(), 1, Integer::sum);
+        this.cooldownManager.add(hider, "Taunt", this.isJester(hider) ? JesterKit.TAUNT_COOLDOWN_SECONDS : TAUNT_COOLDOWN_SECONDS);
+    }
+
+    private void applyKit(SlimePlayer player) {
+        Kit kit = this.getKitManager().get(player);
+        if (kit != null) kit.apply(player);
+    }
+
+    private boolean isJester(SlimePlayer player) { return this.getKitManager().get(player) instanceof JesterKit; }
+
     private double getWrongHitDamage(SlimePlayer seeker) {
+        if (this.isJester(seeker)) return JesterKit.WRONG_HIT_DAMAGE;
         return WRONG_HIT_DAMAGE;
     }
 
