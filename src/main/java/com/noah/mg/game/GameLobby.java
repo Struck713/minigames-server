@@ -1,13 +1,10 @@
 package com.noah.mg.game;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.logging.Level;
 
-import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.FireworkEffect;
@@ -90,7 +87,7 @@ public class GameLobby {
     private final MapVotes<SlimePlayer, MapInformation> votes = new MapVotes<>();
     private final List<MapVoteMenu> openMapVoteMenus = new ArrayList<>();
     private final Random random = new Random();
-    private final LatestTask mapCopy;
+    private final LobbyMapLoader mapLoader;
 
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
@@ -115,10 +112,7 @@ public class GameLobby {
         this.statisticsManager = statisticsManager;
 
         this.mapStore = mapStore;
-        this.mapCopy = new LatestTask(gameManager.getMapCopyExecutor(), task -> {
-            // nothing can be scheduled during shutdown, and there is no one left to hand the map to
-            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, task);
-        });
+        this.mapLoader = new LobbyMapLoader(plugin, gameManager.getMapCopyExecutor(), () -> this.getName(true));
     }
 
     public void loop() {
@@ -375,7 +369,7 @@ public class GameLobby {
      * @return the last round's map, which the caller unloads once nobody is in it
      */
     private Map startNewRound() {
-        this.mapCopy.cancel(this::deleteWorldFolder);
+        this.mapLoader.cancel();
         Map previousMap = this.game.getMap();
         this.game.startNewRound();
         this.votes.clear();
@@ -409,38 +403,9 @@ public class GameLobby {
 
         round.setMapChosen(true);
         round.setVotingSecondsLeft(0);
-        this.loadMap(mapInformation);
-    }
-
-    /** Copies the map in the background. The round gets it once its world exists. */
-    private void loadMap(MapInformation mapInformation) {
-        String worldName = this.getName(true);
-        // createWorld would hand back this old world instead of loading the new files
-        if (Bukkit.getWorld(worldName) != null) {
-            this.failMapLoad(mapInformation, new IllegalStateException("The world " + worldName + " is still loaded"));
-            return;
-        }
-
-        File worldFolder = this.getWorldFolder();
-        Class<? extends Map> mapClass = this.game.getMapClass();
-        java.util.Map<String, Integer> requiredPoints = this.game.getRequiredPoints();
-        this.mapCopy.start(
-                () -> mapInformation.copyTo(worldFolder, mapClass, requiredPoints),
-                map -> this.openMap(mapInformation, map),
+        this.mapLoader.load(mapInformation, this.game,
+                map -> this.game.getRound().setMap(map),
                 failure -> this.failMapLoad(mapInformation, failure));
-    }
-
-    private void openMap(MapInformation mapInformation, Map map) {
-        try {
-            mapInformation.createWorld(map, this.getName(true));
-            this.game.getRound().setMap(map);
-        } catch (RuntimeException e) {
-            // a world that got part of the way would block every later load in this lobby
-            World world = Bukkit.getWorld(this.getName(true));
-            if (world != null) this.runSafely("unload the half loaded map", () -> Bukkit.unloadWorld(world, false));
-            this.deleteWorldFolder();
-            this.failMapLoad(mapInformation, e);
-        }
     }
 
     /** Leaves the map out for the rest of the round, so that another is chosen. */
@@ -455,19 +420,6 @@ public class GameLobby {
         if (round.getFailedMaps().containsAll(this.mapStore.getMaps())) {
             this.broadcastFormatted("No map could be loaded, so the countdown is starting again.");
             this.reset();
-        }
-    }
-
-    private File getWorldFolder() {
-        return new File(Bukkit.getWorldContainer(), this.getName(true));
-    }
-
-    private void deleteWorldFolder() {
-        File worldFolder = this.getWorldFolder();
-        try {
-            FileUtils.deleteDirectory(worldFolder);
-        } catch (IOException e) {
-            this.plugin.getLogger().log(Level.SEVERE, "Could not delete " + worldFolder, e);
         }
     }
 
