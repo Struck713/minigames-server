@@ -15,6 +15,7 @@ import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -65,16 +66,13 @@ public class GameCommand extends Command {
             }
 
             if (args[0].equalsIgnoreCase("list")) {
+                List<String> lobbies = this.gameManager.getLobbies().values().stream()
+                        .flatMap(Collection::stream)
+                        .map(GameCommand::describe)
+                        .sorted()
+                        .toList();
+                player.sendMessage(Lang.regMenu("Game", "Current lobbies:", lobbies));
                 return CommandReturn.EXIT;
-            }
-        }
-
-        if (args.length == 2) {
-            if (args[0].equalsIgnoreCase("dev")) {
-                if (player.getRank().getPower() <= 100) {
-                    player.sendMessage(Lang.wrong("Game", "You are not allowed to use developer game commands."));
-                    return CommandReturn.EXIT;
-                }
             }
         }
 
@@ -128,6 +126,12 @@ public class GameCommand extends Command {
             if (args[0].equalsIgnoreCase("create")) return GameItems.asList();
         }
         return ImmutableList.of();
+    }
+
+    private static String describe(GameLobby lobby) {
+        Game game = lobby.getGame();
+        return ChatColor.WHITE + lobby.getName() + ChatColor.GRAY + ": " + game.getState().getName()
+                + ", " + game.getPlayers().size() + "/" + game.getMaxPlayers() + " players";
     }
 
     private GameLobby getLobby(SlimePlayer player) {
