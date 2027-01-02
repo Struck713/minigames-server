@@ -50,15 +50,7 @@ public class Payout {
             this.player.sendMessage(" ");
         }
 
-        // make multipliers
-        List<PayoutItem> multipliers = new ArrayList<>();
-        this.items.removeIf(payoutItem -> {
-            if (!(payoutItem instanceof PayoutMultiplier)) return false;
-            PayoutMultiplier multiplier = (PayoutMultiplier) payoutItem;
-            multipliers.add(multiplier.construct(this.total(multiplier.getType())));
-            return true;
-        });
-        this.items.addAll(multipliers);
+        this.items = PayoutTotals.applyBonuses(this.items);
 
         if (RandomUtil.random(0, 100) <= 5) this.items.add(new PayoutItem(PayoutType.CRATE, 1, "Participation"));
 
@@ -92,13 +84,7 @@ public class Payout {
     }
 
     public int total(final PayoutType type) {
-        int ret = 0;
-        for (final PayoutItem item : this.items) {
-            if (item.getType() == type) {
-                ret += item.getValue();
-            }
-        }
-        return ret;
+        return PayoutTotals.total(this.items, type);
     }
 
 }
