@@ -266,7 +266,7 @@ public class Hub extends JavaPlugin {
     public void registerListeners() {
         this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager, this.statisticsManager));
         this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
-        this.registerEvents(new PlayerStateListener(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.ownedKitManager, this.cosmeticManager, this.gameInventory));
+        this.registerEvents(new PlayerStateListener(this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.ownedKitManager, this.cosmeticManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
         this.registerEvents(this.commandManager);
@@ -277,7 +277,7 @@ public class Hub extends JavaPlugin {
 
     public void registerInteractables() {
 
-        this.parkourManager = new ParkourManager(this, this.dataStore.parkour());
+        this.parkourManager = new ParkourManager(this.dataStore.parkour(), this.database);
         this.parkourManager.add(
             new Parkour(this.parkourManager, "Castle",
                 List.of(

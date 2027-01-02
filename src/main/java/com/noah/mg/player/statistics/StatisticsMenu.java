@@ -1,13 +1,11 @@
 package com.noah.mg.player.statistics;
 
-import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.database.KitRepository.OwnedKits;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
@@ -23,11 +21,12 @@ public class StatisticsMenu extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
 
-    public StatisticsMenu(Hub plugin, SlimePlayer playerData, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager) {
+    public StatisticsMenu(SlimePlayer playerData, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager) {
         super(playerData, "My Profile", 45);
 
-        AsyncUtil.runAsync(plugin,
-                () -> new Profile(
+        ownedKitManager.getDatabase().call("load the statistics of " + playerData.getUUID(),
+                // Logins wait for the same queue, so nothing is read for a menu that is closed by now.
+                () -> this.isDestroyed() ? null : new Profile(
                         Arrays.stream(GameItems.values())
                                 .map(item -> new GameSummary(
                                         item,
@@ -38,7 +37,8 @@ public class StatisticsMenu extends Menu {
                 profile -> {
                     if (this.isDestroyed() || !playerData.isOnline()) return;
                     this.draw(playerData, profile);
-                });
+                },
+                failure -> playerData.sendMessage(Lang.wrong("Profile", "Your statistics could not be loaded.")));
 
         this.open();
     }

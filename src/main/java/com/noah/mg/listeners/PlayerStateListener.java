@@ -1,6 +1,5 @@
 package com.noah.mg.listeners;
 
-import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.CosmeticsMenu;
@@ -39,7 +38,6 @@ import org.bukkit.inventory.ItemStack;
 @AllArgsConstructor
 public class PlayerStateListener implements Listener {
 
-    private Hub plugin;
     private PlayerManager playerManager;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
@@ -118,7 +116,7 @@ public class PlayerStateListener implements Listener {
                 case HUB_COSMETICS: new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
                 case HUB_GAME_SELECTOR: this.gameInventory.openInventory(player); break;
                 case HUB_FRIENDS: new FriendMenu(playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
-                case HUB_PROFILE: new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.ownedKitManager); break;
+                case HUB_PROFILE: new StatisticsMenu(playerData, this.statisticsManager, this.ownedKitManager); break;
             }
         }
 
