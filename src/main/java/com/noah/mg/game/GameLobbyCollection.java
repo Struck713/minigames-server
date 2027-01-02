@@ -16,7 +16,9 @@ public class GameLobbyCollection extends ArrayList<GameLobby> {
     public GameLobbyCollection(GameItems item) {
         this.item = item;
         this.boosted = false;
-        this.mapStore = new MapStore(this.item);
+        // only a game knows what its maps need, and this one is just asked that
+        Game game = item.newInstance();
+        this.mapStore = new MapStore(this.item, game.getMapClass(), game.getRequiredPoints());
     }
 
 //    public void reload() {

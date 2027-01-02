@@ -9,6 +9,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,15 +33,15 @@ public class Map {
         World world = this.getWorld();
         for (Player player : world.getPlayers()) player.teleport(ServerConstants.getSpawnLocation());
 
-        Bukkit.unloadWorld(world, true);
+        // the folder is a throwaway copy, so there is nothing worth saving
+        if (!Bukkit.unloadWorld(world, false)) throw new IllegalStateException("The server would not unload " + world.getName());
+        this.world = null;
 
         try {
             FileUtils.deleteDirectory(world.getWorldFolder());
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
-
-        this.world = null;
     }
 
     public List<MapPoint> getPoints() { return this.getPoints("spawns"); }

@@ -1,6 +1,8 @@
 package com.noah.mg.game.map;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,6 +13,7 @@ import org.bukkit.GameRule;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 
+import com.google.gson.JsonParseException;
 import com.noah.mg.Hub;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.util.FileUtil;
@@ -28,6 +31,17 @@ public class MapInformation {
     @Setter private String name;
     @Setter private String description;
     private List<String> authors;
+
+    /**
+     * Reads the map in a folder and checks that it can be played.
+     * @throws IOException saying what is wrong with it
+     */
+    public static MapInformation read(File folder, Class<? extends Map> mapClass, java.util.Map<String, Integer> requiredPoints) throws IOException {
+        MapInformation information = readJson(new File(folder, "config.json"), MapInformation.class);
+        information.setFolder(folder);
+        information.readData(folder, mapClass, requiredPoints);
+        return information;
+    }
 
     public Map load(GameLobby lobby) {
         File config = new File(this.folder, "data.json");
@@ -68,6 +82,26 @@ public class MapInformation {
 
     public void removeAuthor(String author) {
         if (this.authors != null) this.authors.remove(author);
+    }
+
+    private Map readData(File folder, Class<? extends Map> mapClass, java.util.Map<String, Integer> requiredPoints) throws IOException {
+        Map map = readJson(new File(folder, "data.json"), mapClass);
+        List<String> problems = MapValidation.problems(this, map, requiredPoints);
+        if (!problems.isEmpty()) throw new IOException(String.join(", ", problems));
+
+        map.setInformation(this);
+        return map;
+    }
+
+    private static <T> T readJson(File file, Class<T> type) throws IOException {
+        if (!file.isFile()) throw new IOException(file.getName() + " is missing");
+        try {
+            T value = Hub.GSON.fromJson(Files.readString(file.toPath()), type);
+            if (value == null) throw new IOException(file.getName() + " is empty");
+            return value;
+        } catch (JsonParseException e) {
+            throw new IOException(file.getName() + " is not valid: " + e.getMessage(), e);
+        }
     }
 
     public String listAuthors() {

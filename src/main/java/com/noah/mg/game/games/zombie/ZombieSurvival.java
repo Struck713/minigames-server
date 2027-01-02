@@ -46,6 +46,11 @@ public class ZombieSurvival extends Game {
     }
 
     @Override
+    public java.util.Map<String, Integer> getRequiredPoints() {
+        return java.util.Map.of("spawns", 1, "zombie", 1);
+    }
+
+    @Override
     public void load() {
         this.setName("Zombie Survival");
         this.setShortName("ZS");

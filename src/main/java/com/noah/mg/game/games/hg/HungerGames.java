@@ -153,6 +153,11 @@ public class HungerGames extends Game {
     }
 
     @Override
+    public java.util.Map<String, Integer> getRequiredPoints() {
+        return java.util.Map.of("spawns", 1, ChestType.CENTER.getKey(), 1, ChestType.BASIC.getKey(), 1);
+    }
+
+    @Override
     public void load() {
         this.setName("Hunger Games");
         this.setShortName("HG");
