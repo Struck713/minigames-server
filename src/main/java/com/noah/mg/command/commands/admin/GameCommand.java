@@ -105,6 +105,7 @@ public class GameCommand extends Command {
 
                 lobby.broadcastFormatted("%s force selected the map, %s.", player.getDisplayName(), map.getName());
                 lobby.forceMap(map);
+                return CommandReturn.EXIT;
             }
         }
 
@@ -130,12 +131,11 @@ public class GameCommand extends Command {
     }
 
     private GameLobby getLobby(SlimePlayer player) {
-        GameLobby lobby = player.getGame().getLobby();
-        if (lobby == null) {
+        if (!player.isGame()) {
             player.sendMessage(Lang.get("Game", ChatColor.RED + "You are currently not in a game!"));
             return null;
         }
-        return lobby;
+        return player.getGame().getLobby();
     }
 
 }
