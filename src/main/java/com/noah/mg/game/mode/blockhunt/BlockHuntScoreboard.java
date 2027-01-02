@@ -8,7 +8,6 @@ import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import org.bukkit.ChatColor;
-import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 import java.util.Arrays;
@@ -65,15 +64,8 @@ public class BlockHuntScoreboard extends GameScoreboard {
 
     @Override
     public void team(ScoreboardWrapper wrapper, SlimePlayer playerData) {
-        Scoreboard scoreboard = wrapper.getScoreboard();
-        Team team = this.blockHunt.getRoles().isHider(playerData) ? hidersTeam(scoreboard) : seekersTeam(scoreboard);
-
-        String name = playerData.getName();
-        if (team.hasEntry(name)) return;
-
-        Team oldTeam = scoreboard.getEntryTeam(name);
-        if (oldTeam != null) oldTeam.removeEntry(name);
-        team.addEntry(name);
+        if (this.blockHunt.getRoles().isHider(playerData)) wrapper.joinTeam(HIDERS_TEAM, playerData.getName(), BlockHuntScoreboard::setUpHiders);
+        else wrapper.joinTeam(SEEKERS_TEAM, playerData.getName(), team -> { });
     }
 
     private static String describeRole(BlockHuntRoles<SlimePlayer> roles, SlimePlayer player) {
@@ -88,21 +80,11 @@ public class BlockHuntScoreboard extends GameScoreboard {
         return ChatColor.YELLOW + "Stand still to go solid";
     }
 
-    private static Team hidersTeam(Scoreboard scoreboard) {
-        Team existingTeam = scoreboard.getTeam(HIDERS_TEAM);
-        if (existingTeam != null) return existingTeam;
-
-        Team team = scoreboard.registerNewTeam(HIDERS_TEAM);
+    private static void setUpHiders(Team team) {
         team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
         team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
         // otherwise hiders would see each other as ghosts
         team.setCanSeeFriendlyInvisibles(false);
-        return team;
-    }
-
-    private static Team seekersTeam(Scoreboard scoreboard) {
-        Team existingTeam = scoreboard.getTeam(SEEKERS_TEAM);
-        return existingTeam == null ? scoreboard.registerNewTeam(SEEKERS_TEAM) : existingTeam;
     }
 
 }

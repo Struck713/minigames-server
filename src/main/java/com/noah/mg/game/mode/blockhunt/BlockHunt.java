@@ -7,7 +7,6 @@ import com.noah.mg.game.PlayerGameListener;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.kit.Kit;
 import com.noah.mg.game.kit.KitManager;
-import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.payout.Payout;
 import com.noah.mg.game.payout.PayoutItem;
 import com.noah.mg.game.payout.PayoutType;
@@ -37,8 +36,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -145,13 +142,8 @@ public class BlockHunt extends Game {
         // seekers only get health back by finding hiders
         world.setGameRule(GameRule.NATURAL_HEALTH_REGENERATION, false);
 
-        List<MapPoint> spawnPoints = new ArrayList<>(this.getMap().getPoints());
-        Collections.shuffle(spawnPoints, this.random);
-        for (int i = 0; i < this.getAlive().size(); i++) {
-            SlimePlayer player = this.getAlive().get(i);
-            player.teleport(spawnPoints.get(i % spawnPoints.size()).toLocation(world));
-            this.showRole(player);
-        }
+        this.teleportAliveToSpawns();
+        this.getAlive().forEach(this::showRole);
     }
 
     @Override

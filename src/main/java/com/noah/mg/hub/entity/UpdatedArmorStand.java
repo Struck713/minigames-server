@@ -1,7 +1,5 @@
 package com.noah.mg.hub.entity;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -15,10 +13,9 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.WrappedChatComponent;
-import com.comphenix.protocol.wrappers.WrappedDataValue;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
-import com.comphenix.protocol.wrappers.WrappedWatchableObject;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.PacketUtil;
 import com.noah.mg.util.world.EntityUtil;
 
 public class UpdatedArmorStand {
@@ -62,23 +59,7 @@ public class UpdatedArmorStand {
         watcher.setObject(optChatFieldWatcher, optChatField);
         watcher.setObject(customNameVisibleWatcher, true);
 
-        final List<WrappedDataValue> wrappedDataValueList = new ArrayList<>();
-        for (final WrappedWatchableObject entry : watcher.getWatchableObjects()) {
-            if (entry == null)
-                continue;
-
-            final WrappedDataWatcher.WrappedDataWatcherObject watcherObject = entry.getWatcherObject();
-            if (watcherObject == null || watcherObject.getSerializer() == null)
-                continue; // guard against null serializers
-
-            wrappedDataValueList.add(
-                    new WrappedDataValue(
-                            watcherObject.getIndex(),
-                            watcherObject.getSerializer(),
-                            entry.getRawValue()));
-        }
-
-        packet.getDataValueCollectionModifier().write(0, wrappedDataValueList);
+        packet.getDataValueCollectionModifier().write(0, PacketUtil.dataValues(watcher));
         protocolManager.sendServerPacket(player, packet);
     }
 

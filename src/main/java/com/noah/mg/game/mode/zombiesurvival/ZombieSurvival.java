@@ -55,7 +55,7 @@ public class ZombieSurvival extends Game {
                 "Survive all " + ZombieWaves.FINAL_WAVE + " waves!"
         );
 
-        this.setGameScoreboard(new ZombieSurvivalScoreboard(this, this.getPlayerManager()));
+        this.setGameScoreboard(new ZombieSurvivalScoreboard(this));
 
         this.bossBar = Bukkit.createBossBar("Loading..", BarColor.GREEN, BarStyle.SOLID);
         this.gunManager = new GunManager(this.getPlugin());

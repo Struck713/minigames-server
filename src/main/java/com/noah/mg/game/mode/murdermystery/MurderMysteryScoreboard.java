@@ -3,13 +3,11 @@ package com.noah.mg.game.mode.murdermystery;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameScoreboard;
-import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import org.bukkit.ChatColor;
-import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 import java.util.Arrays;
@@ -18,12 +16,10 @@ import java.util.List;
 public class MurderMysteryScoreboard extends GameScoreboard {
 
     private MurderMystery murderMystery;
-    private PlayerManager playerManager;
 
-    public MurderMysteryScoreboard(MurderMystery murderMystery, PlayerManager playerManager) {
+    public MurderMysteryScoreboard(MurderMystery murderMystery) {
         super(murderMystery);
         this.murderMystery = murderMystery;
-        this.playerManager = playerManager;
     }
 
     @Override
@@ -57,25 +53,14 @@ public class MurderMysteryScoreboard extends GameScoreboard {
 
     }
 
-    public static final String SHOW_NAME_TAGS = "Players";
+    private static final String HIDDEN_NAME_TAGS = "Players";
 
     @Override
     public void team(ScoreboardWrapper wrapper, SlimePlayer playerData) {
-        Scoreboard scoreboard = wrapper.getScoreboard();
-
-        Team team = scoreboard.getTeam(SHOW_NAME_TAGS);
-        if (team == null) {
-            team = scoreboard.registerNewTeam(SHOW_NAME_TAGS);
+        wrapper.joinTeam(HIDDEN_NAME_TAGS, playerData.getName(), team -> {
             team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-            team.addEntry("DEAD");
-        }
-
-        String name = playerData.getName();
-        if (team.hasEntry(name)) return;
-
-        Team oldTeam = scoreboard.getEntryTeam(name);
-        if (oldTeam != null) oldTeam.removeEntry(name);
-        team.addEntry(name);
+            team.addEntry(Corpse.NAME);
+        });
     }
-}
 
+}

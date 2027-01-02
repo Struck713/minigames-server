@@ -1,6 +1,5 @@
 package com.noah.mg.game.mode.murdermystery;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -20,12 +19,11 @@ import com.comphenix.protocol.wrappers.BlockPosition;
 import com.comphenix.protocol.wrappers.EnumWrappers;
 import com.comphenix.protocol.wrappers.PlayerInfoData;
 import com.comphenix.protocol.wrappers.WrappedChatComponent;
-import com.comphenix.protocol.wrappers.WrappedDataValue;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import com.comphenix.protocol.wrappers.WrappedGameProfile;
 import com.comphenix.protocol.wrappers.WrappedSignedProperty;
-import com.comphenix.protocol.wrappers.WrappedWatchableObject;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.PacketUtil;
 
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 
@@ -37,7 +35,6 @@ public class Corpse {
     private static final AtomicInteger NEXT_ENTITY_ID = new AtomicInteger(Integer.MAX_VALUE);
 
     private Location location;
-    private UUID uuid;
     private int entityId;
 
     private String skin;
@@ -45,7 +42,6 @@ public class Corpse {
 
     public Corpse(Player player) {
         this.location = player.getLocation();
-        this.uuid = UUID.randomUUID();
         this.entityId = NEXT_ENTITY_ID.getAndDecrement();
 
         WrappedGameProfile gameProfile = WrappedGameProfile.fromPlayer(player);
@@ -91,19 +87,7 @@ public class Corpse {
         WrappedDataWatcher.WrappedDataWatcherObject pose = new WrappedDataWatcher.WrappedDataWatcherObject(6, WrappedDataWatcher.Registry.get(EnumWrappers.getEntityPoseClass()));
         watcher.setObject(pose, EnumWrappers.EntityPose.SLEEPING);
 
-        final List<WrappedDataValue> wrappedDataValueList = new ArrayList<>();
-        for(final WrappedWatchableObject entry : watcher.getWatchableObjects()) {
-            if(entry == null) continue;
-            final WrappedDataWatcher.WrappedDataWatcherObject watcherObject = entry.getWatcherObject();
-            wrappedDataValueList.add(
-                    new WrappedDataValue(
-                            watcherObject.getIndex(),
-                            watcherObject.getSerializer(),
-                            entry.getRawValue())
-            );
-        }
-
-        playoutMetadata.getDataValueCollectionModifier().write(0, wrappedDataValueList);
+        playoutMetadata.getDataValueCollectionModifier().write(0, PacketUtil.dataValues(watcher));
 
         PacketContainer playOutRelMove = PacketContainer.fromPacket(
                 new ClientboundMoveEntityPacket.Pos(this.entityId, (short)0, (short) -61.8, (short)0, false)

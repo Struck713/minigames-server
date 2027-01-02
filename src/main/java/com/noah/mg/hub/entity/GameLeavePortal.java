@@ -8,13 +8,11 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Villager;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import com.noah.mg.Hub;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.util.particle.set.ParticleSets;
 import com.noah.mg.util.world.EntityUtil;
 
 public class GameLeavePortal extends Portal {
@@ -42,13 +40,7 @@ public class GameLeavePortal extends Portal {
         this.entity.setCollidable(false);
         this.entity.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0);
 
-        this.task = new BukkitRunnable() {
-            int value = 0;
-            public void run() {
-                ParticleSets.FIREWORK_SPARK_CIRCLE.play(GameLeavePortal.this.getLocation(), this.value++);
-                if (this.value >= ParticleSets.FIREWORK_SPARK_CIRCLE.size()) this.value = 0;
-            }
-        }.runTaskTimer(this.getPlugin(), 0L, 1L);
+        this.task = this.startSparks();
     }
 
     @Override

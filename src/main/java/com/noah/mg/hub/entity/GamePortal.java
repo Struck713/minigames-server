@@ -11,7 +11,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Skeleton;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import com.noah.mg.Hub;
@@ -21,7 +20,6 @@ import com.noah.mg.game.GameManager;
 import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
-import com.noah.mg.util.particle.set.ParticleSets;
 import com.noah.mg.util.world.EntityUtil;
 
 public class GamePortal extends Portal {
@@ -94,13 +92,7 @@ public class GamePortal extends Portal {
         if (itemStack.getType().isBlock()) entityEquipment.setHelmet(itemStack);
         else entityEquipment.setItemInMainHand(itemStack);
 
-        this.task = new BukkitRunnable() {
-            int value = 0;
-            public void run() {
-                ParticleSets.FIREWORK_SPARK_CIRCLE.play(GamePortal.this.getLocation(), this.value++);
-                if (this.value >= ParticleSets.FIREWORK_SPARK_CIRCLE.size()) this.value = 0;
-            }
-        }.runTaskTimer(this.getPlugin(), 0L, 1L);
+        this.task = this.startSparks();
     }
 
     public void showDoubleCoins(GameItems gameItem) {

@@ -110,7 +110,7 @@ public class MurderMystery extends Game {
                 INNOCENT_TAG + ChatColor.GRAY + " - " + ChatColor.WHITE + "Run for your life! Help the Sheriff find the murderer."
         );
 
-        this.setGameScoreboard(new MurderMysteryScoreboard(this, this.getPlayerManager()));
+        this.setGameScoreboard(new MurderMysteryScoreboard(this));
 
         this.cooldownManager = new CooldownManager(this, 20, ChatColor.GRAY, ChatColor.WHITE);
     }

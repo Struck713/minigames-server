@@ -1,27 +1,28 @@
 package com.noah.mg.hub.tendril;
 
+import java.util.List;
 import com.google.common.util.concurrent.AtomicDouble;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.TrigUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.world.BlockUtil;
-import org.apache.commons.lang3.tuple.Pair;
+import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 public class Tendril extends BukkitRunnable implements Listener {
+
+    private static final List<Vector> SPAWN_DIRECTIONS = TrigUtil.unitCircle(24);
 
     private final Arm arm;
     private final Location center;
@@ -115,20 +116,7 @@ public class Tendril extends BukkitRunnable implements Listener {
         }
 
         if (this.mouth.distance(this.display.getLocation()) <= 1) {
-
-            Firework firework = this.mouth.getWorld().spawn(this.mouth, Firework.class);
-            FireworkMeta meta = firework.getFireworkMeta();
-            meta.setPower(0);
-            meta.addEffect(FireworkEffect.builder()
-                    .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
-                    .with(FireworkEffect.Type.BALL_LARGE)
-                    .withTrail()
-                    .withFlicker()
-                    .build()
-            );
-            firework.setFireworkMeta(meta);
-            firework.detonate();
-
+            EntityUtil.spawnFirework(this.mouth, 0, FireworkEffect.Type.BALL_LARGE).detonate();
             this.reset();
         }
 
@@ -136,9 +124,9 @@ public class Tendril extends BukkitRunnable implements Listener {
 
     public void reset() {
         this.display.getEquipment().setHelmet(null);
-        Pair<Double, Double> pair = RandomUtil.random(TrigUtil.CIRCLE_12);
+        Vector direction = RandomUtil.random(SPAWN_DIRECTIONS);
         double offset = 4;
-        this.display.teleport(this.center.clone().add(pair.getLeft() * offset, -4, pair.getRight() * offset));
+        this.display.teleport(this.center.clone().add(direction.getX() * offset, -4, direction.getZ() * offset));
 
         this.moving = false;
         this.active = false;

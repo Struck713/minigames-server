@@ -14,6 +14,7 @@ import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class ScoreboardWrapper {
 
@@ -89,6 +90,22 @@ public class ScoreboardWrapper {
     }
 
     public void updateTeam(SlimePlayer playerData) { this.type.team(this, playerData); }
+
+    /** Moves a player's name to a team, leaving whichever they were on. */
+    public Team joinTeam(String teamName, String playerName, Consumer<Team> setUpNewTeam) {
+        Team team = this.scoreboard.getTeam(teamName);
+        if (team == null) {
+            team = this.scoreboard.registerNewTeam(teamName);
+            setUpNewTeam.accept(team);
+        }
+        if (team.hasEntry(playerName)) return team;
+
+        Team oldTeam = this.scoreboard.getEntryTeam(playerName);
+        if (oldTeam != null) oldTeam.removeEntry(playerName);
+        team.addEntry(playerName);
+        return team;
+    }
+
     public void resetTeams() {
         this.scoreboard.getTeams().forEach(team -> {
             if (lines.stream().anyMatch(line -> line.getTeam().equals(team))) return;

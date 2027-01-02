@@ -1,7 +1,10 @@
 package com.noah.mg.util.world;
 
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.entity.*;
 
 public class EntityUtil {
@@ -36,6 +39,22 @@ public class EntityUtil {
         stand.setCustomNameVisible(true);
         stand.setCustomName(name);
         return stand;
+    }
+
+    /** A firework in the server's colours, which explodes once it has flown as far as its power takes it. */
+    public static Firework spawnFirework(Location location, int power, FireworkEffect.Type shape) {
+        Firework firework = EntityUtil.spawn(location, Firework.class);
+        FireworkMeta meta = firework.getFireworkMeta();
+        meta.setPower(power);
+        meta.addEffect(FireworkEffect.builder()
+                .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
+                .with(shape)
+                .withTrail()
+                .withFlicker()
+                .build()
+        );
+        firework.setFireworkMeta(meta);
+        return firework;
     }
 
     public static <T extends Entity> T spawn(Location location, Class<T> clazz) {

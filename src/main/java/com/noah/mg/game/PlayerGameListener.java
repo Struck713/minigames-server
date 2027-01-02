@@ -2,6 +2,7 @@ package com.noah.mg.game;
 
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.world.EntityUtil;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
@@ -11,7 +12,6 @@ import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerItemHeldEvent;
-import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.List;
@@ -163,19 +163,7 @@ public class PlayerGameListener implements Listener {
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
 
-        Location location = entity.getLocation();
-        Firework firework = location.getWorld().spawn(location, Firework.class);
-        FireworkMeta meta = firework.getFireworkMeta();
-        meta.setPower(0);
-        meta.addEffect(FireworkEffect.builder()
-                .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
-                .with(FireworkEffect.Type.BALL_LARGE)
-                .withTrail()
-                .withFlicker()
-                .build()
-        );
-        firework.setFireworkMeta(meta);
-        firework.detonate();
+        EntityUtil.spawnFirework(entity.getLocation(), 0, FireworkEffect.Type.BALL_LARGE).detonate();
 
         tntPrimed.getNearbyEntities(4, 4, 4).stream()
                 .filter(ent -> ent instanceof Player)

@@ -15,6 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -84,6 +85,7 @@ import com.noah.mg.player.punish.RevokePunishmentCommand;
 import com.noah.mg.player.punish.WarningCommand;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.scoreboard.ScoreboardUpdater;
+import com.noah.mg.util.TrigUtil;
 import com.noah.mg.util.world.EntityUtil;
 
 public class Hub extends JavaPlugin {
@@ -301,13 +303,13 @@ public class Hub extends JavaPlugin {
         this.interactableManager.create(new ChangeLog(this.messageManager, world));
         this.interactableManager.create(new Help(world));
 
-        Map<GameItems, GameLobbyCollection> lobbies = this.gameManager.getLobbies(); // 23
+        Map<GameItems, GameLobbyCollection> lobbies = this.gameManager.getLobbies();
+        List<Vector> circle = TrigUtil.unitCircle(lobbies.size());
         int scalar = 23;
         int index = 0;
         for (GameItems item : lobbies.keySet()) {
-            double radians = index * ((2 * Math.PI) / lobbies.size());
-            double x = spawnLocation.getX() + Math.cos(radians) * scalar;
-            double z = spawnLocation.getZ() + Math.sin(radians) * scalar;
+            double x = spawnLocation.getX() + circle.get(index).getX() * scalar;
+            double z = spawnLocation.getZ() + circle.get(index).getZ() * scalar;
             this.interactableManager.create(new GamePortal(this, item, new Location(world, x, 65, z, 0f, 0f), this.gameManager, this.gameInventory));
             index++;
         }

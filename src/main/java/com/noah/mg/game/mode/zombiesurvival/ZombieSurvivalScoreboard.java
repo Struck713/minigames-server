@@ -3,12 +3,9 @@ package com.noah.mg.game.mode.zombiesurvival;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameScoreboard;
-import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import org.bukkit.ChatColor;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
 
 import java.util.Arrays;
 import java.util.List;
@@ -16,12 +13,10 @@ import java.util.List;
 public class ZombieSurvivalScoreboard extends GameScoreboard {
 
     private ZombieSurvival zombieSurvival;
-    private PlayerManager playerManager;
 
-    public ZombieSurvivalScoreboard(ZombieSurvival zombieSurvival, PlayerManager playerManager) {
+    public ZombieSurvivalScoreboard(ZombieSurvival zombieSurvival) {
         super(zombieSurvival);
         this.zombieSurvival = zombieSurvival;
-        this.playerManager = playerManager;
     }
 
     @Override
@@ -48,20 +43,9 @@ public class ZombieSurvivalScoreboard extends GameScoreboard {
 
     @Override
     public void team(ScoreboardWrapper wrapper, SlimePlayer player) {
-        Scoreboard scoreboard = wrapper.getScoreboard();
-
-        String teamName = player.getUUID().toString();
-        Team team = scoreboard.getTeam(teamName);
-        if (team == null) team = scoreboard.registerNewTeam(teamName);
-
-        String name = player.getName();
-        team.setSuffix(" " + ChatColor.RESET + ChatColor.GOLD + this.zombieSurvival.getGems(player));
-        if (team.hasEntry(name)) return;
-
-        Team oldTeam = scoreboard.getEntryTeam(name);
-        if (oldTeam != null) oldTeam.removeEntry(name);
-        team.addEntry(name);
+        // a team each, as the gems behind the name differ
+        wrapper.joinTeam(player.getUUID().toString(), player.getName(), team -> { })
+                .setSuffix(" " + ChatColor.RESET + ChatColor.GOLD + this.zombieSurvival.getGems(player));
     }
 
 }
-

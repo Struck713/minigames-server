@@ -1,23 +1,18 @@
 package com.noah.mg.util;
 
-import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class TrigUtil {
 
-    public static final List<Pair<Double, Double>> CIRCLE_12 = TrigUtil.unitCircle(24);
-
-    public static List<Pair<Double, Double>> unitCircle(int points) {
-        List<Pair<Double, Double>> pairs = new ArrayList<>();
-        for (int index = 0; index < points; index++) {
-            double radians = index * ((2 * Math.PI) / points);
-            double x = Math.cos(radians);
-            double z = Math.sin(radians);
-            pairs.add(Pair.of(x, z));
-        }
-        return pairs;
+    /** Evenly spaced points on a flat circle of radius 1, starting at positive x. */
+    public static List<Vector> unitCircle(int points) {
+        return IntStream.range(0, points)
+                .mapToDouble(index -> index * 2 * Math.PI / points)
+                .mapToObj(radians -> new Vector(Math.cos(radians), 0, Math.sin(radians)))
+                .toList();
     }
 
 }
