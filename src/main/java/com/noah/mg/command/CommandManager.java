@@ -43,11 +43,7 @@ public class CommandManager implements Listener {
     }
 
     public Command get(String name) {
-        int colon = name.indexOf(':');
-        return this.commands.stream()
-                .filter(command -> command.getName().equalsIgnoreCase(colon == -1 ? name : name.substring(colon)))
-                .findFirst()
-                .orElse(null);
+        return CommandLookup.find(this.commands, name, CommandManager.LABEL).orElse(null);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -57,6 +53,8 @@ public class CommandManager implements Listener {
         if (data == null) return;
 
         event.getCommands().removeIf(filter -> {
+            // A label we share with another plugin or the server may be registered to theirs.
+            if (!(this.getCommandMap().getCommand(filter) instanceof CommandWrapper)) return false;
             Command command = this.get(filter);
             if (command == null) return false;
             return data.getRank().getPower() < command.getPermissionLevel();
