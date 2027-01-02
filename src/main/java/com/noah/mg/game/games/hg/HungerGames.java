@@ -158,15 +158,7 @@ public class HungerGames extends Game {
 
     @Override
     public void start() {
-        Map map = this.getMap();
-        World world = map.getWorld();
-        List<MapPoint> filePoints = new ArrayList(map.getPoints());
-
-        for (SlimePlayer player : this.getAlive()) {
-            MapPoint point = RandomUtil.random(filePoints);
-            player.toBukkit().teleport(point.toLocation(world));
-            filePoints.remove(point);
-        }
+        this.teleportAliveToSpawns();
 
         this.gracePeriod = 30;
 

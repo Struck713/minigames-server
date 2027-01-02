@@ -140,21 +140,14 @@ public class MurderMystery extends Game {
     @Override
     public void start() {
 
-        Map map = this.getMap();
-        World world = map.getWorld();
-
         this.murder = RandomUtil.random(this.getAlive());
         List<SlimePlayer> clone = new ArrayList<>(this.getAlive());
         clone.remove(this.murder);
         this.sheriff = RandomUtil.random(clone);
         clone.clear();
 
-        List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
+        this.teleportAliveToSpawns();
         for (SlimePlayer player : this.getAlive()) {
-            MapPoint point = RandomUtil.random(filePoints);
-            player.teleport(point.toLocation(world));
-            filePoints.remove(point);
-
             Player bukkitPlayer = player.toBukkit();
             bukkitPlayer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 100 * 20, 10, true, false));
             if (player.equals(this.murder)) TitleUtil.sendTitle(bukkitPlayer,  MURDERER_TAG, ChatColor.GRAY + "Stay secretive: do what you have to.", 1, 5, 1);
