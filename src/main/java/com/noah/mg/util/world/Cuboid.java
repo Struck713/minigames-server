@@ -10,6 +10,8 @@ import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.util.Vector;
 
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Cuboid implements Cloneable, ConfigurationSerializable, Iterable<Block> {
 
@@ -188,7 +190,7 @@ public class Cuboid implements Cloneable, ConfigurationSerializable, Iterable<Bl
 
             return new Cuboid(worldName, xPos1, yPos1, zPos1, xPos2, yPos2, zPos2);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            Logger.getLogger("Cuboid").log(Level.SEVERE, "Could not deserialize the cuboid " + serializedCuboid, ex);
             return null;
         }
     }
