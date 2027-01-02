@@ -2,6 +2,7 @@ package com.noah.mg.player.punish;
 
 import lombok.Getter;
 
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 
@@ -18,11 +19,11 @@ public class PunishmentData {
     }
 
     public boolean isBanned() {
-        return this.ban != null;
+        return this.ban != null && this.ban.isActive(Instant.now());
     }
 
     public boolean isMuted() {
-        return this.mute != null;
+        return this.mute != null && this.mute.isActive(Instant.now());
     }
 
     public List<Punishment> getWarnings() {

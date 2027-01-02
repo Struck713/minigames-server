@@ -3,6 +3,7 @@ package com.noah.mg.player;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
+import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.util.Lang;
@@ -16,6 +17,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -42,7 +44,8 @@ public class SlimePlayer {
     private final transient Map<Cosmetic.Type, Cosmetic> activeCosmetics = new EnumMap<>(Cosmetic.Type.class);
 
     @Setter private transient boolean edit;
-    @Setter private transient boolean muted;
+    // volatile: chat reads it off the main thread
+    @Setter private transient volatile Punishment mute;
 
     @Setter private transient ScoreboardWrapper scoreboardWrapper;
 
@@ -120,6 +123,10 @@ public class SlimePlayer {
         return this.rank.getDisplayName(this.getName(), separator);
     }
 
+    public boolean isMuted() {
+        Punishment current = this.mute;
+        return current != null && current.isActive(Instant.now());
+    }
     public boolean isGame() { return this.game != null; }
     public boolean isOnline() { return this.player != null; }
 

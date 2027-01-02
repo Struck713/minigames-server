@@ -64,7 +64,6 @@ public class PlayerManager {
 
         playerData.setPlayer(player);
         playerData.setEdit(false);
-        playerData.setMuted(false);
 
         StatisticsManager.TimeStatistics timeStats = this.statisticsManager.getTimeStatistic(playerData);
         timeStats.setLast(System.currentTimeMillis());
