@@ -48,8 +48,8 @@ public class WarningCommand extends Command {
             Punishment punishment = this.punishmentManager.createWarning(player, uuid, reason);
             if (target != null) {
                 target.sendMessage(punishment.toString());
-                this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was warned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
-            } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was warned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
+                this.playerManager.sendStaffMessage(SlimeRank.MOD, "Warning", "%s was warned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
+            } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Warning", "%s was warned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
 
             return CommandReturn.EXIT;
         }
