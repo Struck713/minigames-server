@@ -12,11 +12,6 @@ public class PetGoat implements CosmeticAdapter {
     }
 
     @Override
-    public void update(Cosmetic cosmetic, SlimePlayer player) {
-
-    }
-
-    @Override
     public void destroy(Cosmetic cosmetic, SlimePlayer player) {
 
     }
