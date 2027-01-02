@@ -20,6 +20,7 @@ public final class PostgresDataStore implements DataStore {
     private final PunishmentRepository punishments;
     private final LogRepository logs;
     private final MessageRepository messages;
+    private final ParkourRepository parkour;
 
     private PostgresDataStore(HikariDataSource dataSource) {
         this.dataSource = dataSource;
@@ -33,6 +34,7 @@ public final class PostgresDataStore implements DataStore {
         this.punishments = new PostgresPunishmentRepository(dataSource);
         this.logs = new PostgresLogRepository(dataSource, playersRepository);
         this.messages = new PostgresMessageRepository(dataSource);
+        this.parkour = new PostgresParkourRepository(dataSource);
     }
 
     /**
@@ -70,6 +72,7 @@ public final class PostgresDataStore implements DataStore {
     @Override public PunishmentRepository punishments() { return this.punishments; }
     @Override public LogRepository logs() { return this.logs; }
     @Override public MessageRepository messages() { return this.messages; }
+    @Override public ParkourRepository parkour() { return this.parkour; }
 
     @Override
     public void close() {
