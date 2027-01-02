@@ -1,7 +1,7 @@
 package com.noah.mg.player;
 
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.PlayerRepository;
+import com.noah.mg.database.PlayerRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

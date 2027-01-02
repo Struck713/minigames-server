@@ -1,7 +1,7 @@
 package com.noah.mg.player.friends;
 
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.FriendRepository;
+import com.noah.mg.database.FriendRepository;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import lombok.Getter;

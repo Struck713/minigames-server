@@ -1,7 +1,7 @@
 package com.noah.mg.cosmetics;
 
+import com.noah.mg.database.CosmeticRepository;
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.CosmeticRepository;
 import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;

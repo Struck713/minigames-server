@@ -23,7 +23,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.player.SlimeLevel;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 

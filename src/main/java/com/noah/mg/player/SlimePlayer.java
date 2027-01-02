@@ -4,6 +4,7 @@ import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.player.punish.Punishment;
+import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
 import com.noah.mg.util.Lang;

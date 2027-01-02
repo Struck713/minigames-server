@@ -1,6 +1,5 @@
 package com.noah.mg.cosmetics;
 
-import com.noah.mg.cosmetics.hat.Hat;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.noah.mg.hub.message;
 
-import com.noah.mg.database.repository.MessageRepository;
+import com.noah.mg.database.MessageRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;

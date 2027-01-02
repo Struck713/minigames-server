@@ -1,7 +1,7 @@
 package com.noah.mg.player.punish;
 
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.PunishmentRepository;
+import com.noah.mg.database.PunishmentRepository;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;

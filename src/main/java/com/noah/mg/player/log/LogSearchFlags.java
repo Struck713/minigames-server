@@ -1,6 +1,6 @@
 package com.noah.mg.player.log;
 
-import com.noah.mg.database.repository.LogRepository.LogQuery;
+import com.noah.mg.database.LogRepository.LogQuery;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

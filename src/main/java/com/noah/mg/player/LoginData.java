@@ -2,6 +2,7 @@ package com.noah.mg.player;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.player.punish.PunishmentData;
+import com.noah.mg.player.statistics.StatisticsManager;
 
 import java.util.List;
 

@@ -1,12 +1,11 @@
 package com.noah.mg.game;
 
 import com.noah.mg.Hub;
+import com.noah.mg.hub.entity.GamePortal;
 import com.noah.mg.hub.entity.InteractableManager;
-import com.noah.mg.hub.entity.portal.GamePortal;
-import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import org.bukkit.ChatColor;

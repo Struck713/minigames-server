@@ -3,7 +3,7 @@ package com.noah.mg.migration;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.noah.mg.cosmetics.Cosmetic;
-import com.noah.mg.database.postgres.SchemaMigrator;
+import com.noah.mg.database.SchemaMigrator;
 import com.noah.mg.migration.Rows.*;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;

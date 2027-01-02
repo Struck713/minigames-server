@@ -1,11 +1,11 @@
 package com.noah.mg.player.punish;
 
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.PunishmentRepository;
+import com.noah.mg.database.PunishmentRepository;
 import com.noah.mg.player.LoginData;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.player.statistics.StatisticsManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

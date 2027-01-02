@@ -1,12 +1,12 @@
 package com.noah.mg.game;
 
 import com.noah.mg.ServerConstants;
-import com.noah.mg.game.games.blockhunt.BlockHunt;
-import com.noah.mg.game.games.hg.HungerGames;
-import com.noah.mg.game.games.iceball.IceBall;
-import com.noah.mg.game.games.murder.MurderMystery;
-import com.noah.mg.game.games.tnttag.TNTTag;
-import com.noah.mg.game.games.zombie.ZombieSurvival;
+import com.noah.mg.game.mode.blockhunt.BlockHunt;
+import com.noah.mg.game.mode.hungergames.HungerGames;
+import com.noah.mg.game.mode.iceball.IceBall;
+import com.noah.mg.game.mode.murdermystery.MurderMystery;
+import com.noah.mg.game.mode.tnttag.TNTTag;
+import com.noah.mg.game.mode.zombiesurvival.ZombieSurvival;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;

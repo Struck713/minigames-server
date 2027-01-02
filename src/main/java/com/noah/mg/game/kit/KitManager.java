@@ -28,7 +28,7 @@ public class KitManager {
         this.selectedKit = new HashMap<>();
     }
 
-    public void open(SlimePlayer playerData, com.noah.mg.player.KitManager playerKitManager) {
+    public void open(SlimePlayer playerData, OwnedKitManager playerKitManager) {
         playerKitManager.getDatabase().call("load the kits of " + playerData.getUUID(),
                 () -> playerKitManager.load(playerData, this.game.getName()).getValue(),
                 owned -> {
@@ -38,7 +38,7 @@ public class KitManager {
                 failure -> playerData.sendMessage(Lang.wrong("Kit", "Your kits could not be loaded.")));
     }
 
-    private void show(SlimePlayer playerData, com.noah.mg.player.KitManager playerKitManager, List<String> kits) {
+    private void show(SlimePlayer playerData, OwnedKitManager playerKitManager, List<String> kits) {
         Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(this.kits.size() / 9D) * 9));
 
         int i = 0;

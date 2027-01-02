@@ -1,7 +1,7 @@
 package com.noah.mg.game.map;
 
 import com.noah.mg.Hub;
-import com.noah.mg.game.games.blockhunt.BlockHuntMap;
+import com.noah.mg.game.mode.blockhunt.BlockHuntMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

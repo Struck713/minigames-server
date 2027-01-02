@@ -1,7 +1,7 @@
 package com.noah.mg.hub.parkour;
 
 import com.noah.mg.Hub;
-import com.noah.mg.database.repository.ParkourRepository;
+import com.noah.mg.database.ParkourRepository;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;

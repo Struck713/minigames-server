@@ -1,0 +1,32 @@
+package com.noah.mg.hub.entity;
+
+import com.noah.mg.Hub;
+import com.noah.mg.player.SlimePlayer;
+import lombok.Getter;
+import org.bukkit.Location;
+import org.bukkit.entity.Entity;
+
+@Getter
+public abstract class Portal implements Interactable {
+
+    private Hub plugin;
+    private boolean active = true;
+    private Location location;
+
+    public Portal(Hub plugin, Location location) {
+        this.plugin = plugin;
+        this.location = location;
+    }
+
+    public abstract void activate(SlimePlayer playerData);
+    public abstract void spawn();
+    public abstract void destroy();
+
+    public boolean isEntity(Entity entity) { return false; }
+    public void onClick(SlimePlayer playerData) {}
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+}
