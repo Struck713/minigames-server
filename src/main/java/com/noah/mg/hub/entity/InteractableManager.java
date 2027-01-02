@@ -57,7 +57,7 @@ public class InteractableManager implements Listener {
                             }
 
                             SlimePlayer playerData = playerManager.getByPlayer(player);
-                            portal.activate(playerData);
+                            if (playerData != null) portal.activate(playerData);
                         });
                     });
             }
@@ -92,7 +92,7 @@ public class InteractableManager implements Listener {
         if (interactable == null) return;
 
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        interactable.onClick(playerData);
+        if (playerData != null) interactable.onClick(playerData);
     }
 
     @EventHandler

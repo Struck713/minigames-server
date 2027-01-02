@@ -40,7 +40,7 @@ public class PlayerChatListener implements Listener {
         String message = event.getMessage();
         SlimePlayer sender = this.playerManager.getByPlayer(player);
 
-        event.setCancelled(true);
+        if (sender == null) return;
 
         if (sender.isMuted()) {
             player.sendMessage(Punishment.mutedNotice());
@@ -64,8 +64,8 @@ public class PlayerChatListener implements Listener {
 
         this.logManager.log(new LogData(player.getUniqueId(), new Date(), message));
 
-        if (sender.isGame()) {
-            Game game = sender.getGame();
+        Game game = sender.getGame(); // read once: the main thread can clear it meanwhile
+        if (game != null) {
             if (!game.getAlive().contains(sender) && game.getState() == Game.State.STARTED) {
                 BaseComponent deadFormat = new TextComponent(ChatColor.DARK_GRAY + ChatColor.BOLD.toString() + "D " + ChatColor.RESET);
                 deadFormat.addExtra(format);

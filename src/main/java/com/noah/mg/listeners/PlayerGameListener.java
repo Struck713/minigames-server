@@ -149,7 +149,7 @@ public class PlayerGameListener implements Listener {
 
         Player player = (Player) passenger;
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.isGame()) return;
+        if (playerData == null || !playerData.isGame()) return;
 
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
@@ -173,7 +173,7 @@ public class PlayerGameListener implements Listener {
 
         Player player = (Player) sourceEntity;
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.isGame()) return;
+        if (playerData == null || !playerData.isGame()) return;
 
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
@@ -205,7 +205,7 @@ public class PlayerGameListener implements Listener {
         if (!(entity instanceof Player)) return;
         SlimePlayer player = this.playerManager.getByPlayer((Player) entity);
 
-        if (!player.isGame()) return;
+        if (player == null || !player.isGame()) return;
 
         Game game = player.getGame();
         if (!game.getAlive().contains(player)) {
@@ -226,7 +226,7 @@ public class PlayerGameListener implements Listener {
 
         Player player = (Player)source;
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.isGame()) return;
+        if (playerData == null || !playerData.isGame()) return;
 
         Game game = playerData.getGame();
         if (game.playerLaunchProjectile(playerData, projectile)) event.setCancelled(true);
@@ -240,7 +240,7 @@ public class PlayerGameListener implements Listener {
 
         Player player = (Player)source;
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        if (!playerData.isGame()) return;
+        if (playerData == null || !playerData.isGame()) return;
 
         Game game = playerData.getGame();
         boolean cancelled;

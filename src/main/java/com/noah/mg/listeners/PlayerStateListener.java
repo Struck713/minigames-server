@@ -53,6 +53,10 @@ public class PlayerStateListener implements Listener {
         ItemStack hand = event.getItem();
         Player player = event.getPlayer();
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
+        if (playerData == null) {
+            event.setCancelled(true);
+            return;
+        }
 
         if (playerData.isGame()) {
             Game game = playerData.getGame();
@@ -124,6 +128,10 @@ public class PlayerStateListener implements Listener {
     public void onItemDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
         SlimePlayer playerData = playerManager.getByPlayer(player);
+        if (playerData == null) {
+            event.setCancelled(true);
+            return;
+        }
         if (playerData.isGame()) {
             Game game = playerData.getGame();
 
@@ -141,6 +149,10 @@ public class PlayerStateListener implements Listener {
     public void onSwap(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
         SlimePlayer playerData = playerManager.getByPlayer(player);
+        if (playerData == null) {
+            event.setCancelled(true);
+            return;
+        }
         if (playerData.isGame()) {
             Game game = playerData.getGame();
             if (game.getState() == Game.State.STARTED && game.canSwapHands()) 
@@ -154,6 +166,10 @@ public class PlayerStateListener implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
         SlimePlayer playerData = playerManager.getByPlayer(player);
+        if (playerData == null) {
+            event.setCancelled(true);
+            return;
+        }
         if (playerData.isGame()) {
             Game game = playerData.getGame();
             if (game.getState() == Game.State.STARTED && game.canManageInventory()) 
@@ -171,6 +187,10 @@ public class PlayerStateListener implements Listener {
     public void onFood(FoodLevelChangeEvent event) {
         final Player player = (Player) event.getEntity();
         final SlimePlayer playerData = this.playerManager.getByPlayer(player);
+        if (playerData == null) {
+            event.setCancelled(true);
+            return;
+        }
         if (playerData.isGame()) {
             Game game = playerData.getGame();
             if (game.getState() == Game.State.STARTED && game.doSaturation()) 
@@ -187,6 +207,7 @@ public class PlayerStateListener implements Listener {
         Location from = event.getFrom();
         Player player = event.getPlayer();
         SlimePlayer playerData = playerManager.getByPlayer(player);
+        if (playerData == null) return;
 
         // game
         if (playerData.isGame()) {
@@ -238,7 +259,7 @@ public class PlayerStateListener implements Listener {
     public void onArmorStand(PlayerArmorStandManipulateEvent event) {
         Player player = event.getPlayer();
         SlimePlayer playerData = playerManager.getByPlayer(player);
-        if (!playerData.isEdit()) event.setCancelled(true);
+        if (playerData == null || !playerData.isEdit()) event.setCancelled(true);
     }
 
 }
