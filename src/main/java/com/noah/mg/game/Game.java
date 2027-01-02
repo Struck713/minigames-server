@@ -111,7 +111,7 @@ public abstract class Game {
     public Class<? extends Map> getMapClass() { return Map.class; }
 
     /** Seconds since the round started, counted from the lobby's countdown. Only meaningful in STARTED. */
-    public int getElapsedSeconds() { return this.gameTime - this.lobby.getTime(); }
+    public int getElapsedSeconds() { return this.getGameTime() - this.lobby.getTime(); }
 
     //base methods
     public abstract void load();
