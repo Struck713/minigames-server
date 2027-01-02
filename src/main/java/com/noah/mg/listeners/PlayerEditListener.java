@@ -25,14 +25,14 @@ public class PlayerEditListener implements Listener {
     public void onBreak(final BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
     @EventHandler
     public void onPlace(final BlockPlaceEvent event) {
         final Player player = event.getPlayer();
         final SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
     @EventHandler
@@ -47,7 +47,7 @@ public class PlayerEditListener implements Listener {
         final SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (event.getInventory().getType() != InventoryType.MERCHANT) return;
 
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
     //color signs

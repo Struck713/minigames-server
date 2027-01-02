@@ -159,8 +159,7 @@ public class PlayerGameListener implements Listener {
 //            return;
 //        }
 
-        boolean cancelled = game.playerInteractAtBlock(playerData, block);
-        event.setCancelled(cancelled);
+        if (game.playerInteractAtBlock(playerData, block)) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -216,7 +215,7 @@ public class PlayerGameListener implements Listener {
         }
 
         Item item = event.getItem();
-        event.setCancelled(game.playerPickupItem(player, item));
+        if (game.playerPickupItem(player, item)) event.setCancelled(true);
     }
 
 
@@ -231,8 +230,7 @@ public class PlayerGameListener implements Listener {
         if (!playerData.isGame()) return;
 
         Game game = playerData.getGame();
-        boolean cancelled = game.playerLaunchProjectile(playerData, projectile);
-        event.setCancelled(cancelled);
+        if (game.playerLaunchProjectile(playerData, projectile)) event.setCancelled(true);
     }
 
     @EventHandler
@@ -253,7 +251,7 @@ public class PlayerGameListener implements Listener {
         if (entityHit != null) cancelled = game.playerHitProjectile(playerData, projectile, entityHit, null);
         else cancelled = game.playerHitProjectile(playerData, projectile,null, blockHit);
 
-        event.setCancelled(cancelled);
+        if (cancelled) event.setCancelled(true);
     }
 
 }
