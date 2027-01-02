@@ -43,16 +43,19 @@ public class CoinCommand extends Command {
             int eval = Integer.parseInt(number);
             if (args[1].equalsIgnoreCase("add")) {
                 target.setCoins(coins + eval);
+                this.playerManager.save(target);
                 player.sendMessage(Lang.get("Coin", "Gave %s to %s.", eval + " coins", name));
                 return CommandReturn.EXIT;
             }
             if (args[1].equalsIgnoreCase("remove")) {
                 target.setCoins(coins - eval);
+                this.playerManager.save(target);
                 player.sendMessage(Lang.get("Coin", "Took %s from %s.", eval + " coins", name));
                 return CommandReturn.EXIT;
             }
             if (args[1].equalsIgnoreCase("set")) {
                 target.setCoins(eval);
+                this.playerManager.save(target);
                 player.sendMessage(Lang.get("Coin", "Set %s to %s.", name + "'s coins", Integer.toString(eval)));
                 return CommandReturn.EXIT;
             }
