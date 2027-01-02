@@ -5,6 +5,7 @@ import com.noah.mg.command.CommandReturn;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
+import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.util.Lang;
 import org.apache.commons.lang.StringUtils;
 
@@ -73,6 +74,10 @@ public class MessageCommand {
     }
 
     private static void send(SlimePlayer player, SlimePlayer target, String message) {
+        if (player.isMuted()) {
+            player.sendMessage(Punishment.mutedNotice());
+            return;
+        }
         player.setReply(target.getUUID());
         target.setReply(player.getUUID());
         target.sendMessage(Lang.get("Message", "%s to %s: %s", player.getDisplayName(), "you", message));

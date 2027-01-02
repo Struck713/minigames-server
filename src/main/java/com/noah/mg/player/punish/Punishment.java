@@ -72,6 +72,11 @@ public class Punishment {
     private Date expiration;
     private Date issued;
 
+    /** Shown to a muted player who tries to talk. */
+    public static String mutedNotice() {
+        return Lang.get("Mute", "You are current muted. If you believe this is unfair, please appeal at %s.", ServerConstants.SERVER_URL);
+    }
+
     /** A punishment without an expiry is permanent. */
     public boolean isActive(Instant now) {
         return this.expiration == null || now.isBefore(this.expiration.toInstant());
