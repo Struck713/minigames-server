@@ -30,7 +30,7 @@ repositories {
 
 dependencies {
     compileOnly 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT' // The full Spigot server with no shadowing. Requires mavenLocal.
-    compileOnly files('libs/ProtocolLib.jar')
+    compileOnly 'net.dmulloy2:ProtocolLib:5.5.0-SNAPSHOT'
     implementation 'org.postgresql:postgresql:42.7.4'
     implementation 'com.zaxxer:HikariCP:5.1.0'
 
@@ -40,7 +40,7 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok:1.18.48'
     testAnnotationProcessor 'org.projectlombok:lombok:1.18.48'
     testImplementation 'org.spigotmc:spigot:26.1.2-R0.1-SNAPSHOT'
-    testImplementation files('libs/ProtocolLib.jar')
+    testImplementation 'net.dmulloy2:ProtocolLib:5.5.0-SNAPSHOT'
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
