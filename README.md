@@ -126,7 +126,33 @@ For example, a Block Hunt map:
 }
 ```
 
-`/map export` writes a `config.json` into the current world's folder. `data.json` is written by hand.
+`/map init <name>` starts a draft from the files already in the current world's folder, and `/map export` writes both files back there. Entries the command does not know, such as `disguises`, are added by hand and kept.
+
+## Code layout
+
+`com.noah.mg` is split by feature. `Hub` is the plugin: it creates everything and registers commands and listeners.
+
+| Package | Holds |
+| --- | --- |
+| `game` | Lobbies, rounds and everything modes share, with `kit`, `map`, `menu`, `payout` and `cooldown`. |
+| `game.mode` | One package per mode. Only that mode uses what is in it. |
+| `hub` | The hub world: portals and characters, parkour, messages, builder worlds. |
+| `player` | Online players, login, ranks and levels, with `friends`, `punish`, `log` and `statistics`. |
+| `cosmetics` | Hats and crates. |
+| `database` | All SQL, one repository per subject, and the thread it runs on. |
+| `command`, `menu`, `scoreboard` | What commands, menus and scoreboards are built from. |
+| `listeners` | Events handled for the hub and games together. |
+| `util` | Helpers that know no feature, apart from taking a `SlimePlayer` where a `Player` would do. |
+
+Where things go:
+
+- A command, menu or listener lives with its feature. `command.general` is for commands that have none, and `command.test` for those behind `test-commands`.
+- SQL stays in `database` although the rest is split by feature, because several repositories write the same `players` row.
+- Something used once stays in the class that uses it. It gets its own class when it has a second user, holds state, or cannot be tested where it is, as most game classes need a running server to load.
+- An interface needs two implementations. Tests replace a repository with a subclass.
+- Database work leaves the main thread through `DatabaseExecutor`, which keeps reads behind the writes before them. Only log entries do not: a timer writes them in batches and retries those that fail.
+
+To add a mode, extend `Game` in a new `game.mode` package, then add it to `GameItems`, give it a lobby in `GameManager` and a place in the selector in `GameInventory`.
 
 ## Tests
 
