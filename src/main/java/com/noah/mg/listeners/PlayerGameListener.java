@@ -85,7 +85,6 @@ public class PlayerGameListener implements Listener {
         switch (DamageRules.resolve(prevented, player.getHealth(), event.getFinalDamage())) {
             case PREVENT -> event.setCancelled(true);
             case KILL -> {
-                game.playerDeath(playerData, gameAttacker);
                 game.kill(playerData, gameAttacker == null
                         ? "died."
                         : "died by the hand of " + ChatColor.WHITE + gameAttacker.getName() + ChatColor.GRAY + ".");
