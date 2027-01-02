@@ -26,13 +26,17 @@ class PunishmentManagerTest {
         @Override public void addWarning(UUID uuid, Punishment warning) { }
     }
 
-    private final PlayerManager playerManager = new PlayerManager(null, null, null, null);
+    private final Map<UUID, SlimePlayer> onlinePlayers = new HashMap<>();
+    private final PlayerManager playerManager = new PlayerManager(null, null, null, null) {
+        @Override
+        public SlimePlayer getByUUID(UUID uuid) { return onlinePlayers.get(uuid); }
+    };
     private final PunishmentManager punishmentManager = new PunishmentManager(new InMemoryPunishments(), this.playerManager);
     private final SlimePlayer staff = new SlimePlayer(UUID.randomUUID());
 
     private SlimePlayer online() {
         SlimePlayer player = new SlimePlayer(UUID.randomUUID());
-        this.playerManager.getPlayers().add(player);
+        this.onlinePlayers.put(player.getUUID(), player);
         return player;
     }
 
