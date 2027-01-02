@@ -20,6 +20,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Getter
 public enum GameItems {
@@ -117,7 +119,7 @@ public enum GameItems {
         try {
             return this.clazz.newInstance();
         } catch (InstantiationException | IllegalAccessException e) {
-            System.out.println("Failed to initialize game: " + this.clazz.getName());
+            Logger.getLogger("GameItems").log(Level.SEVERE, "Failed to initialize game: " + this.clazz.getName(), e);
             return null;
         }
     }

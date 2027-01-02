@@ -15,6 +15,8 @@ import org.bukkit.profile.PlayerTextures;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class Hat implements Cosmetic {
@@ -147,7 +149,7 @@ public class Hat implements Cosmetic {
         try {
             return new URL("http://textures.minecraft.net/texture/" + this.skin);
         } catch (MalformedURLException e) {
-            System.out.println("Malformed url for hat: " + this.getName());
+            Logger.getLogger("Cosmetics").log(Level.WARNING, "Malformed url for hat: " + this.getName(), e);
         }
         return null;
     }

@@ -19,6 +19,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.logging.Level;
 
 public class CommandManager implements Listener {
 
@@ -87,10 +88,8 @@ public class CommandManager implements Listener {
                 commandMapField.setAccessible(true);
 
                 this.cachedCommandMap = (CommandMap) commandMapField.get(server);
-            } catch (NoSuchFieldException e) {
-                System.out.println("Failed to find field for command map: " + e.getMessage());
-            } catch (IllegalAccessException e) {
-                System.out.println("Failed to access field for command map: " + e.getMessage());
+            } catch (NoSuchFieldException | IllegalAccessException e) {
+                this.plugin.getLogger().log(Level.SEVERE, "Could not reach the server's command map", e);
             }
         }
         return this.cachedCommandMap;

@@ -1,8 +1,12 @@
 package com.noah.mg.util;
 
 import java.io.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class FileUtil {
+
+    private static final Logger LOGGER = Logger.getLogger("FileUtil");
 
     public static String read(File file) {
 
@@ -25,7 +29,7 @@ public class FileUtil {
             reader.lines().forEach(builder::append);
             reader.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Could not read " + file, e);
         }
         return builder.toString();
     }
@@ -49,7 +53,7 @@ public class FileUtil {
             writer.write(data);
             writer.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Could not write " + file, e);
             return false;
         }
         return true;

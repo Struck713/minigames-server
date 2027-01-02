@@ -49,6 +49,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -79,7 +80,7 @@ public class TestCommand extends Command implements Listener {
                     player.sendMessage(Lang.important("Map Backup", "Successfully backed up maps to " + ChatColor.WHITE + "map_backup.zip" + ChatColor.GRAY + "."));
                 } catch (IOException e) {
                     player.sendMessage(Lang.important("Map Backup", "Failed to backup maps."));
-                    e.printStackTrace();
+                    this.plugin.getLogger().log(Level.SEVERE, "Failed to back up the maps", e);
                 }
                 return CommandReturn.EXIT;
             }
