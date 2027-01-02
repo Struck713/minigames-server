@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
+import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -219,70 +220,91 @@ public class GameLobby {
 
                         String winnersList = game.listWinners();
                         for (SlimePlayer player : game.getPlayers()) {
-                            Player bukkitPlayer = player.toBukkit();
-                            bukkitPlayer.setGameMode(GameMode.SPECTATOR);
-                            TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", winnersList, 1, 3, 1);
+                            runSafely("show the game over title to " + player.getUUID(), () -> {
+                                Player bukkitPlayer = player.toBukkit();
+                                bukkitPlayer.setGameMode(GameMode.SPECTATOR);
+                                TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", winnersList, 1, 3, 1);
+                            });
                         }
                     }
                     endTime--;
                     if (endTime <= 0) game.setState(Game.State.STOPPED);
                 }
 
-                if (state == Game.State.STOPPED) {
-                    // payouts read round state that stop() throws away
-                    java.util.Map<SlimePlayer, Payout> payouts = new HashMap<>();
-                    for (SlimePlayer player : game.getPlayers()) {
-                        if (!game.getSpectators().contains(player)) payouts.put(player, game.getPayout(player));
-                    }
-                    game.stop();
-
-                    Location gameLobby = ServerConstants.getGameLobbyLocation();
-                    for (SlimePlayer player : game.getPlayers()) {
-                        Player bukkitPlayer = player.toBukkit();
-
-                        PlayerUtil.reset(bukkitPlayer);
-                        PlayerUtil.giveJoinItems(bukkitPlayer);
-
-                        PlayerInventory inventory = bukkitPlayer.getInventory();
-                        inventory.setItem(0, GameLobby.VOTING_ITEM);
-                        inventory.setItem(1, GameLobby.KIT_ITEM);
-                        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", game.getName()));
-
-                        bukkitPlayer.teleport(gameLobby);
-
-                        if (!game.getSpectators().contains(player)) {
-                            statisticsManager.addGameStatistic(player, game.getName(), game.isWinner(player));
-                            payouts.get(player).payout();
-                        } else Payout.dontPayout(player);
-
-                        player.setScoreboard(new GameLobbyScoreboard(game, id));
-                        player.getScoreboardWrapper().resetTeams();
-                    }
-
-                    lobbyTime = game.getLobbyTime();
-                    pregameTime = game.getPregameTime();
-                    gameTime = game.getGameTime();
-                    votingTime = game.getLobbyTime() - 10;
-
-                    mapVoting = false;
-                    forced = false;
-                    endTime = 10;
-
-                    game.setAlive(new ArrayList<>());
-                    game.setSpectators(new ArrayList<>());
-
-                    game.setState(Game.State.LOBBY);
-                    game.clearWinners();
-                    game.setTrackedTime(new HashMap<>());
-                    new Fireworks().runTaskTimer(plugin, 0l, 20l);
-
-                    Map map = game.getMap();
-                    map.unload();
-
-                    votes.clear();
-                }
+                if (state == Game.State.STOPPED) finishRound();
             }
         }.runTaskTimer(this.plugin, 20L, 20L);
+    }
+
+    /** What a player is owed for a round, worked out while the round's state is still there. */
+    private record RoundResult(SlimePlayer player, boolean spectated, boolean won, Payout payout) {}
+
+    /**
+     * Leaving STOPPED comes first and every step that can fail is guarded, so nothing
+     * here can make the step run again and pay players twice.
+     */
+    private void finishRound() {
+        this.game.setState(Game.State.LOBBY);
+
+        List<RoundResult> results = this.game.getPlayers().stream().map(this::resultFor).toList();
+        runSafely("stop the game", this.game::stop);
+        this.resetRound();
+
+        for (RoundResult result : results) {
+            SlimePlayer player = result.player();
+            runSafely("return " + player.getUUID() + " to the lobby", () -> this.returnToLobby(player));
+            if (result.spectated()) {
+                runSafely("tell " + player.getUUID() + " there is no payout", () -> Payout.dontPayout(player));
+                continue;
+            }
+            runSafely("record the result of " + player.getUUID(), () -> this.statisticsManager.addGameStatistic(player, this.game.getName(), result.won()));
+            if (result.payout() != null) runSafely("pay " + player.getUUID(), result.payout()::payout);
+        }
+
+        runSafely("start the fireworks", () -> new Fireworks().runTaskTimer(this.plugin, 0L, 20L));
+        runSafely("unload the map", () -> this.game.getMap().unload());
+    }
+
+    private RoundResult resultFor(SlimePlayer player) {
+        boolean spectated = this.game.getSpectators().contains(player);
+        Payout[] payout = new Payout[1];
+        if (!spectated) runSafely("work out the payout of " + player.getUUID(), () -> payout[0] = this.game.getPayout(player));
+        return new RoundResult(player, spectated, this.game.isWinner(player), payout[0]);
+    }
+
+    private void returnToLobby(SlimePlayer player) {
+        Player bukkitPlayer = player.toBukkit();
+
+        PlayerUtil.reset(bukkitPlayer);
+        PlayerUtil.giveJoinItems(bukkitPlayer);
+
+        PlayerInventory inventory = bukkitPlayer.getInventory();
+        inventory.setItem(0, GameLobby.VOTING_ITEM);
+        inventory.setItem(1, GameLobby.KIT_ITEM);
+        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", this.game.getName()));
+
+        bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
+
+        player.setScoreboard(new GameLobbyScoreboard(this.game, this.id));
+        player.getScoreboardWrapper().resetTeams();
+    }
+
+    private void resetRound() {
+        this.reset();
+        this.endTime = 10;
+
+        this.game.setAlive(new ArrayList<>());
+        this.game.setSpectators(new ArrayList<>());
+        this.game.clearWinners();
+        this.game.setTrackedTime(new HashMap<>());
+    }
+
+    private void runSafely(String task, Runnable runnable) {
+        try {
+            runnable.run();
+        } catch (RuntimeException e) {
+            this.plugin.getLogger().log(Level.SEVERE, "Could not " + task + " in " + this.getName(), e);
+        }
     }
 
     public void join(SlimePlayer player) {
