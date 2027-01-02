@@ -240,8 +240,10 @@ public class Hub extends JavaPlugin {
         GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerManager, this.gameManager, gameItem)));
 
         //test
-        this.commandManager.register(new TestCommand(this, this.playerManager, this.cosmeticManager));
-        this.commandManager.register(new ParseCommand());
+        if (this.getConfig().getBoolean("test-commands")) {
+            this.commandManager.register(new TestCommand(this, this.playerManager, this.cosmeticManager));
+            this.commandManager.register(new ParseCommand());
+        }
 
     }
 

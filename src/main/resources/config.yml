@@ -3,3 +3,6 @@ database:
   url: jdbc:postgresql://localhost:5433/minigames
   user: minigames
   password: minigames
+
+# Registers /test and /parse. Leave off on a live server.
+test-commands: false
