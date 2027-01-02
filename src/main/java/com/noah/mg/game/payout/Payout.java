@@ -63,11 +63,7 @@ public class Payout {
         if (RandomUtil.random(0, 100) <= 5) this.items.add(new PayoutItem(PayoutType.CRATE, 1, "Participation"));
 
         this.items.sort(Comparator.comparingInt(o -> o.getType().ordinal()));
-        this.items.forEach(item -> {
-            this.player.sendMessage(item.message());
-            // Experience is added after the summary, so that a level up is announced below it.
-            if (item.getType() != PayoutType.EXPERIENCE) item.execute(this.player);
-        });
+        this.items.forEach(item -> this.player.sendMessage(item.message()));
 
         this.player.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");
 
@@ -84,11 +80,13 @@ public class Payout {
         }
 
         this.player.sendMessage(" ");
-        this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins" + ChatColor.GRAY + ".");
+        this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + (this.player.getCoins() + totalCoins) + " coins" + ChatColor.GRAY + ".");
         this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + (this.player.getLevels().getExp() + totalExp) + " exp" + ChatColor.GRAY + ".");
         this.player.sendMessage(" ");
         this.player.sendMessage(Lang.DIVIDER);
-        PayoutType.EXPERIENCE.execute(this.player, totalExp);
+
+        // Paid after the summary, so that a level up is announced below it.
+        for (PayoutType type : PayoutType.values()) type.execute(this.player, this.total(type));
 
         this.items = null;
     }
