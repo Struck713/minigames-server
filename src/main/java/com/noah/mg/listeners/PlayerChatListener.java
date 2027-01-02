@@ -8,6 +8,7 @@ import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
+import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.MessageBuilder;
 import net.md_5.bungee.api.chat.BaseComponent;
@@ -42,7 +43,7 @@ public class PlayerChatListener implements Listener {
         event.setCancelled(true);
 
         if (sender.isMuted()) {
-            player.sendMessage(Lang.get("Mute", "You are current muted. If you believe this is unfair, please appeal at %s.", ServerConstants.SERVER_URL));
+            player.sendMessage(Punishment.mutedNotice());
             this.playerManager.sendStaffMessage(SlimeRank.MOD, "Chat", "%s (muted) tried to say: %s", sender.getName(), message);
             this.logManager.log(new LogData(player.getUniqueId(), new Date(), message, Arrays.asList(LogData.Flags.MUTED)));
             return;
