@@ -5,8 +5,8 @@ import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.payout.Payout;
+import com.noah.mg.game.payout.PayoutBonus;
 import com.noah.mg.game.payout.PayoutItem;
-import com.noah.mg.game.payout.PayoutMultiplier;
 import com.noah.mg.game.payout.PayoutType;
 import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
@@ -215,7 +215,7 @@ public abstract class Game {
         payout.add(new PayoutItem(PayoutType.EXPERIENCE, 5, "Participation"));
 
         // "⭐ DOUBLE COINS"
-        if (this.isBoosted()) payout.add(new PayoutMultiplier(PayoutType.COIN, 2, Lang.DOUBLE_COINS));
+        if (this.isBoosted()) payout.add(new PayoutBonus(PayoutType.COIN, 1, Lang.DOUBLE_COINS));
 
         // competitive only!
         if (!this.isSoloMode()) {
@@ -227,8 +227,8 @@ public abstract class Game {
             double multiplier = SlimeRank.getMultiplier(player.getRank());
             if (multiplier > 0) {
                 String reason = player.getRank().getPrefix() + ChatColor.WHITE + " rank";
-                payout.add(new PayoutMultiplier(PayoutType.COIN, multiplier, reason));
-                payout.add(new PayoutMultiplier(PayoutType.EXPERIENCE, multiplier, reason));
+                payout.add(new PayoutBonus(PayoutType.COIN, multiplier, reason));
+                payout.add(new PayoutBonus(PayoutType.EXPERIENCE, multiplier, reason));
             }
 
         }
