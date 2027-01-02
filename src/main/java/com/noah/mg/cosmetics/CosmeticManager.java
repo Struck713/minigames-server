@@ -61,9 +61,14 @@ public class CosmeticManager {
                 .orElse(null);
     }
 
-    public void saveActive(SlimePlayer player, List<Cosmetic> cosmetics) {
+    /** Puts on a cosmetic the player picked and stores the choice at once. */
+    public void choose(SlimePlayer player, Cosmetic cosmetic) {
+        player.setActiveCosmetic(cosmetic);
+
+        // Merged into what is stored, so a stored choice that is not being worn is not lost.
         Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
-        for (Cosmetic cosmetic : cosmetics) active.put(cosmetic.getType(), cosmetic.getName());
+        active.putAll(this.repository.findActive(player.getUUID()));
+        active.put(cosmetic.getType(), cosmetic.getName());
         this.repository.saveActive(player.getUUID(), active);
     }
 
