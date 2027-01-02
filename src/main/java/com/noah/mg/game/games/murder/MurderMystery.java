@@ -321,6 +321,8 @@ public class MurderMystery extends Game {
 
     @Override
     public void kill(SlimePlayer player, String reason) {
+        if (!this.getAlive().contains(player)) return;
+
         CorpseUtil corpse = new CorpseUtil(player.toBukkit());
         corpse.spawn(this.getPlayers());
         this.corpses.add(corpse);

@@ -237,7 +237,8 @@ public class PlayerStateListener implements Listener {
                 if (to.getX() != from.getX() || to.getZ() != from.getZ()) event.setCancelled(true);
             } else if (state == Game.State.STARTED) {
                 if (to.getY() <= Game.VOID_HEIGHT) {
-                    game.kill(playerData, "fell into the void.");
+                    if (game.getAlive().contains(playerData)) game.kill(playerData, "fell into the void.");
+                    else player.teleport(this.spectatorReturnLocation(game));
                     return;
                 }
                 event.setCancelled(game.playerMove(playerData, from, to));
@@ -258,6 +259,12 @@ public class PlayerStateListener implements Listener {
 
         if (!(y < parkour.getLowBound())) return;
         player.teleport(parkour.getCheckpoint(playerData));
+    }
+
+    /** Where to put a spectator who has dropped out of the map, so they do not fall for ever. */
+    private Location spectatorReturnLocation(Game game) {
+        if (!game.getAlive().isEmpty()) return game.getAlive().get(0).toBukkit().getLocation();
+        return game.getMap().getPoints().get(0).toLocation(game.getMap().getWorld());
     }
 
     @EventHandler
