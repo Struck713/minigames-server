@@ -1,8 +1,10 @@
 package com.noah.mg.cosmetics;
 
 import com.noah.mg.cosmetics.hat.Hat;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.repository.CosmeticRepository;
 import com.noah.mg.player.SlimePlayer;
+import lombok.Getter;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -12,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
@@ -19,11 +22,13 @@ public class CosmeticManager {
 
     private final Logger LOGGER = Logger.getLogger("Cosmetics");
     private CosmeticRepository repository;
+    @Getter private final DatabaseExecutor database;
     private List<Cosmetic> cosmetics;
 
-    public CosmeticManager(CosmeticRepository repository) {
+    public CosmeticManager(CosmeticRepository repository, DatabaseExecutor database) {
         this.cosmetics = new ArrayList<>();
         this.repository = repository;
+        this.database = database;
 
         LOGGER.info("Registering cosmetics...");
         this.registerAll(Hat.class);
@@ -65,11 +70,18 @@ public class CosmeticManager {
     public void choose(SlimePlayer player, Cosmetic cosmetic) {
         player.setActiveCosmetic(cosmetic);
 
-        // Merged into what is stored, so a stored choice that is not being worn is not lost.
-        Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
-        active.putAll(this.repository.findActive(player.getUUID()));
-        active.put(cosmetic.getType(), cosmetic.getName());
-        this.repository.saveActive(player.getUUID(), active);
+        Cosmetic.Type type = cosmetic.getType();
+        String name = cosmetic.getName();
+        player.getStoredCosmetics().put(type, name);
+
+        UUID uuid = player.getUUID();
+        this.database.write("save the cosmetic choice of " + uuid, () -> {
+            // Merged into what is stored, so a stored choice that is not being worn is not lost.
+            Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
+            active.putAll(this.repository.findActive(uuid));
+            active.put(type, name);
+            this.repository.saveActive(uuid, active);
+        });
     }
 
     public List<Cosmetic.Serialized> loadActive(SlimePlayer player) { return this.loadActive(player.getUUID()); }
@@ -92,14 +104,22 @@ public class CosmeticManager {
 
     public void addCosmetic(SlimePlayer player, Cosmetic cosmetic) { this.addCosmetic(player.getUUID(), cosmetic); }
     public void addCosmetic(UUID uuid, Cosmetic cosmetic) {
-        this.repository.addOwned(uuid, cosmetic);
+        this.database.write("give " + cosmetic.getName() + " to " + uuid, () -> this.repository.addOwned(uuid, cosmetic));
     }
 
-    /** Gives the player a random cosmetic they do not own. Empty if they own every one. */
-    public Optional<Cosmetic> unlockRandom(SlimePlayer player, Random random) {
-        Optional<Cosmetic> unlocked = CosmeticRewardPicker.pick(this.cosmetics, this.loadAll(player), random);
-        unlocked.ifPresent(cosmetic -> this.addCosmetic(player, cosmetic));
-        return unlocked;
+    /**
+     * Gives the player a random cosmetic they do not own. Picked and stored in one queued task, so
+     * two crates opened in a row cannot give the same one.
+     *
+     * @param unlocked given empty if they own every one.
+     */
+    public void unlockRandom(SlimePlayer player, Random random, Consumer<Optional<Cosmetic>> unlocked, Runnable failed) {
+        UUID uuid = player.getUUID();
+        this.database.call("unlock a random cosmetic for " + uuid, () -> {
+            Optional<Cosmetic> picked = CosmeticRewardPicker.pick(this.cosmetics, this.loadAll(uuid), random);
+            picked.ifPresent(cosmetic -> this.repository.addOwned(uuid, cosmetic));
+            return picked;
+        }, unlocked, failure -> failed.run());
     }
 
     public List<Cosmetic.Serialized> loadAll(SlimePlayer player) { return this.loadAll(player.getUUID()); }

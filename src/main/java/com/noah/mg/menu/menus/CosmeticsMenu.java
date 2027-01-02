@@ -1,6 +1,8 @@
 package com.noah.mg.menu.menus;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.bukkit.Material;
@@ -72,7 +74,7 @@ public class CosmeticsMenu {
         private SlimePlayer player;
         private Cosmetic.Type type;
         private List<Cosmetic> display;
-        private List<String> owned;
+        private List<String> owned = new ArrayList<>();
         private int page;
         private int maxPage;
         private boolean onlyShowOwned = true;
@@ -83,9 +85,18 @@ public class CosmeticsMenu {
             this.player = player;
             this.type = type;
 
-            this.changeView();
-            this.renderPage();
             this.open();
+
+            UUID uuid = player.getUUID();
+            cosmeticManager.getDatabase().call("load the cosmetics of " + uuid,
+                    () -> cosmeticManager.loadAllOfType(uuid, type),
+                    names -> {
+                        if (this.player == null) return; // closed while loading
+                        this.owned = names;
+                        this.changeView();
+                        this.renderPage();
+                    },
+                    failure -> player.sendMessage(Lang.wrong("Cosmetics", "Your cosmetics could not be loaded.")));
         }
 
         public void renderPage() {
@@ -117,10 +128,8 @@ public class CosmeticsMenu {
 
         public void changeView() {
             if (this.display != null) this.display.clear();
-            if (this.owned != null) this.owned.clear();
 
             this.onlyShowOwned = !this.onlyShowOwned;
-            this.owned = this.cosmeticManager.loadAllOfType(player, type);
 
             if (this.onlyShowOwned) this.display = this.cosmeticManager.ofType(type).stream()
                     .filter(cosmetic -> this.owned.contains(cosmetic.getName()))
@@ -135,8 +144,8 @@ public class CosmeticsMenu {
         @Override
         public void destroy() {
             super.destroy();
-            this.display.clear();
-            this.owned.clear();
+            if (this.display != null) this.display.clear();
+            this.owned = null;
             this.player = null;
             this.cosmeticManager = null;
         }

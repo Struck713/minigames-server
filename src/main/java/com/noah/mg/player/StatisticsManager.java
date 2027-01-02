@@ -1,5 +1,6 @@
 package com.noah.mg.player;
 
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.repository.StatisticsRepository;
 import com.noah.mg.game.GameItems;
 import lombok.AllArgsConstructor;
@@ -88,9 +89,12 @@ public class StatisticsManager {
     }
 
     private StatisticsRepository repository;
+    private CoinTransactions transactions;
 
     public void addGameStatistic(SlimePlayer player, String gameName, boolean won) {
-        this.repository.recordResult(player.getUUID(), gameName, won);
+        UUID uuid = player.getUUID();
+        this.transactions.getDatabase().write("record a " + gameName + " result for " + uuid,
+                () -> this.repository.recordResult(uuid, gameName, won));
     }
 
     public void setTimeStatistics(SlimePlayer data, TimeStatistics stats) {
@@ -101,16 +105,19 @@ public class StatisticsManager {
         this.repository.saveRewards(playerData.getUUID(), rewardsStats);
     }
 
-    /** @return {@code false} if the reward was already claimed; the player then receives no coins. */
-    public boolean claimDailyReward(SlimePlayer player, RewardsStatistics current, int coins) {
-        RewardsStatistics claimed = new RewardsStatistics(
+    /** The player gets the coins at once, and loses them again if the claim does not go through. */
+    public void claimDailyReward(SlimePlayer player, RewardsStatistics current, int coins,
+                                 Runnable claimed, Runnable refused) {
+        RewardsStatistics next = new RewardsStatistics(
                 current.getNextDailyReward(), current.getLastDailyReward(), current.getStreakDailyReward());
-        claimed.setNextDailyReward();
+        next.setNextDailyReward();
 
-        if (!this.repository.claimDailyReward(player.getUUID(), claimed, player.getCoins(), coins)) return false;
-        player.setCoins(player.getCoins() + coins);
-        return true;
+        UUID uuid = player.getUUID();
+        this.transactions.run("claim the daily reward of " + uuid, player, coins,
+                balance -> this.repository.claimDailyReward(uuid, next, balance, coins), claimed, refused);
     }
+
+    public DatabaseExecutor getDatabase() { return this.transactions.getDatabase(); }
 
     public GameStatistics getGameStatistic(UUID uuid, String gameName) {
         return this.repository.findGame(uuid, gameName);

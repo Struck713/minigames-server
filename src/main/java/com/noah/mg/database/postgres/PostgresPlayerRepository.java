@@ -60,6 +60,18 @@ class PostgresPlayerRepository implements PlayerRepository {
         });
     }
 
+    @Override
+    public void addCoins(UUID uuid, int coins) {
+        Db.write(this.dataSource, connection -> {
+            try (var statement = connection.prepareStatement("UPDATE players SET coins = coins + ? WHERE uuid = ?")) {
+                statement.setInt(1, coins);
+                statement.setObject(2, uuid);
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
     /**
      * Creates the player row if it is missing. Only for writes that must not fail on an unknown
      * player; everywhere else the foreign key on players(uuid) should reject them. Takes the

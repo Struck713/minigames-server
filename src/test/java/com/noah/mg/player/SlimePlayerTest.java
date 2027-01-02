@@ -20,4 +20,19 @@ class SlimePlayerTest {
         assertNull(votes.get(new SlimePlayer(UUID.randomUUID())));
     }
 
+    @Test
+    void aSnapshotDoesNotFollowLaterChanges() {
+        SlimePlayer player = SlimePlayer.restore(UUID.randomUUID(), SlimeRank.MOD, 10, 2, 3, 4);
+
+        SlimePlayer snapshot = player.snapshot();
+        player.setCoins(99);
+        player.getLevels().setExp(99);
+
+        assertEquals(10, snapshot.getCoins());
+        assertEquals(4, snapshot.getLevels().getExp());
+        assertEquals(SlimeRank.MOD, snapshot.getRank());
+        assertEquals(2, snapshot.getCrates());
+        assertEquals(3, snapshot.getLevels().getLevel());
+    }
+
 }

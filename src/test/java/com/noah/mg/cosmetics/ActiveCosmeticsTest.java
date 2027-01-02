@@ -1,5 +1,6 @@
 package com.noah.mg.cosmetics;
 
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.repository.CosmeticRepository;
 import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Material;
@@ -9,7 +10,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,7 +22,8 @@ class ActiveCosmeticsTest {
     private final List<String> calls = new ArrayList<>();
     private final SlimePlayer player = new SlimePlayer(UUID.randomUUID());
     private final InMemoryCosmetics repository = new InMemoryCosmetics();
-    private final CosmeticManager manager = new CosmeticManager(this.repository);
+    private final DatabaseExecutor database = new DatabaseExecutor(Runnable::run, Logger.getAnonymousLogger());
+    private final CosmeticManager manager = new CosmeticManager(this.repository, this.database);
 
     @Test
     void choosingReplacesOnlyTheCosmeticOfTheSameType() {
@@ -51,6 +56,7 @@ class ActiveCosmeticsTest {
         this.repository.active.put(Cosmetic.Type.PET, "Frog");
 
         this.manager.choose(this.player, cosmetic("Crown", Cosmetic.Type.HAT));
+        this.database.shutdown();
 
         assertEquals(Map.of(Cosmetic.Type.PET, "Frog", Cosmetic.Type.HAT, "Crown"), this.repository.active);
     }
@@ -59,10 +65,26 @@ class ActiveCosmeticsTest {
     void loadingAStoredChoiceWritesNothing() {
         this.repository.active.put(Cosmetic.Type.HAT, "Crown");
 
-        this.manager.loadActive(this.player);
+        this.manager.loadActive(this.player.getUUID());
         this.player.setActiveCosmetic(cosmetic("Crown", Cosmetic.Type.HAT));
 
+        this.database.shutdown();
         assertEquals(0, this.repository.writes);
+    }
+
+    @Test
+    void unlocksQueuedTogetherNeverGiveTheSameCosmeticTwice() {
+        int available = this.manager.ofType(Cosmetic.Type.HAT).size();
+        List<Optional<Cosmetic>> unlocked = new ArrayList<>();
+
+        for (int i = 0; i <= available; i++) {
+            this.manager.unlockRandom(this.player, new Random(i), unlocked::add, () -> fail("the unlock failed"));
+        }
+        this.database.shutdown();
+
+        assertEquals(available, unlocked.stream().flatMap(Optional::stream).map(Cosmetic::getName).distinct().count());
+        assertEquals(Optional.empty(), unlocked.getLast());
+        assertEquals(available, this.repository.owned.size());
     }
 
     private Cosmetic cosmetic(String name, Cosmetic.Type type) {
@@ -84,6 +106,7 @@ class ActiveCosmeticsTest {
     private static class InMemoryCosmetics implements CosmeticRepository {
 
         private final Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
+        private final List<Cosmetic.Serialized> owned = new ArrayList<>();
         private int writes;
 
         @Override public Map<Cosmetic.Type, String> findActive(UUID uuid) {
@@ -98,10 +121,10 @@ class ActiveCosmeticsTest {
             this.active.putAll(stored);
         }
 
-        @Override public List<Cosmetic.Serialized> findOwned(UUID uuid) { return List.of(); }
+        @Override public List<Cosmetic.Serialized> findOwned(UUID uuid) { return List.copyOf(this.owned); }
         @Override public List<String> findOwnedNames(UUID uuid, Cosmetic.Type type) { return List.of(); }
         @Override public boolean owns(UUID uuid, Cosmetic cosmetic) { return false; }
-        @Override public void addOwned(UUID uuid, Cosmetic cosmetic) { }
+        @Override public void addOwned(UUID uuid, Cosmetic cosmetic) { this.owned.add(new Cosmetic.Serialized(cosmetic.getName(), cosmetic.getType())); }
     }
 
 }

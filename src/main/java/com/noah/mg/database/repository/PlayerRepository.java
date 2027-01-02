@@ -11,4 +11,7 @@ public interface PlayerRepository {
 
     void save(SlimePlayer player) throws RepositoryException;
 
+    /** Adds to the stored balance; negative takes away. For a player who is no longer in memory. */
+    void addCoins(UUID uuid, int coins) throws RepositoryException;
+
 }

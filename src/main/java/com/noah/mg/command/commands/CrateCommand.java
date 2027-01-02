@@ -88,18 +88,25 @@ public class CrateCommand extends Command {
         PayoutType type = payout.getKey();
         int amount = payout.getValue();
 
+        // Taken first: a cosmetic arrives later, and the crate must not be opened twice meanwhile.
+        player.setCrates(player.getCrates() - 1);
         if (type == PayoutType.COSMETIC) this.rewardCosmetic(player);
         else {
             type.execute(player, amount);
             if (amount == 0) player.sendMessage(Lang.get("Crate", "Uh oh! You opened an %s.", "empty crate"));
             else player.sendMessage(Lang.get("Crate", "You found %s in the crate!", type.getText(amount)));
         }
-        player.setCrates(player.getCrates() - 1);
         SoundUtil.send(player, Sound.BLOCK_CHEST_CLOSE, 1f, 1f);
     }
 
     private void rewardCosmetic(SlimePlayer player) {
-        Optional<Cosmetic> unlocked = this.cosmeticManager.unlockRandom(player, new Random());
+        this.cosmeticManager.unlockRandom(player, new Random(), unlocked -> this.announceCosmetic(player, unlocked), () -> {
+            player.setCrates(player.getCrates() + 1);
+            player.sendMessage(Lang.wrong("Crate", "Your crate could not be opened, so you still have it."));
+        });
+    }
+
+    private void announceCosmetic(SlimePlayer player, Optional<Cosmetic> unlocked) {
         if (unlocked.isPresent()) {
             Cosmetic cosmetic = unlocked.get();
             player.sendMessage(Lang.get("Crate", "You found the %s %s in the crate!", cosmetic.getName(), cosmetic.getType().getKey()));

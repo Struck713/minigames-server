@@ -11,11 +11,23 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.UUID;
+
 public class RewardsMenu extends Menu {
 
     public RewardsMenu(SlimePlayer playerData, StatisticsManager statisticsManager) {
         super(playerData, "Bubba The Slime", 27);
-        StatisticsManager.RewardsStatistics rewardsStats = statisticsManager.getRewardStatistic(playerData);
+        this.open();
+
+        UUID uuid = playerData.getUUID();
+        statisticsManager.getDatabase().call("load the rewards of " + uuid,
+                () -> statisticsManager.getRewardStatistic(uuid),
+                rewardsStats -> this.addDailyReward(playerData, statisticsManager, rewardsStats),
+                failure -> playerData.sendMessage(Lang.wrong("Bubba", "Your rewards could not be loaded.")));
+    }
+
+    private void addDailyReward(SlimePlayer playerData, StatisticsManager statisticsManager,
+                                StatisticsManager.RewardsStatistics rewardsStats) {
         long compute = rewardsStats.getNextDailyReward() - System.currentTimeMillis();
         int dailyRewardStreak = rewardsStats.getStreakDailyReward();
         int dailyRewardBonus = (dailyRewardStreak != 0 ? (dailyRewardStreak * 5) : 1);
@@ -42,17 +54,17 @@ public class RewardsMenu extends Menu {
                 .build();
 
         this.addButton(13, dailyRewardItem, type -> {
-                if (!rewardsStats.canGetDailyReward() || !statisticsManager.claimDailyReward(playerData, rewardsStats, coins)) {
+                if (!rewardsStats.canGetDailyReward()) {
                     playerData.sendMessage(Lang.wrong("Bubba", "Please wait till tomorrow to claim this!"));
                     return;
                 }
 
-                playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
-                playerData.addExperience(exp);
                 RewardsMenu.this.close();
+                statisticsManager.claimDailyReward(playerData, rewardsStats, coins, () -> {
+                    playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
+                    playerData.addExperience(exp);
+                }, () -> playerData.sendMessage(Lang.wrong("Bubba", "Your reward could not be claimed.")));
         });
-
-        this.open();
     }
 
 }

@@ -2,6 +2,8 @@ package com.noah.mg.player;
 
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.repository.PlayerRepository;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
@@ -10,6 +12,7 @@ import com.noah.mg.player.log.LogManager;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.PlayerUtil;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -19,12 +22,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Level;
 
 public class PlayerManager {
 
     private Hub plugin;
     private PlayerRepository repository;
+    @Getter private final DatabaseExecutor database;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
     // Concurrent because chat looks players up off the main thread.
@@ -32,11 +35,13 @@ public class PlayerManager {
 
     public PlayerManager(Hub plugin, PlayerRepository repository,
                          LogManager logManager,
-                         StatisticsManager statisticsManager) {
+                         StatisticsManager statisticsManager,
+                         DatabaseExecutor database) {
         this.plugin = plugin;
         this.repository = repository;
         this.logManager = logManager;
         this.statisticsManager = statisticsManager;
+        this.database = database;
     }
 
     /** @return the online player, or {@code null} if their data is not loaded, for example just after they left. */
@@ -59,18 +64,26 @@ public class PlayerManager {
         return null;
     }
 
-    public SlimePlayer load(Player player) {
-        UUID uuid = player.getUniqueId();
-        SlimePlayer playerData = this.loadOfflinePlayer(uuid);
+    /** Brings a joining player online from what was read for them beforehand. */
+    public SlimePlayer load(Player player, LoginData data) {
+        SlimePlayer playerData = data.player();
 
         playerData.setPlayer(player);
         playerData.setEdit(false);
+        playerData.setMute(data.punishments().getMute());
+        playerData.getStoredCosmetics().clear();
+        for (Cosmetic.Serialized cosmetic : data.cosmetics()) {
+            playerData.getStoredCosmetics().put(cosmetic.getType(), cosmetic.getName());
+        }
 
-        StatisticsManager.TimeStatistics timeStats = this.statisticsManager.getTimeStatistic(playerData);
+        StatisticsManager.TimeStatistics timeStats = data.timeStatistics();
         timeStats.setLast(System.currentTimeMillis());
-        this.statisticsManager.setTimeStatistics(playerData, timeStats);
+        playerData.setTimeStatistics(timeStats);
+        StatisticsManager.TimeStatistics stored = new StatisticsManager.TimeStatistics(timeStats.getOnline(), timeStats.getLast());
+        this.database.write("save the join time of " + playerData.getUUID(),
+                () -> this.statisticsManager.setTimeStatistics(playerData, stored));
 
-        this.players.put(uuid, playerData);
+        this.players.put(playerData.getUUID(), playerData);
         return playerData;
     }
 
@@ -79,13 +92,18 @@ public class PlayerManager {
         return stored == null ? new SlimePlayer(uuid) : stored;
     }
 
-    /** Stores everything held in memory. The player stays online. */
+    /** Queues a write of everything held in memory. The player stays online. */
     public void save(SlimePlayer playerData) {
-        StatisticsManager.TimeStatistics timeStats = this.statisticsManager.getTimeStatistic(playerData);
+        StatisticsManager.TimeStatistics timeStats = playerData.getTimeStatistics();
         timeStats.compute();
-        this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
-        this.repository.save(playerData);
+        // Copied now: the database thread must not see later changes.
+        StatisticsManager.TimeStatistics time = new StatisticsManager.TimeStatistics(timeStats.getOnline(), timeStats.getLast());
+        SlimePlayer snapshot = playerData.snapshot();
+        this.database.write("save player " + snapshot.getUUID(), () -> {
+            this.statisticsManager.setTimeStatistics(snapshot, time);
+            this.repository.save(snapshot);
+        });
     }
 
     /** For a player who is leaving: saves them, then forgets them. */
@@ -97,14 +115,7 @@ public class PlayerManager {
     }
 
     public void saveAll() {
-        for (final SlimePlayer player : this.players.values()) {
-            // One failed save must not stop everyone else's from running.
-            try {
-                this.save(player);
-            } catch (RuntimeException e) {
-                this.plugin.getLogger().log(Level.SEVERE, "Could not autosave player " + player.getUUID(), e);
-            }
-        }
+        this.players.values().forEach(this::save);
     }
 
     public void sendStaffMessage(SlimeRank lowest, String module, String message, String... args) {

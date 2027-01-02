@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class UnfinishedCosmeticsTest {
 
-    private final CosmeticManager cosmeticManager = new CosmeticManager(null);
+    private final CosmeticManager cosmeticManager = new CosmeticManager(null, null);
 
     @Test
     void petsAndTrailsAreNotOfferedOrLoaded() {

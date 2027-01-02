@@ -1,37 +1,38 @@
 package com.noah.mg.player.punish;
 
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.repository.PunishmentRepository;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.Lang;
+import lombok.Getter;
 
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public class PunishmentManager {
 
     private PunishmentRepository repository;
     private PlayerManager playerManager;
+    @Getter private final DatabaseExecutor database;
 
-    public PunishmentManager(PunishmentRepository repository, PlayerManager playerManager) {
+    public PunishmentManager(PunishmentRepository repository, PlayerManager playerManager, DatabaseExecutor database) {
         this.repository = repository;
         this.playerManager = playerManager;
+        this.database = database;
     }
 
     public PunishmentData load(SlimePlayer target) {
         return this.load(target.getUUID());
     }
 
-    /** Puts the stored mute on a player who has just joined. */
-    public void restoreMute(SlimePlayer target) {
-        target.setMute(this.load(target.getUUID()).getMute());
-    }
-
     public PunishmentData load(UUID uuid) {
         return this.repository.find(uuid);
     }
 
-    public Punishment createBan(SlimePlayer player, UUID target, String reason, Instant expiration) {
+    public void createBan(SlimePlayer player, UUID target, String reason, Instant expiration, Consumer<Punishment> created) {
         Punishment punishment = new Punishment(
                 player.getUUID(),
                 player.getDisplayName(),
@@ -40,15 +41,14 @@ public class PunishmentManager {
                 expiration == null ? null : Date.from(expiration),
                 new Date()
         );
-        this.repository.setBan(target, punishment);
-        return punishment;
+        this.write(player, "ban " + target, () -> this.repository.setBan(target, punishment), () -> created.accept(punishment));
     }
 
-    public void revokeBan(UUID target) {
-        this.repository.clearBan(target);
+    public void revokeBan(SlimePlayer issuer, UUID target, Runnable revoked) {
+        this.write(issuer, "unban " + target, () -> this.repository.clearBan(target), revoked);
     }
 
-    public Punishment createMute(SlimePlayer player, UUID target, String reason, Instant expiration) {
+    public void createMute(SlimePlayer player, UUID target, String reason, Instant expiration, Consumer<Punishment> created) {
         Punishment punishment = new Punishment(
                 player.getUUID(),
                 player.getDisplayName(),
@@ -57,17 +57,20 @@ public class PunishmentManager {
                 expiration == null ? null : Date.from(expiration),
                 new Date()
         );
-        this.repository.setMute(target, punishment);
-        this.updateOnlineMute(target, punishment);
-        return punishment;
+        this.write(player, "mute " + target, () -> this.repository.setMute(target, punishment), () -> {
+            this.updateOnlineMute(target, punishment);
+            created.accept(punishment);
+        });
     }
 
-    public void revokeMute(UUID target) {
-        this.repository.clearMute(target);
-        this.updateOnlineMute(target, null);
+    public void revokeMute(SlimePlayer issuer, UUID target, Runnable revoked) {
+        this.write(issuer, "unmute " + target, () -> this.repository.clearMute(target), () -> {
+            this.updateOnlineMute(target, null);
+            revoked.run();
+        });
     }
 
-    public Punishment createWarning(SlimePlayer player, UUID target, String reason) {
+    public void createWarning(SlimePlayer player, UUID target, String reason, Consumer<Punishment> created) {
         Punishment punishment = new Punishment(
                 player.getUUID(),
                 player.getDisplayName(),
@@ -76,13 +79,20 @@ public class PunishmentManager {
                 null,
                 new Date()
         );
-        this.repository.addWarning(target, punishment);
-        return punishment;
+        this.write(player, "warn " + target, () -> this.repository.addWarning(target, punishment), () -> created.accept(punishment));
     }
 
     private void updateOnlineMute(UUID target, Punishment mute) {
         SlimePlayer online = this.playerManager.getByUUID(target);
         if (online != null) online.setMute(mute);
+    }
+
+    /** The issuer is told if the write fails, so that they do not believe it happened. */
+    private void write(SlimePlayer issuer, String description, Runnable write, Runnable done) {
+        this.database.call(description, () -> {
+            write.run();
+            return null;
+        }, ignored -> done.run(), failure -> issuer.sendMessage(Lang.wrong("Punish", "Could not " + description + ".")));
     }
 
 }

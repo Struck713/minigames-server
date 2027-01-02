@@ -12,6 +12,7 @@ import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
+import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Arrays;
 import java.util.List;
@@ -50,89 +51,65 @@ public class FriendCommand extends Command {
 
         if (args.length == 2) {
             String targetName = args[1];
-            if (args[0].equalsIgnoreCase("add")) {
-                SlimePlayer target = this.playerManager.getByName(targetName);
+            boolean adding = args[0].equalsIgnoreCase("add");
+            if (!adding && !args[0].equalsIgnoreCase("remove")) return CommandReturn.HELP;
 
-                if (player.equals(target)) {
-                    player.sendMessage(Lang.wrong("Friend", "You can't friend yourself."));
-                    return CommandReturn.EXIT;
-                }
-
-                FriendData data = this.friendManager.load(player);
-                if (target == null) {
-                    UUID uuid = this.uuidManager.getUUID(targetName);
-                    if (uuid == null) {
-                        player.sendMessage(Lang.wrong("Friend", "%s does not exist.", targetName));
-                        return CommandReturn.EXIT;
-                    }
-
-                    switch (data.evaluate(uuid)) {
-                        case FriendData.FRIEND:
-                            player.sendMessage(Lang.wrong("Friend", "You are already friends with %s.", targetName));
-                            return CommandReturn.EXIT;
-                        case FriendData.REQUEST:
-                            this.friendManager.acceptFriendRequest(player, uuid, targetName);
-                            return CommandReturn.EXIT;
-                        case FriendData.SENT_REQUEST:
-                            player.sendMessage(Lang.wrong("Friend", "You have already sent a request to %s.", targetName));
-                            return CommandReturn.EXIT;
-                    }
-
-                    this.friendManager.sendFriendRequest(player, uuid, targetName);
-                    return CommandReturn.EXIT;
-                }
-
-                switch (data.evaluate(target)) {
-                    case FriendData.FRIEND:
-                        player.sendMessage(Lang.wrong("Friend", "You are already friends with %s.", targetName));
-                        return CommandReturn.EXIT;
-                    case FriendData.REQUEST:
-                        this.friendManager.acceptFriendRequest(player, target);
-                        return CommandReturn.EXIT;
-                    case FriendData.SENT_REQUEST:
-                        player.sendMessage(Lang.wrong("Friend", "You have already sent a request to %s.", targetName));
-                        return CommandReturn.EXIT;
-                }
-
-                this.friendManager.sendFriendRequest(player, target);
+            SlimePlayer target = this.playerManager.getByName(targetName);
+            if (player.equals(target)) {
+                player.sendMessage(Lang.wrong("Friend", adding ? "You can't friend yourself." : "You can't un-friend yourself."));
                 return CommandReturn.EXIT;
             }
 
-            if (args[0].equalsIgnoreCase("remove")) {
-                SlimePlayer target = this.playerManager.getByName(targetName);
-
-                if (player.equals(target)) {
-                    player.sendMessage(Lang.wrong("Friend", "You can't un-friend yourself."));
-                    return CommandReturn.EXIT;
-                }
-
-                FriendData data = this.friendManager.load(player);
-                if (target == null) {
-                    UUID uuid = this.uuidManager.getUUID(targetName);
-                    if (uuid == null) {
-                        player.sendMessage(Lang.wrong("Friend", "%s does not exist.", targetName));
-                        return CommandReturn.EXIT;
-                    }
-
-                    if (data.evaluate(uuid) != FriendData.FRIEND) {
-                        player.sendMessage(Lang.wrong("Friend", "You are not friends with %s!", targetName));
-                        return CommandReturn.EXIT;
-                    }
-
-                    this.friendManager.removeFriend(player, uuid, targetName);
-                    return CommandReturn.EXIT;
-                }
-
-                if (data.evaluate(target) != FriendData.FRIEND) {
-                    player.sendMessage(Lang.wrong("Friend", "You are not friends with %s!", targetName));
-                    return CommandReturn.EXIT;
-                }
-
-                this.friendManager.removeFriend(player, target);
-                return CommandReturn.EXIT;
-            }
+            UUID onlineUuid = target == null ? null : target.getUUID();
+            this.friendManager.getDatabase().call("look up " + targetName + " as a friend of " + player.getUUID(),
+                    () -> {
+                        UUID uuid = onlineUuid != null ? onlineUuid : this.uuidManager.getUUID(targetName);
+                        return Pair.of(uuid, this.friendManager.load(player));
+                    },
+                    found -> {
+                        UUID uuid = found.getLeft();
+                        if (uuid == null) {
+                            player.sendMessage(Lang.wrong("Friend", "%s does not exist.", targetName));
+                        } else if (adding) {
+                            this.add(player, uuid, targetName, found.getRight());
+                        } else {
+                            this.remove(player, uuid, targetName, found.getRight());
+                        }
+                    },
+                    failure -> player.sendMessage(Lang.wrong("Friend", "Something went wrong. Please try again.")));
+            return CommandReturn.EXIT;
         }
         return CommandReturn.HELP;
+    }
+
+    private void add(SlimePlayer player, UUID uuid, String targetName, FriendData data) {
+        SlimePlayer target = this.playerManager.getByUUID(uuid);
+        switch (data.evaluate(uuid)) {
+            case FriendData.FRIEND:
+                player.sendMessage(Lang.wrong("Friend", "You are already friends with %s.", targetName));
+                return;
+            case FriendData.REQUEST:
+                if (target != null) this.friendManager.acceptFriendRequest(player, target);
+                else this.friendManager.acceptFriendRequest(player, uuid, targetName);
+                return;
+            case FriendData.SENT_REQUEST:
+                player.sendMessage(Lang.wrong("Friend", "You have already sent a request to %s.", targetName));
+                return;
+        }
+
+        if (target != null) this.friendManager.sendFriendRequest(player, target);
+        else this.friendManager.sendFriendRequest(player, uuid, targetName);
+    }
+
+    private void remove(SlimePlayer player, UUID uuid, String targetName, FriendData data) {
+        if (data.evaluate(uuid) != FriendData.FRIEND) {
+            player.sendMessage(Lang.wrong("Friend", "You are not friends with %s!", targetName));
+            return;
+        }
+
+        SlimePlayer target = this.playerManager.getByUUID(uuid);
+        if (target != null) this.friendManager.removeFriend(player, target);
+        else this.friendManager.removeFriend(player, uuid, targetName);
     }
 
     @Override

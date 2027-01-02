@@ -48,4 +48,14 @@ public abstract class PlayerRepositoryContract extends StoreContract {
         assertEquals(99, store.players().find(id).getCoins());
     }
 
+    @Test
+    void coinsCanBeAddedToAStoredPlayer() {
+        UUID id = storedPlayer();
+
+        store.players().addCoins(id, 300);
+        store.players().addCoins(id, -100);
+
+        assertEquals(200, store.players().find(id).getCoins());
+    }
+
 }

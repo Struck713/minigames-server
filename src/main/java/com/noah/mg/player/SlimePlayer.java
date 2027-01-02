@@ -43,6 +43,9 @@ public class SlimePlayer {
     @Setter private transient Parkour parkour;
     @Setter private transient int parkourCheckpoint;
     private final transient Map<Cosmetic.Type, Cosmetic> activeCosmetics = new EnumMap<>(Cosmetic.Type.class);
+    // Kept while online so that neither needs to be read back from the database.
+    private final transient Map<Cosmetic.Type, String> storedCosmetics = new EnumMap<>(Cosmetic.Type.class);
+    @Setter private transient StatisticsManager.TimeStatistics timeStatistics;
 
     @Setter private transient boolean edit;
     // volatile: chat reads it off the main thread
@@ -74,6 +77,11 @@ public class SlimePlayer {
         player.levels.setLevel(level);
         player.levels.setExp(exp);
         return player;
+    }
+
+    /** A copy of the stored values, safe to hand to another thread. */
+    public SlimePlayer snapshot() {
+        return restore(this.uuid, this.rank, this.coins, this.crates, this.levels.getLevel(), this.levels.getExp());
     }
 
     public UUID getUUID() { return this.uuid; }
