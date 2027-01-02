@@ -34,6 +34,18 @@ public class ItemUtil {
         return ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
     }
 
+    private static final NamespacedKey ID_KEY = NamespacedKey.fromString("minigames:item_id");
+
+    public static void setId(ItemMeta meta, ItemId id) {
+        meta.getPersistentDataContainer().set(ID_KEY, PersistentDataType.STRING, id.name());
+    }
+
+    /** @return null if the item is not one the plugin tagged */
+    public static ItemId readId(ItemStack itemStack) {
+        if (itemStack == null || !itemStack.hasItemMeta()) return null;
+        return ItemId.fromStored(itemStack.getItemMeta().getPersistentDataContainer().get(ID_KEY, PersistentDataType.STRING));
+    }
+
     public static void drop(Location location, ItemStack itemStack) {
         Item item = location.getWorld().dropItem(location, itemStack);
         if (itemStack.hasItemMeta() && itemStack.getItemMeta().hasDisplayName()) {
@@ -83,6 +95,8 @@ public class ItemUtil {
         meta.setTitle(name);
         meta.setPages(pages);
         meta.setAuthor(ServerConstants.SERVER_NAME);
+        // the only book the plugin hands out is the lobby's How To Play
+        setId(meta, ItemId.LOBBY_HOW_TO_PLAY);
         stack.setItemMeta(meta);
         return stack;
     }
