@@ -2,7 +2,6 @@ package com.noah.mg.game.mode.zombiesurvival;
 
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameSettings;
-import com.noah.mg.game.PlayerGameListener;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.SlimePlayer;
@@ -139,7 +138,7 @@ public class ZombieSurvival extends Game {
     }
 
     @Override
-    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(SlimePlayer playerData, ClickType type, ItemStack itemStack) {
         if (this.gunManager.handle(playerData, type, itemStack)) return true;
         return false;
     }

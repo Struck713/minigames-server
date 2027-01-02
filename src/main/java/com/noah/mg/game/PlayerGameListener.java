@@ -18,10 +18,6 @@ import java.util.List;
 
 public class PlayerGameListener implements Listener {
 
-    public enum ClickType {
-        LEFT, RIGHT;
-    }
-
     private PlayerManager playerManager;
 
     public PlayerGameListener(PlayerManager playerManager) {

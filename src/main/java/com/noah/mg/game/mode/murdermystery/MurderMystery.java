@@ -25,7 +25,6 @@ import org.bukkit.util.Vector;
 
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameSettings;
-import com.noah.mg.game.PlayerGameListener;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.payout.Payout;
@@ -238,7 +237,7 @@ public class MurderMystery extends Game {
     }
 
     @Override
-    public boolean playerInteractWithItem(SlimePlayer player, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(SlimePlayer player, ClickType type, ItemStack itemStack) {
         ItemId id = ItemUtil.readId(itemStack);
         if (id == null) return true;
 

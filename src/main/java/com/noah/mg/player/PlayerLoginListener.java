@@ -26,6 +26,7 @@ import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameItems;
+import com.noah.mg.hub.HubItems;
 import com.noah.mg.hub.LobbyScoreboard;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
@@ -162,7 +163,7 @@ public class PlayerLoginListener implements Listener {
         if (status == PlayerDataEvent.Status.JOIN_SERVER) {
 
             playerData.setScoreboard(new LobbyScoreboard());
-            PlayerUtil.giveJoinItems(player);
+            HubItems.give(player);
             playerData.addExperience(0);
 
             playerData.getStoredCosmetics().forEach((type, name) -> {

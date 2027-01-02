@@ -3,13 +3,13 @@ package com.noah.mg.player.friends;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.menu.Page;
+import com.noah.mg.player.PlayerHead;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
-import com.noah.mg.util.item.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -196,7 +196,7 @@ public class FriendMenu extends Menu {
                 : profile(friend.uuid(), friend.name());
 
         this.addButton(slot,
-                ItemUtil.createHead(player, profile, friend.timeStatistics()),
+                PlayerHead.create(player, profile, friend.timeStatistics()),
                 type -> {
                     if (!player.isOnline()) {
                         this.playerData.sendMessage(Lang.wrong("Friend", "%s is not online!", friend.name()));

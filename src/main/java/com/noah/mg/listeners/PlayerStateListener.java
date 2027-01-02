@@ -5,7 +5,6 @@ import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.CosmeticsMenu;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
-import com.noah.mg.game.PlayerGameListener;
 import com.noah.mg.game.kit.KitMenu;
 import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.game.menu.GameInventory;
@@ -90,8 +89,8 @@ public class PlayerStateListener implements Listener {
                 }
 
                 Action action = event.getAction();
-                PlayerGameListener.ClickType type = PlayerGameListener.ClickType.LEFT;
-                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = PlayerGameListener.ClickType.RIGHT;
+                Game.ClickType type = Game.ClickType.LEFT;
+                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = Game.ClickType.RIGHT;
 
                 boolean cancelled = false;
                 if (hand != null) cancelled = game.playerInteractWithItem(playerData, type, hand);

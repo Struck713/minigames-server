@@ -149,7 +149,7 @@ public class Hub extends JavaPlugin {
         this.friendManager = new FriendManager(this.dataStore.friends(), this.playerManager, this.database);
         this.punishmentManager = new PunishmentManager(this.dataStore.punishments(), this.playerManager, this.database);
         this.uuidManager = new UUIDManager(this.dataStore.names());
-        this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
+        this.commandManager = new CommandManager(this, this.playerManager);
         this.cosmeticManager = new CosmeticManager(this.dataStore.cosmetics(), this.database);
         this.ownedKitManager = new OwnedKitManager(this.dataStore.kits(), transactions);
 

@@ -17,10 +17,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 import java.util.Arrays;
 import java.util.Date;
 
+/** Shows and logs what players type. */
 public class PlayerChatListener implements Listener {
 
     private PlayerManager playerManager;
@@ -80,6 +82,13 @@ public class PlayerChatListener implements Listener {
             if (playerData.isGame()) continue;
             playerData.sendMessage(format);
         }
+    }
+
+    @EventHandler
+    public void onCommand(PlayerCommandPreprocessEvent event) {
+        SlimePlayer player = this.playerManager.getByPlayer(event.getPlayer());
+        if (player == null) return; // a log row needs a stored player
+        this.logManager.log(new LogData(player.getUUID(), new Date(), event.getMessage()));
     }
 
 }

@@ -3,7 +3,6 @@ package com.noah.mg.game.mode.iceball;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameSettings;
-import com.noah.mg.game.PlayerGameListener;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
@@ -178,7 +177,7 @@ public class IceBall extends Game {
     }
 
     @Override
-    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(SlimePlayer playerData, ClickType type, ItemStack itemStack) {
         ItemId id = ItemUtil.readId(itemStack);
         if (id == null) return false;
 

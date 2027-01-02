@@ -3,7 +3,6 @@ package com.noah.mg.game.mode.blockhunt;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameSettings;
-import com.noah.mg.game.PlayerGameListener;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.kit.Kit;
 import com.noah.mg.game.kit.KitManager;
@@ -222,8 +221,8 @@ public class BlockHunt extends Game {
     }
 
     @Override
-    public boolean playerInteractAtBlock(SlimePlayer player, PlayerGameListener.ClickType type, Block block) {
-        if (type == PlayerGameListener.ClickType.RIGHT) {
+    public boolean playerInteractAtBlock(SlimePlayer player, ClickType type, Block block) {
+        if (type == ClickType.RIGHT) {
             this.lastRightClicks.put(player.getUUID(), System.currentTimeMillis());
             this.restoreSolidBlocksFor(player.toBukkit());
         }
@@ -249,7 +248,7 @@ public class BlockHunt extends Game {
     }
 
     @Override
-    public boolean playerInteractWithItem(SlimePlayer player, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean playerInteractWithItem(SlimePlayer player, ClickType type, ItemStack itemStack) {
         // never cancels, or holding an item would stop players from opening doors
         if (!this.roles.isHider(player)) return false;
 

@@ -3,7 +3,6 @@ package com.noah.mg.game.mode.hungergames;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameSettings;
-import com.noah.mg.game.PlayerGameListener.ClickType;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;

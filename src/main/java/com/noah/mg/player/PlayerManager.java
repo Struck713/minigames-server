@@ -7,6 +7,7 @@ import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.PlayerRepository;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
+import com.noah.mg.hub.HubItems;
 import com.noah.mg.hub.LobbyScoreboard;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
@@ -135,7 +136,7 @@ public class PlayerManager {
         this.leaveGame(player);
         Player bukkitPlayer = player.toBukkit();
         PlayerUtil.reset(bukkitPlayer);
-        PlayerUtil.giveJoinItems(bukkitPlayer);
+        HubItems.give(bukkitPlayer);
 
         player.setScoreboard(new LobbyScoreboard());
         player.teleport(ServerConstants.getSpawnLocation());

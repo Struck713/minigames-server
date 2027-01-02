@@ -3,8 +3,6 @@ package com.noah.mg.command;
 import com.noah.mg.Hub;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.log.LogData;
-import com.noah.mg.player.log.LogManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.command.CommandMap;
@@ -12,12 +10,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerCommandSendEvent;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.logging.Level;
@@ -29,13 +25,11 @@ public class CommandManager implements Listener {
     private Hub plugin;
     private List<Command> commands;
     private PlayerManager playerManager;
-    private LogManager logManager;
 
-    public CommandManager(Hub plugin, PlayerManager playerManager, LogManager logManager) {
+    public CommandManager(Hub plugin, PlayerManager playerManager) {
         this.plugin = plugin;
         this.commands = new ArrayList<>();
         this.playerManager = playerManager;
-        this.logManager = logManager;
     }
 
     public void register(Command command) {
@@ -78,16 +72,6 @@ public class CommandManager implements Listener {
             if (command == null) return false;
             return data.getRank().getPower() < command.getPermissionLevel();
         });
-    }
-
-    @EventHandler
-    public void onCommand(PlayerCommandPreprocessEvent event) {
-        Player player = event.getPlayer();
-        SlimePlayer data = playerManager.getByPlayer(player);
-        if (data == null) return; // a log row needs a stored player
-        String string = event.getMessage();
-
-        this.logManager.log(new LogData(data.getUUID(), new Date(), string)); // log command
     }
 
     private CommandMap cachedCommandMap;

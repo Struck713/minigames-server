@@ -1,7 +1,7 @@
 package com.noah.mg.game.mode.zombiesurvival;
 
 import com.noah.mg.Hub;
-import com.noah.mg.game.PlayerGameListener;
+import com.noah.mg.game.Game;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemUtil;
 import org.apache.commons.lang3.tuple.Pair;
@@ -43,7 +43,7 @@ public class GunManager {
         player.toBukkit().updateInventory();
     }
 
-    public boolean handle(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) {
+    public boolean handle(SlimePlayer playerData, Game.ClickType type, ItemStack itemStack) {
         String unique = ItemUtil.readUnique(this.plugin, itemStack);
         if (unique == null) return false;
 
@@ -53,7 +53,7 @@ public class GunManager {
                 .orElse(null);
 
         if (data == null) return false;
-        if (type == PlayerGameListener.ClickType.LEFT) return false;
+        if (type == Game.ClickType.LEFT) return false;
         data.fire();
 
         return true;

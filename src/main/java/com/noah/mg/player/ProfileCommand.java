@@ -14,7 +14,6 @@ import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
-import com.noah.mg.util.item.ItemUtil;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -123,7 +122,7 @@ public class ProfileCommand extends Command {
         Menu menu = new Menu(player, "Profile > " + profile.getName(), 27);
         menu.open();
 
-        menu.addButton(11, ItemUtil.createHead(target, profile, found.timeStats()));
+        menu.addButton(11, PlayerHead.create(target, profile, found.timeStats()));
 
         this.addGameStatistics(menu, found);
         this.addWarningsButton(menu, found.warnings());

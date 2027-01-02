@@ -18,6 +18,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -30,6 +31,7 @@ import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.map.MapStore;
 import com.noah.mg.game.menu.MapVoteMenu;
 import com.noah.mg.game.payout.Payout;
+import com.noah.mg.hub.HubItems;
 import com.noah.mg.player.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
@@ -271,7 +273,7 @@ public class GameLobby {
         Player bukkitPlayer = player.toBukkit();
 
         PlayerUtil.reset(bukkitPlayer);
-        PlayerUtil.giveJoinItems(bukkitPlayer);
+        HubItems.give(bukkitPlayer);
 
         this.giveLobbyHotbar(bukkitPlayer);
 
@@ -285,7 +287,18 @@ public class GameLobby {
         PlayerInventory inventory = player.getInventory();
         inventory.setItem(0, GameLobby.VOTING_ITEM);
         inventory.setItem(1, GameLobby.KIT_ITEM);
-        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", this.game.getName()));
+        inventory.setItem(7, this.createHowToPlayBook());
+    }
+
+    private ItemStack createHowToPlayBook() {
+        ItemStack book = new ItemStack(Material.WRITTEN_BOOK);
+        BookMeta meta = (BookMeta) book.getItemMeta();
+        meta.setDisplayName(ServerConstants.PRIMARY_COLOR + "How To Play");
+        meta.setTitle(this.game.getName());
+        meta.setAuthor(ServerConstants.SERVER_NAME);
+        ItemUtil.setId(meta, ItemId.LOBBY_HOW_TO_PLAY);
+        book.setItemMeta(meta);
+        return book;
     }
 
     private void runSafely(String task, Runnable runnable) {
@@ -303,7 +316,7 @@ public class GameLobby {
         player.setScoreboard(new GameLobbyScoreboard(game, id));
 
         PlayerUtil.reset(bukkitPlayer);
-        PlayerUtil.giveJoinItems(bukkitPlayer);
+        HubItems.give(bukkitPlayer);
 
         this.game.getPlayers().add(player);
 

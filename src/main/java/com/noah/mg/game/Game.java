@@ -34,6 +34,8 @@ public abstract class Game {
     /** A player at or below this height has fallen out of the map. */
     public static final int VOID_HEIGHT = 5;
 
+    public enum ClickType { LEFT, RIGHT }
+
     public enum State {
         LOBBY("Lobby"),
         PRE_STARTED("Prestarted"),
@@ -160,10 +162,10 @@ public abstract class Game {
      * Lets a game tell a left-click on a block from a right-click.
      * @return true to cancel the click
      */
-    public boolean playerInteractAtBlock(SlimePlayer playerData, PlayerGameListener.ClickType type, Block block) { return this.playerInteractAtBlock(playerData, block); }
+    public boolean playerInteractAtBlock(SlimePlayer playerData, ClickType type, Block block) { return this.playerInteractAtBlock(playerData, block); }
 
     /** @return true to cancel using the held item */
-    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
+    public boolean playerInteractWithItem(SlimePlayer playerData, ClickType type, ItemStack itemStack) { return false; }
 
     /** @return true to leave the item on the ground */
     public boolean playerPickupItem(SlimePlayer playerData, Item item) { return !this.canDropItems(); }
