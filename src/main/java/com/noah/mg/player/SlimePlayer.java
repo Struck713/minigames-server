@@ -6,11 +6,14 @@ import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.scoreboard.ScoreboardType;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
+import com.noah.mg.util.Lang;
+import com.noah.mg.util.player.SoundUtil;
 import lombok.Getter;
 import lombok.Setter;
 import net.md_5.bungee.api.chat.BaseComponent;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 
@@ -70,6 +73,31 @@ public class SlimePlayer {
 
     public UUID getUUID() { return this.uuid; }
     public SlimeLevel getLevels() { return this.levels; }
+
+    /** Adding 0 settles stored experience that already covers a level. */
+    public void addExperience(int amount) {
+        int levelsGained = this.levels.addExp(amount);
+        this.refreshExperienceBar();
+        if (levelsGained == 0 || !isOnline()) return;
+
+        this.sendMessage(Lang.DIVIDER);
+        this.sendMessage(" ");
+        this.sendMessage(ChatColor.GREEN + ChatColor.BOLD.toString() + "Level up!");
+        this.sendMessage(" ");
+        this.sendMessage(ChatColor.GRAY + "You are now " + ChatColor.WHITE + "Level " + this.levels.getLevel() + ChatColor.GRAY + "!");
+        if (this.levels.getLevel() < SlimeLevel.MAXIMUM_LEVEL) {
+            this.sendMessage(ChatColor.GRAY + "You need " + ChatColor.WHITE + this.levels.getExpNeeded() + " exp" + ChatColor.GRAY + " to get to the next level.");
+        }
+        this.sendMessage(" ");
+        this.sendMessage(Lang.DIVIDER);
+        SoundUtil.send(this.player, Sound.ENTITY_PLAYER_LEVELUP);
+    }
+
+    public void refreshExperienceBar() {
+        if (!isOnline() || this.levels.getLevel() < 0) return;
+        this.player.setExp(this.levels.getProgress());
+        this.player.setLevel(this.levels.getLevel());
+    }
 
     public void setRank(SlimeRank rank) {
         this.rank = rank;

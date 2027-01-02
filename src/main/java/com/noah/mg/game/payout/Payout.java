@@ -57,7 +57,8 @@ public class Payout {
         this.items.sort(Comparator.comparingInt(o -> o.getType().ordinal()));
         this.items.forEach(item -> {
             this.player.sendMessage(item.message());
-            item.execute(this.player);
+            // Experience is added after the summary, so that a level up is announced below it.
+            if (item.getType() != PayoutType.EXPERIENCE) item.execute(this.player);
         });
 
         this.player.sendMessage(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + ChatColor.BOLD + "------");
@@ -76,9 +77,10 @@ public class Payout {
 
         this.player.sendMessage(" ");
         this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.COIN.getColor() + this.player.getCoins() + " coins" + ChatColor.GRAY + ".");
-        this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + this.player.getLevels().getExp() + " exp" + ChatColor.GRAY + ".");
+        this.player.sendMessage(ChatColor.GRAY + "You now have " + PayoutType.EXPERIENCE.getColor() + (this.player.getLevels().getExp() + totalExp) + " exp" + ChatColor.GRAY + ".");
         this.player.sendMessage(" ");
         this.player.sendMessage(Lang.DIVIDER);
+        PayoutType.EXPERIENCE.execute(this.player, totalExp);
 
         this.items = null;
     }

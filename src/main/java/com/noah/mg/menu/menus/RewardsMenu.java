@@ -2,7 +2,6 @@ package com.noah.mg.menu.menus;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
-import com.noah.mg.player.SlimeLevel;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
@@ -49,13 +48,12 @@ public class RewardsMenu extends Menu {
                 }
 
                 playerData.setCoins(playerData.getCoins() + coins);
-                SlimeLevel data = playerData.getLevels();
-                data.setExp(data.getExp() + exp);
 
                 rewardsStats.setNextDailyReward();
                 statisticsManager.setRewardStatistics(playerData, rewardsStats);
 
                 playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
+                playerData.addExperience(exp);
                 RewardsMenu.this.close();
         });
 
