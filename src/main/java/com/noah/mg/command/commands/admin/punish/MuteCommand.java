@@ -98,7 +98,7 @@ public class MuteCommand {
 
                 this.punishmentManager.revokeMute(uuid);
                 if (target != null) {
-                    target.setMuted(true);
+                    target.setMuted(false);
                     this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was unmuted by %s.", target.getDisplayName(), player.getDisplayName());
                 } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was unmuted by %s.", args[0], player.getDisplayName());
 
