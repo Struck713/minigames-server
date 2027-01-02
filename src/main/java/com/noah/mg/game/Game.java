@@ -17,9 +17,9 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.TitleUtil;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
@@ -76,35 +76,45 @@ public abstract class Game {
     private String shortName;
     private List<String> information;
     private Game.State state;
-    private int maxPlayers;
-    private int minPlayers;
-    private int gameTime;
-    private int lobbyTime;
-    private int pregameTime = 10;
+
+    private final GameSettings settings;
+    @Setter(AccessLevel.NONE) private Round round;
 
     private ArrayList<SlimePlayer> players;
-    private ArrayList<SlimePlayer> alive;
-    private ArrayList<SlimePlayer> spectators;
-    private Map map;
-
-    private SlimeRank requiredRank = SlimeRank.MEMBER;
-    @Accessors(fluent = true) private boolean canDropItems = false;
-    @Accessors(fluent = true) private boolean canSwapHands = false;
-    @Accessors(fluent = true) private boolean canManageInventory = false;
-    @Accessors(fluent = true) private boolean doDamage = false;
-    @Accessors(fluent = true) private boolean doSaturation = false;
-    private boolean unending = false;
-
-    private boolean soloMode;
-    private boolean timeMode;
-
-    /** Null until the round is decided. An empty list means it was decided that nobody won. */
-    private List<SlimePlayer> winners;
-    private java.util.Map<SlimePlayer, Long> trackedTime;
-    private long startTime;
 
     private GameScoreboard gameScoreboard;
     private KitManager kitManager;
+
+    protected Game(GameSettings settings) {
+        this.settings = settings;
+        this.round = new Round(settings);
+    }
+
+    /** Drops everything about the last round. */
+    void startNewRound() { this.round = new Round(this.settings); }
+
+    public int getMinPlayers() { return this.settings.minPlayers(); }
+    public int getMaxPlayers() { return this.settings.maxPlayers(); }
+    public int getGameTime() { return this.settings.gameDurationSeconds(); }
+    public int getLobbyTime() { return this.settings.lobbyDurationSeconds(); }
+    public int getPregameTime() { return this.settings.pregameDurationSeconds(); }
+    public SlimeRank getRequiredRank() { return this.settings.requiredRank(); }
+    public boolean isUnending() { return this.settings.unending(); }
+    public boolean canDropItems() { return this.settings.canDropItems(); }
+    public boolean canSwapHands() { return this.settings.canSwapHands(); }
+    public boolean canManageInventory() { return this.settings.canManageInventory(); }
+    public boolean doDamage() { return this.settings.doDamage(); }
+    public boolean doSaturation() { return this.settings.doSaturation(); }
+
+    public ArrayList<SlimePlayer> getAlive() { return this.round.getAlive(); }
+    public ArrayList<SlimePlayer> getSpectators() { return this.round.getSpectators(); }
+    public Map getMap() { return this.round.getMap(); }
+    public List<SlimePlayer> getWinners() { return this.round.getWinners(); }
+    public java.util.Map<SlimePlayer, Long> getTrackedTime() { return this.round.getTrackedTime(); }
+    public long getStartTime() { return this.round.getStartTime(); }
+    public boolean isSoloMode() { return this.round.isSoloMode(); }
+    public boolean isTimeMode() { return this.round.isTimeMode(); }
+    public void setTimeMode(boolean timeMode) { this.round.setTimeMode(timeMode); }
 
     /**
      * The type a map's data.json is read into. A game whose maps hold more than points returns
@@ -132,10 +142,10 @@ public abstract class Game {
     public void leave(SlimePlayer data) {}
 
     /** @return true to cancel damage dealt by another player */
-    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) { return !this.doDamage; }
+    public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) { return !this.doDamage(); }
 
     /** @return true to cancel damage with no attacking player, such as a fall */
-    public boolean playerDamage(SlimePlayer player, double damage) { return !this.doDamage; }
+    public boolean playerDamage(SlimePlayer player, double damage) { return !this.doDamage(); }
 
     /** @return true to cancel the movement */
     public boolean playerMove(SlimePlayer playerData) { return false; }
@@ -176,10 +186,10 @@ public abstract class Game {
     public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) { return true; }
 
     /** @return true to cancel damage a player deals to a creature */
-    public boolean entityDamage(SlimePlayer player, LivingEntity entity, double damage) { return !this.doDamage; }
+    public boolean entityDamage(SlimePlayer player, LivingEntity entity, double damage) { return !this.doDamage(); }
 
     /** @return true to cancel the hit that would kill a creature, keeping it alive */
-    public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return !this.doDamage; }
+    public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return !this.doDamage(); }
 
     /** @return true to keep the player in the vehicle */
     public boolean vehicleExit(SlimePlayer playerData) {
@@ -189,19 +199,16 @@ public abstract class Game {
     public void kill(SlimePlayer player, String reason) {
         if (!this.getAlive().contains(player)) return;
 
-        if (this.isTimeMode()) {
-            if (this.trackedTime == null) this.trackedTime = new HashMap<>();
-            this.trackedTime.put(player, (System.currentTimeMillis() - this.startTime));
-        }
+        if (this.isTimeMode()) this.getTrackedTime().put(player, System.currentTimeMillis() - this.getStartTime());
 
         Player bukkitPlayer = player.toBukkit();
         bukkitPlayer.setGameMode(GameMode.SPECTATOR);
         bukkitPlayer.getInventory().clear();
 
-        if (!this.alive.isEmpty()) bukkitPlayer.teleport(this.alive.get(0).toBukkit());
+        if (!this.getAlive().isEmpty()) bukkitPlayer.teleport(this.getAlive().get(0).toBukkit());
         if (reason != null) this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
 
-        this.alive.remove(player);
+        this.getAlive().remove(player);
     }
 
     /** Teleports every living player to one of the map's spawns. */
@@ -214,20 +221,20 @@ public abstract class Game {
     }
 
     public void setWinners(SlimePlayer... winners) { this.setWinners(Arrays.asList(winners)); }
-    public void setWinners(List<SlimePlayer> winners) { this.winners = new ArrayList<>(winners); }
-    public void clearWinners() { this.winners = null; }
-    public boolean hasDecidedWinners() { return this.winners != null; }
+    public void setWinners(List<SlimePlayer> winners) { this.round.setWinners(new ArrayList<>(winners)); }
+    public boolean hasDecidedWinners() { return this.getWinners() != null; }
 
     /** Who wins a round that ends before the game has decided: time ran out, it was stopped or too many left. */
-    public List<SlimePlayer> winnersWhenTimeRunsOut() { return new ArrayList<>(this.alive); }
+    public List<SlimePlayer> winnersWhenTimeRunsOut() { return new ArrayList<>(this.getAlive()); }
 
     public String listWinners() {
-        if (this.winners == null || this.winners.isEmpty()) return ChatColor.GRAY + "No winner"; // no winners, list is empty or null
+        List<SlimePlayer> winners = this.getWinners();
+        if (winners == null || winners.isEmpty()) return ChatColor.GRAY + "No winner"; // no winners, list is empty or null
 
         // list the first winner
-        String list = ChatColor.WHITE + this.winners.get(0).getName();
-        if (this.winners.size() == 2) list += ChatColor.GRAY + " and " + ChatColor.WHITE + this.winners.get(1).getName(); // if it's two, list first and second
-        else if (this.winners.size() > 2) list += ChatColor.GRAY + " and " + ChatColor.WHITE + (this.winners.size() - 1) + " others"; // if more than 2, first winner + amount of others
+        String list = ChatColor.WHITE + winners.get(0).getName();
+        if (winners.size() == 2) list += ChatColor.GRAY + " and " + ChatColor.WHITE + winners.get(1).getName(); // if it's two, list first and second
+        else if (winners.size() > 2) list += ChatColor.GRAY + " and " + ChatColor.WHITE + (winners.size() - 1) + " others"; // if more than 2, first winner + amount of others
 
         return list + ChatColor.GRAY + " won!";
     }
@@ -258,7 +265,7 @@ public abstract class Game {
         }
 
         if (this.isTimeMode()) {
-            long time = this.trackedTime.getOrDefault(player, 0L) / 1000;
+            long time = this.getTrackedTime().getOrDefault(player, 0L) / 1000;
             if (time > 0) {
                 String reason = "surviving " + Lang.number(time, "second");
                 int coins = (int) (time / RandomUtil.random(5, 10));
@@ -284,10 +291,9 @@ public abstract class Game {
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }
-    public boolean isWinner(SlimePlayer player) { return this.winners != null && this.winners.contains(player); }
+    public boolean isWinner(SlimePlayer player) { return this.hasDecidedWinners() && this.getWinners().contains(player); }
     public boolean isBoosted() { return this.gameManager.isBoosted(this.gameItem); }
 
-    public void setUnending(boolean unending) { this.unending = unending; this.gameTime = 1; }
     public void setInformation(String... information) { this.setInformation(Arrays.asList(information)); }
     public void setInformation(List<String> information) { this.information = information; }
 

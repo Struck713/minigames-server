@@ -24,6 +24,7 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import com.noah.mg.game.Game;
+import com.noah.mg.game.GameSettings;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
@@ -92,6 +93,15 @@ public class MurderMystery extends Game {
 
     }
 
+    public MurderMystery() {
+        super(GameSettings.builder()
+                .minPlayers(3)
+                .maxPlayers(16)
+                .lobbyDurationSeconds(60)
+                .gameDurationSeconds(360)
+                .build());
+    }
+
     @Override
     public void load() {
         this.setName("Murder Mystery");
@@ -103,14 +113,7 @@ public class MurderMystery extends Game {
                 INNOCENT_TAG + ChatColor.GRAY + " - " + ChatColor.WHITE + "Run for your life! Help the Sheriff find the murderer."
         );
 
-        this.setMinPlayers(3);
-        this.setMaxPlayers(16);
-        this.setLobbyTime(60);
-        this.setGameTime(360);
         this.setGameScoreboard(new MurderMysteryScoreboard(this, this.getPlayerManager()));
-
-        this.canSwapHands(false);
-        this.canDropItems(false);
 
 //        this.setKitManager(new KitManager(
 //                this,

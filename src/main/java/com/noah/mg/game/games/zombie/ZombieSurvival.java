@@ -1,6 +1,7 @@
 package com.noah.mg.game.games.zombie;
 
 import com.noah.mg.game.Game;
+import com.noah.mg.game.GameSettings;
 import com.noah.mg.game.games.zombie.gun.GunManager;
 import com.noah.mg.game.games.zombie.gun.GunSingleShot;
 import com.noah.mg.game.map.Map;
@@ -35,6 +36,15 @@ public class ZombieSurvival extends Game {
     public static final ItemStack SINGLE_AMMO = new ItemBuilder(Material.CLAY_BALL).name("Bullet").id(ItemId.ZOMBIE_SURVIVAL_BULLET).amount(1).build();
     public static final ItemStack SHELLS_AMMO = new ItemBuilder(Material.BRICK).name("Shells").id(ItemId.ZOMBIE_SURVIVAL_SHELLS).amount(1).build();
 
+    public ZombieSurvival() {
+        super(GameSettings.builder()
+                .minPlayers(1)
+                .maxPlayers(8)
+                .lobbyDurationSeconds(60)
+                .unending(true)
+                .build());
+    }
+
     @Override
     public void load() {
         this.setName("Zombie Survival");
@@ -43,10 +53,6 @@ public class ZombieSurvival extends Game {
                 "Survive all " + ZombieWaves.FINAL_WAVE + " waves!"
         );
 
-        this.setMinPlayers(1);
-        this.setMaxPlayers(8);
-        this.setLobbyTime(60);
-        this.setUnending(true);
         this.setGameScoreboard(new ZombieSurvivalScoreboard(this, this.getPlayerManager()));
 
         this.bossBar = Bukkit.createBossBar("Loading..", BarColor.GREEN, BarStyle.SOLID);

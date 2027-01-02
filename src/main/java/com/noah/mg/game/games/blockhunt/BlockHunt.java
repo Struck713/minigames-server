@@ -2,6 +2,7 @@ package com.noah.mg.game.games.blockhunt;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.GameSettings;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.games.blockhunt.kits.JesterKit;
 import com.noah.mg.game.games.blockhunt.kits.SprinterKit;
@@ -92,6 +93,16 @@ public class BlockHunt extends Game {
     private BlockHuntRoles<SlimePlayer> roles = BlockHuntRoles.none();
     private int hidingSecondsLeft;
 
+    public BlockHunt() {
+        super(GameSettings.builder()
+                .minPlayers(2)
+                .maxPlayers(16)
+                .lobbyDurationSeconds(60)
+                .pregameDurationSeconds(ROLE_REVEAL_SECONDS)
+                .gameDurationSeconds(HIDING_SECONDS + SEEKING_SECONDS)
+                .build());
+    }
+
     @Override
     public Class<BlockHuntMap> getMapClass() { return BlockHuntMap.class; }
 
@@ -109,11 +120,6 @@ public class BlockHunt extends Game {
                 "Found hiders join the seekers."
         );
 
-        this.setMinPlayers(2);
-        this.setMaxPlayers(16);
-        this.setLobbyTime(60);
-        this.setPregameTime(ROLE_REVEAL_SECONDS);
-        this.setGameTime(HIDING_SECONDS + SEEKING_SECONDS);
         this.setGameScoreboard(new BlockHuntScoreboard(this));
         this.setKitManager(new KitManager(
                 this,

@@ -2,6 +2,7 @@ package com.noah.mg.game.games.iceball;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.GameSettings;
 import com.noah.mg.game.cooldown.CooldownManager;
 import com.noah.mg.game.games.iceball.kits.HotSwapKit;
 import com.noah.mg.game.games.iceball.kits.LeaperKit;
@@ -33,6 +34,15 @@ public class IceBall extends Game {
 
     private CooldownManager cooldownManager;
 
+    public IceBall() {
+        super(GameSettings.builder()
+                .minPlayers(2)
+                .maxPlayers(16)
+                .lobbyDurationSeconds(60)
+                .gameDurationSeconds(240)
+                .build());
+    }
+
     @Override
     public void load() {
         this.setName("Ice Ball");
@@ -41,11 +51,6 @@ public class IceBall extends Game {
                 ChatColor.WHITE + "Shoot the ground to slowly break it and spleef other players!"
         );
 
-        this.setMinPlayers(2);
-        this.setMaxPlayers(16);
-        this.setLobbyTime(60);
-        this.setGameTime(240);
-        this.canDropItems(false);
         this.setGameScoreboard(new IceBallScoreboard(this));
 
         this.setKitManager(new KitManager(
