@@ -98,7 +98,8 @@ public abstract class Game {
     private boolean soloMode;
     private boolean timeMode;
 
-    private List<SlimePlayer> winners = Collections.emptyList();
+    /** Null until the round is decided. An empty list means it was decided that nobody won. */
+    private List<SlimePlayer> winners;
     private java.util.Map<SlimePlayer, Long> trackedTime;
     private long startTime;
 
@@ -195,7 +196,12 @@ public abstract class Game {
     }
 
     public void setWinners(SlimePlayer... winners) { this.setWinners(Arrays.asList(winners)); }
-    public void setWinners(List<SlimePlayer> winners) { this.winners = winners; }
+    public void setWinners(List<SlimePlayer> winners) { this.winners = new ArrayList<>(winners); }
+    public void clearWinners() { this.winners = null; }
+    public boolean hasDecidedWinners() { return this.winners != null; }
+
+    /** Who wins a round that ends before the game has decided: time ran out, it was stopped or too many left. */
+    public List<SlimePlayer> winnersWhenTimeRunsOut() { return new ArrayList<>(this.alive); }
 
     public String listWinners() {
         if (this.winners == null || this.winners.isEmpty()) return ChatColor.GRAY + "No winner"; // no winners, list is empty or null

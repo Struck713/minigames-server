@@ -292,6 +292,9 @@ public class BlockHunt extends Game {
     }
 
     @Override
+    public List<SlimePlayer> winnersWhenTimeRunsOut() { return this.roles.winners(); }
+
+    @Override
     public Payout getPayout(SlimePlayer player) {
         Payout payout = super.getPayout(player);
         int finds = this.findCounts.getOrDefault(player.getUUID(), 0);

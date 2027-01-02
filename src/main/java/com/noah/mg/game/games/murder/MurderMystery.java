@@ -209,6 +209,11 @@ public class MurderMystery extends Game {
     }
 
     @Override
+    public List<SlimePlayer> winnersWhenTimeRunsOut() {
+        return MurderMysteryRules.winnersWhenTimeRunsOut(this.getAlive(), this.murder);
+    }
+
+    @Override
     public Payout getPayout(SlimePlayer player) {
         Payout payout = super.getPayout(player);
         if (isMurder(player)) payout.add(new PayoutItem(PayoutType.COIN, (this.kills * 25), Lang.number(this.kills, "kill")));
