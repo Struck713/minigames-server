@@ -123,7 +123,7 @@ public class Hub extends JavaPlugin {
             return;
         }
 
-        this.worldManager = new WorldManager(this);
+        this.worldManager = new WorldManager();
         this.logManager = new LogManager(this, this.dataStore.logs());
         this.messageManager = new MessageManager(this.dataStore.messages());
 
