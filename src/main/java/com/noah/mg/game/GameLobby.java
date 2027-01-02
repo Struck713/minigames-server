@@ -1,7 +1,6 @@
 package com.noah.mg.game;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
@@ -146,6 +145,7 @@ public class GameLobby {
         this.game.setPlayers(new ArrayList<>());
         this.game.setAlive(new ArrayList<>());
         this.game.setSpectators(new ArrayList<>());
+        this.game.clearWinners();
 
         this.game.setState(Game.State.LOBBY);
 
@@ -215,11 +215,7 @@ public class GameLobby {
 
                 if (state == Game.State.ENDED) {
                     if (endTime == 10) {
-                        List<SlimePlayer> winners = game.getWinners();
-                        if (winners == null) {
-                            if (!game.getAlive().isEmpty()) winners = game.getAlive();
-                            game.setWinners(winners);
-                        }
+                        if (!game.hasDecidedWinners()) game.setWinners(game.winnersWhenTimeRunsOut());
 
                         String winnersList = game.listWinners();
                         for (SlimePlayer player : game.getPlayers()) {
@@ -276,7 +272,7 @@ public class GameLobby {
                     game.setSpectators(new ArrayList<>());
 
                     game.setState(Game.State.LOBBY);
-                    game.setWinners(Collections.emptyList());
+                    game.clearWinners();
                     game.setTrackedTime(new HashMap<>());
                     new Fireworks().runTaskTimer(plugin, 0l, 20l);
 
