@@ -45,6 +45,7 @@ public class TNTTag extends Game {
     public static final ItemBuilder TNT = new ItemBuilder(Material.TNT).name(ChatColor.RED + ChatColor.BOLD.toString() + "You are it.");
     public static final int MAX = 60;
     public static final int SCALE = 20;
+    public static final int TAG_DELAY = 10;
 
     private SlimePlayer tagged;
     private Cooldown explosion;
@@ -90,7 +91,7 @@ public class TNTTag extends Game {
         }
 
         this.tagged = null;
-        this.tagTime = 10;
+        this.tagTime = TAG_DELAY;
         this.cutoff = 1;
         this.powerup = 30;
         this.explosion = new Cooldown("Explosion", MAX, SCALE);
@@ -147,11 +148,29 @@ public class TNTTag extends Game {
             Location location = this.tagged.toBukkit().getLocation();
             location.getWorld().spawnParticle(Particle.EXPLOSION, location, 10);
             SoundUtil.send(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
+            this.cutoff++; // every explosion shortens the next fuse
             this.kill(this.tagged, "blew up!");
-
-            this.tagTime = 10;
-            this.explosion = new Cooldown("Explosion", MAX / (++this.cutoff), SCALE);
         }
+    }
+
+    @Override
+    public void kill(SlimePlayer player, String reason) {
+        this.dropTagIfHeldBy(player);
+        super.kill(player, reason);
+    }
+
+    @Override
+    public void leave(SlimePlayer data) {
+        this.dropTagIfHeldBy(data);
+    }
+
+    /** Nobody can be left holding the tag once they are out, so a new tagger has to be picked. */
+    private void dropTagIfHeldBy(SlimePlayer player) {
+        if (!player.equals(this.tagged)) return;
+
+        this.tagged = null;
+        this.tagTime = TAG_DELAY;
+        this.explosion = new Cooldown("Explosion", MAX / this.cutoff, SCALE);
     }
 
     @Override
