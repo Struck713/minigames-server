@@ -25,6 +25,7 @@ import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -38,7 +39,7 @@ public class ZombieSurvival extends Game {
         this.setName("Zombie Survival");
         this.setShortName("ZS");
         this.setInformation(
-                "Survive all 50 waves!"
+                "Survive all " + ZombieWaves.FINAL_WAVE + " waves!"
         );
 
         this.setMinPlayers(1);
@@ -98,6 +99,20 @@ public class ZombieSurvival extends Game {
 
     @Override
     public void update() {
+        // a zombie can also die to the sun, a fall or the void, which no event here reports
+        if (this.zombies.removeIf(zombie -> !zombie.isValid())) this.updateBossBar();
+
+        switch (ZombieWaves.progress(this.getAlive().size(), this.wave, this.zombies.size())) {
+            case NEXT_WAVE -> this.nextWave();
+            case ALL_WAVES_CLEARED -> this.end(new ArrayList<>(this.getAlive()));
+            case EVERYONE_DEAD -> this.end(Collections.emptyList());
+            case FIGHTING -> {}
+        }
+    }
+
+    private void end(List<SlimePlayer> survivors) {
+        this.setWinners(survivors);
+        this.setState(State.ENDED);
     }
 
     @Override
@@ -167,7 +182,6 @@ public class ZombieSurvival extends Game {
         giveGems(player, 10);
 
         this.zombies.remove(zombie);
-        if (this.zombies.isEmpty()) this.nextWave();
         if (RandomUtil.random(0, 10) <= 3) ItemUtil.drop(zombie.getLocation(), RandomUtil.random(SINGLE_AMMO, SHELLS_AMMO));
         this.updateBossBar();
 
@@ -188,7 +202,7 @@ public class ZombieSurvival extends Game {
         for (Zombie zombie : this.zombies) EntityUtil.kill(zombie);
         this.zombies.clear();
         this.wave++;
-        this.maxZombies = 10;
+        this.maxZombies = ZombieWaves.zombiesInWave(this.wave);
 
         Map map = this.getMap();
         World world = map.getWorld();
@@ -198,13 +212,13 @@ public class ZombieSurvival extends Game {
             this.zombies.add(zombie);
         }
 
-        for (SlimePlayer player : this.getPlayers()) TitleUtil.sendTitle(player, ChatColor.GREEN.toString() + ChatColor.BOLD + "Wave " + this.wave, Lang.number(this.zombies.size(), "zombie", "zombies"));
+        for (SlimePlayer player : this.getPlayers()) if (player.isOnline()) TitleUtil.sendTitle(player, ChatColor.GREEN.toString() + ChatColor.BOLD + "Wave " + this.wave, Lang.number(this.zombies.size(), "zombie", "zombies"));
         this.updateBossBar();
     }
 
     private void updateBossBar() {
         this.bossBar.setTitle(ChatColor.GREEN.toString() + ChatColor.BOLD + "Wave " + this.wave + ChatColor.RESET + ChatColor.GRAY + " - " + ChatColor.WHITE + Lang.number(this.zombies.size(), "zombie", "zombies"));
-        this.bossBar.setProgress(this.zombies.size() / (double)this.maxZombies);
+        this.bossBar.setProgress(ZombieWaves.bossBarProgress(this.zombies.size(), this.maxZombies));
     }
 
 }
