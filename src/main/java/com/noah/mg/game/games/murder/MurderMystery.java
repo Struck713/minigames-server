@@ -36,6 +36,7 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.CorpseUtil;
@@ -44,8 +45,8 @@ import com.noah.mg.util.player.TitleUtil;
 
 public class MurderMystery extends Game {
 
-    public static final ItemStack KNIFE = new ItemBuilder(Material.IRON_SWORD).name(ChatColor.RED + "Knife").build();
-    public static final ItemStack GUN = new ItemBuilder(Material.DIAMOND_HOE).name(ChatColor.DARK_AQUA + "Gun").build();
+    public static final ItemStack KNIFE = new ItemBuilder(Material.IRON_SWORD).name(ChatColor.RED + "Knife").id(ItemId.MURDER_MYSTERY_KNIFE).build();
+    public static final ItemStack GUN = new ItemBuilder(Material.DIAMOND_HOE).name(ChatColor.DARK_AQUA + "Gun").id(ItemId.MURDER_MYSTERY_GUN).build();
 
     public static final String MURDERER_TAG = ChatColor.RED + "Murderer";
     public static final String SHERIFF_TAG = ChatColor.DARK_AQUA + "Sheriff";
@@ -53,8 +54,8 @@ public class MurderMystery extends Game {
 
     public static final int COOLDOWN = 22;
     public static final int SPAWN_PARTS_TIMER = 25;
-    public static final ItemStack PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Parts").build();
-    public static final ItemStack SHOP = new ItemBuilder(Material.CRAFTING_TABLE).name(ChatColor.DARK_AQUA + "Craft").build();
+    public static final ItemStack PART = new ItemBuilder(Material.GOLD_INGOT).name(ChatColor.DARK_AQUA + "Parts").id(ItemId.MURDER_MYSTERY_PARTS).build();
+    public static final ItemStack SHOP = new ItemBuilder(Material.CRAFTING_TABLE).name(ChatColor.DARK_AQUA + "Craft").id(ItemId.MURDER_MYSTERY_CRAFTING).build();
 
     public class CraftingMenu extends Menu {
 
@@ -218,10 +219,10 @@ public class MurderMystery extends Game {
     public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {
         if (attacker.equals(this.murder)) {
             ItemStack hand = attacker.toBukkit().getInventory().getItemInMainHand();
-            String name = ItemUtil.getName(hand);
-            if (name == null) return true;
+            ItemId id = ItemUtil.readId(hand);
+            if (id == null) return true;
 
-            if (name.equalsIgnoreCase("Knife")) {
+            if (id == ItemId.MURDER_MYSTERY_KNIFE) {
                 if (this.cooldownManager.is(attacker)) {
                     attacker.sendMessage(Lang.wrong("Cooldown", "You are still cooling down!"));
                     return true;
@@ -238,10 +239,10 @@ public class MurderMystery extends Game {
 
     @Override
     public boolean playerInteractWithItem(SlimePlayer player, PlayerGameListener.ClickType type, ItemStack itemStack) {
-        String name = ItemUtil.getName(itemStack);
-        if (name == null) return true;
+        ItemId id = ItemUtil.readId(itemStack);
+        if (id == null) return true;
 
-        if (name.equalsIgnoreCase("Gun")) {
+        if (id == ItemId.MURDER_MYSTERY_GUN) {
             if (this.cooldownManager.is(player)) {
                 player.sendMessage(Lang.wrong("Cooldown", "You are still cooling down!"));
                 return true;
@@ -252,7 +253,7 @@ public class MurderMystery extends Game {
             return true;
         }
 
-        if (name.equalsIgnoreCase("Craft")) {
+        if (id == ItemId.MURDER_MYSTERY_CRAFTING) {
             new CraftingMenu(player);
 //            if (player.equals(this.murder)) {
 //                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
@@ -283,15 +284,15 @@ public class MurderMystery extends Game {
     @Override
     public boolean playerPickupItem(SlimePlayer player, Item item) {
         ItemStack itemStack = item.getItemStack();
-        String name = ItemUtil.getName(itemStack);
-        if (name == null) return true;
+        ItemId id = ItemUtil.readId(itemStack);
+        if (id == null) return true;
 
-        if (name.equalsIgnoreCase("Gun")) {
+        if (id == ItemId.MURDER_MYSTERY_GUN) {
             item.remove();
             return true;
         }
 
-        if (name.equalsIgnoreCase("Parts")) {
+        if (id == ItemId.MURDER_MYSTERY_PARTS) {
             UUID uuid = player.getUUID();
             this.parts.put(uuid, this.parts.getOrDefault(uuid, 0) + itemStack.getAmount());
             SoundUtil.send(player, Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 0.5f);

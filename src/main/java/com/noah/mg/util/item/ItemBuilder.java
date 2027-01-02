@@ -36,6 +36,10 @@ public class ItemBuilder {
         return this.modify(meta -> meta.setDisplayName(name));
     }
 
+    public ItemBuilder id(ItemId id) {
+        return this.modify(meta -> ItemUtil.setId(meta, id));
+    }
+
     public ItemBuilder lore(String... lines) {
         return this.modify(meta -> {
             List<String> lore = Arrays.asList(lines);

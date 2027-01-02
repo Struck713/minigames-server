@@ -1,6 +1,7 @@
 package com.noah.mg.util.player;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemBuilder;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.Bukkit;
@@ -20,16 +21,19 @@ public class PlayerUtil {
 
     private static ItemStack GAME_SELECTOR = new ItemBuilder(Material.COMPASS)
             .name(ServerConstants.PRIMARY_COLOR + "Game Selector")
+            .id(ItemId.HUB_GAME_SELECTOR)
             .lore(ChatColor.GRAY + "Use this magical item to select games!")
             .build();
 
     private static ItemStack COSMETICS = new ItemBuilder(Material.CHEST)
             .name(ServerConstants.PRIMARY_COLOR + "Cosmetics")
+            .id(ItemId.HUB_COSMETICS)
             .lore(ChatColor.GRAY + "Select your cosmetics here!")
             .build();
 
     private static ItemStack FRIENDS = new ItemBuilder(Material.CAKE)
             .name(ServerConstants.PRIMARY_COLOR + "Friends")
+            .id(ItemId.HUB_FRIENDS)
             .lore(ChatColor.GRAY + "Make new friends or connect with old ones.")
             .build();
 
@@ -59,6 +63,7 @@ public class PlayerUtil {
         ItemStack profile = new ItemBuilder(Material.PLAYER_HEAD)
                 .headOptions(player)
                 .name(ServerConstants.PRIMARY_COLOR + "My Profile")
+                .id(ItemId.HUB_PROFILE)
                 .lore(ChatColor.GRAY + "View your statistics and more!")
                 .build();
 

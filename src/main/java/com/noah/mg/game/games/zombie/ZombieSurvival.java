@@ -9,6 +9,7 @@ import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.SoundUtil;
@@ -31,8 +32,8 @@ import java.util.List;
 
 public class ZombieSurvival extends Game {
 
-    public static final ItemStack SINGLE_AMMO = new ItemBuilder(Material.CLAY_BALL).name("Bullet").amount(1).build();
-    public static final ItemStack SHELLS_AMMO = new ItemBuilder(Material.BRICK).name("Shells").amount(1).build();
+    public static final ItemStack SINGLE_AMMO = new ItemBuilder(Material.CLAY_BALL).name("Bullet").id(ItemId.ZOMBIE_SURVIVAL_BULLET).amount(1).build();
+    public static final ItemStack SHELLS_AMMO = new ItemBuilder(Material.BRICK).name("Shells").id(ItemId.ZOMBIE_SURVIVAL_SHELLS).amount(1).build();
 
     @Override
     public void load() {
@@ -144,16 +145,16 @@ public class ZombieSurvival extends Game {
 
     @Override
     public boolean playerPickupItem(SlimePlayer playerData, Item item) {
-        String name = ItemUtil.getName(item.getItemStack());
-        if (name == null) return true;
+        ItemId id = ItemUtil.readId(item.getItemStack());
+        if (id == null) return true;
 
-        if (name.equalsIgnoreCase("Bullet")) {
+        if (id == ItemId.ZOMBIE_SURVIVAL_BULLET) {
             this.gunManager.giveAmmo(playerData, 5);
             SoundUtil.send(playerData, Sound.ENTITY_CHICKEN_EGG);
             item.remove();
         }
 
-        if (name.equalsIgnoreCase("Shells")) {
+        if (id == ItemId.ZOMBIE_SURVIVAL_SHELLS) {
             this.gunManager.giveAmmo(playerData, 5);
             SoundUtil.send(playerData, Sound.ENTITY_CHICKEN_EGG);
             item.remove();

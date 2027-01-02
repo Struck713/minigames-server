@@ -16,6 +16,7 @@ import com.noah.mg.menu.MenuHolder;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
+import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.SoundUtil;
@@ -73,8 +74,8 @@ public class BlockHunt extends Game {
     public static final int COINS_PER_FIND = 25;
     public static final int COINS_PER_TAUNT = 5;
 
-    public static final ItemStack DISGUISE_ITEM = new ItemBuilder(Material.BOOKSHELF).name(ServerConstants.PRIMARY_COLOR + "Change Block").build();
-    public static final ItemStack TAUNT_ITEM = new ItemBuilder(Material.NOTE_BLOCK).name(ServerConstants.PRIMARY_COLOR + "Taunt").build();
+    public static final ItemStack DISGUISE_ITEM = new ItemBuilder(Material.BOOKSHELF).name(ServerConstants.PRIMARY_COLOR + "Change Block").id(ItemId.BLOCK_HUNT_CHANGE_BLOCK).build();
+    public static final ItemStack TAUNT_ITEM = new ItemBuilder(Material.NOTE_BLOCK).name(ServerConstants.PRIMARY_COLOR + "Taunt").id(ItemId.BLOCK_HUNT_TAUNT).build();
 
     private static final List<Sound> TAUNT_SOUNDS = List.of(
             Sound.ENTITY_CHICKEN_AMBIENT, Sound.ENTITY_VILLAGER_YES, Sound.ENTITY_CAT_AMBIENT, Sound.ENTITY_GOAT_SCREAMING_AMBIENT
@@ -258,11 +259,11 @@ public class BlockHunt extends Game {
         // never cancels, or holding an item would stop players from opening doors
         if (!this.roles.isHider(player)) return false;
 
-        String name = ItemUtil.getName(itemStack);
-        if (name == null) return false;
+        ItemId id = ItemUtil.readId(itemStack);
+        if (id == null) return false;
 
-        if (name.equals("Change Block") && this.isHidingPhase()) new DisguiseMenu(this, player);
-        if (name.equals("Taunt") && !this.isHidingPhase()) this.taunt(player);
+        if (id == ItemId.BLOCK_HUNT_CHANGE_BLOCK && this.isHidingPhase()) new DisguiseMenu(this, player);
+        if (id == ItemId.BLOCK_HUNT_TAUNT && !this.isHidingPhase()) this.taunt(player);
         return false;
     }
 

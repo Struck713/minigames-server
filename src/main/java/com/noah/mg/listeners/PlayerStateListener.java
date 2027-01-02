@@ -18,6 +18,7 @@ import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.KitManager;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
+import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemUtil;
 import lombok.AllArgsConstructor;
 import org.bukkit.Location;
@@ -62,14 +63,14 @@ public class PlayerStateListener implements Listener {
                 event.setCancelled(true);
 
                 ItemStack clicked = player.getInventory().getItemInMainHand();
-                String name = ItemUtil.getName(clicked);
-                if (name == null) return;
-                switch (name) {
-                    case "Vote":
+                ItemId id = ItemUtil.readId(clicked);
+                if (id == null) return;
+                switch (id) {
+                    case LOBBY_VOTE:
                         MapVoteInventory inventory = lobby.getMapVoteInventory();
                         inventory.open(player);
                         break;
-                    case "Kits":
+                    case LOBBY_KITS:
                         if (!game.hasKitManager()) {
                             player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
                             break;
@@ -77,7 +78,7 @@ public class PlayerStateListener implements Listener {
                         com.noah.mg.game.kit.KitManager kitManager = game.getKitManager();
                         kitManager.open(playerData, this.playerKitManager);
                         break;
-                    case "How To Play": game.showInformation(playerData); break;
+                    case LOBBY_HOW_TO_PLAY: game.showInformation(playerData); break;
                 }
             }
 
@@ -106,13 +107,16 @@ public class PlayerStateListener implements Listener {
             }
         }
 
-        String name = ItemUtil.getName(hand);
-        if (name == null) return;
-        switch (name) {
-            case "Cosmetics": new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
-            case "Game Selector": this.gameInventory.openInventory(player); break;
-            case "Friends": new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
-            case "My Profile": new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.playerKitManager); break;
+        // any named item is held back here, which keeps a game's items unused while its players are frozen
+        if (ItemUtil.getName(hand) == null) return;
+        ItemId id = ItemUtil.readId(hand);
+        if (id != null) {
+            switch (id) {
+                case HUB_COSMETICS: new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
+                case HUB_GAME_SELECTOR: this.gameInventory.openInventory(player); break;
+                case HUB_FRIENDS: new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
+                case HUB_PROFILE: new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.playerKitManager); break;
+            }
         }
 
         if (!playerData.isEdit()) event.setCancelled(true);

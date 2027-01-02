@@ -3,6 +3,7 @@ package com.noah.mg.game.games.iceball.kits;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.kit.Kit;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
 import org.bukkit.Location;
@@ -13,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 
 public class LeaperKit extends Kit {
 
-    private static final ItemStack AXE = new ItemBuilder(Material.IRON_AXE).name(ServerConstants.PRIMARY_COLOR + "Leaping Axe").build();
+    private static final ItemStack AXE = new ItemBuilder(Material.IRON_AXE).name(ServerConstants.PRIMARY_COLOR + "Leaping Axe").id(ItemId.ICE_BALL_LEAPING_AXE).build();
 
     public LeaperKit() {
         super("Leaper", "Float like a butterfly, sting like a bee.", Material.IRON_AXE, 10000);
