@@ -88,6 +88,8 @@ public class Hub extends JavaPlugin {
 
     public static final Gson GSON = new GsonBuilder().create();
 
+    private static final long AUTOSAVE_TICKS = 20L * 60 * 5;
+
     private PlayerManager playerManager;
     private CommandManager commandManager;
     private StatisticsManager statisticsManager;
@@ -144,6 +146,9 @@ public class Hub extends JavaPlugin {
         new ScoreboardUpdater(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
 
+        // So a crash loses minutes of progress, not everything since joining.
+        Bukkit.getScheduler().runTaskTimer(this, this.playerManager::saveAll, AUTOSAVE_TICKS, AUTOSAVE_TICKS);
+
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         EntityUtil.clearAll(hub);
 
@@ -178,7 +183,7 @@ public class Hub extends JavaPlugin {
                 for (SlimePlayer player : this.playerManager.getPlayers().stream().filter(Objects::nonNull).toList()) {
                     // One failed save must not stop everyone else's from running.
                     try {
-                        this.playerManager.save(player);
+                        this.playerManager.saveAndRemove(player);
                     } catch (RuntimeException e) {
                         this.getLogger().log(Level.SEVERE, "Could not save player " + player.getUUID() + " on shutdown", e);
                     }
@@ -229,7 +234,7 @@ public class Hub extends JavaPlugin {
 
         //player
         //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
-        this.commandManager.register(new HelpCommand());
+        this.commandManager.register(new HelpCommand(this.playerManager));
         this.commandManager.register(new HubCommand(this.playerManager));
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));

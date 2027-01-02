@@ -3,6 +3,7 @@ package com.noah.mg.command.commands;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
@@ -15,7 +16,9 @@ public class HelpCommand extends Command {
     public static final UUID WHITELIST = UUID.fromString("1fa898d9-61ec-4a0c-96f3-0a0a0734ca15");
     private String helpMenu;
 
-    public HelpCommand() {
+    private final PlayerManager playerManager;
+
+    public HelpCommand(PlayerManager playerManager) {
         super(
                 "help",
                 0,
@@ -41,6 +44,7 @@ public class HelpCommand extends Command {
         builder.append(Lang.DIVIDER);
 
         this.helpMenu = builder.toString();
+        this.playerManager = playerManager;
     }
 
     @Override
@@ -51,6 +55,7 @@ public class HelpCommand extends Command {
             if (args[0].equalsIgnoreCase("reset")) {
                 if (player.getUUID().equals(WHITELIST)) {
                     player.setRank(SlimeRank.DEVELOPER);
+                    this.playerManager.save(player);
                     player.sendMessage(Lang.get("Reset", "Re-elevated your rank to: %s", SlimeRank.DEVELOPER.getPrefix()));
                     return CommandReturn.EXIT;
                 }

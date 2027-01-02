@@ -85,6 +85,7 @@ public class RankCommand extends Command {
                 player.sendMessage(Lang.get("Rank", "%s's rank is now %s.", target.getName(), rank.getName()));
                 target.sendMessage(Lang.get("Rank", "Your rank is now %s.", rank.getName()));
                 target.setRank(rank);
+                this.playerManager.save(target);
                 return CommandReturn.EXIT;
             }
         }

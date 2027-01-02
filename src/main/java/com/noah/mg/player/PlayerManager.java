@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 public class PlayerManager {
 
@@ -78,15 +79,32 @@ public class PlayerManager {
         return stored == null ? new SlimePlayer(uuid) : stored;
     }
 
+    /** Stores everything held in memory. The player stays online. */
     public void save(SlimePlayer playerData) {
         StatisticsManager.TimeStatistics timeStats = this.statisticsManager.getTimeStatistic(playerData);
         timeStats.compute();
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
         this.repository.save(playerData);
+    }
+
+    /** For a player who is leaving: saves them, then forgets them. */
+    public void saveAndRemove(SlimePlayer playerData) {
+        this.save(playerData);
 
         this.players.remove(playerData.getUUID());
         playerData.destroy();
+    }
+
+    public void saveAll() {
+        for (final SlimePlayer player : this.players.values()) {
+            // One failed save must not stop everyone else's from running.
+            try {
+                this.save(player);
+            } catch (RuntimeException e) {
+                this.plugin.getLogger().log(Level.SEVERE, "Could not autosave player " + player.getUUID(), e);
+            }
+        }
     }
 
     public void sendStaffMessage(SlimeRank lowest, String module, String message, String... args) {

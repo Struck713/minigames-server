@@ -140,7 +140,7 @@ public class PlayerLoginListener implements Listener {
             }
 
             playerData.destroyActiveCosmetics();
-            this.playerManager.save(playerData);
+            this.playerManager.saveAndRemove(playerData);
             this.playerManager.sendStaffMessage(SlimeRank.MEMBER, "Leave", ChatColor.WHITE + player.getName() + ChatColor.GRAY + " left.");
             this.logManager.log(new LogData(playerData.getUUID(), new Date(), "[LEFT]", LogData.Flags.STATUS));
         }
