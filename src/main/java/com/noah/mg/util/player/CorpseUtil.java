@@ -6,8 +6,8 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -33,6 +33,9 @@ public class CorpseUtil {
 
     public static final String NAME = "DEAD";
 
+    // the server counts real entity IDs up from zero, so fake ones count down from the top
+    private static final AtomicInteger NEXT_ENTITY_ID = new AtomicInteger(Integer.MAX_VALUE);
+
     private Location location;
     private UUID uuid;
     private int entityId;
@@ -43,7 +46,7 @@ public class CorpseUtil {
     public CorpseUtil(Player player) {
         this.location = player.getLocation();
         this.uuid = UUID.randomUUID();
-        this.entityId = new Random().nextInt(10000);
+        this.entityId = NEXT_ENTITY_ID.getAndDecrement();
 
         WrappedGameProfile gameProfile = WrappedGameProfile.fromPlayer(player);
         WrappedSignedProperty property = gameProfile.getProperties().get("textures").stream().findFirst().orElse(null);
