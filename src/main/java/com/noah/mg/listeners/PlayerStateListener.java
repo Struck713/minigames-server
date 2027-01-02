@@ -22,12 +22,10 @@ import com.noah.mg.util.item.ItemUtil;
 import lombok.AllArgsConstructor;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -179,43 +177,6 @@ public class PlayerStateListener implements Listener {
         }
 
         event.setFoodLevel(20);
-        event.setCancelled(true);
-    }
-
-    @EventHandler
-    public void onDamage(EntityDamageEvent event) {
-        Entity entity = event.getEntity();
-        if (!(entity instanceof Player)) return;
-
-        Player player = (Player) entity;
-        SlimePlayer playerData = this.playerManager.getByPlayer(player);
-        if (playerData == null) return;
-
-        double damage = event.getDamage();
-        if (playerData.isGame()) {
-
-            Game game = playerData.getGame();
-            if (game.getState() != Game.State.STARTED) {
-                event.setCancelled(true);
-                return;
-            }
-
-            if (player.getHealth() - damage <= 0) {
-                game.playerDeath(playerData, null);
-                game.kill(playerData, "died.");
-                event.setCancelled(true);
-                return;
-            }
-
-            EntityDamageEvent.DamageCause cause = event.getCause();
-            if (cause == EntityDamageEvent.DamageCause.CONTACT || cause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
-
-            boolean cancelled = game.playerDamage(playerData, damage);
-            event.setCancelled(cancelled);
-            return;
-        }
-
-        event.setDamage(0.0);
         event.setCancelled(true);
     }
 
