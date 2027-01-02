@@ -58,11 +58,10 @@ test {
 }
 
 shadowJar {
-    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
-        destinationDirectory = file("E:\\Servers\\minigames-server\\plugins")
-    } else {
-        destinationDirectory = layout.buildDirectory.dir('libs')
-    }
+    // Set pluginOutputDirectory in ~/.gradle/gradle.properties, or pass -PpluginOutputDirectory=...,
+    // to have the plugin jar built straight into a server's plugins folder.
+    def pluginOutputDirectory = findProperty('pluginOutputDirectory')
+    destinationDirectory = pluginOutputDirectory ? file(pluginOutputDirectory) : layout.buildDirectory.dir('libs')
 }
 
 // One-off importer from the legacy MongoDB store. Its classes stay out of the plugin jar:
