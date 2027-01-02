@@ -1,0 +1,55 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+
+      - name: Read the Spigot version from build.gradle
+        id: spigot
+        run: |
+          version=$(grep -oP "org\.spigotmc:spigot:\K[0-9.]+(?=-R0)" build.gradle | head -n 1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # The Spigot server jar is not published anywhere, so BuildTools has to make it.
+      - name: Restore Spigot
+        id: spigot-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/spigotmc
+          key: spigot-${{ steps.spigot.outputs.version }}
+
+      - name: Build Spigot with BuildTools
+        if: steps.spigot-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar
+          java -jar BuildTools.jar --rev ${{ steps.spigot.outputs.version }}
+
+      - run: ./gradlew build
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            build/reports/tests
+            build/test-results
