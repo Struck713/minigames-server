@@ -2,7 +2,6 @@ package com.noah.mg.hub.world;
 
 import com.google.gson.reflect.TypeToken;
 import com.noah.mg.Hub;
-import com.noah.mg.ServerConstants;
 import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
@@ -14,7 +13,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
-import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,12 +25,10 @@ public class WorldManager {
 
     private static final List<String> PROTECTED = Arrays.asList("world", "world_gamelobby");
 
-    private File backupsDirectory;
     private final File worldsFile;
 
-    public WorldManager(Hub plugin) {
+    public WorldManager() {
         this.worldsFile = new File("worlds.json");
-        this.backupsDirectory = new File(plugin.getDataFolder(), "/backup/worlds/");
         this.loadWorlds();
     }
 
@@ -127,53 +123,6 @@ public class WorldManager {
         } catch (Exception e) {
             e.printStackTrace();
         }
-    }
-
-    public void backup(final World world) {
-        if (WorldManager.PROTECTED.contains(world.getName())) return;
-
-        this.sendWorldMessage(world, "Backing up world...");
-        final File folder = new File(this.backupsDirectory, world.getName() + "/");
-        if (!folder.exists()) {
-            folder.mkdirs();
-        }
-
-        try {
-            FileUtils.copyDirectory(world.getWorldFolder(), folder);
-        } catch (IOException e) {
-            this.sendWorldMessage(world, ChatColor.RED + "Failed to backup world.");
-            System.out.println("Failed to backup world: " + world.getName());
-            e.printStackTrace();
-        }
-
-        this.sendWorldMessage(world, ChatColor.GREEN + "Complete!");
-    }
-
-    public boolean edit(String name) {
-        File found = searchMaps(ServerConstants.MAP_DIRECTORY, name);
-        if (found == null) return false;
-
-        try {
-            FileUtils.copyDirectory(found, Bukkit.getWorldContainer());
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        create(found.getName(), false);
-        return true;
-    }
-
-    public File searchMaps(File directory, String mapName) {
-        if (!(directory.exists() && directory.isDirectory())) return null;
-        return Arrays.stream(directory.listFiles())
-                .filter(File::isDirectory)
-                .filter(file -> file.getName().equals(mapName))
-                .findFirst()
-                .orElse(null);
-    }
-
-    public void sendWorldMessage(World world, String message) {
-        world.getPlayers().forEach(player -> player.sendMessage(Lang.get("WorldManager", message)));
     }
 
     public List<File> getWorldFolders() {
