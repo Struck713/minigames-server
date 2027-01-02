@@ -212,7 +212,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new MapCommand());
         this.commandManager.register(new RankCommand(this.playerManager));
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
-        this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager, this.playerKitManager, this.friendManager, this.punishmentManager));
+        this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager, this.playerKitManager, this.friendManager, this.punishmentManager, this.cosmeticManager));
         this.commandManager.register(new GameModeCommands());
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());
@@ -235,7 +235,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand.Send(this.playerManager));
         this.commandManager.register(new MessageCommand.Reply(this.playerManager));
-        this.commandManager.register(new CrateCommand());
+        this.commandManager.register(new CrateCommand(this.cosmeticManager));
         this.commandManager.register(new FriendCommand(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager));
         GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerManager, this.gameManager, gameItem)));
 

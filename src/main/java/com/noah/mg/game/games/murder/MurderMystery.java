@@ -16,7 +16,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
@@ -86,15 +85,6 @@ public class MurderMystery extends Game {
                         player.sendMessage(Lang.get("Crafting", "Crafted a gun! Go hunt down that murderer!"));
                         SoundUtil.send(player, Sound.BLOCK_ANVIL_USE);
                     });
-
-            this.addButton(1, new ItemBuilder(Material.POTION)
-                    .name(ChatColor.GRAY + "Revive Kit")
-                    .flags(ItemFlag.HIDE_POTION_CONTENTS, ItemFlag.HIDE_ATTRIBUTES)
-                    .lore(
-                            ChatColor.GRAY + "This item can be crafted with " + ChatColor.WHITE + "15 parts" + ChatColor.GRAY + ".",
-                            " ",
-                            (parts >= 15) ? ChatColor.GREEN + "Click to craft!" : ChatColor.RED + "You don't have enough parts to craft."
-                    ).build());
 
             this.open();
         }
