@@ -255,14 +255,15 @@ public class BlockHunt extends Game {
 
     @Override
     public boolean playerInteractWithItem(SlimePlayer player, PlayerGameListener.ClickType type, ItemStack itemStack) {
-        if (!this.roles.isHider(player)) return true;
+        // never cancels, or holding an item would stop players from opening doors
+        if (!this.roles.isHider(player)) return false;
 
         String name = ItemUtil.getName(itemStack);
-        if (name == null) return true;
+        if (name == null) return false;
 
         if (name.equals("Change Block") && this.isHidingPhase()) new DisguiseMenu(this, player);
         if (name.equals("Taunt") && !this.isHidingPhase()) this.taunt(player);
-        return true;
+        return false;
     }
 
     @Override
