@@ -234,6 +234,11 @@ public class GameLobby {
                 }
 
                 if (state == Game.State.STOPPED) {
+                    // payouts read round state that stop() throws away
+                    java.util.Map<SlimePlayer, Payout> payouts = new HashMap<>();
+                    for (SlimePlayer player : game.getPlayers()) {
+                        if (!game.getSpectators().contains(player)) payouts.put(player, game.getPayout(player));
+                    }
                     game.stop();
 
                     Location gameLobby = ServerConstants.getGameLobbyLocation();
@@ -252,8 +257,7 @@ public class GameLobby {
 
                         if (!game.getSpectators().contains(player)) {
                             statisticsManager.addGameStatistic(player, game.getName(), game.isWinner(player));
-                            Payout payout = game.getPayout(player);
-                            payout.payout();
+                            payouts.get(player).payout();
                         } else Payout.dontPayout(player);
 
                         player.setScoreboard(new GameLobbyScoreboard(game, id));
