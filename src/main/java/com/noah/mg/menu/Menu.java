@@ -71,6 +71,11 @@ public class Menu {
         this.buttons.clear();
     }
 
+    /** True once closed, after which buttons can no longer be added. */
+    protected boolean isDestroyed() {
+        return this.inventory == null;
+    }
+
     public void destroy() {
         this.player = null;
         this.buttons.clear();
