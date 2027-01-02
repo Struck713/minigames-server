@@ -89,6 +89,19 @@ class PostgresFriendRepository implements FriendRepository {
     }
 
     @Override
+    public void denyRequest(UUID denier, UUID requester) {
+        Db.write(this.dataSource, connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "DELETE FROM friend_requests WHERE sender = ? AND target = ?")) {
+                statement.setObject(1, requester);
+                statement.setObject(2, denier);
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
     public void remove(UUID player, UUID other) {
         Db.write(this.dataSource, connection -> {
             try (PreparedStatement statement = connection.prepareStatement("""
