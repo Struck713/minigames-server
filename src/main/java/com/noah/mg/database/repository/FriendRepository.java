@@ -13,6 +13,9 @@ public interface FriendRepository {
 
     void acceptRequest(UUID accepter, UUID requester) throws RepositoryException;
 
+    /** Deletes the pending request {@code requester} sent to {@code denier}, if there is one. */
+    void denyRequest(UUID denier, UUID requester) throws RepositoryException;
+
     void remove(UUID player, UUID other) throws RepositoryException;
 
 }

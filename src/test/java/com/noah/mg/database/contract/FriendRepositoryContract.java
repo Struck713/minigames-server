@@ -4,6 +4,7 @@ import com.noah.mg.database.repository.RepositoryException;
 import com.noah.mg.player.friends.FriendData;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,6 +41,34 @@ public abstract class FriendRepositoryContract extends StoreContract {
         assertTrue(store.friends().find(target).getFriends().contains(sender));
         assertTrue(store.friends().find(target).getRequests().isEmpty());
         assertTrue(store.friends().find(sender).getSentRequests().isEmpty());
+    }
+
+    @Test
+    void denyingRemovesOnlyThatPendingRequest() {
+        UUID denier = storedPlayer();
+        UUID denied = storedPlayer();
+        UUID other = storedPlayer();
+        store.friends().sendRequest(denied, denier);
+        store.friends().sendRequest(other, denier);
+        store.friends().sendRequest(denier, denied);
+
+        store.friends().denyRequest(denier, denied);
+
+        assertEquals(List.of(other), store.friends().find(denier).getRequests());
+        assertTrue(store.friends().find(denier).getSentRequests().contains(denied));
+        assertTrue(store.friends().find(denier).getFriends().isEmpty());
+    }
+
+    @Test
+    void denyingTheWrongDirectionOrNothingDoesNothing() {
+        UUID sender = storedPlayer();
+        UUID target = storedPlayer();
+        store.friends().sendRequest(sender, target);
+
+        store.friends().denyRequest(sender, target);
+        store.friends().denyRequest(uuid(), uuid());
+
+        assertTrue(store.friends().find(target).getRequests().contains(sender));
     }
 
     @Test

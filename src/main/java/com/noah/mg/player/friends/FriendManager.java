@@ -38,6 +38,11 @@ public class FriendManager {
         player.sendMessage(Lang.get("Friends", "You accepted the friend request from %s.", name));
     }
 
+    /** Sends no message, so that it can run off the main thread. */
+    public void denyFriendRequest(SlimePlayer player, UUID uuid) {
+        this.repository.denyRequest(player.getUUID(), uuid);
+    }
+
     public void removeFriend(SlimePlayer player, SlimePlayer target) {
         this.removeFriend(player, target.getUUID(), target.getName());
     }
