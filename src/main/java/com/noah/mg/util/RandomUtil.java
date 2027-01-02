@@ -12,12 +12,12 @@ public class RandomUtil {
     public static final Random RANDOM = new Random();
 
     public static MapPoint random(final MapPoint a, final MapPoint b) {
-        final double aX = a.getX();
-        final double aY = a.getY();
-        final double aZ = a.getZ();
-        final double bX = b.getX();
-        final double bY = b.getY();
-        final double bZ = b.getZ();
+        final double aX = a.x();
+        final double aY = a.y();
+        final double aZ = a.z();
+        final double bX = b.x();
+        final double bY = b.y();
+        final double bZ = b.z();
         int x = 0;
         int y = 0;
         int z = 0;

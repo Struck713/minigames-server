@@ -14,7 +14,7 @@ class BlockHuntMapTest {
         BlockHuntMap map = Hub.GSON.fromJson(ONLY_SPAWNS, BlockHuntMap.class);
 
         assertEquals(1, map.getPoints().size());
-        assertEquals(65, map.getPoints().get(0).getY());
+        assertEquals(65, map.getPoints().get(0).y());
     }
 
     @Test
