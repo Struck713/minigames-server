@@ -24,4 +24,13 @@ public interface StatisticsRepository {
     /** Adds one played game (and a win if {@code won}) for the given game. */
     void recordResult(UUID uuid, String game, boolean won) throws RepositoryException;
 
+    /**
+     * Records a claim and adds its coins in one transaction.
+     *
+     * @param claimed the statistics after the claim; its last daily reward is the time of the claim.
+     * @param balance the player's current balance. The stored one can be behind it, so it is replaced.
+     * @return {@code false}, changing nothing, if the reward was not due yet.
+     */
+    boolean claimDailyReward(UUID uuid, RewardsStatistics claimed, int balance, int coins) throws RepositoryException;
+
 }

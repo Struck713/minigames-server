@@ -81,6 +81,31 @@ class PostgresStatisticsRepository implements StatisticsRepository {
     }
 
     @Override
+    public boolean claimDailyReward(UUID uuid, RewardsStatistics claimed, int balance, int coins) {
+        return Db.write(this.dataSource, connection -> {
+            try (var claim = connection.prepareStatement("""
+                    INSERT INTO player_reward_stats (player, next_daily, last_daily, streak) VALUES (?, ?, ?, ?)
+                    ON CONFLICT (player) DO UPDATE SET next_daily = EXCLUDED.next_daily,
+                        last_daily = EXCLUDED.last_daily, streak = EXCLUDED.streak
+                    WHERE player_reward_stats.next_daily <= EXCLUDED.last_daily
+                    """);
+                 var pay = connection.prepareStatement("UPDATE players SET coins = ? + ? WHERE uuid = ?")) {
+                claim.setObject(1, uuid);
+                claim.setLong(2, claimed.getNextDailyReward());
+                claim.setLong(3, claimed.getLastDailyReward());
+                claim.setInt(4, claimed.getStreakDailyReward());
+                if (claim.executeUpdate() == 0) return false;
+
+                pay.setInt(1, balance);
+                pay.setInt(2, coins);
+                pay.setObject(3, uuid);
+                pay.executeUpdate();
+                return true;
+            }
+        });
+    }
+
+    @Override
     public GameStatistics findGame(UUID uuid, String game) {
         return Db.read(this.dataSource, connection -> {
             try (var statement = connection.prepareStatement(

@@ -101,6 +101,17 @@ public class StatisticsManager {
         this.repository.saveRewards(playerData.getUUID(), rewardsStats);
     }
 
+    /** @return {@code false} if the reward was already claimed; the player then receives no coins. */
+    public boolean claimDailyReward(SlimePlayer player, RewardsStatistics current, int coins) {
+        RewardsStatistics claimed = new RewardsStatistics(
+                current.getNextDailyReward(), current.getLastDailyReward(), current.getStreakDailyReward());
+        claimed.setNextDailyReward();
+
+        if (!this.repository.claimDailyReward(player.getUUID(), claimed, player.getCoins(), coins)) return false;
+        player.setCoins(player.getCoins() + coins);
+        return true;
+    }
+
     public GameStatistics getGameStatistic(UUID uuid, String gameName) {
         return this.repository.findGame(uuid, gameName);
     }

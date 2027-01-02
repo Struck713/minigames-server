@@ -13,8 +13,11 @@ public class KitManager {
 
     private KitRepository repository;
 
-    public void add(SlimePlayer player, String gameName, Kit kit) {
-        this.repository.addOwned(player.getUUID(), gameName, kit.getName());
+    /** @return {@code false} if nothing was bought; the player then keeps their coins. */
+    public boolean purchase(SlimePlayer player, String gameName, Kit kit) {
+        if (!this.repository.purchase(player.getUUID(), gameName, kit.getName(), player.getCoins(), kit.getPrice())) return false;
+        player.setCoins(player.getCoins() - kit.getPrice());
+        return true;
     }
 
     public Pair<String, List<String>> load(SlimePlayer player, String gameName) {
