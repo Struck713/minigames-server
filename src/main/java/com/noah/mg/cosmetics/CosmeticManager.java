@@ -2,8 +2,8 @@ package com.noah.mg.cosmetics;
 
 import com.noah.mg.database.CosmeticRepository;
 import com.noah.mg.database.DatabaseExecutor;
+import com.noah.mg.database.Pending;
 import com.noah.mg.player.SlimePlayer;
-import lombok.Getter;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ public class CosmeticManager {
 
     private final Logger LOGGER = Logger.getLogger("Cosmetics");
     private CosmeticRepository repository;
-    @Getter private final DatabaseExecutor database;
+    private final DatabaseExecutor database;
     private List<Cosmetic> cosmetics;
 
     public CosmeticManager(CosmeticRepository repository, DatabaseExecutor database) {
@@ -82,22 +82,24 @@ public class CosmeticManager {
         });
     }
 
-    public List<Cosmetic.Serialized> loadActive(SlimePlayer player) { return this.loadActive(player.getUUID()); }
-    public List<Cosmetic.Serialized> loadActive(UUID uuid) {
-        Map<Cosmetic.Type, String> stored = this.repository.findActive(uuid);
+    /** The cosmetics the player was wearing, at most one of each type. */
+    public Pending<List<Cosmetic.Serialized>> findActive(UUID uuid) {
+        return this.database.prepare("load the active cosmetics of " + uuid, () -> {
+            Map<Cosmetic.Type, String> stored = this.repository.findActive(uuid);
 
-        List<Cosmetic.Serialized> active = new ArrayList<>();
-        for (Cosmetic.Type type : Cosmetic.Type.values()) {
-            String name = stored.get(type);
-            if (name == null) continue;
-            active.add(new Cosmetic.Serialized(name, type));
-        }
-        return active;
+            List<Cosmetic.Serialized> active = new ArrayList<>();
+            for (Cosmetic.Type type : Cosmetic.Type.values()) {
+                String name = stored.get(type);
+                if (name == null) continue;
+                active.add(new Cosmetic.Serialized(name, type));
+            }
+            return active;
+        });
     }
 
-    public boolean hasCosmetic(SlimePlayer player, Cosmetic cosmetic) { return this.hasCosmetic(player.getUUID(), cosmetic); }
-    public boolean hasCosmetic(UUID uuid, Cosmetic cosmetic) {
-        return this.repository.owns(uuid, cosmetic);
+    public Pending<Boolean> owns(UUID uuid, Cosmetic cosmetic) {
+        return this.database.prepare("check whether " + uuid + " has " + cosmetic.getName(),
+                () -> this.repository.owns(uuid, cosmetic));
     }
 
     public void addCosmetic(SlimePlayer player, Cosmetic cosmetic) { this.addCosmetic(player.getUUID(), cosmetic); }
@@ -113,11 +115,11 @@ public class CosmeticManager {
      */
     public void unlockRandom(SlimePlayer player, Random random, Consumer<Optional<Cosmetic>> unlocked, Runnable failed) {
         UUID uuid = player.getUUID();
-        this.database.call("unlock a random cosmetic for " + uuid, () -> {
-            Optional<Cosmetic> picked = pickUnowned(this.cosmetics, this.loadAll(uuid), random);
+        this.database.prepare("unlock a random cosmetic for " + uuid, () -> {
+            Optional<Cosmetic> picked = pickUnowned(this.cosmetics, this.repository.findOwned(uuid), random);
             picked.ifPresent(cosmetic -> this.repository.addOwned(uuid, cosmetic));
             return picked;
-        }, unlocked, failure -> failed.run());
+        }).then(unlocked, failed);
     }
 
     /** One of the available cosmetics that is not owned, each equally likely. Empty if all are owned. */
@@ -131,14 +133,13 @@ public class CosmeticManager {
         return Optional.of(unowned.get(random.nextInt(unowned.size())));
     }
 
-    public List<Cosmetic.Serialized> loadAll(SlimePlayer player) { return this.loadAll(player.getUUID()); }
-    public List<Cosmetic.Serialized> loadAll(UUID uuid) {
-        return this.repository.findOwned(uuid);
+    public Pending<List<Cosmetic.Serialized>> findOwned(UUID uuid) {
+        return this.database.prepare("load the cosmetics of " + uuid, () -> this.repository.findOwned(uuid));
     }
 
-    public List<String> loadAllOfType(SlimePlayer player, Cosmetic.Type type) { return this.loadAllOfType(player.getUUID(), type); }
-    public List<String> loadAllOfType(UUID uuid, Cosmetic.Type type) {
-        return this.repository.findOwnedNames(uuid, type);
+    public Pending<List<String>> findOwnedNames(UUID uuid, Cosmetic.Type type) {
+        return this.database.prepare("load the " + type.getKey() + " cosmetics of " + uuid,
+                () -> this.repository.findOwnedNames(uuid, type));
     }
 
 }

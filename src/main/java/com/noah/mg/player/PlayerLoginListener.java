@@ -24,6 +24,7 @@ import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.PlayerTransport;
@@ -46,6 +47,7 @@ public class PlayerLoginListener implements Listener {
     private CosmeticManager cosmeticManager;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
+    private DatabaseExecutor database;
 
     private static final long LOGIN_SECONDS = 30;
     private static final String LOAD_FAILED = "Your profile could not be loaded. Please try again in a moment.";
@@ -58,7 +60,8 @@ public class PlayerLoginListener implements Listener {
                                LogManager logManager,
                                CosmeticManager cosmeticManager,
                                PunishmentManager punishmentManager,
-                               StatisticsManager statisticsManager) {
+                               StatisticsManager statisticsManager,
+                               DatabaseExecutor database) {
         this.playerManager = playerManager;
         this.playerTransport = playerTransport;
         this.uuidManager = uuidManager;
@@ -66,6 +69,7 @@ public class PlayerLoginListener implements Listener {
         this.cosmeticManager = cosmeticManager;
         this.logManager = logManager;
         this.statisticsManager = statisticsManager;
+        this.database = database;
     }
 
     @EventHandler
@@ -74,7 +78,7 @@ public class PlayerLoginListener implements Listener {
         LoginData data;
         try {
             // Queued behind any writes from the last time they were online.
-            data = this.playerManager.getDatabase().submit(() -> this.read(uuid)).get(LOGIN_SECONDS, TimeUnit.SECONDS);
+            data = this.database.submit(() -> this.read(uuid)).get(LOGIN_SECONDS, TimeUnit.SECONDS);
         } catch (InterruptedException | ExecutionException | TimeoutException | RejectedExecutionException e) {
             // Letting them in with an empty profile would overwrite the stored one.
             Bukkit.getLogger().log(Level.SEVERE, "Could not load " + uuid + " for login", e);
@@ -103,10 +107,10 @@ public class PlayerLoginListener implements Listener {
     /** Runs on the database thread. */
     private LoginData read(UUID uuid) {
         return new LoginData(
-                this.playerManager.loadOfflinePlayer(uuid),
-                this.statisticsManager.getTimeStatistic(uuid),
-                this.punishmentManager.load(uuid),
-                this.cosmeticManager.loadActive(uuid));
+                this.playerManager.findStoredPlayer(uuid).now(),
+                this.statisticsManager.findTimeStatistics(uuid).now(),
+                this.punishmentManager.find(uuid).now(),
+                this.cosmeticManager.findActive(uuid).now());
     }
 
     @EventHandler
@@ -127,17 +131,16 @@ public class PlayerLoginListener implements Listener {
         }
 
         // No pre-login: the plugin was reloaded, or what was read is out of date.
-        this.playerManager.getDatabase().call("load " + uuid, () -> this.read(uuid), loaded -> {
+        this.database.prepare("load " + uuid, () -> this.read(uuid)).then(loaded -> {
             if (Bukkit.getPlayer(uuid) != player || this.playerManager.getByUUID(uuid) != null) return;
             this.finishJoin(player, loaded);
-        }, failure -> player.kickPlayer(LOAD_FAILED));
+        }, () -> player.kickPlayer(LOAD_FAILED));
     }
 
     private void finishJoin(Player player, LoginData data) {
         UUID uuid = player.getUniqueId();
-        String name = player.getName();
         // First, because it creates the row that a new player's other writes refer to.
-        this.playerManager.getDatabase().write("record the name of " + uuid, () -> this.uuidManager.record(uuid, name));
+        this.uuidManager.record(uuid, player.getName());
 
         SlimePlayer playerData = this.playerManager.load(player, data);
 

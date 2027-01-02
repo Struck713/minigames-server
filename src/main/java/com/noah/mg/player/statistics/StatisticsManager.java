@@ -1,6 +1,7 @@
 package com.noah.mg.player.statistics;
 
 import com.noah.mg.database.DatabaseExecutor;
+import com.noah.mg.database.Pending;
 import com.noah.mg.database.StatisticsRepository;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.player.CoinTransactions;
@@ -10,7 +11,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.tuple.Pair;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -92,15 +93,18 @@ public class StatisticsManager {
 
     private StatisticsRepository repository;
     private CoinTransactions transactions;
+    private DatabaseExecutor database;
 
     public void addGameStatistic(SlimePlayer player, String gameName, boolean won) {
         UUID uuid = player.getUUID();
-        this.transactions.getDatabase().write("record a " + gameName + " result for " + uuid,
+        this.database.write("record a " + gameName + " result for " + uuid,
                 () -> this.repository.recordResult(uuid, gameName, won));
     }
 
-    public void setTimeStatistics(SlimePlayer data, TimeStatistics stats) {
-        this.repository.saveTime(data.getUUID(), stats);
+    public void saveTimeStatistics(UUID uuid, TimeStatistics statistics) {
+        // Copied now: the database thread must not see later changes.
+        TimeStatistics stored = new TimeStatistics(statistics.getOnline(), statistics.getLast());
+        this.database.write("save the online time of " + uuid, () -> this.repository.saveTime(uuid, stored));
     }
 
     /** The player gets the coins at once, and loses them again if the claim does not go through. */
@@ -115,45 +119,28 @@ public class StatisticsManager {
                 balance -> this.repository.claimDailyReward(uuid, next, balance, coins), claimed, refused);
     }
 
-    public DatabaseExecutor getDatabase() { return this.transactions.getDatabase(); }
-
-    public GameStatistics getGameStatistic(UUID uuid, String gameName) {
-        return this.repository.findGame(uuid, gameName);
+    public Pending<GameStatistics> findGameStatistics(UUID uuid, String gameName) {
+        return this.database.prepare("load the " + gameName + " statistics of " + uuid,
+                () -> this.repository.findGame(uuid, gameName));
     }
 
-    public GameStatistics getGameStatistic(SlimePlayer player, String gameName) {
-        return this.getGameStatistic(player.getUUID(), gameName);
+    /** Every game is listed, including those that were never played. */
+    public Pending<List<Pair<String, GameStatistics>>> findAllGameStatistics(UUID uuid) {
+        return this.database.prepare("load the game statistics of " + uuid, () -> {
+            Map<String, GameStatistics> games = this.repository.findGames(uuid);
+            return Arrays.stream(GameItems.values())
+                    .map(GameItems::getName)
+                    .map(name -> Pair.of(name, games.getOrDefault(name, new GameStatistics(0, 0))))
+                    .toList();
+        });
     }
 
-    public List<Pair<String, GameStatistics>> getAllGameStatistics(SlimePlayer player) {
-        return this.getAllGameStatistics(player.getUUID());
+    public Pending<TimeStatistics> findTimeStatistics(UUID uuid) {
+        return this.database.prepare("load the online time of " + uuid, () -> this.repository.findTime(uuid));
     }
 
-    public List<Pair<String, GameStatistics>> getAllGameStatistics(UUID uuid) {
-        Map<String, GameStatistics> games = this.repository.findGames(uuid);
-
-        List<Pair<String, GameStatistics>> list = new ArrayList<>();
-        for (GameItems item : GameItems.values()) {
-            String name = item.getName();
-            list.add(Pair.of(name, games.getOrDefault(name, new GameStatistics(0, 0))));
-        }
-        return list;
-    }
-
-    public TimeStatistics getTimeStatistic(UUID uuid) {
-        return this.repository.findTime(uuid);
-    }
-
-    public TimeStatistics getTimeStatistic(SlimePlayer player) {
-        return this.getTimeStatistic(player.getUUID());
-    }
-
-    public RewardsStatistics getRewardStatistic(UUID uuid) {
-        return this.repository.findRewards(uuid);
-    }
-
-    public RewardsStatistics getRewardStatistic(SlimePlayer player) {
-        return this.getRewardStatistic(player.getUUID());
+    public Pending<RewardsStatistics> findRewardsStatistics(UUID uuid) {
+        return this.database.prepare("load the rewards of " + uuid, () -> this.repository.findRewards(uuid));
     }
 
 }

@@ -22,13 +22,12 @@ public class KitMenu extends Menu {
     private final OwnedKitManager ownedKitManager;
 
     public static void open(SlimePlayer player, Game game, OwnedKitManager ownedKitManager) {
-        ownedKitManager.getDatabase().call("load the kits of " + player.getUUID(),
-                () -> ownedKitManager.load(player, game.getName()).owned(),
-                owned -> {
+        ownedKitManager.find(player.getUUID(), game.getName()).then(
+                kits -> {
                     // They may have left the lobby, or the server, while it loaded.
-                    if (player.isOnline() && player.getGame() == game) new KitMenu(player, game, ownedKitManager, owned).open();
+                    if (player.isOnline() && player.getGame() == game) new KitMenu(player, game, ownedKitManager, kits.owned()).open();
                 },
-                failure -> player.sendMessage(Lang.wrong("Kit", "Your kits could not be loaded.")));
+                () -> player.sendMessage(Lang.wrong("Kit", "Your kits could not be loaded.")));
     }
 
     private KitMenu(SlimePlayer player, Game game, OwnedKitManager ownedKitManager, List<String> owned) {

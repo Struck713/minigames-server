@@ -80,9 +80,9 @@ class PunishmentManagerTest {
 
     @Test
     void storedMuteIsRestoredOnJoin() {
-        StatisticsManager statisticsManager = new StatisticsManager(null, null) {
+        StatisticsManager statisticsManager = new StatisticsManager(null, null, null) {
             @Override
-            public void setTimeStatistics(SlimePlayer player, TimeStatistics stats) { }
+            public void saveTimeStatistics(UUID uuid, TimeStatistics statistics) { }
         };
         PlayerManager joiningPlayers = new PlayerManager(null, statisticsManager, this.database);
         Punishment mute = new Punishment(this.staff.getUUID(), "Staff", Punishment.Type.MUTED, "spam",

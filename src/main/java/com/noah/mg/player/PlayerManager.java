@@ -2,10 +2,10 @@ package com.noah.mg.player;
 
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.database.DatabaseExecutor;
+import com.noah.mg.database.Pending;
 import com.noah.mg.database.PlayerRepository;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
-import lombok.Getter;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PlayerManager {
 
     private PlayerRepository repository;
-    @Getter private final DatabaseExecutor database;
+    private final DatabaseExecutor database;
     private StatisticsManager statisticsManager;
     // Concurrent because chat looks players up off the main thread.
     private final Map<UUID, SlimePlayer> players = new ConcurrentHashMap<>();
@@ -65,17 +65,18 @@ public class PlayerManager {
         StatisticsManager.TimeStatistics timeStats = data.timeStatistics();
         timeStats.setLast(System.currentTimeMillis());
         playerData.setTimeStatistics(timeStats);
-        StatisticsManager.TimeStatistics stored = new StatisticsManager.TimeStatistics(timeStats.getOnline(), timeStats.getLast());
-        this.database.write("save the join time of " + playerData.getUUID(),
-                () -> this.statisticsManager.setTimeStatistics(playerData, stored));
+        this.statisticsManager.saveTimeStatistics(playerData.getUUID(), timeStats);
 
         this.players.put(playerData.getUUID(), playerData);
         return playerData;
     }
 
-    public SlimePlayer loadOfflinePlayer(UUID uuid) {
-        SlimePlayer stored = this.repository.find(uuid);
-        return stored == null ? new SlimePlayer(uuid) : stored;
+    /** What is stored about a player, whether or not they are online. A player nobody has seen gets the defaults. */
+    public Pending<SlimePlayer> findStoredPlayer(UUID uuid) {
+        return this.database.prepare("load player " + uuid, () -> {
+            SlimePlayer stored = this.repository.find(uuid);
+            return stored == null ? new SlimePlayer(uuid) : stored;
+        });
     }
 
     /** Queues a write of everything held in memory. The player stays online. */
@@ -83,13 +84,11 @@ public class PlayerManager {
         StatisticsManager.TimeStatistics timeStats = playerData.getTimeStatistics();
         timeStats.compute();
 
+        this.statisticsManager.saveTimeStatistics(playerData.getUUID(), timeStats);
+
         // Copied now: the database thread must not see later changes.
-        StatisticsManager.TimeStatistics time = new StatisticsManager.TimeStatistics(timeStats.getOnline(), timeStats.getLast());
         SlimePlayer snapshot = playerData.snapshot();
-        this.database.write("save player " + snapshot.getUUID(), () -> {
-            this.statisticsManager.setTimeStatistics(snapshot, time);
-            this.repository.save(snapshot);
-        });
+        this.database.write("save player " + snapshot.getUUID(), () -> this.repository.save(snapshot));
     }
 
     /** For a player who is leaving: saves them, then forgets them. */

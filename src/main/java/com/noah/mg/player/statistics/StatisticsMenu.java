@@ -1,6 +1,7 @@
 package com.noah.mg.player.statistics;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.KitRepository.OwnedKits;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.kit.OwnedKitManager;
@@ -15,32 +16,38 @@ import org.bukkit.Material;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.IntStream;
 
 public class StatisticsMenu extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
 
-    public StatisticsMenu(SlimePlayer playerData, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager) {
+    public StatisticsMenu(SlimePlayer playerData, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager, DatabaseExecutor database) {
         super(playerData, "My Profile", 45);
 
-        ownedKitManager.getDatabase().call("load the statistics of " + playerData.getUUID(),
+        UUID uuid = playerData.getUUID();
+        database.prepare("load the statistics of " + uuid,
                 // Logins wait for the same queue, so nothing is read for a menu that is closed by now.
-                () -> this.isDestroyed() ? null : new Profile(
-                        Arrays.stream(GameItems.values())
-                                .map(item -> new GameSummary(
-                                        item,
-                                        statisticsManager.getGameStatistic(playerData, item.getName()),
-                                        ownedKitManager.load(playerData, item.getName())))
-                                .toList(),
-                        statisticsManager.getTimeStatistic(playerData)),
+                () -> this.isDestroyed() ? null : load(uuid, statisticsManager, ownedKitManager)).then(
                 profile -> {
                     if (this.isDestroyed() || !playerData.isOnline()) return;
                     this.draw(playerData, profile);
                 },
-                failure -> playerData.sendMessage(Lang.wrong("Profile", "Your statistics could not be loaded.")));
+                () -> playerData.sendMessage(Lang.wrong("Profile", "Your statistics could not be loaded.")));
 
         this.open();
+    }
+
+    /** Runs on the database thread. */
+    private static Profile load(UUID uuid, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager) {
+        List<GameSummary> games = Arrays.stream(GameItems.values())
+                .map(item -> new GameSummary(
+                        item,
+                        statisticsManager.findGameStatistics(uuid, item.getName()).now(),
+                        ownedKitManager.find(uuid, item.getName()).now()))
+                .toList();
+        return new Profile(games, statisticsManager.findTimeStatistics(uuid).now());
     }
 
     private void draw(SlimePlayer playerData, Profile profile) {

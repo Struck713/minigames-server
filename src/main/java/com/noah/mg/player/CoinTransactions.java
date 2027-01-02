@@ -3,7 +3,6 @@ package com.noah.mg.player;
 import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.PlayerRepository;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 
 import java.util.UUID;
 import java.util.function.Function;
@@ -19,7 +18,7 @@ import java.util.function.IntPredicate;
 @AllArgsConstructor
 public class CoinTransactions {
 
-    @Getter private final DatabaseExecutor database;
+    private final DatabaseExecutor database;
     private final PlayerRepository repository;
     private final Function<UUID, SlimePlayer> online;
 
@@ -37,10 +36,10 @@ public class CoinTransactions {
             this.undo(uuid, change);
             refused.run();
         };
-        this.database.call(description, () -> transaction.test(balance), done -> {
+        this.database.prepare(description, () -> transaction.test(balance)).then(done -> {
             if (done) success.run();
             else undo.run();
-        }, failure -> undo.run());
+        }, undo);
     }
 
     private void undo(UUID uuid, int change) {

@@ -21,7 +21,9 @@ public class DatabaseExecutor {
 
     private static final long SHUTDOWN_SECONDS = 30;
 
-    private final ExecutorService queue = Executors.newSingleThreadExecutor(task -> new Thread(task, "minigames-database"));
+    private final ExecutorService queue = Executors.newSingleThreadExecutor(this::startThread);
+    // Replaced if an error ends the thread, so it is not final.
+    private volatile Thread thread;
     private final Executor mainThread;
     private final Logger logger;
 
@@ -46,19 +48,31 @@ public class DatabaseExecutor {
         });
     }
 
-    /** Runs {@code work} in the queue, then exactly one of the callbacks on the main thread. */
-    public <T> void call(String description, Supplier<T> work, Consumer<T> success, Consumer<RuntimeException> failure) {
+    /**
+     * Describes work whose result is needed. It takes its place in the queue once {@link Pending#then} is called.
+     *
+     * @param description completes "Could not ..." in the log if the work fails.
+     */
+    public <T> Pending<T> prepare(String description, Supplier<T> work) {
+        return new Pending<>(this, description, work);
+    }
+
+    <T> void run(String description, Supplier<T> work, Consumer<T> success, Runnable failure) {
         this.queue.execute(() -> {
             T result;
             try {
                 result = work.get();
             } catch (RuntimeException e) {
                 this.log(description, e);
-                this.mainThread.execute(() -> failure.accept(e));
+                this.mainThread.execute(failure);
                 return;
             }
             this.mainThread.execute(() -> success.accept(result));
         });
+    }
+
+    boolean isDatabaseThread() {
+        return Thread.currentThread() == this.thread;
     }
 
     /** Stops taking work and waits for what is queued. Call before the data store closes. */
@@ -71,6 +85,11 @@ public class DatabaseExecutor {
         }
         List<Runnable> dropped = this.queue.shutdownNow();
         this.logger.severe("Gave up waiting for the database; " + dropped.size() + " queued tasks were not run.");
+    }
+
+    private Thread startThread(Runnable task) {
+        this.thread = new Thread(task, "minigames-database");
+        return this.thread;
     }
 
     private void log(String description, RuntimeException e) {

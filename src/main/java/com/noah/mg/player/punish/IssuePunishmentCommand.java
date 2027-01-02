@@ -46,12 +46,9 @@ public class IssuePunishmentCommand extends Command {
         }
         if (terms.isEmpty()) return CommandReturn.HELP;
 
-        SlimePlayer target = this.playerManager.getByName(args[0]);
-        UUID online = target == null ? null : target.getUUID();
-        this.punishmentManager.getDatabase().call("look up " + args[0],
-                () -> online != null ? online : this.uuidManager.getUUID(args[0]),
+        this.uuidManager.findUuid(args[0]).then(
                 uuid -> this.issue(player, uuid, args[0], terms.get()),
-                failure -> player.sendMessage(Lang.important(this.type.getName(), "Could not look up %s.", args[0])));
+                () -> player.sendMessage(Lang.important(this.type.getName(), "Could not look up %s.", args[0])));
         return CommandReturn.EXIT;
     }
 

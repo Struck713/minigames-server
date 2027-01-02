@@ -1,11 +1,11 @@
 package com.noah.mg.player.punish;
 
 import com.noah.mg.database.DatabaseExecutor;
+import com.noah.mg.database.Pending;
 import com.noah.mg.database.PunishmentRepository;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
-import lombok.Getter;
 
 import java.time.Instant;
 import java.util.Date;
@@ -16,7 +16,7 @@ public class PunishmentManager {
 
     private PunishmentRepository repository;
     private PlayerManager playerManager;
-    @Getter private final DatabaseExecutor database;
+    private final DatabaseExecutor database;
 
     public PunishmentManager(PunishmentRepository repository, PlayerManager playerManager, DatabaseExecutor database) {
         this.repository = repository;
@@ -24,12 +24,8 @@ public class PunishmentManager {
         this.database = database;
     }
 
-    public PunishmentData load(SlimePlayer target) {
-        return this.load(target.getUUID());
-    }
-
-    public PunishmentData load(UUID uuid) {
-        return this.repository.find(uuid);
+    public Pending<PunishmentData> find(UUID uuid) {
+        return this.database.prepare("load the punishments of " + uuid, () -> this.repository.find(uuid));
     }
 
     public void createBan(SlimePlayer player, UUID target, String reason, Instant expiration, Consumer<Punishment> created) {
@@ -74,10 +70,10 @@ public class PunishmentManager {
 
     /** The issuer is told if the write fails, so that they do not believe it happened. */
     private void write(SlimePlayer issuer, String description, Runnable write, Runnable done) {
-        this.database.call(description, () -> {
+        this.database.prepare(description, () -> {
             write.run();
             return null;
-        }, ignored -> done.run(), failure -> issuer.sendMessage(Lang.wrong("Punish", "Could not " + description + ".")));
+        }).then(ignored -> done.run(), () -> issuer.sendMessage(Lang.wrong("Punish", "Could not " + description + ".")));
     }
 
 }

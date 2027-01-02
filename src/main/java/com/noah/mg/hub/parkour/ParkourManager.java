@@ -25,10 +25,10 @@ public class ParkourManager {
 
     /** Pays the course's prize, unless the player has had it before. */
     public void complete(SlimePlayer player, Parkour parkour) {
-        this.database.call("record the parkour " + parkour.getName() + " for " + player.getUUID(),
-                () -> this.repository.recordFirstCompletion(player.getUUID(), parkour.getName()),
+        this.database.prepare("record the parkour " + parkour.getName() + " for " + player.getUUID(),
+                () -> this.repository.recordFirstCompletion(player.getUUID(), parkour.getName())).then(
                 first -> this.reward(player, parkour, first),
-                failure -> player.sendMessage(Lang.wrong("Parkour", "Your run could not be recorded.")));
+                () -> player.sendMessage(Lang.wrong("Parkour", "Your run could not be recorded.")));
     }
 
     private void reward(SlimePlayer player, Parkour parkour, boolean first) {

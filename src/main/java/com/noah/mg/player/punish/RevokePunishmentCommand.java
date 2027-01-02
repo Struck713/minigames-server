@@ -2,12 +2,12 @@ package com.noah.mg.player.punish;
 
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.database.Pending;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.util.Lang;
-import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.List;
 import java.util.UUID;
@@ -38,24 +38,29 @@ public class RevokePunishmentCommand extends Command {
         if (args.length != 1) return CommandReturn.HELP;
 
         // Someone banned is not online. A player who is may have taken the name they had.
-        SlimePlayer target = this.type == Punishment.Type.BAN ? null : this.playerManager.getByName(args[0]);
-        UUID online = target == null ? null : target.getUUID();
-        this.punishmentManager.getDatabase().call("look up the " + this.type.getName().toLowerCase() + " of " + args[0],
-                () -> {
-                    UUID uuid = online != null ? online : this.uuidManager.getUUID(args[0]);
-                    return Pair.of(uuid, uuid == null ? null : this.punishmentManager.load(uuid));
-                },
-                found -> this.revoke(player, args[0], found.getLeft(), found.getRight()),
-                failure -> player.sendMessage(Lang.important(this.type.getName(), "Could not look up %s.", args[0])));
+        Pending<UUID> lookup = this.type == Punishment.Type.BAN
+                ? this.uuidManager.findStoredUuid(args[0])
+                : this.uuidManager.findUuid(args[0]);
+        lookup.then(uuid -> this.revoke(player, args[0], uuid), () -> this.tellLookupFailed(player, args[0]));
         return CommandReturn.EXIT;
     }
 
-    private void revoke(SlimePlayer player, String name, UUID uuid, PunishmentData punishmentData) {
+    private void tellLookupFailed(SlimePlayer player, String name) {
+        player.sendMessage(Lang.important(this.type.getName(), "Could not look up %s.", name));
+    }
+
+    private void revoke(SlimePlayer player, String name, UUID uuid) {
         if (uuid == null) {
             player.sendMessage(Lang.important(this.type.getName(), "Player with the name, %s, could not be found.", name));
             return;
         }
 
+        this.punishmentManager.find(uuid).then(
+                punishments -> this.revoke(player, name, uuid, punishments),
+                () -> this.tellLookupFailed(player, name));
+    }
+
+    private void revoke(SlimePlayer player, String name, UUID uuid, PunishmentData punishmentData) {
         boolean ban = this.type == Punishment.Type.BAN;
         if (!(ban ? punishmentData.isBanned() : punishmentData.isMuted())) {
             player.sendMessage(Lang.important(this.type.getName(), "%s is not " + this.type.getVerb() + ".", name));
