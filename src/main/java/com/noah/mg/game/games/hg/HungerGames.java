@@ -27,6 +27,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class HungerGames extends Game {
 
@@ -129,6 +130,8 @@ public class HungerGames extends Game {
 
     }
 
+    private static final int SECONDS_BETWEEN_REFILLS = 600;
+
     private int gracePeriod;
 
     @Override
@@ -183,13 +186,6 @@ public class HungerGames extends Game {
 
     @Override
     public void update() {
-        /*
-         * update:
-         * - shrink world border every 5 minutes
-         * - refill chests every 10 minutes
-         * 
-         */
-
         if (getAlive().size() <= 1) {
             setState(State.ENDED);
             setWinners(this.getAlive());
@@ -202,7 +198,8 @@ public class HungerGames extends Game {
                     + Lang.number(this.gracePeriod, "second") + ChatColor.WHITE + ".");
         }
 
-        if (this.getGameTime() % 600 == 0)
+        int elapsed = this.getElapsedSeconds();
+        if (elapsed % SECONDS_BETWEEN_REFILLS == 0)
             refillChests(ChestType.BASIC);
 
     }
@@ -220,14 +217,19 @@ public class HungerGames extends Game {
             Location location = chestPoint.toLocation(world);
 
             Block block = location.getBlock();
-            BlockUtil.setBlock(block, Material.CHEST, false);
+            if (block.getType() != Material.CHEST) BlockUtil.setBlock(block, Material.CHEST, false);
 
             Chest chest = (Chest) block.getState();
             Inventory inventory = chest.getInventory();
-            for (int i = 0; i < RandomUtil.random(3, 7); i++) {
-                inventory.setItem(
-                        RandomUtil.random(0, 26),
-                        chestType.getTable().random());
+
+            // only empty slots are filled, so a refill never destroys what is already in the chest
+            List<Integer> freeSlots = IntStream.range(0, inventory.getSize())
+                    .filter(slot -> inventory.getItem(slot) == null)
+                    .boxed()
+                    .toList();
+            int itemCount = ChestLoot.rollItemCount(RandomUtil.RANDOM);
+            for (int slot : ChestLoot.pickSlots(freeSlots, itemCount, RandomUtil.RANDOM)) {
+                inventory.setItem(slot, chestType.getTable().random());
             }
         }
     }
