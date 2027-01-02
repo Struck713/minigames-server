@@ -15,6 +15,7 @@ public interface DataStore extends AutoCloseable {
     PunishmentRepository punishments();
     LogRepository logs();
     MessageRepository messages();
+    ParkourRepository parkour();
 
     @Override
     void close();
