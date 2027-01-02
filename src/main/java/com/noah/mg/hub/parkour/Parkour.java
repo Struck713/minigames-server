@@ -32,7 +32,7 @@ public class Parkour {
         Location location = getSpawn(world);
         this.header = EntityUtil.spawnStand(location, ServerConstants.PRIMARY_COLOR + ChatColor.BOLD + name);
         this.prizeHeader = EntityUtil.spawnStand(location.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), ChatColor.GRAY + "Complete this course for " + ChatColor.WHITE + this.prize + " coins" + ChatColor.GRAY + "!");
-        this.command = EntityUtil.spawnStand(location.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), ChatColor.GRAY + "Use " + ChatColor.WHITE + "/parkour start " + name + ChatColor.GRAY + " to join.");
+        this.command = EntityUtil.spawnStand(location.subtract(0, EntityUtil.DISTANCE_BETWEEN_ARMOR_STANDS, 0), ChatColor.GRAY + "Use " + ChatColor.WHITE + "/parkour join " + name + ChatColor.GRAY + " to join.");
     }
 
     public void doCheckpoint(SlimePlayer player) {
