@@ -22,6 +22,7 @@ import org.bukkit.profile.PlayerProfile;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.GameSettings;
 import com.noah.mg.game.cooldown.Cooldown;
 import com.noah.mg.game.games.tnttag.kit.DefaultKit;
 import com.noah.mg.game.games.tnttag.kit.JumperKit;
@@ -48,6 +49,15 @@ public class TNTTag extends Game {
     private int cutoff;
     private int powerup;
 
+    public TNTTag() {
+        super(GameSettings.builder()
+                .minPlayers(2)
+                .maxPlayers(16)
+                .lobbyDurationSeconds(60)
+                .gameDurationSeconds(360)
+                .build());
+    }
+
     @Override
     public void load() {
         this.setName("TNT Tag");
@@ -57,11 +67,6 @@ public class TNTTag extends Game {
                 ServerConstants.PRIMARY_COLOR + "As the tagger: " + ChatColor.RESET + "Don't blow up! Punch players to tag them.",
                 ServerConstants.PRIMARY_COLOR + "As a runner: " + ChatColor.RESET + "Run from the tagger. Don't get tagged."
         );
-
-        this.setMinPlayers(2);
-        this.setMaxPlayers(16);
-        this.setLobbyTime(60);
-        this.setGameTime(360);
 
         this.setGameScoreboard(new TNTTagScoreboard(this));
         this.setKitManager(new KitManager(

@@ -16,7 +16,7 @@ class GameWinnersTest {
     private final SlimePlayer first = new SlimePlayer(UUID.randomUUID());
     private final SlimePlayer second = new SlimePlayer(UUID.randomUUID());
 
-    private final Game game = new Game() {
+    private final Game game = new Game(GameSettings.builder().build()) {
         @Override public void load() {}
         @Override public void start() {}
         @Override public void update() {}
@@ -37,10 +37,10 @@ class GameWinnersTest {
     }
 
     @Test
-    void clearingWinnersMakesThemUndecidedAgain() {
+    void aNewRoundIsUndecidedAgain() {
         this.game.setWinners(this.first);
 
-        this.game.clearWinners();
+        this.game.startNewRound();
 
         assertFalse(this.game.hasDecidedWinners());
         assertFalse(this.game.isWinner(this.first));
@@ -58,7 +58,7 @@ class GameWinnersTest {
 
     @Test
     void theLivingWinWhenTimeRunsOut() {
-        this.game.setAlive(new ArrayList<>(List.of(this.first, this.second)));
+        this.game.getAlive().addAll(List.of(this.first, this.second));
 
         List<SlimePlayer> winners = this.game.winnersWhenTimeRunsOut();
         this.game.getAlive().clear();

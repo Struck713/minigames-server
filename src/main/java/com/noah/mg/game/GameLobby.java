@@ -1,7 +1,6 @@
 package com.noah.mg.game;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import java.util.logging.Level;
@@ -110,16 +109,6 @@ public class GameLobby {
 
     private BukkitTask loop;
 
-    private int lobbyTime;
-    private int gameTime;
-    private int pregameTime;
-    private int endTime;
-
-    private boolean mapVoting;
-    private int votingTime;
-
-    private boolean forced = false;
-
     public GameLobby(Hub plugin,
                      GameManager gameManager,
                      PlayerManager playerManager,
@@ -127,7 +116,6 @@ public class GameLobby {
                      Game game,
                      int id,
                      MapStore mapStore) {
-        this.endTime = 10;
         this.id = id;
 
         this.game = game;
@@ -144,96 +132,106 @@ public class GameLobby {
         this.game.load();
 
         this.game.setPlayers(new ArrayList<>());
-        this.game.setAlive(new ArrayList<>());
-        this.game.setSpectators(new ArrayList<>());
-        this.game.clearWinners();
-
+        this.game.startNewRound();
         this.game.setState(Game.State.LOBBY);
 
-        this.lobbyTime = this.game.getLobbyTime();
-        this.gameTime = this.game.getGameTime();
-        this.pregameTime = this.game.getPregameTime();
-        this.votingTime = this.game.getLobbyTime() - 10;
+        this.loop = Bukkit.getScheduler().runTaskTimer(this.plugin, this::tick, 20L, 20L);
+    }
 
-        this.game.setTrackedTime(new HashMap<>());
+    /** Runs once a second. */
+    private void tick() {
+        switch (this.game.getState()) {
+            case LOBBY -> this.tickLobby();
+            case PRE_STARTED -> this.tickPreStarted();
+            case STARTED -> this.tickStarted();
+            case ENDED -> this.tickEnded();
+            case STOPPED -> this.finishRound();
+        }
+    }
 
-        this.loop = new BukkitRunnable() {
-            public void run() {
-                Game.State state = game.getState();
-                if (state == Game.State.LOBBY) {
-                    if (isEmpty()) {
-                        if (lobbyTime != game.getLobbyTime()) reset();
-                        updateScoreboardLine(15, ChatColor.WHITE + "Waiting for players...");
-                        return;
-                    }
+    private void tickLobby() {
+        Round round = this.game.getRound();
+        if (!this.hasEnoughPlayersToStart()) {
+            if (round.isCountingDown()) this.reset();
+            this.updateScoreboardLine(15, ChatColor.WHITE + "Waiting for players...");
+            return;
+        }
 
-                    if (getMapStore().hasNoMaps()) {
-                        actionbar(ChatColor.RED.toString() + ChatColor.BOLD + "ERROR: " + ChatColor.RESET + "No maps found. Please contact an administrator.");
-                        updateScoreboardLine(15, ChatColor.WHITE + "Game will not start.");
-                        return;
-                    }
+        if (this.mapStore.hasNoMaps()) {
+            this.actionbar(ChatColor.RED.toString() + ChatColor.BOLD + "ERROR: " + ChatColor.RESET + "No maps found. Please contact an administrator.");
+            this.updateScoreboardLine(15, ChatColor.WHITE + "Game will not start.");
+            return;
+        }
 
-                    updateScoreboardLine(15, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + (--lobbyTime) + "s");
-                    votingTime--;
-                    if (votingTime <= 0 && !mapVoting) forceMap(highestVoted());
-                    if (lobbyTime % 15 == 0) broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);
-                    if (lobbyTime <= 10) broadcastSound(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f);
-                    if (lobbyTime <= 0) {
-                        setupPlayers();
+        int secondsLeft = round.getLobbySecondsLeft() - 1;
+        round.setLobbySecondsLeft(secondsLeft);
+        this.updateScoreboardLine(15, ChatColor.WHITE + "Game starting in " + ServerConstants.PRIMARY_COLOR + secondsLeft + "s");
+        round.setVotingSecondsLeft(round.getVotingSecondsLeft() - 1);
+        if (round.getVotingSecondsLeft() <= 0 && !round.isMapChosen()) this.forceMap(this.highestVoted());
+        if (secondsLeft % 15 == 0) this.broadcastSound(Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.0f);
+        if (secondsLeft <= 10) this.broadcastSound(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f);
+        if (secondsLeft <= 0) this.enterPreStarted();
+    }
 
-                        MapInformation current = game.getMap().getInformation();
-                        broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
-                        broadcast(" ");
-                        broadcast(ChatColor.WHITE + current.getName() + ChatColor.GRAY + " by " + ChatColor.WHITE + current.listAuthors());
-                        broadcast(ChatColor.WHITE + current.getDescription());
-                        broadcast(" ");
-                        broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
-                        broadcastFormatted("You cannot move.");
+    private void enterPreStarted() {
+        this.setupPlayers();
 
-                        game.setState(pregameTime == 0 ? Game.State.STARTED : Game.State.PRE_STARTED);
-                        game.setSoloMode(game.getAlive().size() <= 1); // if there is 1 player, solo mode!
-                        game.start();
-                    }
-                }
+        MapInformation current = this.game.getMap().getInformation();
+        this.broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
+        this.broadcast(" ");
+        this.broadcast(ChatColor.WHITE + current.getName() + ChatColor.GRAY + " by " + ChatColor.WHITE + current.listAuthors());
+        this.broadcast(ChatColor.WHITE + current.getDescription());
+        this.broadcast(" ");
+        this.broadcast(ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + "-----------------------------");
+        this.broadcastFormatted("You cannot move.");
 
-                if (state == Game.State.PRE_STARTED) {
-                    pregameTime--;
-                    actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + pregameTime + ChatColor.GRAY + " seconds");
-                    if (pregameTime <= 0) {
-                        broadcastFormatted("You can now move.");
-                        game.preUpdate();
+        this.game.setState(this.game.getPregameTime() == 0 ? Game.State.STARTED : Game.State.PRE_STARTED);
+        this.game.getRound().setSoloMode(this.game.getAlive().size() <= 1); // if there is 1 player, solo mode!
+        this.game.start();
+    }
 
-                        game.setState(Game.State.STARTED);
-                        game.setStartTime(System.currentTimeMillis());
-                    }
-                }
+    private void tickPreStarted() {
+        Round round = this.game.getRound();
+        round.setPregameSecondsLeft(round.getPregameSecondsLeft() - 1);
+        this.actionbar(ChatColor.GRAY + "You will unfreeze in " + ChatColor.WHITE + round.getPregameSecondsLeft() + ChatColor.GRAY + " seconds");
+        if (round.getPregameSecondsLeft() <= 0) this.enterStarted();
+    }
 
-                if (state == Game.State.STARTED) {
-                    if (isEmpty() || gameTime <= 0) game.setState(Game.State.ENDED);
-                    if (!game.isUnending()) gameTime--;
-                    game.update();
-                }
+    private void enterStarted() {
+        this.broadcastFormatted("You can now move.");
+        this.game.preUpdate();
 
-                if (state == Game.State.ENDED) {
-                    if (endTime == 10) {
-                        if (!game.hasDecidedWinners()) game.setWinners(game.winnersWhenTimeRunsOut());
+        this.game.setState(Game.State.STARTED);
+        this.game.getRound().setStartTime(System.currentTimeMillis());
+    }
 
-                        String winnersList = game.listWinners();
-                        for (SlimePlayer player : game.getPlayers()) {
-                            runSafely("show the game over title to " + player.getUUID(), () -> {
-                                Player bukkitPlayer = player.toBukkit();
-                                bukkitPlayer.setGameMode(GameMode.SPECTATOR);
-                                TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", winnersList, 1, 3, 1);
-                            });
-                        }
-                    }
-                    endTime--;
-                    if (endTime <= 0) game.setState(Game.State.STOPPED);
-                }
+    private void tickStarted() {
+        Round round = this.game.getRound();
+        if (!this.hasEnoughPlayersToStart() || round.isOutOfTime()) this.game.setState(Game.State.ENDED);
+        if (!this.game.isUnending()) round.setGameSecondsLeft(round.getGameSecondsLeft() - 1);
+        this.game.update();
+    }
 
-                if (state == Game.State.STOPPED) finishRound();
-            }
-        }.runTaskTimer(this.plugin, 20L, 20L);
+    private void tickEnded() {
+        Round round = this.game.getRound();
+        // games and commands can end a round too, so the first tick here is where it is entered
+        if (round.getEndSecondsLeft() == Round.END_SECONDS) this.enterEnded();
+
+        round.setEndSecondsLeft(round.getEndSecondsLeft() - 1);
+        if (round.getEndSecondsLeft() <= 0) this.game.setState(Game.State.STOPPED);
+    }
+
+    private void enterEnded() {
+        if (!this.game.hasDecidedWinners()) this.game.setWinners(this.game.winnersWhenTimeRunsOut());
+
+        String winnersList = this.game.listWinners();
+        for (SlimePlayer player : this.game.getPlayers()) {
+            this.runSafely("show the game over title to " + player.getUUID(), () -> {
+                Player bukkitPlayer = player.toBukkit();
+                bukkitPlayer.setGameMode(GameMode.SPECTATOR);
+                TitleUtil.sendTitle(bukkitPlayer, ChatColor.GREEN + "Game Over", winnersList, 1, 3, 1);
+            });
+        }
     }
 
     /** What a player is owed for a round, worked out while the round's state is still there. */
@@ -248,7 +246,7 @@ public class GameLobby {
 
         List<RoundResult> results = this.game.getPlayers().stream().map(this::resultFor).toList();
         runSafely("stop the game", this.game::stop);
-        this.resetRound();
+        Map finishedMap = this.startNewRound();
 
         for (RoundResult result : results) {
             SlimePlayer player = result.player();
@@ -263,7 +261,7 @@ public class GameLobby {
 
         runSafely("start the fireworks", () -> new Fireworks().runTaskTimer(this.plugin, 0L, 20L));
         // last, so nobody is still standing in the world
-        this.unloadMap();
+        this.unload(finishedMap);
     }
 
     private RoundResult resultFor(SlimePlayer player) {
@@ -279,10 +277,7 @@ public class GameLobby {
         PlayerUtil.reset(bukkitPlayer);
         PlayerUtil.giveJoinItems(bukkitPlayer);
 
-        PlayerInventory inventory = bukkitPlayer.getInventory();
-        inventory.setItem(0, GameLobby.VOTING_ITEM);
-        inventory.setItem(1, GameLobby.KIT_ITEM);
-        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", this.game.getName()));
+        this.giveLobbyHotbar(bukkitPlayer);
 
         bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
 
@@ -290,14 +285,11 @@ public class GameLobby {
         player.getScoreboardWrapper().resetTeams();
     }
 
-    private void resetRound() {
-        this.resetCountdown();
-        this.endTime = 10;
-
-        this.game.setAlive(new ArrayList<>());
-        this.game.setSpectators(new ArrayList<>());
-        this.game.clearWinners();
-        this.game.setTrackedTime(new HashMap<>());
+    private void giveLobbyHotbar(Player player) {
+        PlayerInventory inventory = player.getInventory();
+        inventory.setItem(0, GameLobby.VOTING_ITEM);
+        inventory.setItem(1, GameLobby.KIT_ITEM);
+        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", this.game.getName()));
     }
 
     private void runSafely(String task, Runnable runnable) {
@@ -336,10 +328,7 @@ public class GameLobby {
         bukkitPlayer.setGameMode(GameMode.SURVIVAL);
         bukkitPlayer.teleport(ServerConstants.getGameLobbyLocation());
 
-        PlayerInventory inventory = bukkitPlayer.getInventory();
-        inventory.setItem(0, GameLobby.VOTING_ITEM);
-        inventory.setItem(1, GameLobby.KIT_ITEM);
-        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", game.getName()));
+        this.giveLobbyHotbar(bukkitPlayer);
 
         this.broadcastFormatted("%s joined the lobby.", player.getDisplayName());
         Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
@@ -369,37 +358,32 @@ public class GameLobby {
     }
 
     public void reset() {
-        this.resetCountdown();
-        this.unloadMap();
+        this.unload(this.startNewRound());
     }
 
-    private void resetCountdown() {
-        this.lobbyTime = this.game.getLobbyTime();
-        this.gameTime = this.game.getGameTime();
-        this.pregameTime = this.game.getPregameTime();
-        this.votingTime = this.game.getLobbyTime() - 10;
-        this.mapVoting = false;
-        this.forced = false;
-
+    /**
+     * The one way back to a clean lobby.
+     * @return the last round's map, which the caller unloads once nobody is in it
+     */
+    private Map startNewRound() {
+        Map previousMap = this.game.getMap();
+        this.game.startNewRound();
         this.votes.clear();
         this.refreshMapVoteMenus();
+        return previousMap;
     }
 
-    /** Forgets the chosen map too, so the next choice loads a fresh copy. */
-    private void unloadMap() {
-        Map map = this.game.getMap();
-        if (map == null) return;
-
-        this.game.setMap(null);
-        runSafely("unload the map", map::unload);
+    private void unload(Map map) {
+        if (map != null) this.runSafely("unload the map", map::unload);
     }
 
     public ForceResult force(int time) {
-        ForceResult result = ForceResult.of(this.forced, this.game.getPlayers().size(), this.game.getMinPlayers(), !this.mapStore.hasNoMaps());
+        Round round = this.game.getRound();
+        ForceResult result = ForceResult.of(round.isForced(), this.game.getPlayers().size(), this.game.getMinPlayers(), !this.mapStore.hasNoMaps());
         if (result != ForceResult.FORCED) return result;
 
-        this.forced = true;
-        this.lobbyTime = time;
+        round.setForced(true);
+        round.setLobbySecondsLeft(time);
 
         //force map voting
         forceMap(highestVoted());
@@ -407,16 +391,16 @@ public class GameLobby {
     }
 
     public void forceMap(MapInformation mapInformation) {
-        if (mapVoting) return;
+        Round round = this.game.getRound();
+        if (round.isMapChosen()) return;
 
         broadcastFormatted("Selected the map: %s by %s", mapInformation.getName(), mapInformation.listAuthors());
         updateScoreboardLine(9, ChatColor.WHITE + "Map: " + ServerConstants.PRIMARY_COLOR + mapInformation.getName());
 
-        this.mapVoting = true;
-        this.votingTime = 0;
+        round.setMapChosen(true);
+        round.setVotingSecondsLeft(0);
 
-        Map map = mapInformation.load(this);
-        this.game.setMap(map);
+        round.setMap(mapInformation.load(this));
     }
 
     public void setupPlayers() {
@@ -485,19 +469,19 @@ public class GameLobby {
     }
 
     public int getTime() {
-        Game.State state = this.game.getState();
-        switch (state) {
-            case PRE_STARTED: return this.pregameTime;
-            case STARTED: return this.gameTime;
+        Round round = this.game.getRound();
+        switch (this.game.getState()) {
+            case PRE_STARTED: return round.getPregameSecondsLeft();
+            case STARTED: return round.getGameSecondsLeft();
             case STOPPED:
             case ENDED:
             case LOBBY:
-            default: return this.lobbyTime;
+            default: return round.getLobbySecondsLeft();
         }
     }
 
-    public boolean isEmpty() {
-        return this.game.getPlayers().size() < this.game.getMinPlayers();
+    public boolean hasEnoughPlayersToStart() {
+        return this.game.getPlayers().size() >= this.game.getMinPlayers();
     }
 
     public boolean isFull() {

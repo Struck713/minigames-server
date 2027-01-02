@@ -2,6 +2,7 @@ package com.noah.mg.game.games.hg;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.Game;
+import com.noah.mg.game.GameSettings;
 import com.noah.mg.game.games.hg.loot.LootItem;
 import com.noah.mg.game.games.hg.loot.LootTable;
 import com.noah.mg.game.games.tnttag.kit.DefaultKit;
@@ -137,6 +138,20 @@ public class HungerGames extends Game {
     private int gracePeriod;
     private ArenaBorder arenaBorder;
 
+    public HungerGames() {
+        super(GameSettings.builder()
+                .minPlayers(2)
+                .maxPlayers(16)
+                .lobbyDurationSeconds(60)
+                .gameDurationSeconds(2100) // 35 min
+                .canDropItems(true)
+                .canSwapHands(true)
+                .canManageInventory(true)
+                .doDamage(true)
+                .doSaturation(true)
+                .build());
+    }
+
     @Override
     public void load() {
         this.setName("Hunger Games");
@@ -144,17 +159,6 @@ public class HungerGames extends Game {
         this.setInformation(
                 "Survive, Scavenge, Conquer!",
                 "Fight for victory in an ever-shrinking arena, form alliances, and emerge as the ultimate survivor.");
-
-        this.setMinPlayers(2);
-        this.setMaxPlayers(16);
-        this.setLobbyTime(60);
-        this.setGameTime(2100); // 35 min
-
-        this.canDropItems(true);
-        this.canSwapHands(true);
-        this.canManageInventory(true);
-        this.doDamage(true);
-        this.doSaturation(true);
 
         this.setGameScoreboard(new HungerGamesScoreboard(this));
         this.setKitManager(new KitManager(
