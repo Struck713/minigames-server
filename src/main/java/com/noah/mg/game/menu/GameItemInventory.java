@@ -8,90 +8,42 @@ import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemBuilder;
-import com.noah.mg.util.item.ItemUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
-public class GameItemInventory implements Listener {
+public class GameItemInventory extends RefreshingMenu {
+
+    private static final int SIZE = 9;
 
     private static final ItemStack BACK = new ItemBuilder(Material.OAK_DOOR)
             .name(ServerConstants.PRIMARY_COLOR + "Go Back")
             .build();
 
-    private GameInventory gameInventory;
-    private GameItems gameItem;
-    private Inventory inventory;
+    GameItemInventory(Hub plugin,
+                      GameInventory gameInventory,
+                      SlimePlayer viewer,
+                      GameItems gameItem,
+                      GameManager gameManager,
+                      PlayerManager playerManager) {
+        super(viewer, title(gameItem), SIZE);
 
-    private GameManager gameManager;
-    private PlayerManager playerManager;
+        this.openAndRefresh(plugin, () -> {
+            this.addButton(8, BACK, clickType -> gameInventory.openInventory(viewer.toBukkit()));
 
-    public GameItemInventory(Hub hub,
-                             GameInventory gameInventory,
-                             GameItems gameItem,
-                             GameManager gameManager,
-                             PlayerManager playerManager) {
-        this.gameManager = gameManager;
-        this.playerManager = playerManager;
-
-        this.gameItem = gameItem;
-        String name = this.gameItem.getName();
-        this.inventory = Bukkit.createInventory(null, 9, "Game Selector > " + (name.length() > 14 ? name.substring(0, 13) + "..." : name));
-        this.gameInventory = gameInventory;
-
-        hub.registerEvents(this);
-    }
-
-    public void openInventory(Player player) {
-        player.openInventory(this.inventory);
-    }
-
-    @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        Player bukkitPlayer = (Player) event.getWhoClicked();
-        InventoryView view = event.getView();
-        if (view == null) return;
-        Inventory inventory = view.getTopInventory();
-        if (inventory == null) return;
-
-        if (inventory.equals(this.inventory)) {
-            event.setCancelled(true);
-
-            ItemStack clicked = event.getCurrentItem();
-            String itemName = ItemUtil.getName(clicked);
-            if (itemName == null) return;
-
-            if (itemName.equalsIgnoreCase("Go Back")) {
-                gameInventory.openInventory(bukkitPlayer);
-                return;
+            List<GameLobby> lobbies = gameManager.findAll(gameItem);
+            for (int slot = 0; slot < Math.min(lobbies.size(), SIZE); ++slot) {
+                GameLobby lobby = lobbies.get(slot);
+                this.addButton(slot, gameItem.getLobbyItem(gameManager, slot),
+                        clickType -> playerManager.transport(viewer, lobby));
             }
-
-            int clickedSlot = event.getSlot();
-            if (clickedSlot < 0) return;
-
-            List<GameLobby> lobbies = this.gameManager.findAll(this.gameItem);
-            if (lobbies.size() <= clickedSlot) return;
-
-            SlimePlayer player = this.playerManager.getByPlayer(bukkitPlayer);
-            this.playerManager.transport(player, lobbies.get(clickedSlot));
-        }
+        });
     }
 
-    public GameItems getGameItem() {
-        return this.gameItem;
+    private static String title(GameItems gameItem) {
+        String name = gameItem.getName();
+        return "Game Selector > " + (name.length() > 14 ? name.substring(0, 13) + "..." : name);
     }
 
-    public void update() {
-        this.inventory.setItem(8, GameItemInventory.BACK);
-        List<GameLobby> gameLobbies = this.gameManager.findAll(this.gameItem);
-        for (int j = 0; j < gameLobbies.size(); ++j) this.inventory.setItem(j, this.gameItem.getLobbyItem(this.gameManager, j));
-    }
 }

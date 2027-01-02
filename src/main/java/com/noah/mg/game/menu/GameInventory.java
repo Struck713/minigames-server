@@ -4,76 +4,49 @@ import com.noah.mg.Hub;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
-import com.noah.mg.util.item.ItemUtil;
-import org.bukkit.Bukkit;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.ArrayList;
-import java.util.List;
+/** Opens the game selector and the lobby list of each game. */
+public class GameInventory {
 
-public class GameInventory implements Listener {
+    private final Hub plugin;
+    private final GameManager gameManager;
+    private final PlayerManager playerManager;
 
-    private Inventory inventory;
-    private List<GameItemInventory> gameItemInventories;
-
-    public GameInventory(Hub hub, GameManager gameManager, PlayerManager playerManager) {
-        this.inventory = Bukkit.createInventory(null, 36, "Game Selector");
-
-        this.gameItemInventories = new ArrayList<>();
-        GameItems.all(item -> gameItemInventories.add(new GameItemInventory(hub, this, item, gameManager, playerManager)));
-
-        new BukkitRunnable() {
-
-            public void run() {
-                inventory.setItem(11, GameItems.TNTTAG.getItem(gameManager));
-                inventory.setItem(13, GameItems.HUNGER_GAMES.getItem(gameManager));
-                inventory.setItem(15, GameItems.ZOMBIE_SURVIVAL.getItem(gameManager));
-                inventory.setItem(20, GameItems.ICE_BALL.getItem(gameManager));
-                inventory.setItem(22, GameItems.MURDER_MYSTERY.getItem(gameManager));
-                inventory.setItem(24, GameItems.BLOCK_HUNT.getItem(gameManager));
-
-                gameItemInventories.forEach(GameItemInventory::update);
-            }
-        }.runTaskTimer(hub, 0L, 20L);
-        hub.registerEvents( this);
+    public GameInventory(Hub plugin, GameManager gameManager, PlayerManager playerManager) {
+        this.plugin = plugin;
+        this.gameManager = gameManager;
+        this.playerManager = playerManager;
     }
 
     public void openInventory(Player player) {
-        player.openInventory(this.inventory);
+        new Selector(this.playerManager.getByPlayer(player));
     }
 
-    @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
-        Inventory inventory = event.getClickedInventory();
-        if (inventory == null) return;
-
-        if (!inventory.equals(this.inventory)) return;
-        event.setCancelled(true);
-
-        ItemStack clicked = event.getCurrentItem();
-        String itemName = ItemUtil.getName(clicked);
-        if (itemName == null) return;
-
-        GameItemInventory gameInventory = this.gameItemInventories.stream()
-                .filter(inv -> inv.getGameItem().getName().equalsIgnoreCase(itemName))
-                .findFirst()
-                .orElse(null);
-        if (gameInventory == null) return;
-        gameInventory.openInventory(player);
+    public void openLobbyInventory(Player player, GameItems gameItem) {
+        new GameItemInventory(this.plugin, this, this.playerManager.getByPlayer(player), gameItem, this.gameManager, this.playerManager);
     }
 
-    public GameItemInventory getGameItemInventory(GameItems gameItems) {
-        return this.gameItemInventories.stream()
-                .filter(gameItemInventory -> gameItemInventory.getGameItem() == gameItems)
-                .findFirst()
-                .orElse(null);
+    private class Selector extends RefreshingMenu {
+
+        private Selector(SlimePlayer viewer) {
+            super(viewer, "Game Selector", 36);
+            this.openAndRefresh(plugin, () -> {
+                this.addGame(viewer, 11, GameItems.TNTTAG);
+                this.addGame(viewer, 13, GameItems.HUNGER_GAMES);
+                this.addGame(viewer, 15, GameItems.ZOMBIE_SURVIVAL);
+                this.addGame(viewer, 20, GameItems.ICE_BALL);
+                this.addGame(viewer, 22, GameItems.MURDER_MYSTERY);
+                this.addGame(viewer, 24, GameItems.BLOCK_HUNT);
+            });
+        }
+
+        private void addGame(SlimePlayer viewer, int slot, GameItems gameItem) {
+            this.addButton(slot, gameItem.getItem(gameManager),
+                    clickType -> openLobbyInventory(viewer.toBukkit(), gameItem));
+        }
+
     }
 
 }
