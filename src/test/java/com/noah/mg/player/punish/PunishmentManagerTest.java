@@ -21,8 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PunishmentManagerTest {
 
-    private static class InMemoryPunishments implements PunishmentRepository {
+    private static class InMemoryPunishments extends PunishmentRepository {
         private final Map<UUID, Punishment> mutes = new HashMap<>();
+
+        InMemoryPunishments() { super(null); }
 
         @Override public PunishmentData find(UUID uuid) { return new PunishmentData(null, this.mutes.get(uuid), List.of()); }
         @Override public void setBan(UUID uuid, Punishment ban) { }

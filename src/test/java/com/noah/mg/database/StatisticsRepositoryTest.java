@@ -9,7 +9,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class StatisticsRepositoryContract extends StoreContract {
+class StatisticsRepositoryTest extends RepositoryTest {
 
     @Test
     void missingStatisticsAreZero() {

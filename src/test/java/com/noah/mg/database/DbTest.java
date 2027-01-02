@@ -40,7 +40,7 @@ class DbTest {
         DataSource dataSource = connectionThatFails((m, a) -> m.getName().equals("rollback") || isReset(m, a));
         SQLException original = new SQLException("duplicate key");
 
-        PostgresException thrown = assertThrows(PostgresException.class, () -> Db.write(dataSource, c -> {
+        RepositoryException thrown = assertThrows(RepositoryException.class, () -> Db.write(dataSource, c -> {
             throw original;
         }));
 
@@ -55,7 +55,7 @@ class DbTest {
     void reportsTheResetFailureWhenNothingElseFailed() {
         DataSource dataSource = connectionThatFails(DbTest::isReset);
 
-        PostgresException thrown = assertThrows(PostgresException.class, () -> Db.write(dataSource, c -> "ok"));
+        RepositoryException thrown = assertThrows(RepositoryException.class, () -> Db.write(dataSource, c -> "ok"));
 
         assertEquals("setAutoCommit failed", thrown.getCause().getMessage());
     }

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class MessageRepositoryContract extends StoreContract {
+class MessageRepositoryTest extends RepositoryTest {
 
     @Test
     void addedMessageIsListed() {

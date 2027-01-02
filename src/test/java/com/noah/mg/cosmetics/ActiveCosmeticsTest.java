@@ -103,11 +103,13 @@ class ActiveCosmeticsTest {
         };
     }
 
-    private static class InMemoryCosmetics implements CosmeticRepository {
+    private static class InMemoryCosmetics extends CosmeticRepository {
 
         private final Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
         private final List<Cosmetic.Serialized> owned = new ArrayList<>();
         private int writes;
+
+        InMemoryCosmetics() { super(null); }
 
         @Override public Map<Cosmetic.Type, String> findActive(UUID uuid) {
             Map<Cosmetic.Type, String> copy = new EnumMap<>(Cosmetic.Type.class);

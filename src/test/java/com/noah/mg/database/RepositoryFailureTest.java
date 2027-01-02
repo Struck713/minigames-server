@@ -4,11 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class RepositoryFailureTest {
+class RepositoryFailureTest extends RepositoryTest {
 
     @Test
     void readsAndWritesThrowWhenTheDatabaseIsUnavailable() {
-        DataStore store = PostgresContracts.newStore();
         store.close();
 
         assertThrows(RepositoryException.class, () -> store.messages().findAll("motd"));

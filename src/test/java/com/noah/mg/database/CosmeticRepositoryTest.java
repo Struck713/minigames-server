@@ -10,7 +10,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class CosmeticRepositoryContract extends StoreContract {
+class CosmeticRepositoryTest extends RepositoryTest {
 
     static Cosmetic cosmetic(String name, Cosmetic.Type type) {
         return new Cosmetic() {

@@ -11,7 +11,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class LogRepositoryContract extends StoreContract {
+class LogRepositoryTest extends RepositoryTest {
 
     private static LogData log(UUID uuid, String message) {
         return new LogData(uuid, new Date(), message, LogData.Flags.STATUS);

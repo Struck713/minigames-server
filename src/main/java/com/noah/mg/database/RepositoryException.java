@@ -1,8 +1,8 @@
 package com.noah.mg.database;
 
 /**
- * Thrown by repository methods when the storage backend fails or rejects a write, such as one for
- * a player that is not stored. Callers can catch it without knowing which backend is in use.
+ * Thrown by repository methods when the database fails or rejects a write, such as one for
+ * a player that is not stored.
  *
  * <p>Unchecked, because most callers can only let it propagate. Finding nothing is not a
  * failure: reads report that through their return value, and removing something absent does nothing.

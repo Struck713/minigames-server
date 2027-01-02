@@ -8,7 +8,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class KitRepositoryContract extends StoreContract {
+class KitRepositoryTest extends RepositoryTest {
 
     @Test
     void unknownPlayerOwnsNothing() {

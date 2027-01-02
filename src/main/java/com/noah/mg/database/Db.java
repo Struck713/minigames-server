@@ -4,7 +4,7 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/** Connection and transaction handling shared by the Postgres repositories. Holds no queries. */
+/** Connection and transaction handling shared by the repositories. Holds no queries. */
 final class Db {
 
     @FunctionalInterface
@@ -19,7 +19,7 @@ final class Db {
         try (Connection connection = dataSource.getConnection()) {
             return work.apply(connection);
         } catch (SQLException e) {
-            throw new PostgresException("Database read failed", e);
+            throw new RepositoryException("Database read failed", e);
         }
     }
 
@@ -52,7 +52,7 @@ final class Db {
                 }
             }
         } catch (SQLException e) {
-            throw new PostgresException("Database write failed", e);
+            throw new RepositoryException("Database write failed", e);
         }
     }
 

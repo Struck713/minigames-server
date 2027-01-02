@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class NameRepositoryContract extends StoreContract {
+class NameRepositoryTest extends RepositoryTest {
 
     @Test
     void unknownPlayerHasNoName() {

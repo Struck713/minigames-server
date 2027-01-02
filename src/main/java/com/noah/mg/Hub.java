@@ -35,7 +35,7 @@ import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.CrateCommand;
 import com.noah.mg.database.DataStore;
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.PostgresDataStore;
+import com.noah.mg.database.DataStore;
 import com.noah.mg.game.GameCommand;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameJoinCommand;
@@ -119,7 +119,7 @@ public class Hub extends JavaPlugin {
         this.saveDefaultConfig();
         String url = this.getConfig().getString("database.url");
         try {
-            this.dataStore = PostgresDataStore.open(url,
+            this.dataStore = DataStore.open(url,
                     this.getConfig().getString("database.user"),
                     this.getConfig().getString("database.password"));
         } catch (SQLException | RuntimeException e) {

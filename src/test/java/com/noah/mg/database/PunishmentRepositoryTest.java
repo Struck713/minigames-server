@@ -9,7 +9,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class PunishmentRepositoryContract extends StoreContract {
+class PunishmentRepositoryTest extends RepositoryTest {
 
     private static Punishment punishment(Punishment.Type type, String reason) {
         return new Punishment(UUID.randomUUID(), "Admin", type, reason, null, new Date());

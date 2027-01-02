@@ -8,7 +8,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class FriendRepositoryContract extends StoreContract {
+class FriendRepositoryTest extends RepositoryTest {
 
     @Test
     void unknownPlayerHasNoFriendsOrRequests() {

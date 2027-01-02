@@ -8,7 +8,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public abstract class PlayerRepositoryContract extends StoreContract {
+class PlayerRepositoryTest extends RepositoryTest {
 
     @Test
     void findReturnsNullWhenAbsent() {
