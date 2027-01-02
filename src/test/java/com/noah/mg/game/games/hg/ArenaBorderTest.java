@@ -31,8 +31,8 @@ class ArenaBorderTest {
         double halfSize = border.sizeAt(0) / 2;
 
         for (MapPoint point : POINTS) {
-            assertTrue(Math.abs(point.getX() - border.centreX()) <= halfSize - 20);
-            assertTrue(Math.abs(point.getZ() - border.centreZ()) <= halfSize - 20);
+            assertTrue(Math.abs(point.x() - border.centreX()) <= halfSize - 20);
+            assertTrue(Math.abs(point.z() - border.centreZ()) <= halfSize - 20);
         }
     }
 
