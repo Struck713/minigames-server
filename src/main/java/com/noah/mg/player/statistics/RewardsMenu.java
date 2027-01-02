@@ -10,7 +10,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.UUID;
 
 public class RewardsMenu extends Menu {
 
@@ -18,11 +17,9 @@ public class RewardsMenu extends Menu {
         super(playerData, "Bubba The Slime", 27);
         this.open();
 
-        UUID uuid = playerData.getUUID();
-        statisticsManager.getDatabase().call("load the rewards of " + uuid,
-                () -> statisticsManager.getRewardStatistic(uuid),
+        statisticsManager.findRewardsStatistics(playerData.getUUID()).then(
                 rewardsStats -> this.addDailyReward(playerData, statisticsManager, rewardsStats),
-                failure -> playerData.sendMessage(Lang.wrong("Bubba", "Your rewards could not be loaded.")));
+                () -> playerData.sendMessage(Lang.wrong("Bubba", "Your rewards could not be loaded.")));
     }
 
     private void addDailyReward(SlimePlayer playerData, StatisticsManager statisticsManager,

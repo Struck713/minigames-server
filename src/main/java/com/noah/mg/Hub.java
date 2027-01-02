@@ -144,15 +144,15 @@ public class Hub extends JavaPlugin {
         this.messageManager = new MessageManager(this.dataStore.messages());
 
         this.playerManager = new PlayerManager(this.dataStore.players(),
-                this.statisticsManager = new StatisticsManager(this.dataStore.statistics(), transactions),
+                this.statisticsManager = new StatisticsManager(this.dataStore.statistics(), transactions, this.database),
                 this.database);
         this.playerTransport = new PlayerTransport(this, this.playerManager, this.logManager);
         this.friendManager = new FriendManager(this.dataStore.friends(), this.playerManager, this.database);
         this.punishmentManager = new PunishmentManager(this.dataStore.punishments(), this.playerManager, this.database);
-        this.uuidManager = new UUIDManager(this.dataStore.names());
+        this.uuidManager = new UUIDManager(this.dataStore.names(), this.playerManager, this.database);
         this.commandManager = new CommandManager(this, this.playerManager);
         this.cosmeticManager = new CosmeticManager(this.dataStore.cosmetics(), this.database);
-        this.ownedKitManager = new OwnedKitManager(this.dataStore.kits(), transactions);
+        this.ownedKitManager = new OwnedKitManager(this.dataStore.kits(), transactions, this.database);
 
         this.gameManager = new GameManager(this, this.playerManager, this.playerTransport, this.statisticsManager);
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager, this.playerTransport);
@@ -232,7 +232,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new MapCommand());
         this.commandManager.register(new RankCommand(this.playerManager));
         this.commandManager.register(new LogCommand(this.logManager, this.uuidManager));
-        this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager, this.ownedKitManager, this.friendManager, this.punishmentManager, this.cosmeticManager));
+        this.commandManager.register(new ProfileCommand(this.uuidManager, this.playerManager, this.statisticsManager, this.ownedKitManager, this.friendManager, this.punishmentManager, this.cosmeticManager, this.database));
         this.commandManager.register(new GameModeCommand());
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());
@@ -255,7 +255,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new MessageCommand.Send(this.playerManager));
         this.commandManager.register(new MessageCommand.Reply(this.playerManager));
         this.commandManager.register(new CrateCommand(this.cosmeticManager));
-        this.commandManager.register(new FriendCommand(this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager));
+        this.commandManager.register(new FriendCommand(this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager, this.database));
         GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerTransport, this.gameManager, gameItem)));
 
         //test
@@ -267,9 +267,9 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerListeners() {
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.playerTransport, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager, this.statisticsManager));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.playerTransport, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager, this.statisticsManager, this.database));
         this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
-        this.registerEvents(new PlayerStateListener(this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager, this.ownedKitManager, this.cosmeticManager, this.gameInventory));
+        this.registerEvents(new PlayerStateListener(this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager, this.ownedKitManager, this.cosmeticManager, this.gameInventory, this.database));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
         this.registerEvents(this.commandManager);

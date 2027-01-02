@@ -60,14 +60,45 @@ class DatabaseExecutorTest {
     void callbacksAreLeftForTheMainThread() {
         this.logger.setUseParentHandlers(false);
         List<String> outcomes = new ArrayList<>();
-        this.database.call("read", () -> "value", outcomes::add, failure -> outcomes.add("failed"));
-        this.database.call("fail", () -> { throw new IllegalStateException(); },
-                result -> outcomes.add("succeeded"), failure -> outcomes.add("failed"));
+        this.database.prepare("read", () -> "value").then(outcomes::add, () -> outcomes.add("failed"));
+        this.database.prepare("fail", () -> { throw new IllegalStateException(); })
+                .then(result -> outcomes.add("succeeded"), () -> outcomes.add("failed"));
         this.database.shutdown();
 
         assertTrue(outcomes.isEmpty());
         this.mainThread.forEach(Runnable::run);
         assertEquals(List.of("value", "failed"), outcomes);
+    }
+
+    @Test
+    void pendingWorkTakesItsPlaceInTheQueueOnlyOnceItIsAskedFor() {
+        List<String> order = new ArrayList<>();
+        Pending<Boolean> pending = this.database.prepare("read", () -> order.add("read"));
+        this.database.write("write", () -> order.add("write"));
+        pending.then(result -> { }, () -> { });
+
+        this.database.shutdown();
+
+        assertEquals(List.of("write", "read"), order);
+    }
+
+    @Test
+    void severalReadsCanBeCombinedInOneTask() {
+        Pending<String> first = this.database.prepare("read the first", () -> "a");
+        Pending<String> second = this.database.prepare("read the second", () -> "b");
+
+        assertEquals("ab", this.database.submit(() -> first.now() + second.now()).join());
+    }
+
+    @Test
+    void readingInPlaceIsRefusedOffTheDatabaseThread() {
+        List<String> reads = new ArrayList<>();
+        Pending<Boolean> pending = this.database.prepare("read a name", () -> reads.add("read"));
+
+        IllegalStateException refused = assertThrows(IllegalStateException.class, pending::now);
+
+        assertTrue(refused.getMessage().contains("read a name"));
+        assertTrue(reads.isEmpty());
     }
 
     private static void await(CountDownLatch latch) {

@@ -5,6 +5,7 @@ import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.friends.FriendManager;
@@ -21,7 +22,6 @@ import org.bukkit.Material;
 import org.bukkit.profile.PlayerProfile;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -36,8 +36,9 @@ public class ProfileCommand extends Command {
     private FriendManager friendManager;
     private PunishmentManager punishmentManager;
     private CosmeticManager cosmeticManager;
+    private DatabaseExecutor database;
 
-    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager, FriendManager friendManager, PunishmentManager punishmentManager, CosmeticManager cosmeticManager) {
+    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager, FriendManager friendManager, PunishmentManager punishmentManager, CosmeticManager cosmeticManager, DatabaseExecutor database) {
         super("profile", SlimeRank.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
         this.uuidManager = uuidManager;
         this.playerManager = playerManager;
@@ -46,6 +47,7 @@ public class ProfileCommand extends Command {
         this.friendManager = friendManager;
         this.punishmentManager = punishmentManager;
         this.cosmeticManager = cosmeticManager;
+        this.database = database;
     }
 
     @Override
@@ -53,18 +55,29 @@ public class ProfileCommand extends Command {
         if (args.length == 1) {
 
             String argument = args[0];
-            boolean byUuid = UUIDManager.UUID_PATTERN.matcher(argument).matches();
-            // Looked up now: the online players are only read on the main thread.
-            SlimePlayer online = byUuid ? this.playerManager.getByUUID(UUID.fromString(argument))
-                    : this.playerManager.getByName(argument);
+            if (UUIDManager.UUID_PATTERN.matcher(argument).matches()) {
+                this.open(player, argument, UUID.fromString(argument));
+                return CommandReturn.EXIT;
+            }
 
-            this.playerManager.getDatabase().call("load the profile of " + argument,
-                    () -> this.load(argument, byUuid, online),
-                    profile -> this.show(player, argument, profile),
-                    failure -> player.sendMessage(Lang.important("Profile", "Could not load the profile of %s.", argument)));
+            this.uuidManager.findUuid(argument).then(uuid -> {
+                if (uuid == null) player.sendMessage(Lang.important("Profile", "Player with the name, %s, could not be found.", argument));
+                else this.open(player, argument, uuid);
+            }, () -> this.tellLoadFailed(player, argument));
             return CommandReturn.EXIT;
         }
         return CommandReturn.HELP;
+    }
+
+    private void open(SlimePlayer player, String argument, UUID uuid) {
+        this.database.prepare("load the profile of " + uuid, () -> this.load(uuid)).then(found -> {
+            if (found == null) player.sendMessage(Lang.important("Profile", "Player with the UUID, %s, could not be found.", uuid.toString()));
+            else this.show(player, found);
+        }, () -> this.tellLoadFailed(player, argument));
+    }
+
+    private void tellLoadFailed(SlimePlayer player, String argument) {
+        player.sendMessage(Lang.important("Profile", "Could not load the profile of %s.", argument));
     }
 
     /** Everything /profile reads. Names of friends are looked up for all of them, as any may be offline. */
@@ -76,40 +89,27 @@ public class ProfileCommand extends Command {
                            List<Cosmetic.Serialized> cosmetics,
                            Map<UUID, String> friends) { }
 
-    /** Runs on the database thread. */
-    private Profile load(String argument, boolean byUuid, SlimePlayer online) {
-        UUID uuid;
-        if (online != null) uuid = online.getUUID();
-        else uuid = byUuid ? UUID.fromString(argument) : this.uuidManager.getUUID(argument);
-        String name = uuid == null ? null : this.uuidManager.getName(uuid);
-        if (name == null) return new Profile(uuid, null, null, null, null, null, null, null, null);
+    /** Runs on the database thread. Returns {@code null} if the player has never joined. */
+    private Profile load(UUID uuid) {
+        String name = this.uuidManager.findName(uuid).now();
+        if (name == null) return null;
 
-        List<Pair<String, StatisticsManager.GameStatistics>> games = this.statisticsManager.getAllGameStatistics(uuid);
-        // Also read for an online player, in case they leave before this is shown.
-        SlimePlayer target = this.playerManager.loadOfflinePlayer(uuid);
+        List<Pair<String, StatisticsManager.GameStatistics>> games = this.statisticsManager.findAllGameStatistics(uuid).now();
         Map<String, List<String>> kits = new HashMap<>();
         for (Pair<String, StatisticsManager.GameStatistics> game : games) {
-            kits.put(game.getKey(), this.ownedKitManager.load(target, game.getKey()).owned());
+            kits.put(game.getKey(), this.ownedKitManager.find(uuid, game.getKey()).now().owned());
         }
 
-        Map<UUID, String> friends = new LinkedHashMap<>();
-        for (UUID friend : this.friendManager.load(target).getFriends()) friends.put(friend, this.uuidManager.getName(friend));
-
-        return new Profile(uuid, name, target, this.statisticsManager.getTimeStatistic(uuid),
-                games, kits, this.punishmentManager.load(uuid).getWarnings(),
-                this.cosmeticManager.loadAll(uuid), friends);
+        // Also read for an online player, in case they leave before this is shown.
+        SlimePlayer stored = this.playerManager.findStoredPlayer(uuid).now();
+        return new Profile(uuid, name, stored, this.statisticsManager.findTimeStatistics(uuid).now(),
+                games, kits, this.punishmentManager.find(uuid).now().getWarnings(),
+                this.cosmeticManager.findOwned(uuid).now(),
+                this.uuidManager.findNames(this.friendManager.find(uuid).now().getFriends()).now());
     }
 
-    private void show(SlimePlayer player, String argument, Profile found) {
+    private void show(SlimePlayer player, Profile found) {
         if (!player.isOnline()) return;
-        if (found.uuid() == null) {
-            player.sendMessage(Lang.important("Profile", "Player with the name, %s, could not be found.", argument));
-            return;
-        }
-        if (found.name() == null) {
-            player.sendMessage(Lang.important("Profile", "Player with the UUID, %s, could not be found.", found.uuid().toString()));
-            return;
-        }
 
         SlimePlayer target = this.playerManager.getByUUID(found.uuid());
         PlayerProfile profile;

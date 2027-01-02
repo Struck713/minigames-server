@@ -2,10 +2,10 @@ package com.noah.mg.player.friends;
 
 import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.FriendRepository;
+import com.noah.mg.database.Pending;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
-import lombok.Getter;
 
 import java.util.UUID;
 
@@ -13,7 +13,7 @@ public class FriendManager {
 
     private FriendRepository repository;
     private PlayerManager playerManager;
-    @Getter private final DatabaseExecutor database;
+    private final DatabaseExecutor database;
 
     public FriendManager(FriendRepository repository, PlayerManager playerManager, DatabaseExecutor database) {
         this.repository = repository;
@@ -21,8 +21,8 @@ public class FriendManager {
         this.database = database;
     }
 
-    public FriendData load(SlimePlayer player) {
-        return this.repository.find(player.getUUID());
+    public Pending<FriendData> find(UUID uuid) {
+        return this.database.prepare("load the friends of " + uuid, () -> this.repository.find(uuid));
     }
 
     public void sendFriendRequest(SlimePlayer player, UUID uuid, String name) {
@@ -67,10 +67,10 @@ public class FriendManager {
     }
 
     private void change(SlimePlayer player, String description, Runnable write, Runnable done) {
-        this.database.call(description, () -> {
+        this.database.prepare(description, () -> {
             write.run();
             return null;
-        }, ignored -> done.run(), failure -> player.sendMessage(Lang.wrong("Friends", "Something went wrong. Please try again.")));
+        }).then(ignored -> done.run(), () -> player.sendMessage(Lang.wrong("Friends", "Something went wrong. Please try again.")));
     }
 
 }

@@ -65,8 +65,7 @@ public class TestCommand extends Command {
                             ChatColor.RED.toString() + ChatColor.BOLD + "Event",
                             ChatColor.GRAY + "You got the " + ChatColor.WHITE + cosmetic.getName() + ChatColor.GRAY + " hat!");
 
-                    this.cosmeticManager.getDatabase().call("check whether " + target.getUUID() + " has " + cosmetic.getName(),
-                            () -> this.cosmeticManager.hasCosmetic(target.getUUID(), cosmetic),
+                    this.cosmeticManager.owns(target.getUUID(), cosmetic).then(
                             owned -> {
                                 if (owned) {
                                     target.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
@@ -75,7 +74,7 @@ public class TestCommand extends Command {
                                     target.sendMessage(Lang.get("Cosmetic", "You got the %s hat!", cosmetic.getName()));
                                 }
                             },
-                            failure -> { });
+                            () -> { });
                 }
             }
 

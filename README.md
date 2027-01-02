@@ -150,7 +150,9 @@ Where things go:
 - SQL stays in `database` although the rest is split by feature, because several repositories write the same `players` row.
 - Something used once stays in the class that uses it. It gets its own class when it has a second user, holds state, or cannot be tested where it is, as most game classes need a running server to load.
 - An interface needs two implementations. Tests replace a repository with a subclass.
-- Database work leaves the main thread through `DatabaseExecutor`, which keeps reads behind the writes before them. Only log entries do not: a timer writes them in batches and retries those that fail.
+- Database work runs on the one thread of `DatabaseExecutor`, which keeps reads behind the writes before them. Only log entries do not: a timer writes them in batches and retries those that fail.
+- Once the server is running, a manager that reads from the database returns a `Pending`. Call `then` on it to get the result, or the failure, back on the main thread. Its `now` only works inside a database task.
+- A class that combines what several managers read in one task, such as `/profile`, is given the `DatabaseExecutor` in its constructor. Managers do not hand it out.
 
 To add a mode, extend `Game` in a new `game.mode` package, then add it to `GameItems`, give it a lobby in `GameManager` and a place in the selector in `GameInventory`.
 

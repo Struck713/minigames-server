@@ -3,6 +3,7 @@ package com.noah.mg.listeners;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.CosmeticsMenu;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.PlayerTransport;
@@ -46,6 +47,7 @@ public class PlayerStateListener implements Listener {
     private OwnedKitManager ownedKitManager;
     private CosmeticManager cosmeticsManager;
     private GameInventory gameInventory;
+    private DatabaseExecutor database;
 
     @EventHandler
     public void onItemClick(PlayerInteractEvent event) {
@@ -116,8 +118,8 @@ public class PlayerStateListener implements Listener {
             switch (id) {
                 case HUB_COSMETICS: new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
                 case HUB_GAME_SELECTOR: this.gameInventory.openInventory(player); break;
-                case HUB_FRIENDS: new FriendMenu(playerData, this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager); break;
-                case HUB_PROFILE: new StatisticsMenu(playerData, this.statisticsManager, this.ownedKitManager); break;
+                case HUB_FRIENDS: new FriendMenu(playerData, this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager, this.database); break;
+                case HUB_PROFILE: new StatisticsMenu(playerData, this.statisticsManager, this.ownedKitManager, this.database); break;
             }
         }
 

@@ -4,13 +4,12 @@ import com.noah.mg.Hub;
 import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.LogRepository.LogQuery;
 import com.noah.mg.database.LogRepository;
+import com.noah.mg.database.Pending;
 import com.noah.mg.util.TimeUtil;
-import lombok.Getter;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 public class LogManager {
@@ -18,7 +17,7 @@ public class LogManager {
     private Logger logger = Logger.getLogger("Log");
     private Hub plugin;
     private LogRepository repository;
-    @Getter private final DatabaseExecutor database;
+    private final DatabaseExecutor database;
     private BukkitTask task;
     private final Queue<LogData> queue;
 
@@ -82,10 +81,8 @@ public class LogManager {
         this.queue.add(logData);
     }
 
-    /** @param callback given {@code null} if the search failed. */
-    public void search(LogQuery query, Consumer<List<LogData>> callback) {
-        this.database.call("search the logs of " + query.uuid(), () -> this.repository.search(query), callback,
-                failure -> callback.accept(null));
+    public Pending<List<LogData>> search(LogQuery query) {
+        return this.database.prepare("search the logs of " + query.uuid(), () -> this.repository.search(query));
     }
 
     public Queue<LogData> getQueue() {

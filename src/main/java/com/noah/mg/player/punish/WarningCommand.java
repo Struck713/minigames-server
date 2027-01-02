@@ -32,13 +32,10 @@ public class WarningCommand extends Command {
     @Override
     public CommandReturn execute(SlimePlayer player, String[] args) {
         if (args.length >= 2) {
-            SlimePlayer target = this.playerManager.getByName(args[0]);
-            UUID online = target == null ? null : target.getUUID();
             String reason = StringUtils.join(args, " ", 1, args.length);
-            this.punishmentManager.getDatabase().call("look up " + args[0],
-                    () -> online != null ? online : this.uuidManager.getUUID(args[0]),
+            this.uuidManager.findUuid(args[0]).then(
                     uuid -> this.warn(player, uuid, args[0], reason),
-                    failure -> player.sendMessage(Lang.important("Warning", "Could not look up %s.", args[0])));
+                    () -> player.sendMessage(Lang.important("Warning", "Could not look up %s.", args[0])));
             return CommandReturn.EXIT;
         }
 

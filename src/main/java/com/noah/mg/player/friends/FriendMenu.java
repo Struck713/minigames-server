@@ -1,6 +1,7 @@
 package com.noah.mg.player.friends;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.menu.Page;
@@ -60,6 +61,7 @@ public class FriendMenu extends Menu {
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
+    private DatabaseExecutor database;
 
     private SlimePlayer playerData;
     /** Goes up whenever the menu is redrawn, so that a slow load cannot draw over a newer one. */
@@ -70,13 +72,15 @@ public class FriendMenu extends Menu {
                       PlayerTransport playerTransport,
                       UUIDManager uuidManager,
                       FriendManager friendManager,
-                      StatisticsManager statisticsManager) {
+                      StatisticsManager statisticsManager,
+                      DatabaseExecutor database) {
         super(playerData, "Friends", 36);
         this.playerManager = playerManager;
         this.playerTransport = playerTransport;
         this.uuidManager = uuidManager;
         this.friendManager = friendManager;
         this.statisticsManager = statisticsManager;
+        this.database = database;
         this.playerData = playerData;
 
         this.openFriends();
@@ -109,16 +113,16 @@ public class FriendMenu extends Menu {
                         .toList(),
                 uuid -> new Friend(
                         uuid,
-                        this.uuidManager.getName(uuid),
-                        online.containsKey(uuid) ? online.get(uuid) : this.playerManager.loadOfflinePlayer(uuid),
-                        this.statisticsManager.getTimeStatistic(uuid)),
+                        this.uuidManager.findName(uuid).now(),
+                        online.containsKey(uuid) ? online.get(uuid) : this.playerManager.findStoredPlayer(uuid).now(),
+                        this.statisticsManager.findTimeStatistics(uuid).now()),
                 this::addFriendButton);
     }
 
     private void openRemove(int pageNumber) {
         this.showPage(pageNumber, this::openRemove,
                 friendData -> friendData.getFriends().stream().sorted().toList(),
-                uuid -> new Named(uuid, this.uuidManager.getName(uuid)),
+                uuid -> new Named(uuid, this.uuidManager.findName(uuid).now()),
                 (slot, friend) -> this.addButton(
                         slot,
                         new ItemBuilder(Material.PLAYER_HEAD)
@@ -136,7 +140,7 @@ public class FriendMenu extends Menu {
     private void openRequests(int pageNumber) {
         this.showPage(pageNumber, this::openRequests,
                 friendData -> friendData.getRequests().stream().sorted().toList(),
-                uuid -> new Named(uuid, this.uuidManager.getName(uuid)),
+                uuid -> new Named(uuid, this.uuidManager.findName(uuid).now()),
                 (slot, request) -> this.addButton(
                         slot,
                         new ItemBuilder(Material.PLAYER_HEAD)
@@ -168,15 +172,15 @@ public class FriendMenu extends Menu {
         this.addButton(FIRST_ENTRY_SLOT, LOADING);
 
         int requested = this.drawing;
-        this.friendManager.getDatabase().call("load the friends of " + this.playerData.getUUID(),
+        this.database.prepare("load a page of the friends of " + this.playerData.getUUID(),
                 () -> {
                     // Logins wait for the same queue, so nothing is read for a page nobody will see.
                     if (this.isOutdated(requested)) return null;
 
-                    List<UUID> uuids = listed.apply(this.friendManager.load(this.playerData));
+                    List<UUID> uuids = listed.apply(this.friendManager.find(this.playerData.getUUID()).now());
                     Page<UUID> page = Page.of(uuids, pageNumber, ENTRIES_PER_PAGE);
                     return new LoadedPage<>(page, page.entries().stream().map(load).toList());
-                },
+                }).then(
                 loaded -> {
                     if (this.isOutdated(requested)) return;
 
@@ -185,7 +189,7 @@ public class FriendMenu extends Menu {
                     IntStream.range(0, loaded.entries().size())
                             .forEach(index -> addEntry.accept(FIRST_ENTRY_SLOT + index, loaded.entries().get(index)));
                 },
-                failure -> this.playerData.sendMessage(Lang.wrong("Friends", "Your friends could not be loaded.")));
+                () -> this.playerData.sendMessage(Lang.wrong("Friends", "Your friends could not be loaded.")));
     }
 
     /** Once true this stays true, so a load skipped for it is never drawn. Safe to call from any thread. */

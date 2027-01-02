@@ -65,7 +65,8 @@ class ActiveCosmeticsTest {
     void loadingAStoredChoiceWritesNothing() {
         this.repository.active.put(Cosmetic.Type.HAT, "Crown");
 
-        this.manager.loadActive(this.player.getUUID());
+        List<Cosmetic.Serialized> active = this.database.submit(() -> this.manager.findActive(this.player.getUUID()).now()).join();
+        assertEquals(List.of("Crown"), active.stream().map(Cosmetic.Serialized::getName).toList());
         this.player.setActiveCosmetic(cosmetic("Crown", Cosmetic.Type.HAT));
 
         this.database.shutdown();

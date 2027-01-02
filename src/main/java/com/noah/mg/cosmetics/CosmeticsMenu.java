@@ -1,7 +1,6 @@
 package com.noah.mg.cosmetics;
 
 import java.util.List;
-import java.util.UUID;
 
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -71,15 +70,13 @@ public class CosmeticsMenu {
 
             this.open();
 
-            UUID uuid = player.getUUID();
-            cosmeticManager.getDatabase().call("load the cosmetics of " + uuid,
-                    () -> cosmeticManager.loadAllOfType(uuid, type),
+            cosmeticManager.findOwnedNames(player.getUUID(), type).then(
                     names -> {
                         if (this.isDestroyed()) return; // closed while loading
                         this.owned = names;
                         this.showPage(0);
                     },
-                    failure -> player.sendMessage(Lang.wrong("Cosmetics", "Your cosmetics could not be loaded.")));
+                    () -> player.sendMessage(Lang.wrong("Cosmetics", "Your cosmetics could not be loaded.")));
         }
 
         private void showPage(int number) {
