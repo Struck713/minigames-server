@@ -3,6 +3,8 @@ package com.noah.mg.command.commands.admin;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
@@ -26,6 +28,7 @@ import org.bukkit.profile.PlayerProfile;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class ProfileCommand extends Command {
 
@@ -35,8 +38,9 @@ public class ProfileCommand extends Command {
     private KitManager playerKitManager;
     private FriendManager friendManager;
     private PunishmentManager punishmentManager;
+    private CosmeticManager cosmeticManager;
 
-    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, KitManager playerKitManager, FriendManager friendManager, PunishmentManager punishmentManager) {
+    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, KitManager playerKitManager, FriendManager friendManager, PunishmentManager punishmentManager, CosmeticManager cosmeticManager) {
         super("profile", SlimeRank.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
         this.uuidManager = uuidManager;
         this.playerManager = playerManager;
@@ -44,6 +48,7 @@ public class ProfileCommand extends Command {
         this.playerKitManager = playerKitManager;
         this.friendManager = friendManager;
         this.punishmentManager = punishmentManager;
+        this.cosmeticManager = cosmeticManager;
     }
 
     @Override
@@ -84,7 +89,7 @@ public class ProfileCommand extends Command {
 
             this.addGameStatistics(menu, target);
             this.addWarningsButton(menu, target);
-            this.addCosmeticsButton(menu);
+            this.addCosmeticsButton(menu, target);
             this.addFriendsButton(menu, target);
 
             //player.sendMessage(Lang.important("Seen",  "%s is %s.", target.getName(), "online"));
@@ -132,10 +137,14 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addCosmeticsButton(Menu menu) {
+    public void addCosmeticsButton(Menu menu, SlimePlayer target) {
+        String owned = this.cosmeticManager.loadAll(target).stream()
+                .filter(stored -> this.cosmeticManager.getCosmetic(stored.getType(), stored.getName()) != null)
+                .map(Cosmetic.Serialized::getName)
+                .collect(Collectors.joining(", "));
         menu.addButton(14, new ItemBuilder(Material.CHEST)
                 .name(ServerConstants.PRIMARY_COLOR + "Cosmetics")
-                .lore(ChatColor.WHITE + "This player has no cosmetics.")
+                .lore(ChatColor.WHITE + (owned.isEmpty() ? "This player has no cosmetics." : Lang.separate(owned, 40, "\n" + ChatColor.WHITE)))
                 .build()
         );
     }

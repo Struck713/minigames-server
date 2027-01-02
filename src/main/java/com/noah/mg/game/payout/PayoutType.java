@@ -10,7 +10,8 @@ public enum PayoutType {
     COIN("coin", "coins", ChatColor.YELLOW, (player, value) -> player.setCoins(player.getCoins() + value)),
     CRATE("crate", "crates", ChatColor.GOLD, (player, value) -> player.setCrates(player.getCrates() + value)),
     EXPERIENCE("exp", "exp", ChatColor.GREEN, SlimePlayer::addExperience),
-    WISH("wish", "wishes", ChatColor.AQUA, (player, value) -> {});
+    // Which cosmetic is up to whoever hands out the reward, so there is nothing to add here.
+    COSMETIC("cosmetic", "cosmetics", ChatColor.AQUA, (player, value) -> {});
 
     private String name;
     private String namePlural;

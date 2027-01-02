@@ -2,6 +2,8 @@ package com.noah.mg.command.commands;
 
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.payout.PayoutType;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
@@ -24,8 +26,7 @@ public class CrateCommand extends Command {
         put(Pair.of(PayoutType.EXPERIENCE, 25), 10D);
         put(Pair.of(PayoutType.EXPERIENCE, 50), 5D);
         put(Pair.of(PayoutType.EXPERIENCE, 100), 1D);
-        put(Pair.of(PayoutType.WISH, 1), 5D);
-        put(Pair.of(PayoutType.WISH, 2), 3D);
+        put(Pair.of(PayoutType.COSMETIC, 1), 8D);
     }};
 
     public static final double TABLE_TOTALS = TABLE.entrySet()
@@ -33,11 +34,16 @@ public class CrateCommand extends Command {
             .mapToDouble(Map.Entry::getValue)
             .sum();
 
-    public CrateCommand() {
+    private static final int COINS_WHEN_EVERY_COSMETIC_IS_OWNED = 500;
+
+    private CosmeticManager cosmeticManager;
+
+    public CrateCommand(CosmeticManager cosmeticManager) {
         super("crate", Lang.helpMenu("Crate",
                 "/crate amount",
                 "/crate open",
                 "/crate chances"));
+        this.cosmeticManager = cosmeticManager;
     }
 
     @Override
@@ -82,11 +88,26 @@ public class CrateCommand extends Command {
         PayoutType type = payout.getKey();
         int amount = payout.getValue();
 
-        type.execute(player, amount);
+        if (type == PayoutType.COSMETIC) this.rewardCosmetic(player);
+        else {
+            type.execute(player, amount);
+            if (amount == 0) player.sendMessage(Lang.get("Crate", "Uh oh! You opened an %s.", "empty crate"));
+            else player.sendMessage(Lang.get("Crate", "You found %s in the crate!", type.getText(amount)));
+        }
         player.setCrates(player.getCrates() - 1);
-        if (amount == 0) player.sendMessage(Lang.get("Crate", "Uh oh! You opened an %s.", "empty crate"));
-        else player.sendMessage(Lang.get("Crate", "You found %s in the crate!", type.getText(amount)));
         SoundUtil.send(player, Sound.BLOCK_CHEST_CLOSE, 1f, 1f);
+    }
+
+    private void rewardCosmetic(SlimePlayer player) {
+        Optional<Cosmetic> unlocked = this.cosmeticManager.unlockRandom(player, new Random());
+        if (unlocked.isPresent()) {
+            Cosmetic cosmetic = unlocked.get();
+            player.sendMessage(Lang.get("Crate", "You found the %s %s in the crate!", cosmetic.getName(), cosmetic.getType().getKey()));
+            return;
+        }
+
+        PayoutType.COIN.execute(player, COINS_WHEN_EVERY_COSMETIC_IS_OWNED);
+        player.sendMessage(Lang.get("Crate", "You own every cosmetic, so you found %s instead!", PayoutType.COIN.getText(COINS_WHEN_EVERY_COSMETIC_IS_OWNED)));
     }
 
 }

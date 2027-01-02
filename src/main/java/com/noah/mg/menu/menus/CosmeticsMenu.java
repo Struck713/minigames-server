@@ -20,16 +20,6 @@ import net.md_5.bungee.api.ChatColor;
 
 public class CosmeticsMenu {
 
-    private static final ItemStack PETS = new ItemBuilder(Material.LEAD)
-            .name(ServerConstants.PRIMARY_COLOR + "Pets")
-            .lore(ChatColor.GRAY + "Click to view and select pets.")
-            .build();
-
-    private static final ItemStack TRAILS = new ItemBuilder(Material.MELON_SEEDS)
-            .name(ServerConstants.PRIMARY_COLOR + "Trails")
-            .lore(ChatColor.GRAY + "Click to view and select a trails.")
-            .build();
-
     private static final ItemStack HATS = new ItemBuilder(Material.PLAYER_HEAD)
             .name(ServerConstants.PRIMARY_COLOR + "Hats")
             .lore(ChatColor.GRAY + "Click to view and select a trails.")
@@ -67,9 +57,7 @@ public class CosmeticsMenu {
         public Main(CosmeticManager cosmeticManager, SlimePlayer playerData) {
             super(playerData, "Cosmetics", 27);
 
-            this.addButton(11, PETS, clickType -> new View(cosmeticManager, playerData, Cosmetic.Type.PET, "Pets"));
             this.addButton(13, HATS, clickType -> new View(cosmeticManager, playerData, Cosmetic.Type.HAT, "Hats"));
-            this.addButton(15, TRAILS, clickType -> new View(cosmeticManager, playerData, Cosmetic.Type.TRAIL, "Trails"));
 
             this.open();
         }

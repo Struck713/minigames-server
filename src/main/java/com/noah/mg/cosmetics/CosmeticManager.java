@@ -1,8 +1,6 @@
 package com.noah.mg.cosmetics;
 
 import com.noah.mg.cosmetics.hat.Hat;
-import com.noah.mg.cosmetics.pets.Pet;
-import com.noah.mg.cosmetics.trail.Trail;
 import com.noah.mg.database.repository.CosmeticRepository;
 import com.noah.mg.player.SlimePlayer;
 
@@ -11,6 +9,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
 import java.util.UUID;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -27,8 +27,7 @@ public class CosmeticManager {
 
         LOGGER.info("Registering cosmetics...");
         this.registerAll(Hat.class);
-        this.registerAll(Pet.class);
-        this.registerAll(Trail.class);
+        // Pets and trails are not registered, so nobody is offered or shown one until they work.
         LOGGER.info("Registered " +  cosmetics.size() + " cosmetics.");
 
     }
@@ -89,6 +88,13 @@ public class CosmeticManager {
     public void addCosmetic(SlimePlayer player, Cosmetic cosmetic) { this.addCosmetic(player.getUUID(), cosmetic); }
     public void addCosmetic(UUID uuid, Cosmetic cosmetic) {
         this.repository.addOwned(uuid, cosmetic);
+    }
+
+    /** Gives the player a random cosmetic they do not own. Empty if they own every one. */
+    public Optional<Cosmetic> unlockRandom(SlimePlayer player, Random random) {
+        Optional<Cosmetic> unlocked = CosmeticRewardPicker.pick(this.cosmetics, this.loadAll(player), random);
+        unlocked.ifPresent(cosmetic -> this.addCosmetic(player, cosmetic));
+        return unlocked;
     }
 
     public List<Cosmetic.Serialized> loadAll(SlimePlayer player) { return this.loadAll(player.getUUID()); }
