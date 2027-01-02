@@ -1,6 +1,7 @@
 package com.noah.mg.database;
 
 import com.noah.mg.cosmetics.Cosmetic;
+import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +21,8 @@ class CosmeticRepositoryTest extends RepositoryTest {
             @Override public String getCategory() { return ""; }
             @Override public Rarity getRarity() { return Rarity.COMMON; }
             @Override public Type getType() { return type; }
-            @Override public com.noah.mg.cosmetics.CosmeticAdapter getAdapter() { return null; }
+            @Override public void putOn(SlimePlayer player) { }
+            @Override public void takeOff(SlimePlayer player) { }
         };
     }
 

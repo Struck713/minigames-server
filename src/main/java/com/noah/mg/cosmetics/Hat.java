@@ -1,5 +1,6 @@
 package com.noah.mg.cosmetics;
 
+import com.noah.mg.player.SlimePlayer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +19,6 @@ import java.util.logging.Logger;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class Hat implements Cosmetic {
-
-    private static final HatAdapter HAT_ADAPTER = new HatAdapter();
 
     public static final Hat NUTELLA = new Hat("Nutella", "It's healthy.. right?", "Food", Rarity.COMMON, "515dcb2da02cf734829e1e273e3025617d8071516f953251b52545da8d3e8db8");
     public static final Hat BREAD = new Hat("Bread", "Broken for you.", "Food", Rarity.UNCOMMON, "f3487d457f9062d787a3e6ce1c4664bf7402ec67dd111256f19b38ce4f670");
@@ -130,8 +129,13 @@ public class Hat implements Cosmetic {
     }
 
     @Override
-    public CosmeticAdapter getAdapter() {
-        return Hat.HAT_ADAPTER;
+    public void putOn(SlimePlayer player) {
+        player.getInventory().setHelmet(this.getItem(true));
+    }
+
+    @Override
+    public void takeOff(SlimePlayer player) {
+        player.getInventory().setHelmet(null);
     }
 
     @Override

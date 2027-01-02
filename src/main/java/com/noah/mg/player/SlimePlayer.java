@@ -151,10 +151,10 @@ public class SlimePlayer {
 
     public void setActiveCosmetic(Cosmetic cosmetic) {
         Cosmetic replaced = this.activeCosmetics.remove(cosmetic.getType());
-        if (replaced != null) replaced.getAdapter().destroy(replaced, this);
+        if (replaced != null) replaced.takeOff(this);
 
-        // Recorded only once it has spawned, so one that fails is never destroyed or saved.
-        cosmetic.getAdapter().spawn(cosmetic, this);
+        // Recorded only once it is on, so one that fails is never taken off or saved.
+        cosmetic.putOn(this);
         this.activeCosmetics.put(cosmetic.getType(), cosmetic);
     }
 
@@ -163,7 +163,7 @@ public class SlimePlayer {
     }
 
     public void destroyActiveCosmetics() {
-        this.activeCosmetics.values().forEach(cosmetic -> cosmetic.getAdapter().destroy(cosmetic, this));
+        this.activeCosmetics.values().forEach(cosmetic -> cosmetic.takeOff(this));
         this.activeCosmetics.clear();
     }
 
