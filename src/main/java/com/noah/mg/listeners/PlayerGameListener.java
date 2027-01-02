@@ -39,53 +39,70 @@ public class PlayerGameListener implements Listener {
         hub.registerEvents(this);
     }
 
+    // The only handler of damage to players, so that no second one can undo its decision.
     @EventHandler(ignoreCancelled = true)
-    public void onPlayerHit(EntityDamageByEntityEvent event) {
-        Entity damagedEntity = event.getEntity();
-        Entity damagerEntity = event.getDamager();
-        if (!(damagerEntity instanceof Player)) return;
+    public void onDamage(EntityDamageEvent event) {
+        SlimePlayer attacker = this.findAttacker(event);
+        if (attacker != null && attacker.isGame() && attacker.getGame().getState() != Game.State.STARTED) {
+            event.setCancelled(true);
+            return;
+        }
 
-        Player damager = (Player) damagerEntity;
-        SlimePlayer damagerPlayerData = this.playerManager.getByPlayer(damager);
-        if (damagerPlayerData == null) return;
-        if (!damagerPlayerData.isGame()) return;
+        Entity damaged = event.getEntity();
+        if (damaged instanceof Player player) this.onPlayerDamaged(event, player, attacker);
+        else if (damaged instanceof LivingEntity livingEntity) this.onEntityDamaged(event, livingEntity, attacker);
+    }
 
-        Game game = damagerPlayerData.getGame();
+    private SlimePlayer findAttacker(EntityDamageEvent event) {
+        if (!(event instanceof EntityDamageByEntityEvent byEntity)) return null;
+        if (!(byEntity.getDamager() instanceof Player damager)) return null;
+        return this.playerManager.getByPlayer(damager);
+    }
+
+    private void onPlayerDamaged(EntityDamageEvent event, Player player, SlimePlayer attacker) {
+        SlimePlayer playerData = this.playerManager.getByPlayer(player);
+        if (playerData == null) return;
+
+        if (!playerData.isGame()) {
+            event.setDamage(0.0);
+            event.setCancelled(true);
+            return;
+        }
+
+        Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) {
             event.setCancelled(true);
             return;
         }
 
-        double damage = event.getDamage();
-        if (damagedEntity instanceof Player) {
-            Player damaged = (Player) damagedEntity;
-            SlimePlayer damagedPlayerData = this.playerManager.getByPlayer(damaged);
-            if (damagedPlayerData == null) return;
-            if (!game.equals(damagedPlayerData.getGame())) return;
+        SlimePlayer gameAttacker = attacker != null && game.equals(attacker.getGame()) ? attacker : null;
+        boolean prevented = switch (DamageRules.hookFor(gameAttacker != null, event.getCause())) {
+            case ATTACKED -> game.playerDamage(playerData, gameAttacker, event.getDamage());
+            case UNATTACKED -> game.playerDamage(playerData, event.getDamage());
+            case NONE -> false;
+        };
 
-            if (damaged.getHealth() - damage <= 0) {
-                game.playerDeath(damagedPlayerData, damagerPlayerData);
-                game.kill(damagedPlayerData, "died by the hand of " + ChatColor.WHITE + damager.getName() + ChatColor.GRAY + ".");
+        switch (DamageRules.resolve(prevented, player.getHealth(), event.getFinalDamage())) {
+            case PREVENT -> event.setCancelled(true);
+            case KILL -> {
+                game.playerDeath(playerData, gameAttacker);
+                game.kill(playerData, gameAttacker == null
+                        ? "died."
+                        : "died by the hand of " + ChatColor.WHITE + gameAttacker.getName() + ChatColor.GRAY + ".");
                 event.setCancelled(true);
-                return;
             }
-
-            boolean cancelled = game.playerDamage(damagedPlayerData, damagerPlayerData, damage);
-            event.setCancelled(cancelled);
-            return;
+            case ALLOW -> {}
         }
+    }
 
-        if (damagedEntity instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity) damagedEntity;
+    private void onEntityDamaged(EntityDamageEvent event, LivingEntity livingEntity, SlimePlayer attacker) {
+        if (attacker == null || !attacker.isGame()) return;
 
-            if (livingEntity.getHealth() - event.getDamage() <= 0) {
-                event.setCancelled(game.entityDeath(damagerPlayerData, livingEntity));
-                return;
-            }
-
-            event.setCancelled(game.entityDamage(damagerPlayerData, livingEntity, damage));
-        }
-
+        Game game = attacker.getGame();
+        boolean cancelled = livingEntity.getHealth() - event.getFinalDamage() <= 0
+                ? game.entityDeath(attacker, livingEntity)
+                : game.entityDamage(attacker, livingEntity, event.getDamage());
+        if (cancelled) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
