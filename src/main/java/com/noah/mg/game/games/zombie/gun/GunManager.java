@@ -5,15 +5,15 @@ import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemUtil;
 import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class GunManager extends BukkitRunnable {
+public class GunManager {
 
 //    Pair<String, ItemStack> item = ItemUtil.addUnique(this.plugin, SINGLE_SHOT.getItem());
 //                player.getInventory().addItem(item.getValue());
@@ -33,7 +33,8 @@ public class GunManager extends BukkitRunnable {
     }
 
     public void initialize() {
-        this.reloadTask = this.runTaskTimer(this.plugin, 5, 5);
+        this.cancelReloadTask();
+        this.reloadTask = Bukkit.getScheduler().runTaskTimer(this.plugin, this::tick, 5, 5);
     }
 
     public void give(SlimePlayer player, Gun gun) {
@@ -72,14 +73,19 @@ public class GunManager extends BukkitRunnable {
                 .toList();
     }
 
-    @Override
-    public void run() {
+    private void tick() {
         this.guns.forEach(GunData::tick);
         guns.removeIf(item -> Objects.isNull(item.getOwner()));
     }
 
     public void reset() {
         this.guns.clear();
+        this.cancelReloadTask();
+    }
+
+    private void cancelReloadTask() {
+        if (this.reloadTask == null) return;
         this.reloadTask.cancel();
+        this.reloadTask = null;
     }
 }
