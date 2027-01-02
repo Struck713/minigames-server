@@ -4,7 +4,6 @@ import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -24,28 +23,23 @@ public class PunishmentRepository {
 
     /** @return the stored punishments, empty if the player has none. Never {@code null}. */
     public PunishmentData find(UUID uuid) {
-        return Db.read(this.dataSource, connection -> {
-            Punishment ban = null;
-            Punishment mute = null;
-            List<Punishment> warnings = new ArrayList<>();
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT type, issuer_uuid, issuer_name, reason, issued, expires "
-                            + "FROM punishments WHERE player = ? ORDER BY id")) {
-                statement.setObject(1, uuid);
-                try (ResultSet rs = statement.executeQuery()) {
-                    while (rs.next()) {
-                        Punishment punishment = read(rs);
-                        switch (punishment.getPunishmentType()) {
-                            case BAN -> ban = punishment;
-                            case MUTED -> mute = punishment;
-                            case WARNING -> warnings.add(punishment);
-                            default -> { }
-                        }
-                    }
-                }
+        List<Punishment> stored = Db.query(this.dataSource, """
+                SELECT type, issuer_uuid, issuer_name, reason, issued, expires
+                FROM punishments WHERE player = ? ORDER BY id
+                """, PunishmentRepository::read, uuid);
+
+        Punishment ban = null;
+        Punishment mute = null;
+        List<Punishment> warnings = new ArrayList<>();
+        for (Punishment punishment : stored) {
+            switch (punishment.getPunishmentType()) {
+                case BAN -> ban = punishment;
+                case MUTED -> mute = punishment;
+                case WARNING -> warnings.add(punishment);
+                default -> { }
             }
-            return new PunishmentData(ban, mute, warnings);
-        });
+        }
+        return new PunishmentData(ban, mute, warnings);
     }
 
     public void setBan(UUID uuid, Punishment ban) {
@@ -53,7 +47,7 @@ public class PunishmentRepository {
     }
 
     public void clearBan(UUID uuid) {
-        clear(uuid, Punishment.Type.BAN);
+        this.clear(uuid, Punishment.Type.BAN);
     }
 
     public void setMute(UUID uuid, Punishment mute) {
@@ -61,7 +55,7 @@ public class PunishmentRepository {
     }
 
     public void clearMute(UUID uuid) {
-        clear(uuid, Punishment.Type.MUTED);
+        this.clear(uuid, Punishment.Type.MUTED);
     }
 
     public void addWarning(UUID uuid, Punishment warning) {
@@ -88,28 +82,16 @@ public class PunishmentRepository {
     }
 
     private static void clear(Connection connection, UUID uuid, Punishment.Type type) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "DELETE FROM punishments WHERE player = ? AND type = ?")) {
-            statement.setObject(1, uuid);
-            statement.setString(2, type.name());
-            statement.executeUpdate();
-        }
+        Db.execute(connection, "DELETE FROM punishments WHERE player = ? AND type = ?", uuid, type.name());
     }
 
     private static void insert(Connection connection, UUID uuid, Punishment punishment) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement("""
+        Db.execute(connection, """
                 INSERT INTO punishments (player, type, issuer_uuid, issuer_name, reason, issued, expires)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-                """)) {
-            statement.setObject(1, uuid);
-            statement.setString(2, punishment.getPunishmentType().name());
-            statement.setObject(3, punishment.getIssuerUUID());
-            statement.setString(4, punishment.getIssuerName());
-            statement.setString(5, punishment.getReason());
-            statement.setTimestamp(6, toTimestamp(punishment.getIssued()));
-            statement.setTimestamp(7, toTimestamp(punishment.getExpiration()));
-            statement.executeUpdate();
-        }
+                """,
+                uuid, punishment.getPunishmentType().name(), punishment.getIssuerUUID(), punishment.getIssuerName(),
+                punishment.getReason(), toTimestamp(punishment.getIssued()), toTimestamp(punishment.getExpiration()));
     }
 
     private static Punishment read(ResultSet rs) throws SQLException {

@@ -2,9 +2,13 @@ package com.noah.mg.database;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Connection and transaction handling shared by the repositories. Holds no queries. */
+/** Connections, transactions and statements for the repositories. Holds no queries. */
 final class Db {
 
     @FunctionalInterface
@@ -12,7 +16,58 @@ final class Db {
         T apply(Connection connection) throws SQLException;
     }
 
+    /** Reads the row the result set is on. */
+    @FunctionalInterface
+    interface Row<T> {
+        T read(ResultSet resultSet) throws SQLException;
+    }
+
     private Db() { }
+
+    /** @return every row, in the order the query gives them. */
+    static <T> List<T> query(DataSource dataSource, String sql, Row<T> row, Object... parameters) {
+        return read(dataSource, connection -> {
+            try (PreparedStatement statement = prepare(connection, sql, parameters);
+                 ResultSet resultSet = statement.executeQuery()) {
+                List<T> rows = new ArrayList<>();
+                while (resultSet.next()) rows.add(row.read(resultSet));
+                return rows;
+            }
+        });
+    }
+
+    /** @return the first row, or {@code null} if there is none. */
+    static <T> T queryFirst(DataSource dataSource, String sql, Row<T> row, Object... parameters) {
+        List<T> rows = query(dataSource, sql, row, parameters);
+        return rows.isEmpty() ? null : rows.getFirst();
+    }
+
+    /**
+     * Runs one statement in a transaction of its own.
+     *
+     * @return the number of rows it changed.
+     */
+    static int execute(DataSource dataSource, String sql, Object... parameters) {
+        return write(dataSource, connection -> execute(connection, sql, parameters));
+    }
+
+    /** Runs one statement of a larger {@link #write}. */
+    static int execute(Connection connection, String sql, Object... parameters) throws SQLException {
+        try (PreparedStatement statement = prepare(connection, sql, parameters)) {
+            return statement.executeUpdate();
+        }
+    }
+
+    private static PreparedStatement prepare(Connection connection, String sql, Object... parameters) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(sql);
+        try {
+            for (int i = 0; i < parameters.length; i++) statement.setObject(i + 1, parameters[i]);
+            return statement;
+        } catch (SQLException | RuntimeException e) {
+            statement.close();
+            throw e;
+        }
+    }
 
     /** Runs a read with auto-commit, on a connection taken from the pool. */
     static <T> T read(DataSource dataSource, Work<T> work) {

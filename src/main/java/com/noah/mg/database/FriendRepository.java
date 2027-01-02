@@ -2,10 +2,8 @@ package com.noah.mg.database;
 
 import com.noah.mg.player.friends.FriendData;
 
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -20,107 +18,48 @@ public class FriendRepository {
 
     /** @return the friend data, with empty lists if none is stored. Never {@code null}. */
     public FriendData find(UUID uuid) {
-        return Db.read(this.dataSource, connection -> {
-            List<UUID> friends;
-            try (PreparedStatement statement = connection.prepareStatement("""
-                    SELECT CASE WHEN player_a = ? THEN player_b ELSE player_a END
-                    FROM friendships WHERE player_a = ? OR player_b = ?
-                    """)) {
-                statement.setObject(1, uuid);
-                statement.setObject(2, uuid);
-                statement.setObject(3, uuid);
-                friends = readUuids(statement);
-            }
-
-            List<UUID> requests;
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT sender FROM friend_requests WHERE target = ?")) {
-                statement.setObject(1, uuid);
-                requests = readUuids(statement);
-            }
-
-            List<UUID> sentRequests;
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT target FROM friend_requests WHERE sender = ?")) {
-                statement.setObject(1, uuid);
-                sentRequests = readUuids(statement);
-            }
-
-            return new FriendData(uuid, friends, requests, sentRequests);
-        });
+        List<UUID> friends = Db.query(this.dataSource, """
+                SELECT CASE WHEN player_a = ? THEN player_b ELSE player_a END
+                FROM friendships WHERE player_a = ? OR player_b = ?
+                """, FriendRepository::readUuid, uuid, uuid, uuid);
+        List<UUID> requests = Db.query(this.dataSource,
+                "SELECT sender FROM friend_requests WHERE target = ?", FriendRepository::readUuid, uuid);
+        List<UUID> sentRequests = Db.query(this.dataSource,
+                "SELECT target FROM friend_requests WHERE sender = ?", FriendRepository::readUuid, uuid);
+        return new FriendData(uuid, friends, requests, sentRequests);
     }
 
     public void sendRequest(UUID sender, UUID target) {
-        Db.write(this.dataSource, connection -> {
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "INSERT INTO friend_requests (sender, target) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
-                statement.setObject(1, sender);
-                statement.setObject(2, target);
-                statement.executeUpdate();
-            }
-            return null;
-        });
+        Db.execute(this.dataSource, "INSERT INTO friend_requests (sender, target) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                sender, target);
     }
 
     public void acceptRequest(UUID accepter, UUID requester) {
         Db.write(this.dataSource, connection -> {
-            try (PreparedStatement delete = connection.prepareStatement(
-                    "DELETE FROM friend_requests WHERE sender = ? AND target = ?");
-                 PreparedStatement insert = connection.prepareStatement("""
+            Db.execute(connection, "DELETE FROM friend_requests WHERE sender = ? AND target = ?", requester, accepter);
+            Db.execute(connection, """
                     INSERT INTO friendships (player_a, player_b)
                     VALUES (LEAST(?::uuid, ?::uuid), GREATEST(?::uuid, ?::uuid))
                     ON CONFLICT DO NOTHING
-                    """)) {
-                delete.setObject(1, requester);
-                delete.setObject(2, accepter);
-                delete.executeUpdate();
-
-                insert.setObject(1, accepter);
-                insert.setObject(2, requester);
-                insert.setObject(3, accepter);
-                insert.setObject(4, requester);
-                insert.executeUpdate();
-            }
+                    """, accepter, requester, accepter, requester);
             return null;
         });
     }
 
     /** Deletes the pending request {@code requester} sent to {@code denier}, if there is one. */
     public void denyRequest(UUID denier, UUID requester) {
-        Db.write(this.dataSource, connection -> {
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "DELETE FROM friend_requests WHERE sender = ? AND target = ?")) {
-                statement.setObject(1, requester);
-                statement.setObject(2, denier);
-                statement.executeUpdate();
-            }
-            return null;
-        });
+        Db.execute(this.dataSource, "DELETE FROM friend_requests WHERE sender = ? AND target = ?", requester, denier);
     }
 
     public void remove(UUID player, UUID other) {
-        Db.write(this.dataSource, connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("""
-                    DELETE FROM friendships
-                    WHERE player_a = LEAST(?::uuid, ?::uuid) AND player_b = GREATEST(?::uuid, ?::uuid)
-                    """)) {
-                statement.setObject(1, player);
-                statement.setObject(2, other);
-                statement.setObject(3, player);
-                statement.setObject(4, other);
-                statement.executeUpdate();
-            }
-            return null;
-        });
+        Db.execute(this.dataSource, """
+                DELETE FROM friendships
+                WHERE player_a = LEAST(?::uuid, ?::uuid) AND player_b = GREATEST(?::uuid, ?::uuid)
+                """, player, other, player, other);
     }
 
-    /** Runs the query and returns the UUIDs in its first column. */
-    private static List<UUID> readUuids(PreparedStatement statement) throws SQLException {
-        List<UUID> uuids = new ArrayList<>();
-        try (ResultSet rs = statement.executeQuery()) {
-            while (rs.next()) uuids.add(rs.getObject(1, UUID.class));
-        }
-        return uuids;
+    private static UUID readUuid(ResultSet row) throws SQLException {
+        return row.getObject(1, UUID.class);
     }
 
 }

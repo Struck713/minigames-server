@@ -2,7 +2,6 @@ package com.noah.mg.database;
 
 import com.noah.mg.cosmetics.Cosmetic;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -19,97 +18,45 @@ public class CosmeticRepository {
 
     /** Active cosmetic name per type. Types with no active cosmetic are absent. */
     public Map<Cosmetic.Type, String> findActive(UUID uuid) {
-        return Db.read(this.dataSource, connection -> {
-            Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
-            try (var statement = connection.prepareStatement(
-                    "SELECT type, name FROM player_active_cosmetics WHERE player = ?")) {
-                statement.setObject(1, uuid);
-                try (var rs = statement.executeQuery()) {
-                    while (rs.next()) {
-                        active.put(Cosmetic.Type.valueOf(rs.getString("type")), rs.getString("name"));
-                    }
-                }
-            }
-            return active;
-        });
+        Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
+        Db.query(this.dataSource, "SELECT type, name FROM player_active_cosmetics WHERE player = ?",
+                row -> new Cosmetic.Serialized(row.getString("name"), Cosmetic.Type.valueOf(row.getString("type"))), uuid)
+                .forEach(stored -> active.put(stored.getType(), stored.getName()));
+        return active;
     }
 
     public void saveActive(UUID uuid, Map<Cosmetic.Type, String> active) {
         Db.write(this.dataSource, connection -> {
-            try (var delete = connection.prepareStatement("DELETE FROM player_active_cosmetics WHERE player = ?");
-                 var insert = connection.prepareStatement(
-                         "INSERT INTO player_active_cosmetics (player, type, name) VALUES (?, ?, ?)")) {
-                delete.setObject(1, uuid);
-                delete.executeUpdate();
-
-                for (Map.Entry<Cosmetic.Type, String> entry : active.entrySet()) {
-                    insert.setObject(1, uuid);
-                    insert.setString(2, entry.getKey().name());
-                    insert.setString(3, entry.getValue());
-                    insert.addBatch();
-                }
-                insert.executeBatch();
+            Db.execute(connection, "DELETE FROM player_active_cosmetics WHERE player = ?", uuid);
+            for (Map.Entry<Cosmetic.Type, String> entry : active.entrySet()) {
+                Db.execute(connection, "INSERT INTO player_active_cosmetics (player, type, name) VALUES (?, ?, ?)",
+                        uuid, entry.getKey().name(), entry.getValue());
             }
             return null;
         });
     }
 
     public List<Cosmetic.Serialized> findOwned(UUID uuid) {
-        return Db.read(this.dataSource, connection -> {
-            var owned = new ArrayList<Cosmetic.Serialized>();
-            try (var statement = connection.prepareStatement(
-                    "SELECT name, type FROM player_cosmetics WHERE player = ? ORDER BY seq")) {
-                statement.setObject(1, uuid);
-                try (var rs = statement.executeQuery()) {
-                    while (rs.next()) {
-                        owned.add(new Cosmetic.Serialized(rs.getString("name"), Cosmetic.Type.valueOf(rs.getString("type"))));
-                    }
-                }
-            }
-            return owned;
-        });
+        return Db.query(this.dataSource, "SELECT name, type FROM player_cosmetics WHERE player = ? ORDER BY seq",
+                row -> new Cosmetic.Serialized(row.getString("name"), Cosmetic.Type.valueOf(row.getString("type"))),
+                uuid);
     }
 
     public List<String> findOwnedNames(UUID uuid, Cosmetic.Type type) {
-        return Db.read(this.dataSource, connection -> {
-            var names = new ArrayList<String>();
-            try (var statement = connection.prepareStatement(
-                    "SELECT name FROM player_cosmetics WHERE player = ? AND type = ? ORDER BY seq")) {
-                statement.setObject(1, uuid);
-                statement.setString(2, type.name());
-                try (var rs = statement.executeQuery()) {
-                    while (rs.next()) names.add(rs.getString(1));
-                }
-            }
-            return names;
-        });
+        return Db.query(this.dataSource, "SELECT name FROM player_cosmetics WHERE player = ? AND type = ? ORDER BY seq",
+                row -> row.getString("name"),
+                uuid, type.name());
     }
 
     public boolean owns(UUID uuid, Cosmetic cosmetic) {
-        return Db.read(this.dataSource, connection -> {
-            try (var statement = connection.prepareStatement(
-                    "SELECT 1 FROM player_cosmetics WHERE player = ? AND type = ? AND name = ?")) {
-                statement.setObject(1, uuid);
-                statement.setString(2, cosmetic.getType().name());
-                statement.setString(3, cosmetic.getName());
-                try (var rs = statement.executeQuery()) {
-                    return rs.next();
-                }
-            }
-        });
+        return !Db.query(this.dataSource, "SELECT name FROM player_cosmetics WHERE player = ? AND type = ? AND name = ?",
+                row -> row.getString("name"),
+                uuid, cosmetic.getType().name(), cosmetic.getName()).isEmpty();
     }
 
     public void addOwned(UUID uuid, Cosmetic cosmetic) {
-        Db.write(this.dataSource, connection -> {
-            try (var statement = connection.prepareStatement(
-                    "INSERT INTO player_cosmetics (player, type, name) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
-                statement.setObject(1, uuid);
-                statement.setString(2, cosmetic.getType().name());
-                statement.setString(3, cosmetic.getName());
-                statement.executeUpdate();
-            }
-            return null;
-        });
+        Db.execute(this.dataSource, "INSERT INTO player_cosmetics (player, type, name) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                uuid, cosmetic.getType().name(), cosmetic.getName());
     }
 
 }

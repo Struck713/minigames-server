@@ -17,14 +17,8 @@ public class ParkourRepository {
      * @return true only for the first completion of this course by this player.
      */
     public boolean recordFirstCompletion(UUID uuid, String course) {
-        return Db.write(this.dataSource, connection -> {
-            try (var statement = connection.prepareStatement(
-                    "INSERT INTO parkour_completions (player, course) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
-                statement.setObject(1, uuid);
-                statement.setString(2, course);
-                return statement.executeUpdate() == 1;
-            }
-        });
+        return Db.execute(this.dataSource, "INSERT INTO parkour_completions (player, course) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                uuid, course) == 1;
     }
 
 }
