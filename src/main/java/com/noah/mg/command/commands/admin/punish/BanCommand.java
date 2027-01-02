@@ -9,10 +9,12 @@ import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
+import com.noah.mg.player.punish.PunishmentTerms;
 import com.noah.mg.util.Lang;
-import org.apache.commons.lang.StringUtils;
 
+import java.time.Instant;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.UUID;
 
 public class BanCommand {
@@ -26,7 +28,7 @@ public class BanCommand {
         public Init(UUIDManager uuidManager, PlayerManager playerManager, PunishmentManager punishmentManager) {
             super("ban",
                     SlimeRank.ADMIN.getPower(),
-                    Lang.important("Ban", "/ban <name> <reason>")
+                    Lang.important("Ban", "/ban <name> (30m|12h|7d|2w) <reason>")
             );
             this.uuidManager = uuidManager;
             this.playerManager = playerManager;
@@ -46,12 +48,22 @@ public class BanCommand {
                     return CommandReturn.EXIT;
                 }
 
-                String reason = StringUtils.join(args, " ", 1, args.length);
-                Punishment punishment = this.punishmentManager.createBan(player, uuid, reason, null);
+                Optional<PunishmentTerms> terms;
+                try {
+                    terms = PunishmentTerms.parse(Arrays.copyOfRange(args, 1, args.length));
+                } catch (IllegalArgumentException exception) {
+                    player.sendMessage(Lang.important("Ban", "%s is not a valid duration.", args[1]));
+                    return CommandReturn.EXIT;
+                }
+                if (terms.isEmpty()) return CommandReturn.HELP;
+
+                String reason = terms.get().reason();
+                String length = terms.get().describeLength();
+                Punishment punishment = this.punishmentManager.createBan(player, uuid, reason, terms.get().expiration(Instant.now()));
                 if (target != null) {
-                    this.playerManager.sendStaffMessage(SlimeRank.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
+                    this.playerManager.sendStaffMessage(SlimeRank.MOD, "Ban", "%s was banned by %s %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), length, reason);
                     target.kick(punishment.toString());
-                } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Ban", "%s was banned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
+                } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Ban", "%s was banned by %s %s with the reason, \"%s\"", args[0], player.getDisplayName(), length, reason);
 
                 return CommandReturn.EXIT;
             }

@@ -9,9 +9,12 @@ import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
+import com.noah.mg.player.punish.PunishmentTerms;
 import com.noah.mg.util.Lang;
-import org.apache.commons.lang.StringUtils;
 
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Optional;
 import java.util.UUID;
 
 public class MuteCommand {
@@ -25,7 +28,7 @@ public class MuteCommand {
         public Init(UUIDManager uuidManager, PlayerManager playerManager, PunishmentManager punishmentManager) {
             super("mute",
                     SlimeRank.ADMIN.getPower(),
-                    Lang.important("Mute", "/mute <name> (reason)")
+                    Lang.important("Mute", "/mute <name> (30m|12h|7d|2w) <reason>")
             );
             this.uuidManager = uuidManager;
             this.playerManager = playerManager;
@@ -46,12 +49,22 @@ public class MuteCommand {
                     return CommandReturn.EXIT;
                 }
 
-                String reason = StringUtils.join(args, " ", 1, args.length);
-                Punishment punishment = this.punishmentManager.createMute(player, uuid, reason, null);
+                Optional<PunishmentTerms> terms;
+                try {
+                    terms = PunishmentTerms.parse(Arrays.copyOfRange(args, 1, args.length));
+                } catch (IllegalArgumentException exception) {
+                    player.sendMessage(Lang.important("Mute", "%s is not a valid duration.", args[1]));
+                    return CommandReturn.EXIT;
+                }
+                if (terms.isEmpty()) return CommandReturn.HELP;
+
+                String reason = terms.get().reason();
+                String length = terms.get().describeLength();
+                Punishment punishment = this.punishmentManager.createMute(player, uuid, reason, terms.get().expiration(Instant.now()));
                 if (target != null) {
                     target.sendMessage(punishment.toString());
-                    this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
-                } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
+                    this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), length, reason);
+                } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s %s with the reason, \"%s\"", args[0], player.getDisplayName(), length, reason);
 
                 return CommandReturn.EXIT;
             }
