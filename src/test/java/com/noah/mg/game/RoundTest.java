@@ -1,5 +1,6 @@
 package com.noah.mg.game;
 
+import com.noah.mg.game.map.Map;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,22 @@ class RoundTest {
     @Test
     void anUnendingRoundDoesNotRunOutOfTime() {
         assertFalse(roundWithOneAlive(GameSettings.builder().unending(true).build()).isOver());
+    }
+
+    @Test
+    void theCountdownWaitsOnItsLastSecondForTheMap() {
+        Round round = new Round(SETTINGS);
+        round.setLobbySecondsLeft(2);
+
+        round.countDownLobby();
+        round.countDownLobby();
+        assertEquals(1, round.getLobbySecondsLeft());
+        assertTrue(round.isWaitingForMap());
+
+        round.setMap(new Map());
+        round.countDownLobby();
+        assertEquals(0, round.getLobbySecondsLeft());
+        assertFalse(round.isWaitingForMap());
     }
 
 }

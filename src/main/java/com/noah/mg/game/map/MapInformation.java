@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
@@ -15,8 +16,6 @@ import org.bukkit.WorldCreator;
 
 import com.google.gson.JsonParseException;
 import com.noah.mg.Hub;
-import com.noah.mg.game.GameLobby;
-import com.noah.mg.util.FileUtil;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +24,8 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 public class MapInformation {
+
+    private static final Set<String> FILES_NOT_COPIED = Set.of("uid.dat", "session.lock");
 
     @Setter protected transient File folder;
 
@@ -43,27 +44,28 @@ public class MapInformation {
         return information;
     }
 
-    public Map load(GameLobby lobby) {
-        File config = new File(this.folder, "data.json");
-        if (!config.exists()) return null;
-
-        String rawJson = FileUtil.read(config);
-        Map map = Hub.GSON.fromJson(rawJson, lobby.getGame().getMapClass());
-
-        map.setInformation(this);
-        if (map.isLoaded()) {
-            System.out.println("uh oh!");
-            return map;
-        }
-
-        String name = lobby.getName(true);
+    /**
+     * Replaces {@code worldFolder} with a copy of this map. Slow, and safe to call off the main thread.
+     * @return the copy's data, which has no world until {@link #createWorld}
+     * @throws IOException if the copy failed or is not playable. The folder is removed again.
+     */
+    public Map copyTo(File worldFolder, Class<? extends Map> mapClass, java.util.Map<String, Integer> requiredPoints) throws IOException {
+        FileUtils.deleteDirectory(worldFolder);
         try {
-            FileUtils.copyDirectory(this.folder, new File(name + "/"));
-        } catch (Exception e) {
-            e.printStackTrace();
+            // a copy is a world of its own, so it must not take over the template's identity or lock
+            FileUtils.copyDirectory(this.folder, worldFolder, file -> !FILES_NOT_COPIED.contains(file.getName()));
+            return this.readData(worldFolder, mapClass, requiredPoints);
+        } catch (IOException | RuntimeException e) {
+            FileUtils.deleteDirectory(worldFolder);
+            throw e;
         }
+    }
 
-        World world = Bukkit.createWorld(new WorldCreator(name));
+    /** Loads the copied folder as a world. Main thread only. */
+    public void createWorld(Map map, String worldName) {
+        World world = Bukkit.createWorld(new WorldCreator(worldName));
+        if (world == null) throw new IllegalStateException("The server could not create the world " + worldName);
+
         world.setGameRule(GameRule.SPAWN_MOBS, false);
         world.setGameRule(GameRule.MOB_DROPS, false);
         world.setGameRule(GameRule.ADVANCE_TIME, false);
@@ -71,8 +73,6 @@ public class MapInformation {
         world.setGameRule(GameRule.SHOW_ADVANCEMENT_MESSAGES, false);
         world.setClearWeatherDuration(Integer.MAX_VALUE);
         map.setWorld(world);
-
-        return map;
     }
 
     public void addAuthor(String author) {

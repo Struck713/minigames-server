@@ -1,7 +1,6 @@
 package com.noah.mg.game;
 
 import com.noah.mg.Hub;
-import com.noah.mg.game.map.Map;
 import com.noah.mg.hub.entity.InteractableManager;
 import com.noah.mg.hub.entity.portal.GamePortal;
 import com.noah.mg.listeners.PlayerGameListener;
@@ -16,12 +15,18 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 public class GameManager {
 
+    private static final int MAP_COPY_SHUTDOWN_SECONDS = 30;
+
     private Logger logger = Logger.getLogger("GameManager");
+    private final ExecutorService mapCopyExecutor = Executors.newSingleThreadExecutor(task -> new Thread(task, "map-copy"));
     private Hub plugin;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
@@ -123,12 +128,24 @@ public class GameManager {
     }
 
     public void clean() {
+        // resetting drops any copy still running and unloads the lobby's map
         this.lobbies.values().stream()
                 .flatMap(GameLobbyCollection::stream)
-                .map(GameLobby::getGame)
-                .map(Game::getMap)
-                .filter(Objects::nonNull)
-                .forEach(Map::unload);
+                .forEach(GameLobby::reset);
+
+        this.mapCopyExecutor.shutdown();
+        try {
+            if (!this.mapCopyExecutor.awaitTermination(MAP_COPY_SHUTDOWN_SECONDS, TimeUnit.SECONDS)) {
+                this.logger.warning("A map was still being copied after " + MAP_COPY_SHUTDOWN_SECONDS + " seconds.");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Runs map copies one at a time, so two can never write to the same folder. */
+    Executor getMapCopyExecutor() {
+        return this.mapCopyExecutor;
     }
 
     public java.util.Map<GameItems, GameLobbyCollection> getLobbies() {
