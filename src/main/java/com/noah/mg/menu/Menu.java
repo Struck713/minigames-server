@@ -1,7 +1,10 @@
 package com.noah.mg.menu;
 
+import com.noah.mg.ServerConstants;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.item.ItemBuilder;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -9,10 +12,15 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 public class Menu {
 
     public static final Consumer<ClickType> EMPTY = type -> {};
+
+    private static final int ROW_SIZE = 9;
+    private static final int MAX_ROWS = 6;
+    public static final int MAX_SIZE = MAX_ROWS * ROW_SIZE;
 
     private SlimePlayer player;
     private Inventory inventory;
@@ -27,6 +35,11 @@ public class Menu {
         holder.setInventory(this.inventory);
 
         this.buttons = new HashMap<>();
+    }
+
+    /** @return the smallest inventory size that holds the buttons, up to {@link #MAX_SIZE}. */
+    public static int sizeFor(int buttonCount) {
+        return Math.clamp(Math.ceilDiv(buttonCount, ROW_SIZE), 1, MAX_ROWS) * ROW_SIZE;
     }
 
     public void open() {
@@ -48,6 +61,16 @@ public class Menu {
         if (!clickable.equals(EMPTY)) this.buttons.put(index, clickable);
         this.inventory.setItem(index, itemStack);
         return this;
+    }
+
+    /** Adds an arrow for each neighbour the page has. {@code openPage} is given the number of the page to show. */
+    protected void addPageButtons(Page<?> page, int previousSlot, int nextSlot, IntConsumer openPage) {
+        if (page.hasPrevious()) this.addButton(previousSlot, pageButton("Previous page"), type -> openPage.accept(page.number() - 1));
+        if (page.hasNext()) this.addButton(nextSlot, pageButton("Next page"), type -> openPage.accept(page.number() + 1));
+    }
+
+    private static ItemStack pageButton(String name) {
+        return new ItemBuilder(Material.ARROW).name(ServerConstants.PRIMARY_COLOR + name).build();
     }
 
     public void setRender(Runnable render) {

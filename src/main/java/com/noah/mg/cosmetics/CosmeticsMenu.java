@@ -1,9 +1,7 @@
 package com.noah.mg.cosmetics;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -12,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
+import com.noah.mg.menu.Page;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
@@ -22,7 +21,7 @@ public class CosmeticsMenu {
 
     private static final ItemStack HATS = new ItemBuilder(Material.PLAYER_HEAD)
             .name(ServerConstants.PRIMARY_COLOR + "Hats")
-            .lore(ChatColor.GRAY + "Click to view and select a trails.")
+            .lore(ChatColor.GRAY + "Click to view and select a hat.")
             .build();
 
     private static final ItemStack SHOW_OWNED = new ItemBuilder(Material.ENDER_PEARL)
@@ -37,18 +36,8 @@ public class CosmeticsMenu {
             .flags(ItemFlag.HIDE_ENCHANTS)
             .build();
 
-    private static final ItemStack LEFT = new ItemBuilder(Material.ARROW)
-            .name(ServerConstants.PRIMARY_COLOR + "Last page")
-            .lore(ChatColor.GRAY + "Go back to the main menu.")
-            .build();
-
     private static final ItemStack BACK = new ItemBuilder(Material.OAK_DOOR)
             .name(ChatColor.RED + "Back")
-            .lore(ChatColor.GRAY + "Go back to the main menu.")
-            .build();
-
-    private static final ItemStack RIGHT = new ItemBuilder(Material.ARROW)
-            .name(ServerConstants.PRIMARY_COLOR + "Next page")
             .lore(ChatColor.GRAY + "Go back to the main menu.")
             .build();
 
@@ -66,16 +55,13 @@ public class CosmeticsMenu {
 
     public static class View extends Menu {
 
-        public static final int DISPLAY_AMOUNT = 27;
+        private static final int COSMETICS_PER_PAGE = 27;
 
-        private CosmeticManager cosmeticManager;
-        private SlimePlayer player;
-        private Cosmetic.Type type;
-        private List<Cosmetic> display;
-        private List<String> owned = new ArrayList<>();
-        private int page;
-        private int maxPage;
-        private boolean onlyShowOwned = true;
+        private final CosmeticManager cosmeticManager;
+        private final SlimePlayer player;
+        private final Cosmetic.Type type;
+        private List<String> owned = List.of();
+        private boolean onlyShowOwned;
 
         public View(CosmeticManager cosmeticManager, SlimePlayer player, Cosmetic.Type type, String name) {
             super(player, "Cosmetics > " + name, 36);
@@ -89,63 +75,47 @@ public class CosmeticsMenu {
             cosmeticManager.getDatabase().call("load the cosmetics of " + uuid,
                     () -> cosmeticManager.loadAllOfType(uuid, type),
                     names -> {
-                        if (this.player == null) return; // closed while loading
+                        if (this.isDestroyed()) return; // closed while loading
                         this.owned = names;
-                        this.changeView();
-                        this.renderPage();
+                        this.showPage(0);
                     },
                     failure -> player.sendMessage(Lang.wrong("Cosmetics", "Your cosmetics could not be loaded.")));
         }
 
-        public void renderPage() {
+        private void showPage(int number) {
             this.reset();
 
-            if (this.page >= 1) this.addButton(30, LEFT, clickType -> { this.page--; this.renderPage(); });
-            this.addButton(31, BACK, clickType -> new Main(cosmeticManager, player));
-            if (this.page < this.maxPage) this.addButton(32, RIGHT, clickType -> { this.page++; this.renderPage(); });
+            Page<Cosmetic> page = Page.of(this.listed(), number, COSMETICS_PER_PAGE);
+            this.addPageButtons(page, 30, 32, this::showPage);
+            this.addButton(31, BACK, clickType -> new Main(this.cosmeticManager, this.player));
+            this.addButton(35, this.onlyShowOwned ? SHOW_ALL : SHOW_OWNED, clickType -> {
+                this.onlyShowOwned = !this.onlyShowOwned;
+                this.showPage(0);
+            });
 
-            if (this.onlyShowOwned) this.addButton(35, SHOW_ALL, clickType -> { this.changeView(); this.renderPage(); });
-            else this.addButton(35, SHOW_OWNED, clickType -> { this.changeView(); this.renderPage(); });
+            for (int slot = 0; slot < page.entries().size(); slot++) this.addCosmetic(slot, page.entries().get(slot));
+        }
 
-            int startIndex = this.page * DISPLAY_AMOUNT;
-            int endIndex = startIndex + DISPLAY_AMOUNT;
-            for (int i = 0; i < DISPLAY_AMOUNT; i++) {
-                int index = startIndex + i;
-                if (index >= endIndex || index >= this.display.size()) break;
+        private List<Cosmetic> listed() {
+            List<Cosmetic> cosmetics = this.cosmeticManager.ofType(this.type);
+            if (!this.onlyShowOwned) return cosmetics;
+            return cosmetics.stream().filter(this::owns).toList();
+        }
 
-                Cosmetic displayed = this.display.get(index);
-                boolean owned = this.owned.contains(displayed.getName());
-                if (owned) this.addButton(i, displayed.getItem(true), type -> {
-                    cosmeticManager.choose(player, displayed);
-                    player.sendMessage(Lang.get("Cosmetics", "Set %s as your active %s!", displayed.getName(), displayed.getType().getKey()));
-                    this.close();
-                });
-                else this.addButton(i, displayed.getItem(false));
+        private boolean owns(Cosmetic cosmetic) {
+            return this.owned.contains(cosmetic.getName());
+        }
+
+        private void addCosmetic(int slot, Cosmetic cosmetic) {
+            if (!this.owns(cosmetic)) {
+                this.addButton(slot, cosmetic.getItem(false));
+                return;
             }
-        }
-
-        public void changeView() {
-            if (this.display != null) this.display.clear();
-
-            this.onlyShowOwned = !this.onlyShowOwned;
-
-            if (this.onlyShowOwned) this.display = this.cosmeticManager.ofType(type).stream()
-                    .filter(cosmetic -> this.owned.contains(cosmetic.getName()))
-                    .collect(Collectors.toList());
-            else this.display = this.cosmeticManager.ofType(type);
-
-            this.page = 0;
-            this.maxPage = ((int)Math.ceil(this.display.size() / (double)DISPLAY_AMOUNT)) - 1;
-        }
-
-
-        @Override
-        public void destroy() {
-            super.destroy();
-            if (this.display != null) this.display.clear();
-            this.owned = null;
-            this.player = null;
-            this.cosmeticManager = null;
+            this.addButton(slot, cosmetic.getItem(true), clickType -> {
+                this.cosmeticManager.choose(this.player, cosmetic);
+                this.player.sendMessage(Lang.get("Cosmetics", "Set %s as your active %s!", cosmetic.getName(), cosmetic.getType().getKey()));
+                this.close();
+            });
         }
 
     }

@@ -1,6 +1,5 @@
 package com.noah.mg.hub.world;
 
-import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.menu.Page;
 import com.noah.mg.player.SlimePlayer;
@@ -11,21 +10,12 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.event.inventory.ClickType;
-import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 
 public class WorldMenu extends Menu {
 
     private static final int PAGE_SIZE = 27;
-
-    private static final ItemStack PREVIOUS = new ItemBuilder(Material.ARROW)
-            .name(ServerConstants.PRIMARY_COLOR + "Last page")
-            .build();
-
-    private static final ItemStack NEXT = new ItemBuilder(Material.ARROW)
-            .name(ServerConstants.PRIMARY_COLOR + "Next page")
-            .build();
 
     private final WorldManager worldManager;
     private final SlimePlayer viewer;
@@ -47,8 +37,10 @@ public class WorldMenu extends Menu {
         Page<File> current = Page.of(this.worldManager.getWorldFolders(), this.page, PAGE_SIZE);
         this.page = current.number();
 
-        if (current.hasPrevious()) this.addButton(30, PREVIOUS, clickType -> { this.page--; this.render(); });
-        if (current.hasNext()) this.addButton(32, NEXT, clickType -> { this.page++; this.render(); });
+        this.addPageButtons(current, 30, 32, number -> {
+            this.page = number;
+            this.render();
+        });
 
         for (int slot = 0; slot < current.entries().size(); slot++) {
             String worldName = current.entries().get(slot).getName();

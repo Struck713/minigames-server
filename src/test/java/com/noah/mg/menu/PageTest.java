@@ -43,4 +43,15 @@ class PageTest {
         assertFalse(page.hasNext());
     }
 
+    @Test
+    void hasNoSecondPageWhenTheFirstIsExactlyFull() {
+        assertFalse(Page.of(SIXTY.subList(0, 27), 0, 27).hasNext());
+        assertTrue(Page.of(SIXTY.subList(0, 28), 0, 27).hasNext());
+    }
+
+    @Test
+    void negativePageNumberGivesTheFirstPage() {
+        assertEquals(0, Page.of(SIXTY, -1, 27).number());
+    }
+
 }

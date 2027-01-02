@@ -4,6 +4,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.map.MapInformation;
 import com.noah.mg.menu.Menu;
+import com.noah.mg.menu.Page;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
@@ -11,27 +12,21 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
 
 public class MapVoteMenu extends Menu {
 
+    private static final int MAPS_PER_PAGE = 27;
     private static final int PREVIOUS_PAGE_SLOT = 30;
     private static final int NEXT_PAGE_SLOT = 32;
 
     private final GameLobby lobby;
     private final SlimePlayer viewer;
-    private final PageLayout layout;
     private int page;
 
     public MapVoteMenu(GameLobby lobby, SlimePlayer viewer) {
-        this(lobby, viewer, new PageLayout(lobby.getMapStore().getMaps().size()));
-    }
-
-    private MapVoteMenu(GameLobby lobby, SlimePlayer viewer, PageLayout layout) {
-        super(viewer, "Vote", layout.inventorySize());
+        super(viewer, "Vote", sizeForMaps(lobby.getMapStore().getMaps().size()));
         this.lobby = lobby;
         this.viewer = viewer;
-        this.layout = layout;
 
         this.setRender(this::drawPage);
         this.render();
@@ -40,17 +35,21 @@ public class MapVoteMenu extends Menu {
 
     public boolean isViewedBy(SlimePlayer player) { return this.viewer.equals(player); }
 
+    /** More than one page of maps needs an extra row, for the page buttons. */
+    static int sizeForMaps(int mapCount) {
+        return mapCount > MAPS_PER_PAGE ? sizeFor(MAPS_PER_PAGE + 1) : sizeFor(mapCount);
+    }
+
     private void drawPage() {
         this.reset();
 
-        List<MapInformation> maps = this.layout.itemsOn(this.lobby.getMapStore().getMaps(), this.page);
-        for (int slot = 0; slot < maps.size(); slot++) {
-            MapInformation map = maps.get(slot);
+        Page<MapInformation> current = Page.of(this.lobby.getMapStore().getMaps(), this.page, MAPS_PER_PAGE);
+        for (int slot = 0; slot < current.entries().size(); slot++) {
+            MapInformation map = current.entries().get(slot);
             this.addButton(slot, this.itemFor(map), clickType -> this.vote(map));
         }
 
-        if (this.page > 0) this.addButton(PREVIOUS_PAGE_SLOT, pageButton("Last page"), clickType -> this.turnTo(this.page - 1));
-        if (this.page < this.layout.pageCount() - 1) this.addButton(NEXT_PAGE_SLOT, pageButton("Next page"), clickType -> this.turnTo(this.page + 1));
+        this.addPageButtons(current, PREVIOUS_PAGE_SLOT, NEXT_PAGE_SLOT, this::turnTo);
     }
 
     private void turnTo(int page) {
@@ -75,10 +74,6 @@ public class MapVoteMenu extends Menu {
                         "\n" +
                         ChatColor.GRAY + "by " + ChatColor.WHITE + map.listAuthors())
                 .build();
-    }
-
-    private static ItemStack pageButton(String name) {
-        return new ItemBuilder(Material.ARROW).name(ServerConstants.PRIMARY_COLOR + name).build();
     }
 
     @Override

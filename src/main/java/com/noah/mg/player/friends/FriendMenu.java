@@ -3,7 +3,7 @@ package com.noah.mg.player.friends;
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
-import com.noah.mg.menu.MenuPage;
+import com.noah.mg.menu.Page;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
@@ -55,12 +55,6 @@ public class FriendMenu extends Menu {
     private static final ItemStack LOADING = new ItemBuilder(Material.PLAYER_HEAD)
             .name(ChatColor.WHITE + "Loading...")
             .build();
-
-    private static final ItemBuilder PREVIOUS_PAGE = new ItemBuilder(Material.ARROW)
-            .name(ChatColor.WHITE + "Previous page");
-
-    private static final ItemBuilder NEXT_PAGE = new ItemBuilder(Material.ARROW)
-            .name(ChatColor.WHITE + "Next page");
 
     private Hub plugin;
     private PlayerManager playerManager;
@@ -188,16 +182,14 @@ public class FriendMenu extends Menu {
         AsyncUtil.runAsync(this.plugin,
                 () -> {
                     List<UUID> uuids = listed.apply(this.friendManager.load(this.playerData));
-                    MenuPage page = MenuPage.of(uuids.size(), ENTRIES_PER_PAGE, pageNumber);
-                    return new LoadedPage<>(page, uuids.subList(page.from(), page.to()).stream().map(load).toList());
+                    Page<UUID> page = Page.of(uuids, pageNumber, ENTRIES_PER_PAGE);
+                    return new LoadedPage<>(page, page.entries().stream().map(load).toList());
                 },
                 loaded -> {
                     if (this.isDestroyed() || requested != this.drawing) return;
 
                     this.reset();
-                    MenuPage page = loaded.page();
-                    if (page.hasPrevious()) this.addButton(PREVIOUS_PAGE_SLOT, PREVIOUS_PAGE.build(), type -> openPage.accept(page.number() - 1));
-                    if (page.hasNext()) this.addButton(NEXT_PAGE_SLOT, NEXT_PAGE.build(), type -> openPage.accept(page.number() + 1));
+                    this.addPageButtons(loaded.page(), PREVIOUS_PAGE_SLOT, NEXT_PAGE_SLOT, openPage);
                     IntStream.range(0, loaded.entries().size())
                             .forEach(index -> addEntry.accept(FIRST_ENTRY_SLOT + index, loaded.entries().get(index)));
                 });
@@ -235,7 +227,7 @@ public class FriendMenu extends Menu {
         this.addButton(5, REMOVE.build(), type -> this.openRemove());
     }
 
-    private record LoadedPage<T>(MenuPage page, List<T> entries) { }
+    private record LoadedPage<T>(Page<UUID> page, List<T> entries) { }
 
     private record Named(UUID uuid, String name) { }
 
