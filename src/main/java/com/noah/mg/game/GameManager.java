@@ -38,7 +38,7 @@ public class GameManager {
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
         this.lobbies = new HashMap<>();
-        new PlayerGameListener(this.plugin, this.playerManager, this, this.statisticsManager);
+        this.plugin.registerEvents(new PlayerGameListener(this.playerManager));
 
         // create them all!
         GameItems.all(item -> this.lobbies.put(item, new GameLobbyCollection(item)));

@@ -1,11 +1,8 @@
 package com.noah.mg.listeners;
 
-import com.noah.mg.Hub;
 import com.noah.mg.game.Game;
-import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
@@ -26,17 +23,10 @@ public class PlayerGameListener implements Listener {
         LEFT, RIGHT;
     }
 
-    private Hub hub;
     private PlayerManager playerManager;
-    private GameManager gameManager;
-    private StatisticsManager statisticsManager;
 
-    public PlayerGameListener(Hub hub, PlayerManager playerManager, GameManager gameManager, StatisticsManager statisticsManager) {
-        this.hub = hub;
+    public PlayerGameListener(PlayerManager playerManager) {
         this.playerManager = playerManager;
-        this.gameManager = gameManager;
-        this.statisticsManager = statisticsManager;
-        hub.registerEvents(this);
     }
 
     // The only handler of damage to players, so that no second one can undo its decision.
@@ -153,10 +143,6 @@ public class PlayerGameListener implements Listener {
 
         Game game = playerData.getGame();
         if (game.getState() != Game.State.STARTED) return;
-//        if (!game.getAlive().contains(playerData)) {
-//            event.setCancelled(true);
-//            return;
-//        }
 
         if (game.playerInteractAtBlock(playerData, block)) event.setCancelled(true);
     }
@@ -216,7 +202,6 @@ public class PlayerGameListener implements Listener {
         Item item = event.getItem();
         if (game.playerPickupItem(player, item)) event.setCancelled(true);
     }
-
 
     @EventHandler
     public void onProjectile(ProjectileLaunchEvent event) {

@@ -5,7 +5,6 @@ import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.projectiles.ProjectileSource;
-import org.bukkit.util.Vector;
 
 @AllArgsConstructor
 @Getter

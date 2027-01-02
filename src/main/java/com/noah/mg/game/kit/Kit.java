@@ -20,6 +20,5 @@ public abstract class Kit {
 
     public void apply(SlimePlayer player) {}
     public void activate(SlimePlayer player) {}
-    public void update(SlimePlayer player) {}
 
 }

@@ -112,7 +112,6 @@ public class BlockHunt extends Game {
     @Override
     public void load() {
         this.setName("Block Hunt");
-        this.setShortName("BH");
         this.setInformation(
                 "Hide in plain sight as a block, or hunt down the blocks that don't belong!",
                 HIDER_TAG + ChatColor.GRAY + " - " + ChatColor.WHITE + "Blend in, then stand still for 3 seconds to become a solid block.",

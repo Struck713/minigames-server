@@ -154,7 +154,7 @@ public class Hub extends JavaPlugin {
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
 
-        new ScoreboardUpdater(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 20L);
+        new ScoreboardUpdater(this.playerManager).runTaskTimer(this, 0L, 20L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
 
         // So a crash loses minutes of progress, not everything since joining.
@@ -201,7 +201,6 @@ public class Hub extends JavaPlugin {
                 }
             }
 
-            //this.petManager.clean();
             if (this.parkourManager != null) this.parkourManager.clean();
             if (this.interactableManager != null) this.interactableManager.clean();
             if (this.gameManager != null) this.gameManager.clean();
@@ -245,7 +244,6 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new BanCommand.Revoke(this.uuidManager, this.playerManager, this.punishmentManager));
 
         //player
-        //this.commandManager.register(new GameJoinCommand(this.gameHandler, "tnt"));
         this.commandManager.register(new HelpCommand(this.playerManager));
         this.commandManager.register(new HubCommand(this.playerManager));
         this.commandManager.register(new HeyCommand());
@@ -273,7 +271,7 @@ public class Hub extends JavaPlugin {
         this.registerEvents(this.commandManager);
         this.registerEvents(new ListPingListener(this.messageManager));
 
-        this.registerEvents(new MenuListener(this.playerManager));
+        this.registerEvents(new MenuListener());
     }
 
     public void registerInteractables() {

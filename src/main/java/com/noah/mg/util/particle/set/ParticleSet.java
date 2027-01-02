@@ -34,10 +34,6 @@ public class ParticleSet {
         }
     }
 
-    public void playAll(Location center) {
-       for (int i = 0; i < this.size(); i++) this.play(center, i);
-    }
-
     public int size() {
         return this.relative.size();
     }

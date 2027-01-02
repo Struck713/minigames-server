@@ -9,7 +9,6 @@ import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.punish.Punishment;
-import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.MessageBuilder;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -82,6 +81,5 @@ public class PlayerChatListener implements Listener {
             playerData.sendMessage(format);
         }
     }
-
 
 }

@@ -37,30 +37,20 @@ public abstract class Game {
     public static final int VOID_HEIGHT = 5;
 
     public enum State {
-        LOBBY("Lobby", ChatColor.YELLOW),
-        PRE_STARTED("Prestarted", ChatColor.BLUE),
-        STARTED("Started", ChatColor.GREEN),
-        ENDED("Ended", ChatColor.RED),
-        STOPPED("Stopped", ChatColor.DARK_RED);
+        LOBBY("Lobby"),
+        PRE_STARTED("Prestarted"),
+        STARTED("Started"),
+        ENDED("Ended"),
+        STOPPED("Stopped");
 
         private String name;
-        private ChatColor color;
 
-        State(String name, ChatColor color) {
+        State(String name) {
             this.name = name;
-            this.color = color;
         }
 
         public String getName() {
             return this.name;
-        }
-
-        public ChatColor getColor() {
-            return this.color;
-        }
-
-        public String getDisplayedName() {
-            return this.color.toString() + this.name;
         }
 
     }
@@ -73,7 +63,6 @@ public abstract class Game {
     private GameItems gameItem;
 
     private String name;
-    private String shortName;
     private List<String> information;
     private Game.State state;
 
@@ -96,7 +85,6 @@ public abstract class Game {
     public int getMinPlayers() { return this.settings.minPlayers(); }
     public int getMaxPlayers() { return this.settings.maxPlayers(); }
     public int getGameTime() { return this.settings.gameDurationSeconds(); }
-    public int getLobbyTime() { return this.settings.lobbyDurationSeconds(); }
     public int getPregameTime() { return this.settings.pregameDurationSeconds(); }
     public SlimeRank getRequiredRank() { return this.settings.requiredRank(); }
     public boolean isUnending() { return this.settings.unending(); }
@@ -194,11 +182,6 @@ public abstract class Game {
     /** @return true to cancel the hit that would kill a creature, keeping it alive */
     public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return !this.doDamage(); }
 
-    /** @return true to keep the player in the vehicle */
-    public boolean vehicleExit(SlimePlayer playerData) {
-        return true;
-    }
-
     public void kill(SlimePlayer player, String reason) {
         if (!this.getAlive().contains(player)) return;
 
@@ -287,10 +270,6 @@ public abstract class Game {
 
     public void sendGameActionBar(String message) {
         this.players.forEach(data -> TitleUtil.sendActionBar(data.toBukkit(), message));
-    }
-
-    public void sendGameTitle(String title, String subtitle) {
-        this.players.forEach(data -> TitleUtil.sendTitle(data.toBukkit(), title, subtitle, 1, 3, 1));
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }

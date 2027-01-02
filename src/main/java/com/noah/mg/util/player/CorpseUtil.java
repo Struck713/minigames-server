@@ -123,7 +123,6 @@ public class CorpseUtil {
         final ProtocolManager protocolManager = ProtocolLibrary.getProtocolManager();
 
         PacketContainer destroyEntity = protocolManager.createPacket(PacketType.Play.Server.ENTITY_DESTROY);
-        //destroyEntity.getIntegers().write(0, ids.length);
         destroyEntity.getIntLists().write(0, Arrays.asList(this.entityId));
 
         receivers.forEach(player -> protocolManager.sendServerPacket(player.toBukkit(), destroyEntity));

@@ -13,23 +13,11 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class ScoreboardWrapper {
 
     public static final String BLANK = " ";
-
-    private static final List<String> ANIMATION = Arrays.asList(
-            "&x&0&8&e&7&8&4&l", "&x&0&8&d&f&7&9&l", "&x&0&9&d&8&6&e&l",
-            "&x&0&9&d&0&6&2&l", "&x&0&9&c&8&5&7&l", "&x&0&a&c&1&4&c&l",
-            "&x&0&a&b&9&4&1&l", "&x&0&a&b&1&3&5&l", "&x&0&b&a&a&2&a&l",
-            "&x&0&b&a&2&1&f&l", "&x&0&b&a&a&2&a&l", "&x&0&a&b&1&3&5&l",
-            "&x&0&a&b&9&4&1&l", "&x&0&a&c&1&4&c&l", "&x&0&9&c&8&5&7&l",
-            "&x&0&9&d&0&6&2&l", "&x&0&9&d&8&6&e&l", "&x&0&8&d&f&7&9&l",
-            "&x&0&8&e&7&8&4&l"
-    ).stream().map(string -> ChatColor.translateAlternateColorCodes('&', string)).collect(Collectors.toList());
 
     @AllArgsConstructor
     public class ScoreboardLine {
@@ -51,25 +39,14 @@ public class ScoreboardWrapper {
     private List<ScoreboardLine> lines;
     private ScoreboardType type;
 
-    private boolean animated;
-    private int animationIndex;
-
     public ScoreboardWrapper(ScoreboardType type) {
         this.lines = new ArrayList<>(MAX_LINES);
         this.scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
-        this.animationIndex = 0;
-        this.animated = false;
         this.setType(type);
     }
 
     public void update(SlimePlayer player) {
         this.type.update(this, player);
-    }
-
-    public void animate() {
-        this.animationIndex++;
-        if (this.animationIndex >= ANIMATION.size()) this.animationIndex = 0;
-        this.setTitle(ANIMATION.get(this.animationIndex) + this.type.getTitle());
     }
 
     // load the board
@@ -137,8 +114,6 @@ public class ScoreboardWrapper {
                 this.lines.add(new ScoreboardLine(index, color, team));
             }
         }
-
-        // "", "", ""
 
         List<String> defaults = this.type.init();
         int lines = defaults.size();

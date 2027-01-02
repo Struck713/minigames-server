@@ -53,7 +53,6 @@ public class ZombieSurvival extends Game {
     @Override
     public void load() {
         this.setName("Zombie Survival");
-        this.setShortName("ZS");
         this.setInformation(
                 "Survive all " + ZombieWaves.FINAL_WAVE + " waves!"
         );

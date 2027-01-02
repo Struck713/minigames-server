@@ -37,7 +37,6 @@ import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.punish.Punishment;
-import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.scoreboard.boards.LobbyScoreboard;
 import com.noah.mg.util.Events;

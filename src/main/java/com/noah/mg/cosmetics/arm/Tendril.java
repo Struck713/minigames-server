@@ -1,6 +1,5 @@
 package com.noah.mg.cosmetics.arm;
 
-
 import com.google.common.util.concurrent.AtomicDouble;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
@@ -95,19 +94,6 @@ public class Tendril extends BukkitRunnable implements Listener {
         // ambient noise
         if (this.age % 200 == 0)
             SoundUtil.send(this.arm.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.1f);
-
-//        // follow players who are holding a stick
-//        for (Player player : world.getPlayers()) {
-//            // ignore players who are out of range
-//            Location playerEyeLocation = player.getEyeLocation();
-//            if (playerEyeLocation.distance(location) > 10) continue;
-//            if (player.getInventory().getItemInMainHand().getType() == Material.CARROT_ON_A_STICK) {
-//                Location target = player.getEyeLocation();
-//                target.add(target.getDirection().normalize().multiply(3));
-//                _followTarget(target, 5.0, 1.0);
-//                return;
-//            }
-//        }
 
         if (!this.active) return;
 

@@ -4,14 +4,12 @@ import org.bukkit.ChatColor;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public enum SlimeRank {
 
     MEMBER("Member", "", '\0', 0),
 
-//    BOUNCE("Bounce", ChatColor.GREEN + "Bounce", 10),
     REAL("Real", ChatColor.GOLD + "Real", '\uE000', 15),
 
     STREAMER("Streamer", ChatColor.DARK_PURPLE + "Streamer", '\uE001', 20),
@@ -35,15 +33,6 @@ public enum SlimeRank {
         this.power = power;
     }
 
-    public static SlimeRank getByPower(final int power) {
-        for (final SlimeRank rank : values()) {
-            if (rank.getPower() == power) {
-                return rank;
-            }
-        }
-        return SlimeRank.MEMBER;
-    }
-
     public static SlimeRank getByName(final String name) {
         for (final SlimeRank rank : values()) {
             if (rank.getName().equalsIgnoreCase(name)) {
@@ -55,10 +44,6 @@ public enum SlimeRank {
 
     public static List<String> getRankNames() {
         return Arrays.stream(SlimeRank.values()).map(SlimeRank::getName).collect(Collectors.toList());
-    }
-
-    public static List<String> getPrefixes() {
-        return Arrays.stream(SlimeRank.values()).map(SlimeRank::getPrefix).collect(Collectors.toList());
     }
 
     public String getDisplayName(String name, ChatColor separator) {
@@ -84,14 +69,9 @@ public enum SlimeRank {
             case DEVELOPER, OWNER -> 2;
             case ADMIN, MOD -> 0.5;
             case BUILDER, HELPER -> 0.4;
-//            case BOUNCE:
             case STREAMER, REAL -> 0.3;
             default -> 0;
         };
-    }
-
-    public static void forEach(Consumer<SlimeRank> dataConsumer) {
-        for (SlimeRank data : SlimeRank.values()) dataConsumer.accept(data);
     }
 
 }

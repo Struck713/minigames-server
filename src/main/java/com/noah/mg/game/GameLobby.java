@@ -95,7 +95,6 @@ public class GameLobby {
 
     private static ItemStack VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ServerConstants.PRIMARY_COLOR + "Vote").id(ItemId.LOBBY_VOTE).build();
     private static ItemStack KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ServerConstants.PRIMARY_COLOR + "Kits").id(ItemId.LOBBY_KITS).build();
-    //private static ItemStack INFO_ITEM = new ItemBuilder(Material.BOOK).name(ServerConstants.PRIMARY_COLOR + "How To Play").build();
 
     private Hub plugin;
     @Getter private int id;
@@ -568,10 +567,5 @@ public class GameLobby {
         if (alphanumeric) return this.getName().replaceAll("[^a-zA-Z0-9]", "_");
         return this.getGame().getName() + " #" + this.getId();
     }
-
-//    protected void setGame(Game game) { this.game = game; }
-//    protected Hub getPlugin() { return this.plugin; }
-//    protected GameManager getGameManager() { return this.gameManager; }
-//    protected PlayerManager getPlayerManager() { return this.playerManager; }
 
 }

@@ -7,7 +7,6 @@ import com.noah.mg.scoreboard.ScoreboardWrapper;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
-// wrap scoreboard code for games
 public abstract class GameScoreboard implements ScoreboardType {
 
     private Game game;

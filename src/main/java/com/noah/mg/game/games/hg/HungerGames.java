@@ -160,7 +160,6 @@ public class HungerGames extends Game {
     @Override
     public void load() {
         this.setName("Hunger Games");
-        this.setShortName("HG");
         this.setInformation(
                 "Survive, Scavenge, Conquer!",
                 "Fight for victory in an ever-shrinking arena, form alliances, and emerge as the ultimate survivor.");

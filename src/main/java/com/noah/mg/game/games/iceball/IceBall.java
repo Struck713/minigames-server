@@ -52,7 +52,6 @@ public class IceBall extends Game {
     @Override
     public void load() {
         this.setName("Ice Ball");
-        this.setShortName("IB");
         this.setInformation(
                 ChatColor.WHITE + "Shoot the ground to slowly break it and spleef other players!"
         );

@@ -8,8 +8,6 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.player.SoundUtil;
 import lombok.Getter;
-import lombok.Setter;
-import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -19,9 +17,6 @@ import java.util.*;
 public class KitManager {
 
     public static final Kit DEFAULT_KIT = new Kit("Default", "The kit of champions. The infamous default kit!", Material.GRASS_BLOCK, 0) {};
-
-    @Getter @Setter
-    private boolean overrideDefault = false;
 
     private Game game;
     private HashMap<SlimePlayer, Kit> selectedKit;
@@ -107,14 +102,6 @@ public class KitManager {
         }
     }
 
-    public void updateAll() {
-        for (Map.Entry<SlimePlayer, Kit> entries : selectedKit.entrySet()) {
-            SlimePlayer data = entries.getKey();
-            Kit kit = entries.getValue();
-            kit.update(data);
-        }
-    }
-
     public boolean select(SlimePlayer player, Kit kit) {
         if (hasSelected(player, kit)) return false;
         this.selectedKit.put(player, kit);
@@ -138,10 +125,4 @@ public class KitManager {
         return this.kits.isEmpty() ? null : this.kits.get(0);
     }
 
-    public Kit getKitByName(String name) {
-        return this.getKits().stream()
-                .filter(kit -> kit.getName().equals(name))
-                .findFirst()
-                .orElse(null);
-    }
 }

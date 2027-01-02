@@ -39,21 +39,6 @@ public class BlockUtil {
         return circleBlocks;
     }
 
-    public static List<Block> getSurroundingBlocks(Location location, int radius) {
-        List<Block> blocks = new ArrayList<>();
-        World world = location.getWorld();
-        for (int x = -radius; x <= radius; x++) {
-            for (int y = -radius; y <= 0; y++) {
-                for (int z = -radius; z <= radius; z++) {
-                    Block targetBlock = world.getBlockAt(location.clone().add(x, y, z));
-                    if (targetBlock == null || targetBlock.getType() == Material.AIR) continue;
-                    blocks.add(targetBlock);
-                }
-            }
-        }
-        return blocks;
-    }
-
     public static void setBlock(Location location, Material material, boolean doEffects) {
         BlockUtil.setBlock(location.getBlock(), material, doEffects);
     }

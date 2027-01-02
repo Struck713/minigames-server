@@ -52,13 +52,6 @@ public class Punishment {
             this.notification = notification;
         }
 
-        public static Type from(String name) {
-            for (Type type : values()) {
-                if (type.getName().equalsIgnoreCase(name)) return type;
-            }
-            return null;
-        }
-
         public String notify(Punishment punishment) {
             return this.notification.apply(punishment);
         }
@@ -93,10 +86,6 @@ public class Punishment {
     private String message(String title, String verb) {
         String expiry = describeExpiry(this.expiration, Instant.now(), ServerConstants.TIME_ZONE);
         return String.format(MESSAGE, title, verb, this.issuerName, this.reason, expiry);
-    }
-
-    public boolean isKickableOffense() {
-        return this.punishmentType == Type.BAN;
     }
 
     @Override

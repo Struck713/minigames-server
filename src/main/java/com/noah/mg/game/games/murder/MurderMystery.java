@@ -105,7 +105,6 @@ public class MurderMystery extends Game {
     @Override
     public void load() {
         this.setName("Murder Mystery");
-        this.setShortName("MM");
         this.setInformation(
                 "Catch the killer before it's too late!",
                 MURDERER_TAG + ChatColor.GRAY + " - " + ChatColor.WHITE + "Take out all of the innocent as quickly and swiftly as possible.",
@@ -114,11 +113,6 @@ public class MurderMystery extends Game {
         );
 
         this.setGameScoreboard(new MurderMysteryScoreboard(this, this.getPlayerManager()));
-
-//        this.setKitManager(new KitManager(
-//                this,
-//                KitManager.DEFAULT_KIT
-//        ));
 
         this.cooldownManager = new CooldownManager(this, 20, ChatColor.GRAY, ChatColor.WHITE);
     }
@@ -263,26 +257,6 @@ public class MurderMystery extends Game {
 
         if (id == ItemId.MURDER_MYSTERY_CRAFTING) {
             new CraftingMenu(player);
-//            if (player.equals(this.murder)) {
-//                player.sendMessage(Lang.get("Crafting", "You cannot craft a gun!"));
-//                return true;
-//            }
-//
-//            int amount = itemStack.getAmount();
-//            int needed = REQUIRED_TO_CRAFT - amount;
-//            if (needed > 0) {
-//                player.sendMessage(Lang.get("Crafting", "You need %s more parts to craft a gun!", Integer.toString(needed)));
-//                return true;
-//            }
-//
-//            itemStack.setAmount(Math.abs(needed));
-//
-//            Inventory inventory = player.toBukkit().getInventory();
-//            inventory.remove(itemStack);
-//            if (needed < 0) inventory.addItem(itemStack);
-//
-//            player.toBukkit().getInventory().addItem(GUN);
-//            player.sendMessage(Lang.get("Crafting", "Crafted a gun! Go hunt down that murderer!"));
 
         }
 

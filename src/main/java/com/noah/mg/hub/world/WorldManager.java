@@ -6,7 +6,6 @@ import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -122,35 +121,6 @@ public class WorldManager {
                 .filter(Objects::nonNull)
                 .filter(File::isDirectory)
                 .collect(Collectors.toList());
-    }
-
-    public List<String> listWorlds() {
-        final File directory = Bukkit.getServer().getWorldContainer();
-        List<String> worldList = Arrays.stream(directory.listFiles())
-                .filter(File::isDirectory)
-                .map(File::listFiles)
-                .flatMap(Stream::of)
-                .filter(File::isFile)
-                .filter(file -> file.getName().equals("level.dat"))
-                .map(this::listWorld)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-
-        return worldList;
-    }
-
-    private String listWorld(File levelDat) {
-        File folder = levelDat.getParentFile();
-        if (folder == null || !folder.isDirectory()) return null;
-
-        String name = folder.getName();
-        World world = Bukkit.getWorld(name);
-        if (world == null) return ChatColor.ITALIC + folder.getName();
-        List<String> players = world.getPlayers()
-                .stream()
-                .map(Player::getName)
-                .collect(Collectors.toList());
-        return world.getName() + ": " + ChatColor.WHITE + (players.isEmpty() ? "None" : StringUtils.join(players, ", "));
     }
 
     public ItemStack getWorldItem(String name, World world) {

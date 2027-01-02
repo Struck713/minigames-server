@@ -61,7 +61,6 @@ public class TNTTag extends Game {
     @Override
     public void load() {
         this.setName("TNT Tag");
-        this.setShortName("TNT");
         this.setInformation(
                 ChatColor.WHITE + "At the beginning of the game, a random tagger will be chosen.",
                 ServerConstants.PRIMARY_COLOR + "As the tagger: " + ChatColor.RESET + "Don't blow up! Punch players to tag them.",

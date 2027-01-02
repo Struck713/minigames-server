@@ -101,10 +101,6 @@ public class StatisticsManager {
         this.repository.saveTime(data.getUUID(), stats);
     }
 
-    public void setRewardStatistics(SlimePlayer playerData, RewardsStatistics rewardsStats) {
-        this.repository.saveRewards(playerData.getUUID(), rewardsStats);
-    }
-
     /** The player gets the coins at once, and loses them again if the claim does not go through. */
     public void claimDailyReward(SlimePlayer player, RewardsStatistics current, int coins,
                                  Runnable claimed, Runnable refused) {

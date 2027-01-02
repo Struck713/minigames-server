@@ -6,41 +6,16 @@ import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
 import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
-import com.noah.mg.game.games.hg.HungerGames;
-import com.noah.mg.game.games.hg.HungerGames.ChestType;
-import com.noah.mg.game.games.hg.loot.LootItem;
-import com.noah.mg.game.games.hg.loot.LootTable;
-import com.noah.mg.game.games.zombie.gun.Gun;
-import com.noah.mg.game.games.zombie.gun.GunData;
-import com.noah.mg.game.games.zombie.gun.GunMultishot;
-import com.noah.mg.game.games.zombie.gun.GunSingleShot;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
-import com.noah.mg.util.item.ItemBuilder;
-import com.noah.mg.util.item.ItemUtil;
-import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
-import net.md_5.bungee.api.chat.hover.content.Text;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -54,20 +29,17 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-public class TestCommand extends Command implements Listener {
+public class TestCommand extends Command {
 
     private Hub plugin;
     private CosmeticManager cosmeticManager;
     private PlayerManager playerManager;
-//    private Snake snake;
-//    private BukkitTask snakeUpdater;
 
     public TestCommand(final Hub plugin, PlayerManager playerManager, CosmeticManager cosmeticManager) {
         super("test", SlimeRank.ADMIN.getPower(), Lang.get("Test", "/test <testable object>"));
         this.plugin = plugin;
         this.cosmeticManager = cosmeticManager;
         this.playerManager = playerManager;
-        this.plugin.registerEvents(this);
     }
 
     @Override
