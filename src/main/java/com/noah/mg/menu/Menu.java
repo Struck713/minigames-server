@@ -22,7 +22,8 @@ public class Menu {
     private static final int MAX_ROWS = 6;
     public static final int MAX_SIZE = MAX_ROWS * ROW_SIZE;
 
-    private SlimePlayer player;
+    /** Null once destroyed. Volatile because menus check that while they load off the main thread. */
+    private volatile SlimePlayer player;
     private Inventory inventory;
     private Map<Integer, Consumer<ClickType>> buttons;
     private Runnable render;

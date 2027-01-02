@@ -1,6 +1,5 @@
 package com.noah.mg.player.friends;
 
-import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.menu.Page;
@@ -8,7 +7,6 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.statistics.StatisticsManager;
-import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
@@ -56,7 +54,6 @@ public class FriendMenu extends Menu {
             .name(ChatColor.WHITE + "Loading...")
             .build();
 
-    private Hub plugin;
     private PlayerManager playerManager;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
@@ -64,16 +61,14 @@ public class FriendMenu extends Menu {
 
     private SlimePlayer playerData;
     /** Goes up whenever the menu is redrawn, so that a slow load cannot draw over a newer one. */
-    private int drawing;
+    private volatile int drawing;
 
-    public FriendMenu(Hub plugin,
-                      SlimePlayer playerData,
+    public FriendMenu(SlimePlayer playerData,
                       PlayerManager playerManager,
                       UUIDManager uuidManager,
                       FriendManager friendManager,
                       StatisticsManager statisticsManager) {
         super(playerData, "Friends", 36);
-        this.plugin = plugin;
         this.playerManager = playerManager;
         this.uuidManager = uuidManager;
         this.friendManager = friendManager;
@@ -147,20 +142,10 @@ public class FriendMenu extends Menu {
                                 .headOptions(profile(request.uuid(), request.name()))
                                 .build(),
                         type -> {
-                            if (type == ClickType.SHIFT_RIGHT) this.deny(request);
+                            if (type == ClickType.SHIFT_RIGHT) this.friendManager.denyFriendRequest(this.playerData, request.uuid(), request.name());
                             else this.friendManager.acceptFriendRequest(this.playerData, request.uuid(), request.name());
                             this.close();
                         }));
-    }
-
-    private void deny(Named request) {
-        SlimePlayer viewer = this.playerData;
-        AsyncUtil.runAsync(this.plugin,
-                () -> {
-                    this.friendManager.denyFriendRequest(viewer, request.uuid());
-                    return request.name();
-                },
-                name -> viewer.sendMessage(Lang.get("Friends", "You denied the friend request from %s.", name)));
     }
 
     /**
@@ -179,20 +164,29 @@ public class FriendMenu extends Menu {
         this.addButton(FIRST_ENTRY_SLOT, LOADING);
 
         int requested = this.drawing;
-        AsyncUtil.runAsync(this.plugin,
+        this.friendManager.getDatabase().call("load the friends of " + this.playerData.getUUID(),
                 () -> {
+                    // Logins wait for the same queue, so nothing is read for a page nobody will see.
+                    if (this.isOutdated(requested)) return null;
+
                     List<UUID> uuids = listed.apply(this.friendManager.load(this.playerData));
                     Page<UUID> page = Page.of(uuids, pageNumber, ENTRIES_PER_PAGE);
                     return new LoadedPage<>(page, page.entries().stream().map(load).toList());
                 },
                 loaded -> {
-                    if (this.isDestroyed() || requested != this.drawing) return;
+                    if (this.isOutdated(requested)) return;
 
                     this.reset();
                     this.addPageButtons(loaded.page(), PREVIOUS_PAGE_SLOT, NEXT_PAGE_SLOT, openPage);
                     IntStream.range(0, loaded.entries().size())
                             .forEach(index -> addEntry.accept(FIRST_ENTRY_SLOT + index, loaded.entries().get(index)));
-                });
+                },
+                failure -> this.playerData.sendMessage(Lang.wrong("Friends", "Your friends could not be loaded.")));
+    }
+
+    /** Once true this stays true, so a load skipped for it is never drawn. Safe to call from any thread. */
+    private boolean isOutdated(int requested) {
+        return this.isDestroyed() || requested != this.drawing;
     }
 
     private void addFriendButton(int slot, Friend friend) {

@@ -1,6 +1,5 @@
 package com.noah.mg.player.friends;
 
-import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
 
 import java.util.Collections;
@@ -10,25 +9,18 @@ import java.util.UUID;
 @AllArgsConstructor
 public class FriendData {
 
-    public static final int FRIEND = 1;
-    public static final int REQUEST = 2;
-    public static final int SENT_REQUEST = 3;
-    public static final int SUCCESS = 0;
+    public enum Relation { FRIEND, REQUEST, SENT_REQUEST, NONE }
 
     private UUID uuid;
     private List<UUID> friends;
     private List<UUID> requests;
     private List<UUID> sentRequests;
 
-    public int evaluate(SlimePlayer data) {
-        return this.evaluate(data.getUUID());
-    }
-
-    public int evaluate(UUID uuid) {
-        if (this.getFriends().contains(uuid)) return FRIEND;
-        if (this.getRequests().contains(uuid)) return REQUEST;
-        if (this.getSentRequests().contains(uuid)) return SENT_REQUEST;
-        return SUCCESS;
+    public Relation relationTo(UUID uuid) {
+        if (this.getFriends().contains(uuid)) return Relation.FRIEND;
+        if (this.getRequests().contains(uuid)) return Relation.REQUEST;
+        if (this.getSentRequests().contains(uuid)) return Relation.SENT_REQUEST;
+        return Relation.NONE;
     }
 
     public UUID getUUID() {

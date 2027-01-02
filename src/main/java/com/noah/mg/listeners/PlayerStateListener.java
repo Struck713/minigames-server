@@ -117,7 +117,7 @@ public class PlayerStateListener implements Listener {
             switch (id) {
                 case HUB_COSMETICS: new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
                 case HUB_GAME_SELECTOR: this.gameInventory.openInventory(player); break;
-                case HUB_FRIENDS: new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
+                case HUB_FRIENDS: new FriendMenu(playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
                 case HUB_PROFILE: new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.ownedKitManager); break;
             }
         }
