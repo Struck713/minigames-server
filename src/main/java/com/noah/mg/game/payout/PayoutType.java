@@ -1,6 +1,5 @@
 package com.noah.mg.game.payout;
 
-import com.noah.mg.player.SlimeLevel;
 import com.noah.mg.player.SlimePlayer;
 import org.bukkit.ChatColor;
 
@@ -10,7 +9,7 @@ public enum PayoutType {
 
     COIN("coin", "coins", ChatColor.YELLOW, (player, value) -> player.setCoins(player.getCoins() + value)),
     CRATE("crate", "crates", ChatColor.GOLD, (player, value) -> player.setCrates(player.getCrates() + value)),
-    EXPERIENCE("exp", "exp", ChatColor.GREEN, (player, value) -> { SlimeLevel levels = player.getLevels(); levels.setExp(levels.getExp() + value); }),
+    EXPERIENCE("exp", "exp", ChatColor.GREEN, SlimePlayer::addExperience),
     WISH("wish", "wishes", ChatColor.AQUA, (player, value) -> {});
 
     private String name;

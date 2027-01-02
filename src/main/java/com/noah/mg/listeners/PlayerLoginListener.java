@@ -111,6 +111,7 @@ public class PlayerLoginListener implements Listener {
 
             playerData.setScoreboard(new LobbyScoreboard());
             PlayerUtil.giveJoinItems(player);
+            playerData.addExperience(0);
 
             for (Cosmetic.Serialized serialized : this.cosmeticManager.loadActive(playerData)) {
                 Cosmetic cosmetic = this.cosmeticManager.getCosmetic(serialized.getType(), serialized.getName());
