@@ -14,10 +14,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager {
 
@@ -25,7 +26,8 @@ public class PlayerManager {
     private PlayerRepository repository;
     private LogManager logManager;
     private StatisticsManager statisticsManager;
-    private List<SlimePlayer> players;
+    // Concurrent because chat looks players up off the main thread.
+    private final Map<UUID, SlimePlayer> players = new ConcurrentHashMap<>();
 
     public PlayerManager(Hub plugin, PlayerRepository repository,
                          LogManager logManager,
@@ -34,24 +36,22 @@ public class PlayerManager {
         this.repository = repository;
         this.logManager = logManager;
         this.statisticsManager = statisticsManager;
-        this.players = new ArrayList<>();
     }
 
+    /** @return the online player, or {@code null} if their data is not loaded, for example just after they left. */
     public SlimePlayer getByUUID(UUID uuid) {
-        return this.players.stream()
-                .filter(player -> player.getUUID().equals(uuid))
-                .findFirst()
-                .orElse(null);
+        return this.players.get(uuid);
     }
 
+    /** @return the online player, or {@code null} as for {@link #getByUUID}. */
     public SlimePlayer getByPlayer(Player player) {
         return this.getByUUID(player.getUniqueId());
     }
 
     public SlimePlayer getByName(String name) {
-        for (final SlimePlayer player : this.players) {
+        for (final SlimePlayer player : this.players.values()) {
             final Player bukkitPlayer = player.toBukkit();
-            if (bukkitPlayer.getName().equalsIgnoreCase(name)) {
+            if (bukkitPlayer != null && bukkitPlayer.getName().equalsIgnoreCase(name)) {
                 return player;
             }
         }
@@ -69,7 +69,7 @@ public class PlayerManager {
         timeStats.setLast(System.currentTimeMillis());
         this.statisticsManager.setTimeStatistics(playerData, timeStats);
 
-        this.players.add(playerData);
+        this.players.put(uuid, playerData);
         return playerData;
     }
 
@@ -85,13 +85,13 @@ public class PlayerManager {
 
         this.repository.save(playerData);
 
-        this.players.remove(playerData);
+        this.players.remove(playerData.getUUID());
         playerData.destroy();
     }
 
     public void sendStaffMessage(SlimeRank lowest, String module, String message, String... args) {
         String staffMessage = Lang.important(module, message, args);
-        for (final SlimePlayer player : this.players) {
+        for (final SlimePlayer player : this.players.values()) {
             if (player.getRank().getPower() >= lowest.getPower()) player.sendMessage(staffMessage);
         }
     }
@@ -168,7 +168,7 @@ public class PlayerManager {
 
         Game game = playerData.getGame();
         if (game == null) {
-            this.players
+            this.players.values()
                     .stream()
                     .filter(player -> !player.isGame())
                     .map(SlimePlayer::toBukkit)
@@ -207,7 +207,8 @@ public class PlayerManager {
         player.hidePlayer(this.plugin, toHide);
     }
 
+    /** @return an unmodifiable snapshot of the online players, in no particular order. */
     public List<SlimePlayer> getPlayers() {
-        return this.players;
+        return List.copyOf(this.players.values());
     }
 }

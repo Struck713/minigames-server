@@ -23,8 +23,8 @@ public class SlimeLevel {
         return total;
     }
 
-    private int exp;
-    private int level;
+    private volatile int exp;
+    private volatile int level;
 
     public SlimeLevel(int level, int exp) {
         this.level = level;

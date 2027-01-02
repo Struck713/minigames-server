@@ -28,7 +28,8 @@ import java.util.UUID;
 public class SlimePlayer {
 
     private final UUID uuid;
-    private SlimeRank rank;
+    // Volatile fields are also read by the async chat thread.
+    private volatile SlimeRank rank;
     @Setter private int coins;
     @Setter private int crates;
 
@@ -37,8 +38,8 @@ public class SlimePlayer {
     @Setter private transient UUID reply;
 
     // refs
-    @Setter private transient Player player;
-    @Setter private transient Game game;
+    @Setter private transient volatile Player player;
+    @Setter private transient volatile Game game;
     @Setter private transient Parkour parkour;
     @Setter private transient int parkourCheckpoint;
     private final transient Map<Cosmetic.Type, Cosmetic> activeCosmetics = new EnumMap<>(Cosmetic.Type.class);
@@ -109,10 +110,19 @@ public class SlimePlayer {
     }
 
     public Player toBukkit() { return this.player; }
-    public String getName() { return isOnline() ? this.player.getName() : this.uuid.toString().substring(0, 16); }
+    public String getName() {
+        Player online = this.player;
+        return online != null ? online.getName() : this.uuid.toString().substring(0, 16);
+    }
     public PlayerInventory getInventory() { return isOnline() ? this.player.getInventory() : null; }
-    public void sendMessage(String message) { if (isOnline()) this.player.sendMessage(message); }
-    public void sendMessage(BaseComponent message) { if (isOnline()) this.player.spigot().sendMessage(message); }
+    public void sendMessage(String message) {
+        Player online = this.player; // read once: the main thread clears it on quit
+        if (online != null) online.sendMessage(message);
+    }
+    public void sendMessage(BaseComponent message) {
+        Player online = this.player;
+        if (online != null) online.spigot().sendMessage(message);
+    }
     public void teleport(Location location) { if (isOnline()) this.player.teleport(location); }
     public void kick(String reason) { if (isOnline()) this.player.kickPlayer(reason); }
 
@@ -162,6 +172,11 @@ public class SlimePlayer {
     public boolean equals(Object obj) {
         if (obj == null || !(obj instanceof SlimePlayer player)) return false;
         return player.getUUID().equals(this.uuid);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.uuid.hashCode();
     }
 
 }

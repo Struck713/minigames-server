@@ -66,6 +66,7 @@ public class CommandManager implements Listener {
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
         SlimePlayer data = playerManager.getByPlayer(player);
+        if (data == null) return; // a log row needs a stored player
         String string = event.getMessage();
 
 //        this.playerManager.sendFlaggedMessage(

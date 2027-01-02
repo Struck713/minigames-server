@@ -355,6 +355,7 @@ public class MurderMystery extends Game {
 
         PlayerManager playerManager = this.getPlayerManager();
         SlimePlayer targetData = playerManager.getByPlayer(target);
+        if (targetData == null) return;
         if (targetData.equals(this.murder)) {
             kill(this.murder, "was caught.");
         } else {

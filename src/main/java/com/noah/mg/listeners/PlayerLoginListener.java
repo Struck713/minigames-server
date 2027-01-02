@@ -154,6 +154,7 @@ public class PlayerLoginListener implements Listener {
         if (status == PlayerResourcePackStatusEvent.Status.DOWNLOADED) return;
         if (status == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
             SlimePlayer playerData = this.playerManager.getByPlayer(player);
+            if (playerData == null) return;
             Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
             return;
         }
