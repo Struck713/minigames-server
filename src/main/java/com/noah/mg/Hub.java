@@ -77,9 +77,10 @@ import com.noah.mg.player.friends.FriendCommand;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.log.LogCommand;
 import com.noah.mg.player.log.LogManager;
-import com.noah.mg.player.punish.BanCommand;
-import com.noah.mg.player.punish.MuteCommand;
+import com.noah.mg.player.punish.IssuePunishmentCommand;
+import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentManager;
+import com.noah.mg.player.punish.RevokePunishmentCommand;
 import com.noah.mg.player.punish.WarningCommand;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.scoreboard.ScoreboardUpdater;
@@ -238,10 +239,10 @@ public class Hub extends JavaPlugin {
 
         // punishment
         this.commandManager.register(new WarningCommand(this.uuidManager, this.playerManager, this.punishmentManager));
-        this.commandManager.register(new MuteCommand.Init(this.uuidManager, this.playerManager, this.punishmentManager));
-        this.commandManager.register(new MuteCommand.Revoke(this.uuidManager, this.playerManager, this.punishmentManager));
-        this.commandManager.register(new BanCommand.Init(this.uuidManager, this.playerManager, this.punishmentManager));
-        this.commandManager.register(new BanCommand.Revoke(this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new IssuePunishmentCommand(Punishment.Type.MUTED, this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new RevokePunishmentCommand(Punishment.Type.MUTED, this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new IssuePunishmentCommand(Punishment.Type.BAN, this.uuidManager, this.playerManager, this.punishmentManager));
+        this.commandManager.register(new RevokePunishmentCommand(Punishment.Type.BAN, this.uuidManager, this.playerManager, this.punishmentManager));
 
         //player
         this.commandManager.register(new HelpCommand(this.playerManager));

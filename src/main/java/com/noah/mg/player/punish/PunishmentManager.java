@@ -33,14 +33,7 @@ public class PunishmentManager {
     }
 
     public void createBan(SlimePlayer player, UUID target, String reason, Instant expiration, Consumer<Punishment> created) {
-        Punishment punishment = new Punishment(
-                player.getUUID(),
-                player.getDisplayName(),
-                Punishment.Type.BAN,
-                reason,
-                expiration == null ? null : Date.from(expiration),
-                new Date()
-        );
+        Punishment punishment = newPunishment(Punishment.Type.BAN, player, reason, expiration);
         this.write(player, "ban " + target, () -> this.repository.setBan(target, punishment), () -> created.accept(punishment));
     }
 
@@ -49,14 +42,7 @@ public class PunishmentManager {
     }
 
     public void createMute(SlimePlayer player, UUID target, String reason, Instant expiration, Consumer<Punishment> created) {
-        Punishment punishment = new Punishment(
-                player.getUUID(),
-                player.getDisplayName(),
-                Punishment.Type.MUTED,
-                reason,
-                expiration == null ? null : Date.from(expiration),
-                new Date()
-        );
+        Punishment punishment = newPunishment(Punishment.Type.MUTED, player, reason, expiration);
         this.write(player, "mute " + target, () -> this.repository.setMute(target, punishment), () -> {
             this.updateOnlineMute(target, punishment);
             created.accept(punishment);
@@ -71,15 +57,14 @@ public class PunishmentManager {
     }
 
     public void createWarning(SlimePlayer player, UUID target, String reason, Consumer<Punishment> created) {
-        Punishment punishment = new Punishment(
-                player.getUUID(),
-                player.getDisplayName(),
-                Punishment.Type.WARNING,
-                reason,
-                null,
-                new Date()
-        );
+        Punishment punishment = newPunishment(Punishment.Type.WARNING, player, reason, null);
         this.write(player, "warn " + target, () -> this.repository.addWarning(target, punishment), () -> created.accept(punishment));
+    }
+
+    /** @param expiration {@code null} if permanent */
+    private static Punishment newPunishment(Punishment.Type type, SlimePlayer issuer, String reason, Instant expiration) {
+        return new Punishment(issuer.getUUID(), issuer.getDisplayName(), type, reason,
+                expiration == null ? null : Date.from(expiration), new Date());
     }
 
     private void updateOnlineMute(UUID target, Punishment mute) {

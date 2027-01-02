@@ -1,5 +1,6 @@
 package com.noah.mg.player.punish;
 
+import org.bukkit.ChatColor;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -37,6 +38,13 @@ class PunishmentTest {
         PunishmentData data = new PunishmentData(expired, expired, List.of());
         assertFalse(data.isBanned());
         assertFalse(data.isMuted());
+    }
+
+    @Test
+    void noticeNamesThePunishment() {
+        String notice = ChatColor.stripColor(mute(null).toString());
+        assertTrue(notice.contains("MUTE\n"));
+        assertTrue(notice.contains("You were muted by Admin for\n\"spam\""));
     }
 
     @Test
