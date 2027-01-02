@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-class UnfinishedCosmeticsTest {
+class CosmeticManagerTest {
 
     private final CosmeticManager cosmeticManager = new CosmeticManager(null, null);
 
     @Test
-    void petsAndTrailsAreNotOfferedOrLoaded() {
+    void onlyHatsAreOfferedOrLoaded() {
         assertEquals(List.of(), this.cosmeticManager.ofType(Cosmetic.Type.PET));
         assertEquals(List.of(), this.cosmeticManager.ofType(Cosmetic.Type.TRAIL));
         assertNull(this.cosmeticManager.getCosmetic(Cosmetic.Type.PET, "Balloon"));

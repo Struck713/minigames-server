@@ -29,6 +29,7 @@ public interface Cosmetic {
         }
     }
 
+    /** Only hats exist. TRAIL and PET are kept because stored rows may name them. */
     enum Type {
 
         HAT("hat"), TRAIL("trail"), PET("pet");

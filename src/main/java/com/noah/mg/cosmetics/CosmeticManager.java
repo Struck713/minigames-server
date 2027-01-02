@@ -32,7 +32,6 @@ public class CosmeticManager {
 
         LOGGER.info("Registering cosmetics...");
         this.registerAll(Hat.class);
-        // Pets and trails are not registered, so nobody is offered or shown one until they work.
         LOGGER.info("Registered " +  cosmetics.size() + " cosmetics.");
 
     }
