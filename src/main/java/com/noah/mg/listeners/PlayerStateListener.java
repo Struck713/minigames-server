@@ -91,18 +91,17 @@ public class PlayerStateListener implements Listener {
                 PlayerGameListener.ClickType type = PlayerGameListener.ClickType.LEFT;
                 if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = PlayerGameListener.ClickType.RIGHT;
 
-                if (hand != null) {
-                    boolean cancelled = game.playerInteractWithItem(playerData, type, hand);
-                    event.setCancelled(cancelled);
-                }
+                boolean cancelled = false;
+                if (hand != null) cancelled = game.playerInteractWithItem(playerData, type, hand);
 
                 if (action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK) {
                     Block block = event.getClickedBlock();
-                    if (block == null) return;
-
-                    boolean cancelled = game.playerInteractAtBlock(playerData, type, block);
-                    event.setCancelled(cancelled);
+                    // |= so the block is asked even when the item already wants the click cancelled
+                    if (block != null) cancelled |= game.playerInteractAtBlock(playerData, type, block);
                 }
+
+                // never setCancelled(false): that would undo another listener's cancel
+                if (cancelled) event.setCancelled(true);
                 return;
             }
         }
@@ -116,7 +115,7 @@ public class PlayerStateListener implements Listener {
             case "My Profile": new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.playerKitManager); break;
         }
 
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
     @EventHandler
@@ -133,7 +132,7 @@ public class PlayerStateListener implements Listener {
 
             if (game.getState() == Game.State.STARTED && game.canDropItems()) return;
         }
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
     @EventHandler
@@ -146,7 +145,7 @@ public class PlayerStateListener implements Listener {
                 return;
         }
 
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -163,7 +162,7 @@ public class PlayerStateListener implements Listener {
         if (inventory == null) return;
         if (inventory != player.getInventory()) return;
 
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
     @EventHandler
@@ -202,7 +201,7 @@ public class PlayerStateListener implements Listener {
                     else player.teleport(this.spectatorReturnLocation(game));
                     return;
                 }
-                event.setCancelled(game.playerMove(playerData, from, to));
+                if (game.playerMove(playerData, from, to)) event.setCancelled(true);
             }
             return;
         }
@@ -237,7 +236,7 @@ public class PlayerStateListener implements Listener {
     public void onArmorStand(PlayerArmorStandManipulateEvent event) {
         Player player = event.getPlayer();
         SlimePlayer playerData = playerManager.getByPlayer(player);
-        event.setCancelled(!playerData.isEdit());
+        if (!playerData.isEdit()) event.setCancelled(true);
     }
 
 }
