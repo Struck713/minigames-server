@@ -44,6 +44,12 @@ public class IceBall extends Game {
     }
 
     @Override
+    public java.util.Map<String, Integer> getRequiredPoints() {
+        // the first two are the corners of the area players are dropped into
+        return java.util.Map.of("spawns", 2);
+    }
+
+    @Override
     public void load() {
         this.setName("Ice Ball");
         this.setShortName("IB");

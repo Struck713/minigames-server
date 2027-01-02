@@ -125,6 +125,9 @@ public abstract class Game {
     /** Seconds since the round started, counted from the lobby's countdown. Only meaningful in STARTED. */
     public int getElapsedSeconds() { return this.getGameTime() - this.lobby.getTime(); }
 
+    /** The least number of points of each group a map needs. Maps with fewer are not offered. */
+    public java.util.Map<String, Integer> getRequiredPoints() { return java.util.Map.of("spawns", 1); }
+
     //base methods
     public abstract void load();
     public abstract void start();

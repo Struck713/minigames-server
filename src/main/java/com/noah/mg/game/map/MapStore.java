@@ -1,12 +1,11 @@
 package com.noah.mg.game.map;
 
-import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
-import com.noah.mg.util.FileUtil;
 import lombok.Getter;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -18,28 +17,21 @@ public class MapStore {
 
     private List<MapInformation> maps;
 
-    public MapStore(GameItems game) {
+    public MapStore(GameItems game, Class<? extends Map> mapClass, java.util.Map<String, Integer> requiredPoints) {
         this.maps = new ArrayList<>();
 
-        File directory = ServerConstants.MAP_DIRECTORY;
-        if (!directory.exists()) directory.mkdirs();
-
-        directory = new File(ServerConstants.MAP_DIRECTORY, game.getName() + "/");
+        File directory = new File(ServerConstants.MAP_DIRECTORY, game.getName() + "/");
         if (!directory.exists()) directory.mkdirs();
 
         LOGGER.info("Loading maps for " + game.getName() + ":");
-        for (File mapDirectory : directory.listFiles()) {
-            if (!mapDirectory.isDirectory()) continue;
-
-            File config = new File(mapDirectory, "config.json");
-            if (!config.exists()) continue;
-
-            String rawJson = FileUtil.read(config);
-            MapInformation mapInformation = Hub.GSON.fromJson(rawJson, MapInformation.class);
-            mapInformation.setFolder(mapDirectory);
-
-            this.maps.add(mapInformation);
-            LOGGER.info("| " + mapInformation.getName() + " by " + mapInformation.getAuthors());
+        for (File mapDirectory : directory.listFiles(File::isDirectory)) {
+            try {
+                MapInformation mapInformation = MapInformation.read(mapDirectory, mapClass, requiredPoints);
+                this.maps.add(mapInformation);
+                LOGGER.info("| " + mapInformation.getName() + " by " + mapInformation.getAuthors());
+            } catch (IOException | RuntimeException e) {
+                LOGGER.warning("Leaving out the map in " + mapDirectory.getPath() + ": " + e.getMessage());
+            }
         }
     }
 
