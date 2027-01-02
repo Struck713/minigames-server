@@ -207,7 +207,7 @@ public class GameLobby {
 
     private void tickStarted() {
         Round round = this.game.getRound();
-        if (!this.hasEnoughPlayersToStart() || round.isOutOfTime()) this.game.setState(Game.State.ENDED);
+        if (round.isOver()) this.game.setState(Game.State.ENDED);
         if (!this.game.isUnending()) round.setGameSecondsLeft(round.getGameSecondsLeft() - 1);
         this.game.update();
     }

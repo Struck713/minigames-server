@@ -49,8 +49,13 @@ public class Round {
         return this.lobbySecondsLeft != this.settings.lobbyDurationSeconds();
     }
 
-    public boolean isOutOfTime() {
-        return !this.settings.unending() && this.gameSecondsLeft <= 0;
+    /**
+     * Whether a running round has to end now. Games end themselves when one side has won, so this
+     * only covers running out of time and having nobody left to play.
+     */
+    public boolean isOver() {
+        boolean isOutOfTime = !this.settings.unending() && this.gameSecondsLeft <= 0;
+        return isOutOfTime || this.alive.isEmpty();
     }
 
 }
