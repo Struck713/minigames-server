@@ -18,6 +18,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.WorldBorder;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.Entity;
@@ -131,8 +132,10 @@ public class HungerGames extends Game {
     }
 
     private static final int SECONDS_BETWEEN_REFILLS = 600;
+    private static final int BORDER_SHRINK_SECONDS = 30;
 
     private int gracePeriod;
+    private ArenaBorder arenaBorder;
 
     @Override
     public void load() {
@@ -172,6 +175,7 @@ public class HungerGames extends Game {
         }
 
         this.gracePeriod = 30;
+        this.placeBorder();
 
         // setup some defaults
         refillChests(ChestType.CENTER);
@@ -202,6 +206,32 @@ public class HungerGames extends Game {
         if (elapsed % SECONDS_BETWEEN_REFILLS == 0)
             refillChests(ChestType.BASIC);
 
+        if (elapsed % ArenaBorder.SECONDS_BETWEEN_SHRINKS == 0)
+            shrinkBorder(elapsed);
+
+    }
+
+    private void placeBorder() {
+        Map map = this.getMap();
+        List<MapPoint> points = new ArrayList<>(map.getPoints());
+        for (ChestType chestType : ChestType.values()) {
+            List<MapPoint> chests = map.getPoints(chestType.getKey());
+            if (chests != null) points.addAll(chests);
+        }
+
+        this.arenaBorder = ArenaBorder.around(points);
+        WorldBorder border = map.getWorld().getWorldBorder();
+        border.setCenter(this.arenaBorder.centreX(), this.arenaBorder.centreZ());
+        border.setSize(this.arenaBorder.sizeAt(0));
+    }
+
+    private void shrinkBorder(int elapsed) {
+        double size = this.arenaBorder.sizeAt(elapsed);
+        if (size >= this.arenaBorder.sizeAt(elapsed - 1)) return;
+
+        this.getMap().getWorld().getWorldBorder().setSize(size, BORDER_SHRINK_SECONDS);
+        this.sendGameMessage("The arena is shrinking to " + ChatColor.WHITE + Lang.number((int) size, "block")
+                + ChatColor.GRAY + " wide!");
     }
 
     @Override
