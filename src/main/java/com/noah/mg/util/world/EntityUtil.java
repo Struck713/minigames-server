@@ -4,8 +4,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.*;
 
-import java.util.function.Predicate;
-
 public class EntityUtil {
 
     public static final float DISTANCE_BETWEEN_ARMOR_STANDS = 0.21f;
@@ -23,17 +21,6 @@ public class EntityUtil {
                 .filter(entity -> entity instanceof LivingEntity)
                 .map(entity -> (LivingEntity) entity)
                 .filter(entity -> entity.getType() != EntityType.PLAYER)
-                .forEach(EntityUtil::kill);
-        EntityUtil.clearItems(world);
-    }
-
-    public static <T extends LivingEntity> void clear(World world, Class<T> type, Predicate<T> qualifier) {
-        world.getEntities().stream()
-                .filter(entity -> entity instanceof LivingEntity)
-                .map(entity -> (LivingEntity) entity)
-                .filter(entity -> entity.getClass().isAssignableFrom(type))
-                .map(entity -> (T)entity)
-                .filter(qualifier)
                 .forEach(EntityUtil::kill);
         EntityUtil.clearItems(world);
     }
