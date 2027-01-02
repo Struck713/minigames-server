@@ -263,7 +263,8 @@ public class GameLobby {
         }
 
         runSafely("start the fireworks", () -> new Fireworks().runTaskTimer(this.plugin, 0L, 20L));
-        runSafely("unload the map", () -> this.game.getMap().unload());
+        // last, so nobody is still standing in the world
+        this.unloadMap();
     }
 
     private RoundResult resultFor(SlimePlayer player) {
@@ -291,7 +292,7 @@ public class GameLobby {
     }
 
     private void resetRound() {
-        this.reset();
+        this.resetCountdown();
         this.endTime = 10;
 
         this.game.setAlive(new ArrayList<>());
@@ -364,6 +365,11 @@ public class GameLobby {
     }
 
     public void reset() {
+        this.resetCountdown();
+        this.unloadMap();
+    }
+
+    private void resetCountdown() {
         this.lobbyTime = this.game.getLobbyTime();
         this.gameTime = this.game.getGameTime();
         this.pregameTime = this.game.getPregameTime();
@@ -374,14 +380,25 @@ public class GameLobby {
         if (!this.votes.isEmpty()) this.votes.clear();
     }
 
-    public boolean force(int time) {
-        if (forced) return true;
+    /** Forgets the chosen map too, so the next choice loads a fresh copy. */
+    private void unloadMap() {
+        Map map = this.game.getMap();
+        if (map == null) return;
+
+        this.game.setMap(null);
+        runSafely("unload the map", map::unload);
+    }
+
+    public ForceResult force(int time) {
+        ForceResult result = ForceResult.of(this.forced, this.game.getPlayers().size(), this.game.getMinPlayers(), !this.mapStore.hasNoMaps());
+        if (result != ForceResult.FORCED) return result;
+
         this.forced = true;
         this.lobbyTime = time;
 
         //force map voting
         forceMap(highestVoted());
-        return false;
+        return result;
     }
 
     public void forceMap(MapInformation mapInformation) {
