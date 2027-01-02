@@ -19,7 +19,6 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameManager;
 import com.noah.mg.game.menu.GameInventory;
-import com.noah.mg.game.menu.GameItemInventory;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.particle.set.ParticleSets;
@@ -117,9 +116,7 @@ public class GamePortal extends Portal {
     @Override
     public void onClick(SlimePlayer playerData) {
         Player player = playerData.toBukkit();
-        GameItemInventory inventory = this.gameInventory.getGameItemInventory(this.gameItem);
-        if (inventory == null) return;
-        inventory.openInventory(player);
+        this.gameInventory.openLobbyInventory(player, this.gameItem);
     }
 
     @Override
