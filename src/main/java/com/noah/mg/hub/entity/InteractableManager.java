@@ -113,7 +113,10 @@ public class InteractableManager implements Listener {
 
     @EventHandler
     public void onDie(EntityDeathEvent event) {
-        //if (!this.interactables.stream().anyMatch(iter -> iter.isEntity(entity))) return;
+        // Mobs in game maps are already covered by the mob drops game rule set when a map loads.
+        // Players stay here because nothing else stops them dropping their items.
+        Entity entity = event.getEntity();
+        if (!(entity instanceof Player) && this.interactables.stream().noneMatch(iter -> iter.isEntity(entity))) return;
         event.getDrops().clear();
         event.setDroppedExp(0);
     }
