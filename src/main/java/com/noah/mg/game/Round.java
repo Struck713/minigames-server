@@ -1,13 +1,16 @@
 package com.noah.mg.game;
 
 import com.noah.mg.game.map.Map;
+import com.noah.mg.game.map.MapInformation;
 import com.noah.mg.player.SlimePlayer;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** What lasts for one round, from the lobby countdown to the payout. A new round replaces it. */
 @Getter @Setter
@@ -22,7 +25,9 @@ public class Round {
     private final ArrayList<SlimePlayer> alive = new ArrayList<>();
     private final ArrayList<SlimePlayer> spectators = new ArrayList<>();
     private final java.util.Map<SlimePlayer, Long> trackedTime = new HashMap<>();
+    /** Null until the chosen map's world is ready to play on. */
     private Map map;
+    private final Set<MapInformation> failedMaps = new HashSet<>();
     /** Null until the round is decided. An empty list means it was decided that nobody won. */
     private List<SlimePlayer> winners;
     private long startTime;
@@ -43,6 +48,16 @@ public class Round {
         this.votingSecondsLeft = settings.lobbyDurationSeconds() - MAP_CHOSEN_SECONDS_BEFORE_START;
         this.pregameSecondsLeft = settings.pregameDurationSeconds();
         this.gameSecondsLeft = settings.gameDurationSeconds();
+    }
+
+    /** Counts down by a second, but waits on the last one until there is a world to start in. */
+    public void countDownLobby() {
+        this.lobbySecondsLeft--;
+        if (this.lobbySecondsLeft <= 0 && this.map == null) this.lobbySecondsLeft = 1;
+    }
+
+    public boolean isWaitingForMap() {
+        return this.lobbySecondsLeft == 1 && this.map == null;
     }
 
     public boolean isCountingDown() {
