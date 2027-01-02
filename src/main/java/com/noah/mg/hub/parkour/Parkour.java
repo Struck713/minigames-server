@@ -13,6 +13,7 @@ import java.util.List;
 
 public class Parkour {
 
+    private ParkourManager parkourManager;
     private String name;
     private List<MapPoint> checkpoints;
     private int prize;
@@ -22,7 +23,8 @@ public class Parkour {
     private ArmorStand command;
     private ArmorStand prizeHeader;
 
-    public Parkour(String name, List<MapPoint> checkpoints, int prize, int lowBound) {
+    public Parkour(ParkourManager parkourManager, String name, List<MapPoint> checkpoints, int prize, int lowBound) {
+        this.parkourManager = parkourManager;
         this.name = name;
         this.prize = prize;
         this.lowBound = lowBound;
@@ -46,10 +48,7 @@ public class Parkour {
                 if (i == this.checkpoints.size() - 1) {                    
                     player.setParkour(null);
                     player.teleport(ServerConstants.getSpawnLocation());
-
-                    player.setCoins(player.getCoins() + this.prize);
-                    player.sendMessage(Lang.get("Parkour", "You completed %s! Here +is %s.", this.name, Lang.number(this.prize, "coin")));
-                    SoundUtil.send(player, Sound.ENTITY_PLAYER_LEVELUP, 2f, 1f);
+                    this.parkourManager.complete(player, this);
                     return;
                 }
 
