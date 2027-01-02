@@ -2,8 +2,8 @@ package com.noah.mg.player.log;
 
 import com.noah.mg.Hub;
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.LogRepository;
-import com.noah.mg.database.repository.LogRepository.LogQuery;
+import com.noah.mg.database.LogRepository.LogQuery;
+import com.noah.mg.database.LogRepository;
 import com.noah.mg.util.TimeUtil;
 import lombok.Getter;
 import org.bukkit.scheduler.BukkitRunnable;

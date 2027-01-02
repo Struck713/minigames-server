@@ -13,7 +13,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.UUID;
-import java.util.function.Function;
 
 @Getter
 @AllArgsConstructor
@@ -39,28 +38,17 @@ public class Punishment {
     @Getter
     public enum Type {
 
-        WARNING("Warning", punishment -> punishment.message("WARNING", "warned")),
-        KICK("Kick", punishment ->  punishment.message("KICK", "kicked")),
-        MUTED("Mute", punishment -> punishment.message("MUTE", "muted")),
-        BAN("Ban", punishment -> punishment.message("BAN", "banned"));
+        WARNING("Warning", "warned"),
+        KICK("Kick", "kicked"),
+        MUTED("Mute", "muted"),
+        BAN("Ban", "banned");
 
-        private String name;
-        private Function<Punishment, String> notification;
+        private final String name;
+        private final String verb;
 
-        Type(String name, Function<Punishment, String> notification) {
+        Type(String name, String verb) {
             this.name = name;
-            this.notification = notification;
-        }
-
-        public static Type from(String name) {
-            for (Type type : values()) {
-                if (type.getName().equalsIgnoreCase(name)) return type;
-            }
-            return null;
-        }
-
-        public String notify(Punishment punishment) {
-            return this.notification.apply(punishment);
+            this.verb = verb;
         }
 
     }
@@ -90,17 +78,11 @@ public class Punishment {
                 + ", on " + EXPIRY_FORMAT.format(expiration.toInstant().atZone(zone));
     }
 
-    private String message(String title, String verb) {
-        String expiry = describeExpiry(this.expiration, Instant.now(), ServerConstants.TIME_ZONE);
-        return String.format(MESSAGE, title, verb, this.issuerName, this.reason, expiry);
-    }
-
-    public boolean isKickableOffense() {
-        return this.punishmentType == Type.BAN;
-    }
-
+    /** What the punished player is shown. */
     @Override
     public String toString() {
-        return this.punishmentType.notify(this);
+        String expiry = describeExpiry(this.expiration, Instant.now(), ServerConstants.TIME_ZONE);
+        return String.format(MESSAGE, this.punishmentType.getName().toUpperCase(), this.punishmentType.getVerb(),
+                this.issuerName, this.reason, expiry);
     }
 }

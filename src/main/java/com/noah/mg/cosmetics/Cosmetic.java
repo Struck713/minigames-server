@@ -1,5 +1,6 @@
 package com.noah.mg.cosmetics;
 
+import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import lombok.AllArgsConstructor;
@@ -29,6 +30,7 @@ public interface Cosmetic {
         }
     }
 
+    /** Only hats exist. TRAIL and PET are kept because stored rows may name them. */
     enum Type {
 
         HAT("hat"), TRAIL("trail"), PET("pet");
@@ -72,5 +74,7 @@ public interface Cosmetic {
     String getCategory();
     Rarity getRarity();
     Type getType();
-    CosmeticAdapter getAdapter();
+
+    void putOn(SlimePlayer player);
+    void takeOff(SlimePlayer player);
 }

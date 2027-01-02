@@ -1,7 +1,7 @@
 package com.noah.mg.player;
 
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.PlayerRepository;
+import com.noah.mg.database.PlayerRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -20,9 +20,7 @@ class CoinTransactionsTest {
     private final SlimePlayer player = new SlimePlayer(UUID.randomUUID());
     private SlimePlayer online = this.player;
 
-    private final CoinTransactions transactions = new CoinTransactions(this.database, new PlayerRepository() {
-        @Override public SlimePlayer find(UUID uuid) { return null; }
-        @Override public void save(SlimePlayer player) { }
+    private final CoinTransactions transactions = new CoinTransactions(this.database, new PlayerRepository(null) {
         @Override public void addCoins(UUID uuid, int coins) { returned.add(coins); }
     }, uuid -> this.online);
 

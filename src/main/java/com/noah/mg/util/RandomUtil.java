@@ -1,7 +1,5 @@
 package com.noah.mg.util;
 
-import com.noah.mg.game.map.MapPoint;
-import org.bukkit.Location;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -10,68 +8,6 @@ import java.util.stream.Stream;
 public class RandomUtil {
 
     public static final Random RANDOM = new Random();
-
-    public static MapPoint random(final MapPoint a, final MapPoint b) {
-        final double aX = a.x();
-        final double aY = a.y();
-        final double aZ = a.z();
-        final double bX = b.x();
-        final double bY = b.y();
-        final double bZ = b.z();
-        int x = 0;
-        int y = 0;
-        int z = 0;
-        if (aX > bX) {
-            x = random(bX, aX);
-        }
-        if (bX > aX) {
-            x = random(aX, bX);
-        }
-        if (aY > bY) {
-            y = random(bY, aY);
-        }
-        if (bY > aY) {
-            y = random(aY, bY);
-        }
-        if (aZ > bZ) {
-            z = random(bZ, aZ);
-        }
-        if (bZ > aZ) {
-            z = random(aZ, bZ);
-        }
-        return new MapPoint(x, y, z);
-    }
-
-    public static Location randomLocation(Location a, Location b) {
-        final double aX = a.getX();
-        final double aY = a.getY();
-        final double aZ = a.getZ();
-        final double bX = b.getX();
-        final double bY = b.getY();
-        final double bZ = b.getZ();
-        int x = 0;
-        int y = 0;
-        int z = 0;
-        if (aX > bX) {
-            x = random(bX, aX);
-        }
-        if (bX > aX) {
-            x = random(aX, bX);
-        }
-        if (aY > bY) {
-            y = random(bY, aY);
-        }
-        if (bY > aY) {
-            y = random(aY, bY);
-        }
-        if (aZ > bZ) {
-            z = random(bZ, aZ);
-        }
-        if (bZ > aZ) {
-            z = random(aZ, bZ);
-        }
-        return new Location(a.getWorld(), x, y, z);
-    }
 
     public static int random(final int min, final int max) {
         RANDOM.setSeed(System.nanoTime());

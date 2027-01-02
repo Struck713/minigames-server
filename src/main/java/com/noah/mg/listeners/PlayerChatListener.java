@@ -9,7 +9,6 @@ import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.punish.Punishment;
-import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.MessageBuilder;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -18,10 +17,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 import java.util.Arrays;
 import java.util.Date;
 
+/** Shows and logs what players type. */
 public class PlayerChatListener implements Listener {
 
     private PlayerManager playerManager;
@@ -83,5 +84,11 @@ public class PlayerChatListener implements Listener {
         }
     }
 
+    @EventHandler
+    public void onCommand(PlayerCommandPreprocessEvent event) {
+        SlimePlayer player = this.playerManager.getByPlayer(event.getPlayer());
+        if (player == null) return; // a log row needs a stored player
+        this.logManager.log(new LogData(player.getUUID(), new Date(), event.getMessage()));
+    }
 
 }

@@ -8,11 +8,9 @@ import com.noah.mg.game.payout.Payout;
 import com.noah.mg.game.payout.PayoutBonus;
 import com.noah.mg.game.payout.PayoutItem;
 import com.noah.mg.game.payout.PayoutType;
-import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
-import com.noah.mg.scoreboard.boards.GameScoreboard;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.player.PlayerUtil;
@@ -36,31 +34,23 @@ public abstract class Game {
     /** A player at or below this height has fallen out of the map. */
     public static final int VOID_HEIGHT = 5;
 
+    public enum ClickType { LEFT, RIGHT }
+
     public enum State {
-        LOBBY("Lobby", ChatColor.YELLOW),
-        PRE_STARTED("Prestarted", ChatColor.BLUE),
-        STARTED("Started", ChatColor.GREEN),
-        ENDED("Ended", ChatColor.RED),
-        STOPPED("Stopped", ChatColor.DARK_RED);
+        LOBBY("Lobby"),
+        PRE_STARTED("Prestarted"),
+        STARTED("Started"),
+        ENDED("Ended"),
+        STOPPED("Stopped");
 
         private String name;
-        private ChatColor color;
 
-        State(String name, ChatColor color) {
+        State(String name) {
             this.name = name;
-            this.color = color;
         }
 
         public String getName() {
             return this.name;
-        }
-
-        public ChatColor getColor() {
-            return this.color;
-        }
-
-        public String getDisplayedName() {
-            return this.color.toString() + this.name;
         }
 
     }
@@ -73,7 +63,6 @@ public abstract class Game {
     private GameItems gameItem;
 
     private String name;
-    private String shortName;
     private List<String> information;
     private Game.State state;
 
@@ -96,7 +85,6 @@ public abstract class Game {
     public int getMinPlayers() { return this.settings.minPlayers(); }
     public int getMaxPlayers() { return this.settings.maxPlayers(); }
     public int getGameTime() { return this.settings.gameDurationSeconds(); }
-    public int getLobbyTime() { return this.settings.lobbyDurationSeconds(); }
     public int getPregameTime() { return this.settings.pregameDurationSeconds(); }
     public SlimeRank getRequiredRank() { return this.settings.requiredRank(); }
     public boolean isUnending() { return this.settings.unending(); }
@@ -174,10 +162,10 @@ public abstract class Game {
      * Lets a game tell a left-click on a block from a right-click.
      * @return true to cancel the click
      */
-    public boolean playerInteractAtBlock(SlimePlayer playerData, PlayerGameListener.ClickType type, Block block) { return this.playerInteractAtBlock(playerData, block); }
+    public boolean playerInteractAtBlock(SlimePlayer playerData, ClickType type, Block block) { return this.playerInteractAtBlock(playerData, block); }
 
     /** @return true to cancel using the held item */
-    public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
+    public boolean playerInteractWithItem(SlimePlayer playerData, ClickType type, ItemStack itemStack) { return false; }
 
     /** @return true to leave the item on the ground */
     public boolean playerPickupItem(SlimePlayer playerData, Item item) { return !this.canDropItems(); }
@@ -193,11 +181,6 @@ public abstract class Game {
 
     /** @return true to cancel the hit that would kill a creature, keeping it alive */
     public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return !this.doDamage(); }
-
-    /** @return true to keep the player in the vehicle */
-    public boolean vehicleExit(SlimePlayer playerData) {
-        return true;
-    }
 
     public void kill(SlimePlayer player, String reason) {
         if (!this.getAlive().contains(player)) return;
@@ -216,8 +199,7 @@ public abstract class Game {
 
     /** Teleports every living player to one of the map's spawns. */
     public void teleportAliveToSpawns() {
-        List<MapPoint> spawns = SpawnAssignment.assign(
-                this.getMap().getPoints(), this.getAlive().size(), RandomUtil.RANDOM, this.getMap().getInformation().getName());
+        List<MapPoint> spawns = this.getMap().assignSpawns(this.getAlive().size(), RandomUtil.RANDOM);
         for (int i = 0; i < this.getAlive().size(); i++) {
             this.getAlive().get(i).teleport(spawns.get(i).toLocation(this.getMap().getWorld()));
         }
@@ -287,10 +269,6 @@ public abstract class Game {
 
     public void sendGameActionBar(String message) {
         this.players.forEach(data -> TitleUtil.sendActionBar(data.toBukkit(), message));
-    }
-
-    public void sendGameTitle(String title, String subtitle) {
-        this.players.forEach(data -> TitleUtil.sendTitle(data.toBukkit(), title, subtitle, 1, 3, 1));
     }
 
     public boolean hasKitManager() { return this.kitManager != null; }

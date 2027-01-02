@@ -1,16 +1,13 @@
 package com.noah.mg.scoreboard;
 
-import com.noah.mg.game.GameManager;
 import com.noah.mg.player.PlayerManager;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class ScoreboardUpdater extends BukkitRunnable {
 
-    private GameManager gameManager;
     private PlayerManager playerManager;
 
-    public ScoreboardUpdater(GameManager gameManager, PlayerManager playerManager) {
-        this.gameManager = gameManager;
+    public ScoreboardUpdater(PlayerManager playerManager) {
         this.playerManager = playerManager;
     }
 

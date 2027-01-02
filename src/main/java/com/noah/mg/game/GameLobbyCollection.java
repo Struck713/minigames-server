@@ -21,9 +21,4 @@ public class GameLobbyCollection extends ArrayList<GameLobby> {
         this.mapStore = new MapStore(this.item, game.getMapClass(), game.getRequiredPoints());
     }
 
-//    public void reload() {
-//        this.mapStore = new MapStore(this.item);
-//        for (GameLobby lobby : this) lobby.setMapStore(this.mapStore);
-//    }
-
 }

@@ -1,12 +1,11 @@
 package com.noah.mg.game;
 
 import com.noah.mg.Hub;
+import com.noah.mg.hub.entity.GamePortal;
 import com.noah.mg.hub.entity.InteractableManager;
-import com.noah.mg.hub.entity.portal.GamePortal;
-import com.noah.mg.listeners.PlayerGameListener;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
 import org.bukkit.ChatColor;
@@ -29,16 +28,18 @@ public class GameManager {
     private final ExecutorService mapCopyExecutor = Executors.newSingleThreadExecutor(task -> new Thread(task, "map-copy"));
     private Hub plugin;
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private StatisticsManager statisticsManager;
     private java.util.Map<GameItems, GameLobbyCollection> lobbies;
     private BukkitTask boosterRotator;
 
-    public GameManager(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager) {
+    public GameManager(Hub plugin, PlayerManager playerManager, PlayerTransport playerTransport, StatisticsManager statisticsManager) {
         this.plugin = plugin;
         this.playerManager = playerManager;
+        this.playerTransport = playerTransport;
         this.statisticsManager = statisticsManager;
         this.lobbies = new HashMap<>();
-        new PlayerGameListener(this.plugin, this.playerManager, this, this.statisticsManager);
+        this.plugin.registerEvents(new PlayerGameListener(this.playerManager));
 
         // create them all!
         GameItems.all(item -> this.lobbies.put(item, new GameLobbyCollection(item)));
@@ -87,7 +88,7 @@ public class GameManager {
             return;
         }
 
-        this.playerManager.transport(player, lobby);
+        this.playerTransport.sendToLobby(player, lobby);
     }
 
     public GameLobby find(GameItems gameItem, int id) {

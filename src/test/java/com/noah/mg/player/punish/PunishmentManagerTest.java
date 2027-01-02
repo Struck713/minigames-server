@@ -1,11 +1,11 @@
 package com.noah.mg.player.punish;
 
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.PunishmentRepository;
+import com.noah.mg.database.PunishmentRepository;
 import com.noah.mg.player.LoginData;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.player.statistics.StatisticsManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PunishmentManagerTest {
 
-    private static class InMemoryPunishments implements PunishmentRepository {
+    private static class InMemoryPunishments extends PunishmentRepository {
         private final Map<UUID, Punishment> mutes = new HashMap<>();
+
+        InMemoryPunishments() { super(null); }
 
         @Override public PunishmentData find(UUID uuid) { return new PunishmentData(null, this.mutes.get(uuid), List.of()); }
         @Override public void setBan(UUID uuid, Punishment ban) { }
@@ -35,7 +37,7 @@ class PunishmentManagerTest {
     private final Map<UUID, SlimePlayer> onlinePlayers = new HashMap<>();
     // Callbacks run on the database thread here, so waiting for the queue waits for them too.
     private final DatabaseExecutor database = new DatabaseExecutor(Runnable::run, Logger.getLogger("PunishmentManagerTest"));
-    private final PlayerManager playerManager = new PlayerManager(null, null, null, null, null) {
+    private final PlayerManager playerManager = new PlayerManager(null, null, null) {
         @Override
         public SlimePlayer getByUUID(UUID uuid) { return onlinePlayers.get(uuid); }
     };
@@ -82,7 +84,7 @@ class PunishmentManagerTest {
             @Override
             public void setTimeStatistics(SlimePlayer player, TimeStatistics stats) { }
         };
-        PlayerManager joiningPlayers = new PlayerManager(null, null, null, statisticsManager, this.database);
+        PlayerManager joiningPlayers = new PlayerManager(null, statisticsManager, this.database);
         Punishment mute = new Punishment(this.staff.getUUID(), "Staff", Punishment.Type.MUTED, "spam",
                 Date.from(Instant.now().plusSeconds(60)), new Date());
 

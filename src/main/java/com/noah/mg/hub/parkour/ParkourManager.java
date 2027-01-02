@@ -1,12 +1,10 @@
 package com.noah.mg.hub.parkour;
 
-import com.noah.mg.Hub;
-import com.noah.mg.database.repository.ParkourRepository;
+import com.noah.mg.database.DatabaseExecutor;
+import com.noah.mg.database.ParkourRepository;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.util.AsyncUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.player.SoundUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 
 import java.util.ArrayList;
@@ -15,22 +13,22 @@ import java.util.stream.Collectors;
 
 public class ParkourManager {
 
-    private Hub plugin;
     private ParkourRepository repository;
+    private final DatabaseExecutor database;
     private List<Parkour> parkours;
 
-    public ParkourManager(Hub plugin, ParkourRepository repository) {
-        this.plugin = plugin;
+    public ParkourManager(ParkourRepository repository, DatabaseExecutor database) {
         this.repository = repository;
+        this.database = database;
         this.parkours = new ArrayList<>();
     }
 
     /** Pays the course's prize, unless the player has had it before. */
     public void complete(SlimePlayer player, Parkour parkour) {
-        AsyncUtil.runAsync(this.plugin, () -> {
-            boolean first = this.repository.recordFirstCompletion(player.getUUID(), parkour.getName());
-            Bukkit.getScheduler().runTask(this.plugin, () -> this.reward(player, parkour, first));
-        });
+        this.database.call("record the parkour " + parkour.getName() + " for " + player.getUUID(),
+                () -> this.repository.recordFirstCompletion(player.getUUID(), parkour.getName()),
+                first -> this.reward(player, parkour, first),
+                failure -> player.sendMessage(Lang.wrong("Parkour", "Your run could not be recorded.")));
     }
 
     private void reward(SlimePlayer player, Parkour parkour, boolean first) {

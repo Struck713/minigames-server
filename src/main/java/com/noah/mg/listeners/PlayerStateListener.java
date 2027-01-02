@@ -1,21 +1,22 @@
 package com.noah.mg.listeners;
 
-import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.cosmetics.CosmeticManager;
+import com.noah.mg.cosmetics.CosmeticsMenu;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
+import com.noah.mg.game.PlayerTransport;
+import com.noah.mg.game.kit.KitMenu;
+import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.hub.parkour.Parkour;
-import com.noah.mg.menu.menus.CosmeticsMenu;
-import com.noah.mg.menu.menus.FriendMenu;
-import com.noah.mg.menu.menus.StatisticsMenu;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.friends.FriendManager;
-import com.noah.mg.player.KitManager;
-import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.player.friends.FriendMenu;
+import com.noah.mg.player.statistics.StatisticsManager;
+import com.noah.mg.player.statistics.StatisticsMenu;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemUtil;
@@ -37,12 +38,12 @@ import org.bukkit.inventory.ItemStack;
 @AllArgsConstructor
 public class PlayerStateListener implements Listener {
 
-    private Hub plugin;
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
-    private KitManager playerKitManager;
+    private OwnedKitManager ownedKitManager;
     private CosmeticManager cosmeticsManager;
     private GameInventory gameInventory;
 
@@ -77,8 +78,7 @@ public class PlayerStateListener implements Listener {
                             player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
                             break;
                         }
-                        com.noah.mg.game.kit.KitManager kitManager = game.getKitManager();
-                        kitManager.open(playerData, this.playerKitManager);
+                        KitMenu.open(playerData, game, this.ownedKitManager);
                         break;
                     case LOBBY_HOW_TO_PLAY: game.showInformation(playerData); break;
                 }
@@ -91,8 +91,8 @@ public class PlayerStateListener implements Listener {
                 }
 
                 Action action = event.getAction();
-                PlayerGameListener.ClickType type = PlayerGameListener.ClickType.LEFT;
-                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = PlayerGameListener.ClickType.RIGHT;
+                Game.ClickType type = Game.ClickType.LEFT;
+                if (action == Action.RIGHT_CLICK_BLOCK || action == Action.RIGHT_CLICK_AIR) type = Game.ClickType.RIGHT;
 
                 boolean cancelled = false;
                 if (hand != null) cancelled = game.playerInteractWithItem(playerData, type, hand);
@@ -116,8 +116,8 @@ public class PlayerStateListener implements Listener {
             switch (id) {
                 case HUB_COSMETICS: new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
                 case HUB_GAME_SELECTOR: this.gameInventory.openInventory(player); break;
-                case HUB_FRIENDS: new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
-                case HUB_PROFILE: new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.playerKitManager); break;
+                case HUB_FRIENDS: new FriendMenu(playerData, this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager); break;
+                case HUB_PROFILE: new StatisticsMenu(playerData, this.statisticsManager, this.ownedKitManager); break;
             }
         }
 

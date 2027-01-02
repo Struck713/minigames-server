@@ -16,7 +16,6 @@ public class Lang {
     public static final String DIVIDER = ChatColor.GRAY + ChatColor.STRIKETHROUGH.toString() + ChatColor.BOLD + "------------------------------" + ChatColor.RESET;
     public static final String SPACER = ChatColor.DARK_GRAY + " - ";
     public static final String DOUBLE_COINS = ChatColor.GOLD.toString() + ChatColor.BOLD + "⛃ DOUBLE COINS";
-    //public static final String DOUBLE_COINS = ChatColor.GOLD.toString() + ChatColor.BOLD + ChatColor.MAGIC + "D" + ChatColor.RESET + ChatColor.GOLD + ChatColor.BOLD + "> DOUBLE COINS <" + ChatColor.GOLD + ChatColor.BOLD + ChatColor.MAGIC + "C";
 
     // —
     public static String get(String module, String message, String... args) {
@@ -96,11 +95,6 @@ public class Lang {
         }
 
         return builder.substring(0, builder.length() - separator.length());
-    }
-
-    public static String capitalizeFirst(String string) {
-        string = string.toLowerCase();
-        return Character.toUpperCase(string.charAt(0)) + string.substring(1);
     }
 
     public static String number(long value, String singular) {

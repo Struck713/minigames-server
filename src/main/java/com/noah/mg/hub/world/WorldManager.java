@@ -2,27 +2,31 @@ package com.noah.mg.hub.world;
 
 import com.google.gson.reflect.TypeToken;
 import com.noah.mg.Hub;
-import com.noah.mg.util.FileUtil;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.StringUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class WorldManager {
 
+    private static final Logger LOGGER = Logger.getLogger("WorldManager");
     private static final List<String> PROTECTED = Arrays.asList("world", "world_gamelobby");
 
     private final File worldsFile;
@@ -35,7 +39,14 @@ public class WorldManager {
     public void loadWorlds() {
         if (!this.worldsFile.exists()) return;
 
-        String rawJson = FileUtil.read(this.worldsFile);
+        String rawJson;
+        try {
+            rawJson = Files.readString(this.worldsFile.toPath());
+        } catch (IOException e) {
+            // Starting without the worlds would drop them from the file when the server stops.
+            throw new UncheckedIOException("Could not read " + this.worldsFile, e);
+        }
+
         Type listType = new TypeToken<List<String>>(){}.getType();
         List<String> worldList = Hub.GSON.fromJson(rawJson, listType);
         for (String name : worldList) create(name, false);
@@ -48,8 +59,11 @@ public class WorldManager {
             Bukkit.unloadWorld(world, true);
         }
 
-        String rawJson = Hub.GSON.toJson(worldNames);
-        FileUtil.write(rawJson, this.worldsFile);
+        try {
+            Files.writeString(this.worldsFile.toPath(), Hub.GSON.toJson(worldNames));
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Could not write " + this.worldsFile, e);
+        }
     }
 
     public World create(String name, boolean newWorld) {
@@ -122,35 +136,6 @@ public class WorldManager {
                 .filter(Objects::nonNull)
                 .filter(File::isDirectory)
                 .collect(Collectors.toList());
-    }
-
-    public List<String> listWorlds() {
-        final File directory = Bukkit.getServer().getWorldContainer();
-        List<String> worldList = Arrays.stream(directory.listFiles())
-                .filter(File::isDirectory)
-                .map(File::listFiles)
-                .flatMap(Stream::of)
-                .filter(File::isFile)
-                .filter(file -> file.getName().equals("level.dat"))
-                .map(this::listWorld)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-
-        return worldList;
-    }
-
-    private String listWorld(File levelDat) {
-        File folder = levelDat.getParentFile();
-        if (folder == null || !folder.isDirectory()) return null;
-
-        String name = folder.getName();
-        World world = Bukkit.getWorld(name);
-        if (world == null) return ChatColor.ITALIC + folder.getName();
-        List<String> players = world.getPlayers()
-                .stream()
-                .map(Player::getName)
-                .collect(Collectors.toList());
-        return world.getName() + ": " + ChatColor.WHITE + (players.isEmpty() ? "None" : StringUtils.join(players, ", "));
     }
 
     public ItemStack getWorldItem(String name, World world) {

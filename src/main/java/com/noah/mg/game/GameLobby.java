@@ -1,27 +1,21 @@
 package com.noah.mg.game;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.logging.Level;
 
-import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.GameMode;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -34,21 +28,20 @@ import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.map.MapStore;
 import com.noah.mg.game.menu.MapVoteMenu;
 import com.noah.mg.game.payout.Payout;
-import com.noah.mg.listeners.events.PlayerDataEvent;
+import com.noah.mg.hub.HubItems;
+import com.noah.mg.player.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
-import com.noah.mg.player.StatisticsManager;
+import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
-import com.noah.mg.scoreboard.boards.GameLobbyScoreboard;
-import com.noah.mg.scoreboard.boards.GameScoreboard;
-import com.noah.mg.util.Events;
 import com.noah.mg.util.Lang;
-import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemBuilder;
+import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.SoundUtil;
 import com.noah.mg.util.player.TitleUtil;
+import com.noah.mg.util.world.EntityUtil;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -56,7 +49,7 @@ import lombok.Setter;
 
 public class GameLobby {
 
-    public static class Fireworks extends BukkitRunnable {
+    private static class Fireworks extends BukkitRunnable {
 
         private int timer;
 
@@ -69,18 +62,8 @@ public class GameLobby {
             Random random = new Random();
             World gameLobbyWorld = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
             for (MapPoint fireworkPoint : ServerConstants.GAMELOBBY_FIREWORK_SPAWNS) {
-                Location location = fireworkPoint.toLocation(gameLobbyWorld);
-                Firework firework = gameLobbyWorld.spawn(location, Firework.class);
-                FireworkMeta meta = firework.getFireworkMeta();
-                meta.setPower(random.nextInt(2));
-                meta.addEffect(FireworkEffect.builder()
-                        .withColor(Color.GREEN, Color.LIME, Color.WHITE, Color.GRAY)
-                        .with(random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE)
-                        .withTrail()
-                        .withFlicker()
-                        .build()
-                );
-                firework.setFireworkMeta(meta);
+                EntityUtil.spawnFirework(fireworkPoint.toLocation(gameLobbyWorld), random.nextInt(2),
+                        random.nextBoolean() ? FireworkEffect.Type.BALL : FireworkEffect.Type.BALL_LARGE);
             }
 
             if (timer <= 0) {
@@ -95,7 +78,6 @@ public class GameLobby {
 
     private static ItemStack VOTING_ITEM = new ItemBuilder(Material.PAPER).name(ServerConstants.PRIMARY_COLOR + "Vote").id(ItemId.LOBBY_VOTE).build();
     private static ItemStack KIT_ITEM = new ItemBuilder(Material.CHEST_MINECART).name(ServerConstants.PRIMARY_COLOR + "Kits").id(ItemId.LOBBY_KITS).build();
-    //private static ItemStack INFO_ITEM = new ItemBuilder(Material.BOOK).name(ServerConstants.PRIMARY_COLOR + "How To Play").build();
 
     private Hub plugin;
     @Getter private int id;
@@ -105,7 +87,7 @@ public class GameLobby {
     private final MapVotes<SlimePlayer, MapInformation> votes = new MapVotes<>();
     private final List<MapVoteMenu> openMapVoteMenus = new ArrayList<>();
     private final Random random = new Random();
-    private final LatestTask mapCopy;
+    private final LobbyMapLoader mapLoader;
 
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
@@ -130,10 +112,7 @@ public class GameLobby {
         this.statisticsManager = statisticsManager;
 
         this.mapStore = mapStore;
-        this.mapCopy = new LatestTask(gameManager.getMapCopyExecutor(), task -> {
-            // nothing can be scheduled during shutdown, and there is no one left to hand the map to
-            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, task);
-        });
+        this.mapLoader = new LobbyMapLoader(plugin, gameManager.getMapCopyExecutor(), () -> this.getName(true));
     }
 
     public void loop() {
@@ -288,7 +267,7 @@ public class GameLobby {
         Player bukkitPlayer = player.toBukkit();
 
         PlayerUtil.reset(bukkitPlayer);
-        PlayerUtil.giveJoinItems(bukkitPlayer);
+        HubItems.give(bukkitPlayer);
 
         this.giveLobbyHotbar(bukkitPlayer);
 
@@ -302,7 +281,18 @@ public class GameLobby {
         PlayerInventory inventory = player.getInventory();
         inventory.setItem(0, GameLobby.VOTING_ITEM);
         inventory.setItem(1, GameLobby.KIT_ITEM);
-        inventory.setItem(7, ItemUtil.createBook(ServerConstants.PRIMARY_COLOR + "How To Play", this.game.getName()));
+        inventory.setItem(7, this.createHowToPlayBook());
+    }
+
+    private ItemStack createHowToPlayBook() {
+        ItemStack book = new ItemStack(Material.WRITTEN_BOOK);
+        BookMeta meta = (BookMeta) book.getItemMeta();
+        meta.setDisplayName(ServerConstants.PRIMARY_COLOR + "How To Play");
+        meta.setTitle(this.game.getName());
+        meta.setAuthor(ServerConstants.SERVER_NAME);
+        ItemUtil.setId(meta, ItemId.LOBBY_HOW_TO_PLAY);
+        book.setItemMeta(meta);
+        return book;
     }
 
     private void runSafely(String task, Runnable runnable) {
@@ -320,7 +310,7 @@ public class GameLobby {
         player.setScoreboard(new GameLobbyScoreboard(game, id));
 
         PlayerUtil.reset(bukkitPlayer);
-        PlayerUtil.giveJoinItems(bukkitPlayer);
+        HubItems.give(bukkitPlayer);
 
         this.game.getPlayers().add(player);
 
@@ -344,7 +334,7 @@ public class GameLobby {
         this.giveLobbyHotbar(bukkitPlayer);
 
         this.broadcastFormatted("%s joined the lobby.", player.getDisplayName());
-        Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
+        Bukkit.getPluginManager().callEvent(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
     }
 
     public void leave(SlimePlayer player) {
@@ -367,7 +357,7 @@ public class GameLobby {
         this.broadcastFormatted("%s left the lobby.", player.getDisplayName());
 
         player.setGame(null);
-        Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
+        Bukkit.getPluginManager().callEvent(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
     }
 
     public void reset() {
@@ -379,7 +369,7 @@ public class GameLobby {
      * @return the last round's map, which the caller unloads once nobody is in it
      */
     private Map startNewRound() {
-        this.mapCopy.cancel(this::deleteWorldFolder);
+        this.mapLoader.cancel();
         Map previousMap = this.game.getMap();
         this.game.startNewRound();
         this.votes.clear();
@@ -413,38 +403,9 @@ public class GameLobby {
 
         round.setMapChosen(true);
         round.setVotingSecondsLeft(0);
-        this.loadMap(mapInformation);
-    }
-
-    /** Copies the map in the background. The round gets it once its world exists. */
-    private void loadMap(MapInformation mapInformation) {
-        String worldName = this.getName(true);
-        // createWorld would hand back this old world instead of loading the new files
-        if (Bukkit.getWorld(worldName) != null) {
-            this.failMapLoad(mapInformation, new IllegalStateException("The world " + worldName + " is still loaded"));
-            return;
-        }
-
-        File worldFolder = this.getWorldFolder();
-        Class<? extends Map> mapClass = this.game.getMapClass();
-        java.util.Map<String, Integer> requiredPoints = this.game.getRequiredPoints();
-        this.mapCopy.start(
-                () -> mapInformation.copyTo(worldFolder, mapClass, requiredPoints),
-                map -> this.openMap(mapInformation, map),
+        this.mapLoader.load(mapInformation, this.game,
+                map -> this.game.getRound().setMap(map),
                 failure -> this.failMapLoad(mapInformation, failure));
-    }
-
-    private void openMap(MapInformation mapInformation, Map map) {
-        try {
-            mapInformation.createWorld(map, this.getName(true));
-            this.game.getRound().setMap(map);
-        } catch (RuntimeException e) {
-            // a world that got part of the way would block every later load in this lobby
-            World world = Bukkit.getWorld(this.getName(true));
-            if (world != null) this.runSafely("unload the half loaded map", () -> Bukkit.unloadWorld(world, false));
-            this.deleteWorldFolder();
-            this.failMapLoad(mapInformation, e);
-        }
     }
 
     /** Leaves the map out for the rest of the round, so that another is chosen. */
@@ -459,19 +420,6 @@ public class GameLobby {
         if (round.getFailedMaps().containsAll(this.mapStore.getMaps())) {
             this.broadcastFormatted("No map could be loaded, so the countdown is starting again.");
             this.reset();
-        }
-    }
-
-    private File getWorldFolder() {
-        return new File(Bukkit.getWorldContainer(), this.getName(true));
-    }
-
-    private void deleteWorldFolder() {
-        File worldFolder = this.getWorldFolder();
-        try {
-            FileUtils.deleteDirectory(worldFolder);
-        } catch (IOException e) {
-            this.plugin.getLogger().log(Level.SEVERE, "Could not delete " + worldFolder, e);
         }
     }
 
@@ -568,10 +516,5 @@ public class GameLobby {
         if (alphanumeric) return this.getName().replaceAll("[^a-zA-Z0-9]", "_");
         return this.getGame().getName() + " #" + this.getId();
     }
-
-//    protected void setGame(Game game) { this.game = game; }
-//    protected Hub getPlugin() { return this.plugin; }
-//    protected GameManager getGameManager() { return this.gameManager; }
-//    protected PlayerManager getPlayerManager() { return this.playerManager; }
 
 }

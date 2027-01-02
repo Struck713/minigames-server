@@ -1,0 +1,35 @@
+package com.noah.mg.game;
+
+import com.noah.mg.ServerConstants;
+import com.noah.mg.command.Command;
+import com.noah.mg.command.CommandReturn;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.Lang;
+import org.bukkit.entity.Player;
+
+public class GameJoinCommand extends Command {
+
+    private PlayerTransport playerTransport;
+    private GameManager gameManager;
+    private GameItems gameItem;
+
+    public GameJoinCommand(PlayerTransport playerTransport, GameManager gameManager, GameItems gameItem) {
+        super(gameItem.getName().replaceAll(" ", "").toLowerCase(ServerConstants.LOCALE));
+        this.playerTransport = playerTransport;
+        this.gameManager = gameManager;
+        this.gameItem = gameItem;
+    }
+
+    @Override
+    public CommandReturn execute(SlimePlayer player, String[] args) {
+        Player bukkitPlayer = player.toBukkit();
+        GameLobbyCollection found = this.gameManager.findAll(this.gameItem);
+        if (found.isEmpty()) {
+            bukkitPlayer.sendMessage(Lang.wrong("Game", "There are no available lobbies for this game!"));
+            return CommandReturn.EXIT;
+        }
+        GameLobby first = found.get(0);
+        this.playerTransport.sendToLobby(player, first);
+        return CommandReturn.EXIT;
+    }
+}

@@ -1,6 +1,6 @@
 package com.noah.mg.hub.message;
 
-import com.noah.mg.database.repository.MessageRepository;
+import com.noah.mg.database.MessageRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,22 +48,6 @@ public class MessageManager {
             if (items == null) return;
             this.messages.put(type, new ArrayList<>(items));
         });
-    }
-
-    public void add(MessageType type, String message) {
-        List<String> items = this.messages.getOrDefault(type, new ArrayList<>());
-        items.add(message);
-        this.messages.put(type, items);
-        this.repository.add(type.getName(), message);
-    }
-
-    public void remove(MessageType type, String message) {
-        List<String> items = this.messages.get(type);
-        if (items == null || items.isEmpty()) return;
-        if (!items.remove(message)) return;
-        this.messages.put(type, items);
-
-        this.repository.remove(type.getName(), message);
     }
 
     public String get(MessageType type) {

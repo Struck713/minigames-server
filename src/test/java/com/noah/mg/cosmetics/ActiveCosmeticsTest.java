@@ -1,7 +1,7 @@
 package com.noah.mg.cosmetics;
 
+import com.noah.mg.database.CosmeticRepository;
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.repository.CosmeticRepository;
 import com.noah.mg.player.SlimePlayer;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class ActiveCosmeticsTest {
         this.player.setActiveCosmetic(cake);
 
         assertEquals(List.of(cake, pet), List.copyOf(this.player.getActiveCosmetics()));
-        assertEquals(List.of("spawn Frog", "spawn Crown", "destroy Crown", "spawn Cake"), this.calls);
+        assertEquals(List.of("put on Frog", "put on Crown", "take off Crown", "put on Cake"), this.calls);
     }
 
     @Test
@@ -46,7 +46,7 @@ class ActiveCosmeticsTest {
         this.player.destroyActiveCosmetics();
         this.player.destroyActiveCosmetics();
 
-        assertEquals(List.of("destroy Crown"), this.calls);
+        assertEquals(List.of("take off Crown"), this.calls);
         assertTrue(this.player.getActiveCosmetics().isEmpty());
     }
 
@@ -88,10 +88,6 @@ class ActiveCosmeticsTest {
     }
 
     private Cosmetic cosmetic(String name, Cosmetic.Type type) {
-        CosmeticAdapter adapter = new CosmeticAdapter() {
-            @Override public void spawn(Cosmetic cosmetic, SlimePlayer player) { calls.add("spawn " + cosmetic.getName()); }
-            @Override public void destroy(Cosmetic cosmetic, SlimePlayer player) { calls.add("destroy " + cosmetic.getName()); }
-        };
         return new Cosmetic() {
             @Override public Material getMaterial() { return Material.STONE; }
             @Override public String getName() { return name; }
@@ -99,15 +95,18 @@ class ActiveCosmeticsTest {
             @Override public String getCategory() { return ""; }
             @Override public Rarity getRarity() { return Rarity.COMMON; }
             @Override public Type getType() { return type; }
-            @Override public CosmeticAdapter getAdapter() { return adapter; }
+            @Override public void putOn(SlimePlayer player) { calls.add("put on " + name); }
+            @Override public void takeOff(SlimePlayer player) { calls.add("take off " + name); }
         };
     }
 
-    private static class InMemoryCosmetics implements CosmeticRepository {
+    private static class InMemoryCosmetics extends CosmeticRepository {
 
         private final Map<Cosmetic.Type, String> active = new EnumMap<>(Cosmetic.Type.class);
         private final List<Cosmetic.Serialized> owned = new ArrayList<>();
         private int writes;
+
+        InMemoryCosmetics() { super(null); }
 
         @Override public Map<Cosmetic.Type, String> findActive(UUID uuid) {
             Map<Cosmetic.Type, String> copy = new EnumMap<>(Cosmetic.Type.class);

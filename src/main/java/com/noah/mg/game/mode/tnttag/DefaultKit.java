@@ -1,0 +1,27 @@
+package com.noah.mg.game.mode.tnttag;
+
+import java.util.List;
+
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffectType;
+
+import com.noah.mg.game.kit.Kit;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.RandomUtil;
+
+public class DefaultKit extends Kit {
+
+    private static final List<PotionEffectType> EFFECTS = List.of(PotionEffectType.JUMP_BOOST, PotionEffectType.SPEED, PotionEffectType.SLOWNESS, PotionEffectType.BLINDNESS);
+
+    public DefaultKit() {
+        super("Default", "Maybe... we don't want this one.", Material.GRASS_BLOCK, 0);
+    }
+
+    @Override
+    public void activate(SlimePlayer player) {
+        Player bukkitPlayer = player.toBukkit();
+        bukkitPlayer.addPotionEffect(RandomUtil.random(EFFECTS).createEffect(5 * 20, 3));
+    }
+
+}

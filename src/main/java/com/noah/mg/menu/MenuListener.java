@@ -1,6 +1,5 @@
 package com.noah.mg.menu;
 
-import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -10,12 +9,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
 public class MenuListener implements Listener {
-
-    private PlayerManager playerManager;
-
-    public MenuListener(PlayerManager playerManager) {
-        this.playerManager = playerManager;
-    }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {

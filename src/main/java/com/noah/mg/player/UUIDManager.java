@@ -1,6 +1,6 @@
 package com.noah.mg.player;
 
-import com.noah.mg.database.repository.NameRepository;
+import com.noah.mg.database.NameRepository;
 import org.bukkit.Bukkit;
 import org.bukkit.profile.PlayerProfile;
 

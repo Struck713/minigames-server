@@ -1,0 +1,45 @@
+package com.noah.mg.game.mode.iceball;
+
+import com.noah.mg.ServerConstants;
+import com.noah.mg.game.GameScoreboard;
+import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.scoreboard.ScoreboardWrapper;
+import org.bukkit.ChatColor;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class IceBallScoreboard extends GameScoreboard {
+
+    IceBall iceBall;
+
+    public IceBallScoreboard(IceBall iceBall) {
+        super(iceBall);
+        this.iceBall = iceBall;
+    }
+
+    @Override
+    public List<String> init() {
+        return Arrays.asList(
+                "Shoot the ground with",
+                "your snowball cannon to",
+                "break the blocks!",
+                ScoreboardWrapper.BLANK,
+                ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL
+        );
+    }
+
+    @Override
+    public void update(ScoreboardWrapper wrapper, SlimePlayer player) {
+        List<SlimePlayer> players = this.iceBall.getPlayers();
+        int i = players.size() + 2;
+        for (SlimePlayer target : players) {
+            if (this.iceBall.getAlive().contains(target)) wrapper.setLine(i, ChatColor.WHITE + target.getName());
+            else wrapper.setLine(i, ChatColor.GRAY.toString() + ChatColor.ITALIC + target.getName());
+            i--;
+        }
+        wrapper.setBlank(2);
+        wrapper.setLine(1, ServerConstants.PRIMARY_COLOR + ServerConstants.SERVER_URL);
+    }
+
+}

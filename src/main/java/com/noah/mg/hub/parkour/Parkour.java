@@ -43,7 +43,7 @@ public class Parkour {
         for (int i = 0; i < this.checkpoints.size(); i++) {
             MapPoint checkpoint = this.checkpoints.get(i);
             if (checkpoint.toLocation(world).distanceSquared(location) <= 1) {
-                if (!CheckpointOrder.isNext(player.getParkourCheckpoint(), i)) return;
+                if (i != player.getParkourCheckpoint() + 1) return; // checkpoints only count in order
 
                 if (i == this.checkpoints.size() - 1) {                    
                     player.setParkour(null);

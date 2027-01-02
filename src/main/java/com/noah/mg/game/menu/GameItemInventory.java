@@ -5,7 +5,7 @@ import com.noah.mg.ServerConstants;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.GameManager;
-import com.noah.mg.player.PlayerManager;
+import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.item.ItemBuilder;
 import org.bukkit.Material;
@@ -26,7 +26,7 @@ public class GameItemInventory extends RefreshingMenu {
                       SlimePlayer viewer,
                       GameItems gameItem,
                       GameManager gameManager,
-                      PlayerManager playerManager) {
+                      PlayerTransport playerTransport) {
         super(viewer, title(gameItem), SIZE);
 
         this.openAndRefresh(plugin, () -> {
@@ -36,7 +36,7 @@ public class GameItemInventory extends RefreshingMenu {
             for (int slot = 0; slot < Math.min(lobbies.size(), SIZE); ++slot) {
                 GameLobby lobby = lobbies.get(slot);
                 this.addButton(slot, gameItem.getLobbyItem(gameManager, slot),
-                        clickType -> playerManager.transport(viewer, lobby));
+                        clickType -> playerTransport.sendToLobby(viewer, lobby));
             }
         });
     }
