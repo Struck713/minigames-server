@@ -3,19 +3,19 @@ package com.noah.mg.command.commands.admin;
 import com.google.common.collect.ImmutableList;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.database.repository.LogRepository.LogQuery;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
 import com.noah.mg.player.log.LogData;
 import com.noah.mg.player.log.LogManager;
+import com.noah.mg.player.log.LogSearchFlags;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class LogCommand extends Command {
@@ -69,11 +69,18 @@ public class LogCommand extends Command {
                 return CommandReturn.EXIT;
             }
 
-            Map<String, String> flags = getFlags(StringUtils.join(args, ' ', 1, args.length));
+            Map<String, String> flags = LogSearchFlags.read(StringUtils.join(args, ' ', 1, args.length));
+            LogQuery query;
+            try {
+                query = LogSearchFlags.toQuery(uuid, flags);
+            } catch (IllegalArgumentException exception) {
+                player.sendMessage(Lang.important("Log", "%s", exception.getMessage()));
+                return CommandReturn.EXIT;
+            }
             player.sendMessage(Lang.important("Log", "Using flags %s..", "[" + StringUtils.join(flags.entrySet(), ", ") + "]"));
             player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
             player.sendMessage(Lang.important("Log", "Opening thread..", name, uuid.toString()));
-            this.logManager.search(uuid, flags, callback -> display(player, callback));
+            this.logManager.search(query, callback -> display(player, callback));
 
             return CommandReturn.EXIT;
         }
@@ -104,15 +111,6 @@ public class LogCommand extends Command {
                     ":: [" + TimeUtil.format(data.getDate()) + "] " + name + ": " + data.getMessage()));
         }
         player.sendMessage(Lang.important("Log", "Done."));
-    }
-
-    public static final Pattern TAGS = Pattern.compile("(--(?<option>.+?)\\s+(?<value>.(?:[^-].+?)?(?:(?=--)|$))?)+?");
-
-    private Map<String, String> getFlags(String text) {
-        Map<String, String> pairs = new HashMap<>();
-        Matcher matcher = TAGS.matcher(text);
-        while (matcher.find()) pairs.put(matcher.group("option").trim(), matcher.group("value").trim());
-        return pairs;
     }
 
 }
