@@ -5,7 +5,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
@@ -86,11 +88,32 @@ public class MapInformation {
 
     private Map readData(File folder, Class<? extends Map> mapClass, java.util.Map<String, Integer> requiredPoints) throws IOException {
         Map map = readJson(new File(folder, "data.json"), mapClass);
-        List<String> problems = MapValidation.problems(this, map, requiredPoints);
+        List<String> problems = this.problems(map, requiredPoints);
         if (!problems.isEmpty()) throw new IOException(String.join(", ", problems));
 
         map.setInformation(this);
         return map;
+    }
+
+    /**
+     * @param requiredPoints the least number of points a game needs in each group
+     * @return everything that stops the map being played, empty if nothing does
+     */
+    List<String> problems(Map map, java.util.Map<String, Integer> requiredPoints) {
+        List<String> problems = new ArrayList<>();
+        if (isBlank(this.name)) problems.add("config.json has no name");
+        if (isBlank(this.description)) problems.add("config.json has no description");
+
+        new TreeMap<>(requiredPoints).forEach((group, minimum) -> {
+            List<MapPoint> points = Objects.requireNonNullElse(map.getPoints(group), List.of());
+            if (points.stream().anyMatch(Objects::isNull)) problems.add("data.json has an empty entry in \"" + group + "\"");
+            else if (points.size() < minimum) problems.add("data.json needs at least " + minimum + " points in \"" + group + "\" but has " + points.size());
+        });
+        return problems;
+    }
+
+    private static boolean isBlank(String text) {
+        return text == null || text.isBlank();
     }
 
     private static <T> T readJson(File file, Class<T> type) throws IOException {

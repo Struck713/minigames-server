@@ -114,10 +114,21 @@ public class CosmeticManager {
     public void unlockRandom(SlimePlayer player, Random random, Consumer<Optional<Cosmetic>> unlocked, Runnable failed) {
         UUID uuid = player.getUUID();
         this.database.call("unlock a random cosmetic for " + uuid, () -> {
-            Optional<Cosmetic> picked = CosmeticRewardPicker.pick(this.cosmetics, this.loadAll(uuid), random);
+            Optional<Cosmetic> picked = pickUnowned(this.cosmetics, this.loadAll(uuid), random);
             picked.ifPresent(cosmetic -> this.repository.addOwned(uuid, cosmetic));
             return picked;
         }, unlocked, failure -> failed.run());
+    }
+
+    /** One of the available cosmetics that is not owned, each equally likely. Empty if all are owned. */
+    static Optional<Cosmetic> pickUnowned(List<Cosmetic> available, List<Cosmetic.Serialized> owned, Random random) {
+        List<Cosmetic> unowned = available.stream()
+                .filter(cosmetic -> owned.stream().noneMatch(stored ->
+                        stored.getType() == cosmetic.getType() && stored.getName().equals(cosmetic.getName())))
+                .toList();
+
+        if (unowned.isEmpty()) return Optional.empty();
+        return Optional.of(unowned.get(random.nextInt(unowned.size())));
     }
 
     public List<Cosmetic.Serialized> loadAll(SlimePlayer player) { return this.loadAll(player.getUUID()); }

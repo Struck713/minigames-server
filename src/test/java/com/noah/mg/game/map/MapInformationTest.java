@@ -7,7 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class MapValidationTest {
+class MapInformationTest {
 
     private static final java.util.Map<String, Integer> REQUIRED = java.util.Map.of("spawns", 2, "zombie", 1);
     private static final String POINT = "{ \"x\": 0.5, \"y\": 65, \"z\": 0.5 }";
@@ -26,7 +26,7 @@ class MapValidationTest {
     void acceptsAMapWithEnoughOfEveryGroup() {
         Map map = data("{ \"points\": { \"spawns\": [" + POINT + "," + POINT + "], \"zombie\": [" + POINT + "] } }");
 
-        assertEquals(List.of(), MapValidation.problems(NAMED, map, REQUIRED));
+        assertEquals(List.of(), NAMED.problems(map, REQUIRED));
     }
 
     @Test
@@ -36,12 +36,12 @@ class MapValidationTest {
         assertEquals(List.of(
                 "data.json needs at least 2 points in \"spawns\" but has 1",
                 "data.json needs at least 1 points in \"zombie\" but has 0"
-        ), MapValidation.problems(NAMED, map, REQUIRED));
+        ), NAMED.problems(map, REQUIRED));
     }
 
     @Test
     void rejectsDataWithoutPoints() {
-        assertEquals(2, MapValidation.problems(NAMED, data("{}"), REQUIRED).size());
+        assertEquals(2, NAMED.problems(data("{}"), REQUIRED).size());
     }
 
     @Test
@@ -49,13 +49,13 @@ class MapValidationTest {
         Map map = data("{ \"points\": { \"spawns\": [" + POINT + ", null] } }");
 
         assertEquals(List.of("data.json has an empty entry in \"spawns\""),
-                MapValidation.problems(NAMED, map, java.util.Map.of("spawns", 1)));
+                NAMED.problems(map, java.util.Map.of("spawns", 1)));
     }
 
     @Test
     void needsANameAndADescription() {
         assertEquals(List.of("config.json has no name", "config.json has no description"),
-                MapValidation.problems(information("{ \"description\": \" \" }"), data("{}"), java.util.Map.of()));
+                information("{ \"description\": \" \" }").problems(data("{}"), java.util.Map.of()));
     }
 
 }

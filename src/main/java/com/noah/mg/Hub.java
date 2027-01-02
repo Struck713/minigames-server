@@ -82,7 +82,6 @@ import com.noah.mg.player.punish.MuteCommand;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.punish.WarningCommand;
 import com.noah.mg.player.statistics.StatisticsManager;
-import com.noah.mg.player.updater.LevelUpdater;
 import com.noah.mg.scoreboard.ScoreboardUpdater;
 import com.noah.mg.util.world.EntityUtil;
 
@@ -155,7 +154,8 @@ public class Hub extends JavaPlugin {
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
 
         new ScoreboardUpdater(this.playerManager).runTaskTimer(this, 0L, 20L);
-        new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
+        // Puts the experience bar back after something has reset the player.
+        Bukkit.getScheduler().runTaskTimer(this, () -> this.playerManager.getPlayers().forEach(SlimePlayer::refreshExperienceBar), 0L, 100L);
 
         // So a crash loses minutes of progress, not everything since joining.
         Bukkit.getScheduler().runTaskTimer(this, this.playerManager::saveAll, AUTOSAVE_TICKS, AUTOSAVE_TICKS);

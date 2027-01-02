@@ -78,7 +78,7 @@ public class Tendril extends BukkitRunnable implements Listener {
     public void run() {
         this.update();
 
-        ArmRenderer.drawArm(this.arm);
+        this.arm.draw();
 
         this.age++;
         if (this.frozenTime > 0) this.frozenTime--;

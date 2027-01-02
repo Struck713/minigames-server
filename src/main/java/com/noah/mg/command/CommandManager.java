@@ -19,6 +19,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.logging.Level;
 
 public class CommandManager implements Listener {
@@ -44,7 +45,24 @@ public class CommandManager implements Listener {
     }
 
     public Command get(String name) {
-        return CommandLookup.find(this.commands, name, CommandManager.LABEL).orElse(null);
+        return find(this.commands, name, CommandManager.LABEL).orElse(null);
+    }
+
+    /**
+     * @param label a name or alias, possibly namespaced, such as {@code hub:sc}
+     * @param ownPrefix a label with any other namespace belongs to someone else
+     */
+    static Optional<Command> find(List<Command> commands, String label, String ownPrefix) {
+        int colon = label.indexOf(':');
+        if (colon != -1 && !label.substring(0, colon).equalsIgnoreCase(ownPrefix)) return Optional.empty();
+
+        String name = label.substring(colon + 1);
+        return commands.stream()
+                .filter(command -> command.getName().equalsIgnoreCase(name))
+                .findFirst()
+                .or(() -> commands.stream()
+                        .filter(command -> command.getAliases().stream().anyMatch(name::equalsIgnoreCase))
+                        .findFirst());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

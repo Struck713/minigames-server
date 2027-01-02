@@ -7,10 +7,10 @@ import com.noah.mg.game.PlayerGameListener.ClickType;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
+import com.noah.mg.game.mode.hungergames.LootTable.LootItem;
 import com.noah.mg.game.mode.tnttag.DefaultKit;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
-import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.world.BlockUtil;
 import lombok.Getter;
 import org.bukkit.ChatColor;
@@ -22,12 +22,10 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Projectile;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
 
 public class HungerGames extends Game {
 
@@ -248,21 +246,9 @@ public class HungerGames extends Game {
             if (block.getType() != Material.CHEST) BlockUtil.setBlock(block, Material.CHEST, false);
 
             Chest chest = (Chest) block.getState();
-            Inventory inventory = chest.getInventory();
-
-            // only empty slots are filled, so a refill never destroys what is already in the chest
-            List<Integer> freeSlots = IntStream.range(0, inventory.getSize())
-                    .filter(slot -> inventory.getItem(slot) == null)
-                    .boxed()
-                    .toList();
-            int itemCount = ChestLoot.rollItemCount(RandomUtil.RANDOM);
-            for (int slot : ChestLoot.pickSlots(freeSlots, itemCount, RandomUtil.RANDOM)) {
-                inventory.setItem(slot, chestType.getTable().random());
-            }
+            chestType.getTable().fill(chest.getInventory());
         }
     }
-
-    
 
     @Override
     public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) {

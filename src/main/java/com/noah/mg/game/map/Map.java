@@ -12,9 +12,12 @@ import org.bukkit.entity.Player;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 public class Map {
 
@@ -46,6 +49,24 @@ public class Map {
 
     public List<MapPoint> getPoints() { return this.getPoints("spawns"); }
     public List<MapPoint> getPoints(String key) { return this.points == null ? null : this.points.get(key); }
+
+    /**
+     * Hands out the spawns in a random order, sharing them only once there are more players than spawns.
+     *
+     * @return one spawn per player
+     */
+    public List<MapPoint> assignSpawns(int playerCount, Random random) {
+        List<MapPoint> spawns = this.getPoints();
+        if (spawns == null || spawns.isEmpty()) {
+            throw new IllegalStateException("Map '" + this.information.getName() + "' has no spawn points.");
+        }
+
+        List<MapPoint> shuffled = new ArrayList<>(spawns);
+        Collections.shuffle(shuffled, random);
+        return IntStream.range(0, playerCount)
+                .mapToObj(player -> shuffled.get(player % shuffled.size()))
+                .toList();
+    }
 
     public Set<String> getPointGroups() { return this.points == null ? Set.of() : this.points.keySet(); }
 

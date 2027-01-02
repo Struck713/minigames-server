@@ -8,7 +8,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class CommandLookupTest {
+class CommandManagerTest {
 
     private static Command command(String name, String... aliases) {
         return new Command(name, List.of(aliases), 0, "help") {
@@ -24,7 +24,7 @@ class CommandLookupTest {
     private final List<Command> commands = List.of(this.staffChat, this.ban);
 
     private Optional<Command> find(String label) {
-        return CommandLookup.find(this.commands, label, "hub");
+        return CommandManager.find(this.commands, label, "hub");
     }
 
     @Test

@@ -50,7 +50,7 @@ public class Payout {
             this.player.sendMessage(" ");
         }
 
-        this.items = PayoutTotals.applyBonuses(this.items);
+        this.items = applyBonuses(this.items);
 
         if (RandomUtil.random(0, 100) <= 5) this.items.add(new PayoutItem(PayoutType.CRATE, 1, "Participation"));
 
@@ -84,7 +84,25 @@ public class Payout {
     }
 
     public int total(final PayoutType type) {
-        return PayoutTotals.total(this.items, type);
+        return total(this.items, type);
+    }
+
+    /**
+     * Replaces each bonus with the item it is worth, listed after the base items. Every bonus is
+     * worked out from the base items alone, so bonuses do not compound.
+     */
+    static List<PayoutItem> applyBonuses(List<PayoutItem> items) {
+        List<PayoutItem> baseItems = items.stream().filter(item -> !(item instanceof PayoutBonus)).toList();
+
+        List<PayoutItem> paidItems = new ArrayList<>(baseItems);
+        for (PayoutItem item : items) {
+            if (item instanceof PayoutBonus bonus) paidItems.add(bonus.construct(total(baseItems, bonus.getType())));
+        }
+        return paidItems;
+    }
+
+    static int total(List<PayoutItem> items, PayoutType type) {
+        return items.stream().filter(item -> item.getType() == type).mapToInt(PayoutItem::getValue).sum();
     }
 
 }
