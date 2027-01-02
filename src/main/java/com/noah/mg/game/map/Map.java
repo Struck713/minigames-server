@@ -9,7 +9,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
 
 public class Map {
 
@@ -40,7 +43,22 @@ public class Map {
     }
 
     public List<MapPoint> getPoints() { return this.getPoints("spawns"); }
-    public List<MapPoint> getPoints(String key) { return this.points.get(key); }
+    public List<MapPoint> getPoints(String key) { return this.points == null ? null : this.points.get(key); }
+
+    public Set<String> getPointGroups() { return this.points == null ? Set.of() : this.points.keySet(); }
+
+    public void addPoint(String group, MapPoint point) {
+        if (this.points == null) this.points = new LinkedHashMap<>();
+        this.points.computeIfAbsent(group, key -> new ArrayList<>()).add(point);
+    }
+
+    public void clearPoints(String group) {
+        if (this.points != null) this.points.remove(group);
+    }
+
+    public void clearPoints() {
+        this.points = null;
+    }
 
     public boolean isLoaded() { return this.world != null; }
 

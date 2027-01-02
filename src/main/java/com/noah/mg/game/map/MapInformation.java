@@ -1,6 +1,7 @@
 package com.noah.mg.game.map;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.io.FileUtils;
@@ -15,15 +16,17 @@ import com.noah.mg.game.GameLobby;
 import com.noah.mg.util.FileUtil;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
+@NoArgsConstructor
 public class MapInformation {
 
     @Setter protected transient File folder;
 
-    private String name;
-    private String description;
+    @Setter private String name;
+    @Setter private String description;
     private List<String> authors;
 
     public Map load(GameLobby lobby) {
@@ -56,6 +59,15 @@ public class MapInformation {
         map.setWorld(world);
 
         return map;
+    }
+
+    public void addAuthor(String author) {
+        if (this.authors == null) this.authors = new ArrayList<>();
+        this.authors.add(author);
+    }
+
+    public void removeAuthor(String author) {
+        if (this.authors != null) this.authors.remove(author);
     }
 
     public String listAuthors() {
