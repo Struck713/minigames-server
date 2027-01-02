@@ -185,9 +185,9 @@ public abstract class Game {
     /** Teleports every living player to one of the map's spawns. */
     public void teleportAliveToSpawns() {
         List<MapPoint> spawns = SpawnAssignment.assign(
-                this.map.getPoints(), this.alive.size(), RandomUtil.RANDOM, this.map.getInformation().getName());
-        for (int i = 0; i < this.alive.size(); i++) {
-            this.alive.get(i).teleport(spawns.get(i).toLocation(this.map.getWorld()));
+                this.getMap().getPoints(), this.getAlive().size(), RandomUtil.RANDOM, this.getMap().getInformation().getName());
+        for (int i = 0; i < this.getAlive().size(); i++) {
+            this.getAlive().get(i).teleport(spawns.get(i).toLocation(this.getMap().getWorld()));
         }
     }
 
