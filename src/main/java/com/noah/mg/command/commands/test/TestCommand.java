@@ -93,12 +93,17 @@ public class TestCommand extends Command implements Listener {
                             ChatColor.RED.toString() + ChatColor.BOLD + "Event",
                             ChatColor.GRAY + "You got the " + ChatColor.WHITE + cosmetic.getName() + ChatColor.GRAY + " hat!");
 
-                    if (this.cosmeticManager.hasCosmetic(target, cosmetic)) {
-                        target.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
-                    } else {
-                        this.cosmeticManager.addCosmetic(target, cosmetic);
-                        target.sendMessage(Lang.get("Cosmetic", "You got the %s hat!", cosmetic.getName()));
-                    }
+                    this.cosmeticManager.getDatabase().call("check whether " + target.getUUID() + " has " + cosmetic.getName(),
+                            () -> this.cosmeticManager.hasCosmetic(target.getUUID(), cosmetic),
+                            owned -> {
+                                if (owned) {
+                                    target.sendMessage(Lang.get("Cosmetic", "Tried to give you the %s hat, but you already have it!", cosmetic.getName()));
+                                } else {
+                                    this.cosmeticManager.addCosmetic(target.getUUID(), cosmetic);
+                                    target.sendMessage(Lang.get("Cosmetic", "You got the %s hat!", cosmetic.getName()));
+                                }
+                            },
+                            failure -> { });
                 }
             }
 

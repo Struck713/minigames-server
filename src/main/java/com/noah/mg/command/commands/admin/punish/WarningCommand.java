@@ -6,7 +6,6 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.util.Lang;
 import org.apache.commons.lang.StringUtils;
@@ -34,26 +33,30 @@ public class WarningCommand extends Command {
     @Override
     public CommandReturn execute(SlimePlayer player, String[] args) {
         if (args.length >= 2) {
-            UUID uuid;
             SlimePlayer target = this.playerManager.getByName(args[0]);
-            if (target == null) uuid = this.uuidManager.getUUID(args[0]);
-            else uuid = target.getUUID();
-
-            if (uuid == null) {
-                player.sendMessage(Lang.important("Warning", "Player with the name, %s, could not be found.", args[0]));
-                return CommandReturn.EXIT;
-            }
-
+            UUID online = target == null ? null : target.getUUID();
             String reason = StringUtils.join(args, " ", 1, args.length);
-            Punishment punishment = this.punishmentManager.createWarning(player, uuid, reason);
-            if (target != null) {
-                target.sendMessage(punishment.toString());
-                this.playerManager.sendStaffMessage(SlimeRank.MOD, "Warning", "%s was warned by %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), reason);
-            } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Warning", "%s was warned by %s with the reason, \"%s\"", args[0], player.getDisplayName(), reason);
-
+            this.punishmentManager.getDatabase().call("look up " + args[0],
+                    () -> online != null ? online : this.uuidManager.getUUID(args[0]),
+                    uuid -> this.warn(player, uuid, args[0], reason),
+                    failure -> player.sendMessage(Lang.important("Warning", "Could not look up %s.", args[0])));
             return CommandReturn.EXIT;
         }
 
         return CommandReturn.HELP;
+    }
+
+    private void warn(SlimePlayer player, UUID uuid, String name, String reason) {
+        if (uuid == null) {
+            player.sendMessage(Lang.important("Warning", "Player with the name, %s, could not be found.", name));
+            return;
+        }
+
+        this.punishmentManager.createWarning(player, uuid, reason, punishment -> {
+            SlimePlayer target = this.playerManager.getByUUID(uuid);
+            if (target != null) target.sendMessage(punishment.toString());
+            String targetName = target != null ? target.getDisplayName() : name;
+            this.playerManager.sendStaffMessage(SlimeRank.MOD, "Warning", "%s was warned by %s with the reason, \"%s\"", targetName, player.getDisplayName(), reason);
+        });
     }
 }

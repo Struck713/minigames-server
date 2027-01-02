@@ -10,11 +10,9 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.friends.FriendData;
 import com.noah.mg.player.friends.FriendManager;
 import com.noah.mg.player.KitManager;
 import com.noah.mg.player.punish.Punishment;
-import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.StatisticsManager;
 import com.noah.mg.util.Lang;
@@ -22,11 +20,15 @@ import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemUtil;
 import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.profile.PlayerProfile;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -55,55 +57,89 @@ public class ProfileCommand extends Command {
     public CommandReturn execute(SlimePlayer player, String[] args) {
         if (args.length == 1) {
 
-            String name = args[0];
-            UUID uuid;
-            if (!UUIDManager.UUID_PATTERN.matcher(name).matches()) uuid = uuidManager.getUUID(name);
-            else {
-                uuid = UUID.fromString(name);
-                name = uuidManager.getName(uuid);
-            }
+            String argument = args[0];
+            boolean byUuid = UUIDManager.UUID_PATTERN.matcher(argument).matches();
+            // Looked up now: the online players are only read on the main thread.
+            SlimePlayer online = byUuid ? this.playerManager.getByUUID(UUID.fromString(argument))
+                    : this.playerManager.getByName(argument);
 
-            if (uuid == null) {
-                player.sendMessage(Lang.important("Profile", "Player with the name, %s, could not be found.", name));
-                return CommandReturn.EXIT;
-            }
-
-            if (name == null) {
-                player.sendMessage(Lang.important("Profile", "Player with the UUID, %s, could not be found.", uuid.toString()));
-                return CommandReturn.EXIT;
-            }
-
-            SlimePlayer target = this.playerManager.getByUUID(uuid);
-            StatisticsManager.TimeStatistics timeStats = statisticsManager.getTimeStatistic(uuid);
-
-            PlayerProfile profile;
-            if (target == null) {
-                target = playerManager.loadOfflinePlayer(uuid);
-                profile = uuidManager.getPlayerProfile(uuid);
-            } else profile = target.toBukkit().getPlayerProfile();
-
-            Menu menu = new Menu(player, "Profile > " + profile.getName(), 27);
-            menu.open();
-
-            menu.addButton(11, ItemUtil.createHead(target, profile, timeStats));
-
-            this.addGameStatistics(menu, target);
-            this.addWarningsButton(menu, target);
-            this.addCosmeticsButton(menu, target);
-            this.addFriendsButton(menu, target);
-
-            //player.sendMessage(Lang.important("Seen",  "%s is %s.", target.getName(), "online"));
+            this.playerManager.getDatabase().call("load the profile of " + argument,
+                    () -> this.load(argument, byUuid, online),
+                    profile -> this.show(player, argument, profile),
+                    failure -> player.sendMessage(Lang.important("Profile", "Could not load the profile of %s.", argument)));
             return CommandReturn.EXIT;
         }
         return CommandReturn.HELP;
     }
 
-    public void addGameStatistics(Menu menu, SlimePlayer target) {
-        List<Pair<String, StatisticsManager.GameStatistics>> gameStats = this.statisticsManager.getAllGameStatistics(target);
+    /** Everything /profile reads. Names of friends are looked up for all of them, as any may be offline. */
+    private record Profile(UUID uuid, String name, SlimePlayer stored,
+                           StatisticsManager.TimeStatistics timeStats,
+                           List<Pair<String, StatisticsManager.GameStatistics>> games,
+                           Map<String, List<String>> kits,
+                           List<Punishment> warnings,
+                           List<Cosmetic.Serialized> cosmetics,
+                           Map<UUID, String> friends) { }
+
+    /** Runs on the database thread. */
+    private Profile load(String argument, boolean byUuid, SlimePlayer online) {
+        UUID uuid;
+        if (online != null) uuid = online.getUUID();
+        else uuid = byUuid ? UUID.fromString(argument) : this.uuidManager.getUUID(argument);
+        String name = uuid == null ? null : this.uuidManager.getName(uuid);
+        if (name == null) return new Profile(uuid, null, null, null, null, null, null, null, null);
+
+        List<Pair<String, StatisticsManager.GameStatistics>> games = this.statisticsManager.getAllGameStatistics(uuid);
+        // Also read for an online player, in case they leave before this is shown.
+        SlimePlayer target = this.playerManager.loadOfflinePlayer(uuid);
+        Map<String, List<String>> kits = new HashMap<>();
+        for (Pair<String, StatisticsManager.GameStatistics> game : games) {
+            kits.put(game.getKey(), this.playerKitManager.load(target, game.getKey()).getValue());
+        }
+
+        Map<UUID, String> friends = new LinkedHashMap<>();
+        for (UUID friend : this.friendManager.load(target).getFriends()) friends.put(friend, this.uuidManager.getName(friend));
+
+        return new Profile(uuid, name, target, this.statisticsManager.getTimeStatistic(uuid),
+                games, kits, this.punishmentManager.load(uuid).getWarnings(),
+                this.cosmeticManager.loadAll(uuid), friends);
+    }
+
+    private void show(SlimePlayer player, String argument, Profile found) {
+        if (!player.isOnline()) return;
+        if (found.uuid() == null) {
+            player.sendMessage(Lang.important("Profile", "Player with the name, %s, could not be found.", argument));
+            return;
+        }
+        if (found.name() == null) {
+            player.sendMessage(Lang.important("Profile", "Player with the UUID, %s, could not be found.", found.uuid().toString()));
+            return;
+        }
+
+        SlimePlayer target = this.playerManager.getByUUID(found.uuid());
+        PlayerProfile profile;
+        if (target != null) profile = target.toBukkit().getPlayerProfile();
+        else {
+            target = found.stored();
+            profile = Bukkit.createPlayerProfile(found.uuid(), found.name());
+        }
+
+        Menu menu = new Menu(player, "Profile > " + profile.getName(), 27);
+        menu.open();
+
+        menu.addButton(11, ItemUtil.createHead(target, profile, found.timeStats()));
+
+        this.addGameStatistics(menu, found);
+        this.addWarningsButton(menu, found.warnings());
+        this.addCosmeticsButton(menu, found.cosmetics());
+        this.addFriendsButton(menu, found.friends());
+    }
+
+    private void addGameStatistics(Menu menu, Profile profile) {
         StringBuilder list = new StringBuilder();
-        for (Pair<String, StatisticsManager.GameStatistics> gameStat : gameStats) {
+        for (Pair<String, StatisticsManager.GameStatistics> gameStat : profile.games()) {
             StatisticsManager.GameStatistics stats = gameStat.getValue();
-            List<String> kits = this.playerKitManager.load(target, gameStat.getKey()).getValue();
+            List<String> kits = profile.kits().get(gameStat.getKey());
             list.append(ChatColor.WHITE + gameStat.getKey() + ":\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Games Played: " + ChatColor.WHITE + stats.getPlayed() + "\n");
             list.append(ChatColor.WHITE + " - " + ChatColor.GRAY + "Wins: " + ChatColor.WHITE + stats.getWon() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getWinPercentage()) + "%)\n");
@@ -119,9 +155,7 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addWarningsButton(Menu menu, SlimePlayer target) {
-        PunishmentData punishmentData = this.punishmentManager.load(target);
-        List<Punishment> punishments = punishmentData.getWarnings();
+    private void addWarningsButton(Menu menu, List<Punishment> punishments) {
         StringBuilder list = new StringBuilder();
         for (Punishment punishment : punishments) {
             list.append(ChatColor.WHITE + TimeUtil.format(punishment.getIssued()) + ChatColor.GRAY + ":\n");
@@ -137,8 +171,8 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addCosmeticsButton(Menu menu, SlimePlayer target) {
-        String owned = this.cosmeticManager.loadAll(target).stream()
+    public void addCosmeticsButton(Menu menu, List<Cosmetic.Serialized> cosmetics) {
+        String owned = cosmetics.stream()
                 .filter(stored -> this.cosmeticManager.getCosmetic(stored.getType(), stored.getName()) != null)
                 .map(Cosmetic.Serialized::getName)
                 .collect(Collectors.joining(", "));
@@ -149,15 +183,13 @@ public class ProfileCommand extends Command {
         );
     }
 
-    public void addFriendsButton(Menu menu, SlimePlayer target) {
-        FriendData friends = this.friendManager.load(target);
-        List<UUID> friendsList = friends.getFriends();
+    private void addFriendsButton(Menu menu, Map<UUID, String> friends) {
         StringBuilder list = new StringBuilder();
-        for (UUID friend : friendsList) {
+        friends.forEach((friend, name) -> {
             SlimePlayer friendData = this.playerManager.getByUUID(friend);
             if (friendData != null) list.append(ChatColor.GREEN + " ■ " + ChatColor.WHITE + friendData.getName() + ChatColor.GRAY + " : " + ChatColor.WHITE + friend + "\n");
-            else list.append(ChatColor.RED + " ■ " + ChatColor.WHITE + this.uuidManager.getName(friend) + ChatColor.GRAY + " : " + ChatColor.WHITE + friend + "\n");
-        }
+            else list.append(ChatColor.RED + " ■ " + ChatColor.WHITE + name + ChatColor.GRAY + " : " + ChatColor.WHITE + friend + "\n");
+        });
 
         menu.addButton(15, new ItemBuilder(Material.BOOK)
                 .name(ServerConstants.PRIMARY_COLOR + "Friends")

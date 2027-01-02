@@ -14,6 +14,7 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.player.PlayerUtil;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -51,41 +52,49 @@ public class LogCommand extends Command {
 
         if (args.length >= 2) {
 
-            String name = args[0];
-            UUID uuid;
-            if (!UUIDManager.UUID_PATTERN.matcher(name).matches()) uuid = uuidManager.getUUID(name);
-            else {
-                uuid = UUID.fromString(name);
-                name = uuidManager.getName(uuid);
-            }
-
-            if (uuid == null) {
-                player.sendMessage(Lang.important("Log", "Player with the name, %s, could not be found.", name));
-                return CommandReturn.EXIT;
-            }
-
-            if (name == null) {
-                player.sendMessage(Lang.important("Log", "Player with the UUID, %s, could not be found.", uuid.toString()));
-                return CommandReturn.EXIT;
-            }
-
-            Map<String, String> flags = LogSearchFlags.read(StringUtils.join(args, ' ', 1, args.length));
-            LogQuery query;
-            try {
-                query = LogSearchFlags.toQuery(uuid, flags);
-            } catch (IllegalArgumentException exception) {
-                player.sendMessage(Lang.important("Log", "%s", exception.getMessage()));
-                return CommandReturn.EXIT;
-            }
-            player.sendMessage(Lang.important("Log", "Using flags %s..", "[" + StringUtils.join(flags.entrySet(), ", ") + "]"));
-            player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
-            player.sendMessage(Lang.important("Log", "Opening thread..", name, uuid.toString()));
-            this.logManager.search(query, callback -> display(player, callback));
+            String argument = args[0];
+            boolean byUuid = UUIDManager.UUID_PATTERN.matcher(argument).matches();
+            this.logManager.getDatabase().call("look up " + argument,
+                    () -> {
+                        UUID uuid = byUuid ? UUID.fromString(argument) : uuidManager.getUUID(argument);
+                        String name = byUuid ? uuidManager.getName(uuid) : argument;
+                        return Pair.of(uuid, name);
+                    },
+                    found -> this.search(player, found.getLeft(), found.getRight(), args),
+                    failure -> player.sendMessage(Lang.important("Log", "Could not look up %s.", argument)));
 
             return CommandReturn.EXIT;
         }
 
         return CommandReturn.HELP;
+    }
+
+    private void search(SlimePlayer player, UUID uuid, String name, String[] args) {
+        if (uuid == null) {
+            player.sendMessage(Lang.important("Log", "Player with the name, %s, could not be found.", args[0]));
+            return;
+        }
+
+        if (name == null) {
+            player.sendMessage(Lang.important("Log", "Player with the UUID, %s, could not be found.", uuid.toString()));
+            return;
+        }
+
+        Map<String, String> flags = LogSearchFlags.read(StringUtils.join(args, ' ', 1, args.length));
+        LogQuery query;
+        try {
+            query = LogSearchFlags.toQuery(uuid, flags);
+        } catch (IllegalArgumentException exception) {
+            player.sendMessage(Lang.important("Log", "%s", exception.getMessage()));
+            return;
+        }
+        player.sendMessage(Lang.important("Log", "Using flags %s..", "[" + StringUtils.join(flags.entrySet(), ", ") + "]"));
+        player.sendMessage(Lang.important("Log", "Loading messages for %s (%s)..", name, uuid.toString()));
+        player.sendMessage(Lang.important("Log", "Opening thread..", name, uuid.toString()));
+        this.logManager.search(query, datas -> {
+            if (datas == null) player.sendMessage(Lang.important("Log", "The search failed."));
+            else display(player, datas);
+        });
     }
 
     @Override
@@ -99,16 +108,26 @@ public class LogCommand extends Command {
     }
 
     private void display(SlimePlayer player, List<LogData> datas) {
+        this.logManager.getDatabase().call("look up the names in a log listing",
+                () -> {
+                    Map<UUID, String> names = new HashMap<>();
+                    for (LogData data : datas) names.computeIfAbsent(data.getUUID(), uuidManager::getName);
+                    return names;
+                },
+                names -> this.list(player, datas, names),
+                failure -> player.sendMessage(Lang.important("Log", "Could not list the messages.")));
+    }
+
+    private void list(SlimePlayer player, List<LogData> datas, Map<UUID, String> names) {
         player.sendMessage(Lang.important("Log", "Closing thread.."));
-        if (datas.isEmpty() || datas.size() <= 0) {
+        if (datas.isEmpty()) {
             player.sendMessage(Lang.important("Log", "No messages were found."));
             return;
         }
         player.sendMessage(Lang.important("Log", "Listing logging:"));
         for (LogData data : datas) {
-            String name = uuidManager.getName(data.getUUID());
             player.sendMessage(Lang.important("Log",
-                    ":: [" + TimeUtil.format(data.getDate()) + "] " + name + ": " + data.getMessage()));
+                    ":: [" + TimeUtil.format(data.getDate()) + "] " + names.get(data.getUUID()) + ": " + data.getMessage()));
         }
         player.sendMessage(Lang.important("Log", "Done."));
     }

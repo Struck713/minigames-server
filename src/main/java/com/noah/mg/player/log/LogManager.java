@@ -1,9 +1,11 @@
 package com.noah.mg.player.log;
 
 import com.noah.mg.Hub;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.repository.LogRepository;
 import com.noah.mg.database.repository.LogRepository.LogQuery;
 import com.noah.mg.util.TimeUtil;
+import lombok.Getter;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -16,12 +18,14 @@ public class LogManager {
     private Logger logger = Logger.getLogger("Log");
     private Hub plugin;
     private LogRepository repository;
+    @Getter private final DatabaseExecutor database;
     private BukkitTask task;
     private final Queue<LogData> queue;
 
-    public LogManager(Hub plugin, LogRepository repository) {
+    public LogManager(Hub plugin, LogRepository repository, DatabaseExecutor database) {
         this.plugin = plugin;
         this.repository = repository;
+        this.database = database;
         this.queue = new java.util.concurrent.ConcurrentLinkedQueue<>();
         this.setup();
     }
@@ -67,8 +71,8 @@ public class LogManager {
         this.flush();
     }
 
+    /** Restarts the timer, which flushes at once, off the main thread. */
     public void force() {
-        this.flush();
         this.task.cancel();
         this.setup();
     }
@@ -78,8 +82,10 @@ public class LogManager {
         this.queue.add(logData);
     }
 
+    /** @param callback given {@code null} if the search failed. */
     public void search(LogQuery query, Consumer<List<LogData>> callback) {
-        callback.accept(this.repository.search(query));
+        this.database.call("search the logs of " + query.uuid(), () -> this.repository.search(query), callback,
+                failure -> callback.accept(null));
     }
 
     public Queue<LogData> getQueue() {

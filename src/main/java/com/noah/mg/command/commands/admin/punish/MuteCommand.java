@@ -6,11 +6,11 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.SlimeRank;
 import com.noah.mg.player.UUIDManager;
-import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentData;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.punish.PunishmentTerms;
 import com.noah.mg.util.Lang;
+import org.apache.commons.lang3.tuple.Pair;
 
 import java.time.Instant;
 import java.util.Arrays;
@@ -39,16 +39,6 @@ public class MuteCommand {
         public CommandReturn execute(SlimePlayer player, String[] args) {
             if (args.length >= 2) {
 
-                UUID uuid;
-                SlimePlayer target = this.playerManager.getByName(args[0]);
-                if (target == null) uuid = this.uuidManager.getUUID(args[0]);
-                else uuid = target.getUUID();
-
-                if (uuid == null) {
-                    player.sendMessage(Lang.important("Mute", "Player with the name, %s, could not be found.", args[0]));
-                    return CommandReturn.EXIT;
-                }
-
                 Optional<PunishmentTerms> terms;
                 try {
                     terms = PunishmentTerms.parse(Arrays.copyOfRange(args, 1, args.length));
@@ -58,18 +48,30 @@ public class MuteCommand {
                 }
                 if (terms.isEmpty()) return CommandReturn.HELP;
 
-                String reason = terms.get().reason();
-                String length = terms.get().describeLength();
-                Punishment punishment = this.punishmentManager.createMute(player, uuid, reason, terms.get().expiration(Instant.now()));
-                if (target != null) {
-                    target.sendMessage(punishment.toString());
-                    this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s %s with the reason, \"%s\"", target.getDisplayName(), player.getDisplayName(), length, reason);
-                } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s %s with the reason, \"%s\"", args[0], player.getDisplayName(), length, reason);
-
+                SlimePlayer target = this.playerManager.getByName(args[0]);
+                UUID online = target == null ? null : target.getUUID();
+                this.punishmentManager.getDatabase().call("look up " + args[0],
+                        () -> online != null ? online : this.uuidManager.getUUID(args[0]),
+                        uuid -> this.mute(player, uuid, args[0], terms.get()),
+                        failure -> player.sendMessage(Lang.important("Mute", "Could not look up %s.", args[0])));
                 return CommandReturn.EXIT;
             }
 
             return CommandReturn.HELP;
+        }
+
+        private void mute(SlimePlayer player, UUID uuid, String name, PunishmentTerms terms) {
+            if (uuid == null) {
+                player.sendMessage(Lang.important("Mute", "Player with the name, %s, could not be found.", name));
+                return;
+            }
+
+            this.punishmentManager.createMute(player, uuid, terms.reason(), terms.expiration(Instant.now()), punishment -> {
+                SlimePlayer target = this.playerManager.getByUUID(uuid);
+                if (target != null) target.sendMessage(punishment.toString());
+                String targetName = target != null ? target.getDisplayName() : name;
+                this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was muted by %s %s with the reason, \"%s\"", targetName, player.getDisplayName(), terms.describeLength(), terms.reason());
+            });
         }
     }
 
@@ -92,31 +94,36 @@ public class MuteCommand {
         @Override
         public CommandReturn execute(SlimePlayer player, String[] args) {
             if (args.length == 1) {
-                UUID uuid;
                 SlimePlayer target = this.playerManager.getByName(args[0]);
-                if (target == null) uuid = this.uuidManager.getUUID(args[0]);
-                else uuid = target.getUUID();
-
-                if (uuid == null) {
-                    player.sendMessage(Lang.important("Mute", "Player with the name, %s, could not be found.", args[0]));
-                    return CommandReturn.EXIT;
-                }
-
-                PunishmentData punishmentData = this.punishmentManager.load(uuid);
-                if (!punishmentData.isMuted()) {
-                    player.sendMessage(Lang.important("Mute", "%s is not muted.", args[0]));
-                    return CommandReturn.EXIT;
-                }
-
-                this.punishmentManager.revokeMute(uuid);
-                if (target != null) {
-                    this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was unmuted by %s.", target.getDisplayName(), player.getDisplayName());
-                } else this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was unmuted by %s.", args[0], player.getDisplayName());
-
+                UUID online = target == null ? null : target.getUUID();
+                this.punishmentManager.getDatabase().call("look up the mute of " + args[0],
+                        () -> {
+                            UUID uuid = online != null ? online : this.uuidManager.getUUID(args[0]);
+                            return Pair.of(uuid, uuid == null ? null : this.punishmentManager.load(uuid));
+                        },
+                        found -> this.unmute(player, args[0], found.getLeft(), found.getRight()),
+                        failure -> player.sendMessage(Lang.important("Mute", "Could not look up %s.", args[0])));
                 return CommandReturn.EXIT;
             }
 
             return CommandReturn.HELP;
+        }
+
+        private void unmute(SlimePlayer player, String name, UUID uuid, PunishmentData punishmentData) {
+            if (uuid == null) {
+                player.sendMessage(Lang.important("Mute", "Player with the name, %s, could not be found.", name));
+                return;
+            }
+            if (!punishmentData.isMuted()) {
+                player.sendMessage(Lang.important("Mute", "%s is not muted.", name));
+                return;
+            }
+
+            this.punishmentManager.revokeMute(player, uuid, () -> {
+                SlimePlayer target = this.playerManager.getByUUID(uuid);
+                String targetName = target != null ? target.getDisplayName() : name;
+                this.playerManager.sendStaffMessage(SlimeRank.MOD, "Mute", "%s was unmuted by %s.", targetName, player.getDisplayName());
+            });
         }
     }
 

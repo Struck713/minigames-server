@@ -48,6 +48,7 @@ import com.noah.mg.command.commands.test.ParseCommand;
 import com.noah.mg.command.commands.test.TestCommand;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.arm.Tendril;
+import com.noah.mg.database.DatabaseExecutor;
 import com.noah.mg.database.postgres.PostgresDataStore;
 import com.noah.mg.database.repository.DataStore;
 import com.noah.mg.game.GameItems;
@@ -72,6 +73,7 @@ import com.noah.mg.listeners.PlayerEditListener;
 import com.noah.mg.listeners.PlayerLoginListener;
 import com.noah.mg.listeners.PlayerStateListener;
 import com.noah.mg.menu.MenuListener;
+import com.noah.mg.player.CoinTransactions;
 import com.noah.mg.player.KitManager;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
@@ -110,6 +112,7 @@ public class Hub extends JavaPlugin {
     private GameInventory gameInventory;
 
     private DataStore dataStore;
+    private DatabaseExecutor database;
 
     @Override
     public void onEnable() {
@@ -125,20 +128,28 @@ public class Hub extends JavaPlugin {
             return;
         }
 
+        // A callback that finds the plugin disabled is dropped: there is nothing left to update.
+        this.database = new DatabaseExecutor(task -> {
+            if (this.isEnabled()) Bukkit.getScheduler().runTask(this, task);
+        }, this.getLogger());
+        CoinTransactions transactions = new CoinTransactions(this.database, this.dataStore.players(),
+                uuid -> this.playerManager.getByUUID(uuid));
+
         this.worldManager = new WorldManager();
-        this.logManager = new LogManager(this, this.dataStore.logs());
+        this.logManager = new LogManager(this, this.dataStore.logs(), this.database);
         this.messageManager = new MessageManager(this.dataStore.messages());
 
         this.playerManager = new PlayerManager(this,
                 this.dataStore.players(),
                 this.logManager,
-                this.statisticsManager = new StatisticsManager(this.dataStore.statistics()));
-        this.friendManager = new FriendManager(this.dataStore.friends());
-        this.punishmentManager = new PunishmentManager(this.dataStore.punishments(), this.playerManager);
+                this.statisticsManager = new StatisticsManager(this.dataStore.statistics(), transactions),
+                this.database);
+        this.friendManager = new FriendManager(this.dataStore.friends(), this.database);
+        this.punishmentManager = new PunishmentManager(this.dataStore.punishments(), this.playerManager, this.database);
         this.uuidManager = new UUIDManager(this.dataStore.names());
         this.commandManager = new CommandManager(this, this.playerManager, this.logManager);
-        this.cosmeticManager = new CosmeticManager(this.dataStore.cosmetics());
-        this.playerKitManager = new KitManager(this.dataStore.kits());
+        this.cosmeticManager = new CosmeticManager(this.dataStore.cosmetics(), this.database);
+        this.playerKitManager = new KitManager(this.dataStore.kits(), transactions);
 
         this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
@@ -179,9 +190,9 @@ public class Hub extends JavaPlugin {
             Bukkit.getBossBars().forEachRemaining(BossBar::removeAll);
 
             if (this.playerManager != null) {
-                // avoid concurrent modification
+                // A copy, because saving removes from the manager.
                 for (SlimePlayer player : this.playerManager.getPlayers().stream().filter(Objects::nonNull).toList()) {
-                    // One failed save must not stop everyone else's from running.
+                    // One player that cannot be saved must not stop everyone else.
                     try {
                         this.playerManager.saveAndRemove(player);
                     } catch (RuntimeException e) {
@@ -197,9 +208,10 @@ public class Hub extends JavaPlugin {
 
             if (this.worldManager != null) this.worldManager.saveWorlds();
         } finally {
-            // Always runs, so a failure above cannot lose queued logs or leak the connection pool.
+            // Always runs, so a failure above cannot lose queued writes or logs, or leak the connection pool.
             try {
-                // Stop the log timer and flush before the database closes, or logs are lost.
+                // Queued writes, then logs, which need the players those writes store.
+                if (this.database != null) this.database.shutdown();
                 if (this.logManager != null) this.logManager.shutdown();
             } finally {
                 if (this.dataStore != null) this.dataStore.close();
@@ -253,7 +265,7 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerListeners() {
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager, this.statisticsManager));
         this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
         this.registerEvents(new PlayerStateListener(this, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.playerKitManager, this.cosmeticManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));

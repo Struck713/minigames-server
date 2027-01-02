@@ -34,8 +34,17 @@ public class KitManager {
     }
 
     public void open(SlimePlayer playerData, com.noah.mg.player.KitManager playerKitManager) {
+        playerKitManager.getDatabase().call("load the kits of " + playerData.getUUID(),
+                () -> playerKitManager.load(playerData, this.game.getName()).getValue(),
+                owned -> {
+                    // They may have left the lobby, or the server, while it loaded.
+                    if (playerData.isOnline() && playerData.getGame() == this.game) this.show(playerData, playerKitManager, owned);
+                },
+                failure -> playerData.sendMessage(Lang.wrong("Kit", "Your kits could not be loaded.")));
+    }
+
+    private void show(SlimePlayer playerData, com.noah.mg.player.KitManager playerKitManager, List<String> kits) {
         Menu menu = new Menu(playerData, "Kits", (int) (Math.ceil(this.kits.size() / 9D) * 9));
-        List<String> kits = playerKitManager.load(playerData, this.game.getName()).getValue();
 
         int i = 0;
         for (Kit kit : this.getKits()) {
@@ -69,16 +78,12 @@ public class KitManager {
                     return;
                 }
 
-                if (!playerKitManager.purchase(playerData, game.getName(), kit)) {
-                    playerData.sendMessage(Lang.wrong("Kit", "You could not purchase %s.", kit.getName()));
-                    menu.close();
-                    return;
-                }
-                this.select(playerData, kit);
-
-                playerData.sendMessage(Lang.get("Kit", "You bought the kit, %s.", kit.getName()));
-                SoundUtil.send(playerData, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
                 menu.close();
+                playerKitManager.purchase(playerData, game.getName(), kit, () -> {
+                    if (playerData.getGame() == this.game) this.select(playerData, kit);
+                    playerData.sendMessage(Lang.get("Kit", "You bought the kit, %s.", kit.getName()));
+                    SoundUtil.send(playerData, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
+                }, () -> playerData.sendMessage(Lang.wrong("Kit", "You could not purchase %s.", kit.getName())));
             });
             i++;
         }
