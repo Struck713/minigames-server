@@ -52,23 +52,6 @@ public class WorldManager {
         FileUtil.write(rawJson, this.worldsFile);
     }
 
-    public void export(World world) {
-        if (WorldManager.PROTECTED.contains(world.getName())) return;
-
-        for (Player player : world.getPlayers()) teleport(player, Bukkit.getWorlds().get(0));
-        File file = new File(world.getWorldFolder(), "config.json");
-        if (!file.exists()) {
-//            String rawJson = Hub.GSON.toJson(new MapData(
-//                    world.getName(),
-//                    "Some description",
-//                    Arrays.asList("Author 1", "Author 2"),
-//                    Collections.singletonList(new MapPoint(0, 0, 0))));
-//            FileUtil.write(rawJson, file);
-        }
-
-        this.unload(world);
-    }
-
     public World create(String name, boolean newWorld) {
         World world = Bukkit.getWorld(name);
         if (world != null) return world;
@@ -112,6 +95,8 @@ public class WorldManager {
 
     public void unload(World world) {
         if (WorldManager.PROTECTED.contains(world.getName())) return;
+        // a world with players in it cannot be unloaded
+        for (Player player : world.getPlayers()) teleport(player, Bukkit.getWorlds().get(0));
         Bukkit.unloadWorld(world, true);
     }
 
@@ -183,7 +168,6 @@ public class WorldManager {
                         ChatColor.GRAY + "There are " + ChatColor.WHITE + Lang.number(world.getPlayers().size(), "player") + ChatColor.GRAY + " in this world.",
                         " ",
                         ChatColor.WHITE + "Left-click" + ChatColor.GRAY + " to teleport to this world.",
-                        ChatColor.WHITE + "Middle click" + ChatColor.GRAY + " to export this world.",
                         ChatColor.RED + "Shift-right click" + ChatColor.GRAY + " to unload this world."
                 ).build();
     }
