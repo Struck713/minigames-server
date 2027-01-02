@@ -16,8 +16,8 @@ public record ArenaBorder(double centreX, double centreZ, double startSize) {
 
     /** A border with every point inside it. */
     public static ArenaBorder around(Collection<MapPoint> points) {
-        DoubleSummaryStatistics x = points.stream().mapToDouble(MapPoint::getX).summaryStatistics();
-        DoubleSummaryStatistics z = points.stream().mapToDouble(MapPoint::getZ).summaryStatistics();
+        DoubleSummaryStatistics x = points.stream().mapToDouble(MapPoint::x).summaryStatistics();
+        DoubleSummaryStatistics z = points.stream().mapToDouble(MapPoint::z).summaryStatistics();
         double widest = Math.max(x.getMax() - x.getMin(), z.getMax() - z.getMin());
         return new ArenaBorder((x.getMin() + x.getMax()) / 2, (z.getMin() + z.getMax()) / 2, widest + 2 * MARGIN);
     }
