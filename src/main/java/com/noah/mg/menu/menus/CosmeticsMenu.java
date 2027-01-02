@@ -119,7 +119,7 @@ public class CosmeticsMenu {
                 Cosmetic displayed = this.display.get(index);
                 boolean owned = this.owned.contains(displayed.getName());
                 if (owned) this.addButton(i, displayed.getItem(true), type -> {
-                    player.setActiveCosmetic(displayed);
+                    cosmeticManager.choose(player, displayed);
                     player.sendMessage(Lang.get("Cosmetics", "Set %s as your active %s!", displayed.getName(), displayed.getType().getKey()));
                     this.close();
                 });

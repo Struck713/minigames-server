@@ -13,6 +13,6 @@ public class HatAdapter implements CosmeticAdapter {
 
     @Override
     public void destroy(Cosmetic cosmetic, SlimePlayer player) {
-
+        player.getInventory().setHelmet(null);
     }
 }

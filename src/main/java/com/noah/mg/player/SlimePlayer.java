@@ -1,7 +1,6 @@
 package com.noah.mg.player;
 
 import com.noah.mg.cosmetics.Cosmetic;
-import com.noah.mg.cosmetics.CosmeticAdapter;
 import com.noah.mg.game.Game;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.scoreboard.ScoreboardType;
@@ -14,8 +13,10 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Getter
@@ -35,7 +36,7 @@ public class SlimePlayer {
     @Setter private transient Game game;
     @Setter private transient Parkour parkour;
     @Setter private transient int parkourCheckpoint;
-    @Setter private transient List<Cosmetic> cosmetics;
+    private final transient Map<Cosmetic.Type, Cosmetic> activeCosmetics = new EnumMap<>(Cosmetic.Type.class);
 
     @Setter private transient boolean edit;
     @Setter private transient boolean muted;
@@ -53,7 +54,7 @@ public class SlimePlayer {
         this.player = null;
         this.game = null;
         this.parkour = null;
-        this.cosmetics = null;
+        this.activeCosmetics.clear();
         this.scoreboardWrapper = null;
     }
 
@@ -95,20 +96,21 @@ public class SlimePlayer {
     public boolean isOnline() { return this.player != null; }
 
     public void setActiveCosmetic(Cosmetic cosmetic) {
-        Cosmetic.Type type = cosmetic.getType();
-        this.getActiveCosmetics().stream()
-                .filter(active -> cosmetic.getType() == type)
-                .findFirst()
-                .ifPresent(activeForType -> this.cosmetics.remove(activeForType));
+        Cosmetic replaced = this.activeCosmetics.remove(cosmetic.getType());
+        if (replaced != null) replaced.getAdapter().destroy(replaced, this);
 
-        this.cosmetics.add(cosmetic);
-        final CosmeticAdapter adapter = cosmetic.getAdapter();
-        adapter.spawn(cosmetic, this);
+        // Recorded only once it has spawned, so one that fails is never destroyed or saved.
+        cosmetic.getAdapter().spawn(cosmetic, this);
+        this.activeCosmetics.put(cosmetic.getType(), cosmetic);
     }
 
-    public List<Cosmetic> getActiveCosmetics() {
-        if (this.cosmetics == null) this.cosmetics = new ArrayList<>();
-        return this.cosmetics;
+    public Collection<Cosmetic> getActiveCosmetics() {
+        return Collections.unmodifiableCollection(this.activeCosmetics.values());
+    }
+
+    public void destroyActiveCosmetics() {
+        this.activeCosmetics.values().forEach(cosmetic -> cosmetic.getAdapter().destroy(cosmetic, this));
+        this.activeCosmetics.clear();
     }
 
     public void setScoreboard(ScoreboardType type) {
