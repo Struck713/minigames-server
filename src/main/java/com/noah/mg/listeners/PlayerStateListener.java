@@ -6,7 +6,6 @@ import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.menu.GameInventory;
-import com.noah.mg.game.menu.MapVoteInventory;
 import com.noah.mg.hub.parkour.Parkour;
 import com.noah.mg.menu.menus.CosmeticsMenu;
 import com.noah.mg.menu.menus.FriendMenu;
@@ -67,8 +66,7 @@ public class PlayerStateListener implements Listener {
                 if (id == null) return;
                 switch (id) {
                     case LOBBY_VOTE:
-                        MapVoteInventory inventory = lobby.getMapVoteInventory();
-                        inventory.open(player);
+                        lobby.openMapVoteMenu(playerData);
                         break;
                     case LOBBY_KITS:
                         if (!game.hasKitManager()) {

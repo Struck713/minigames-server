@@ -30,7 +30,7 @@ import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapInformation;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.map.MapStore;
-import com.noah.mg.game.menu.MapVoteInventory;
+import com.noah.mg.game.menu.MapVoteMenu;
 import com.noah.mg.game.payout.Payout;
 import com.noah.mg.listeners.events.PlayerDataEvent;
 import com.noah.mg.player.PlayerManager;
@@ -100,8 +100,9 @@ public class GameLobby {
     @Getter private Game game;
 
     @Getter @Setter(AccessLevel.PACKAGE) private MapStore mapStore;
-    private java.util.Map<SlimePlayer, MapInformation> votes;
-    @Getter private MapVoteInventory mapVoteInventory;
+    private final MapVotes<SlimePlayer, MapInformation> votes = new MapVotes<>();
+    private final List<MapVoteMenu> openMapVoteMenus = new ArrayList<>();
+    private final Random random = new Random();
 
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
@@ -137,8 +138,6 @@ public class GameLobby {
         this.statisticsManager = statisticsManager;
 
         this.mapStore = mapStore;
-        this.votes = new HashMap<>();
-        this.mapVoteInventory = new MapVoteInventory(this.plugin, this.playerManager, this);
     }
 
     public void loop() {
@@ -348,7 +347,12 @@ public class GameLobby {
 
     public void leave(SlimePlayer player) {
         this.game.getPlayers().remove(player);
+        // a menu left open would still vote in this lobby
+        List.copyOf(this.openMapVoteMenus).stream()
+                .filter(menu -> menu.isViewedBy(player))
+                .forEach(menu -> runSafely("close the map vote of " + player.getUUID(), menu::close));
         this.votes.remove(player);
+        this.refreshMapVoteMenus();
 
         if (game.getState() != Game.State.LOBBY) {
             this.game.leave(player);
@@ -377,7 +381,8 @@ public class GameLobby {
         this.mapVoting = false;
         this.forced = false;
 
-        if (!this.votes.isEmpty()) this.votes.clear();
+        this.votes.clear();
+        this.refreshMapVoteMenus();
     }
 
     /** Forgets the chosen map too, so the next choice loads a fresh copy. */
@@ -429,32 +434,31 @@ public class GameLobby {
         }
     }
 
-    public boolean vote(SlimePlayer player, MapInformation map) {
-        if (map.equals(this.votes.get(player))) return false;
-        this.votes.put(player, map);
+    public void openMapVoteMenu(SlimePlayer player) {
+        this.openMapVoteMenus.add(new MapVoteMenu(this, player));
+    }
 
-        this.mapVoteInventory.update();
+    public void forgetMapVoteMenu(MapVoteMenu menu) {
+        this.openMapVoteMenus.remove(menu);
+    }
+
+    private void refreshMapVoteMenus() {
+        this.openMapVoteMenus.forEach(menu -> runSafely("refresh a map vote menu", menu::render));
+    }
+
+    public boolean vote(SlimePlayer player, MapInformation map) {
+        if (!this.votes.vote(player, map)) return false;
+
+        this.refreshMapVoteMenus();
         return true;
     }
 
     public MapInformation highestVoted() {
-        MapInformation top = null;
-        int topVotes = 0;
-        for (MapInformation map : this.mapStore.getMaps()) {
-            int votes = this.getVotes(map);
-            if (votes >= topVotes) {
-                top = map;
-                topVotes = votes;
-            }
-        }
-        return top;
+        return this.votes.winner(this.mapStore.getMaps(), this.random);
     }
 
     public int getVotes(MapInformation map) {
-        return (int) this.votes.values()
-                .stream()
-                .filter(map::equals)
-                .count();
+        return this.votes.count(map);
     }
 
     public void broadcast(String message) {
