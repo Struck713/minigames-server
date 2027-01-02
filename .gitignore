@@ -7,3 +7,8 @@ libs
 bin
 
 graphify-out
+
+# Editor settings, server and test logs, map backups
+.idea/
+logs/
+*.zip
