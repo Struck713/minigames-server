@@ -180,6 +180,10 @@ public class MapCommand extends Command {
 
     private void export(SlimePlayer data, Session session) {
         if (!this.isInSessionWorld(data, session)) return;
+        if (session.draft().getInformation().getDescription().isBlank()) {
+            data.sendMessage(Lang.wrong("Map", "The map needs a description first: %s", "/map description <description>"));
+            return;
+        }
 
         File folder = data.toBukkit().getWorld().getWorldFolder();
         try {
