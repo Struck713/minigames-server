@@ -40,12 +40,13 @@ public class GameCommand extends Command {
                 GameLobby lobby = this.getLobby(player);
                 if (lobby == null) return CommandReturn.EXIT;
 
-                if (lobby.force(10)) {
-                    player.sendMessage(Lang.wrong("Game", "The game has already been forced."));
-                    return CommandReturn.EXIT;
+                switch (lobby.force(10)) {
+                    case FORCED -> lobby.broadcastFormatted("%s force started the game.", player.getDisplayName());
+                    case ALREADY_FORCED -> player.sendMessage(Lang.wrong("Game", "The game has already been forced."));
+                    case NOT_ENOUGH_PLAYERS -> player.sendMessage(Lang.wrong("Game", "This game needs at least %s to start.",
+                            Lang.number(lobby.getGame().getMinPlayers(), "player")));
+                    case NO_MAPS -> player.sendMessage(Lang.wrong("Game", "This game has no maps to play on."));
                 }
-
-                lobby.broadcastFormatted("%s force started the game.", player.getDisplayName());
                 return CommandReturn.EXIT;
             }
 
