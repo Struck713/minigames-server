@@ -42,15 +42,10 @@ public class RewardsMenu extends Menu {
                 .build();
 
         this.addButton(13, dailyRewardItem, type -> {
-                if (!rewardsStats.canGetDailyReward()) {
+                if (!rewardsStats.canGetDailyReward() || !statisticsManager.claimDailyReward(playerData, rewardsStats, coins)) {
                     playerData.sendMessage(Lang.wrong("Bubba", "Please wait till tomorrow to claim this!"));
                     return;
                 }
-
-                playerData.setCoins(playerData.getCoins() + coins);
-
-                rewardsStats.setNextDailyReward();
-                statisticsManager.setRewardStatistics(playerData, rewardsStats);
 
                 playerData.sendMessage(Lang.get("Bubba", "Claimed daily reward! You received %s and %s!", Lang.number(coins, "coin"), exp + " exp"));
                 playerData.addExperience(exp);

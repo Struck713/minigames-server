@@ -69,10 +69,13 @@ public class KitManager {
                     return;
                 }
 
-                playerKitManager.add(playerData, game.getName(), kit);
+                if (!playerKitManager.purchase(playerData, game.getName(), kit)) {
+                    playerData.sendMessage(Lang.wrong("Kit", "You could not purchase %s.", kit.getName()));
+                    menu.close();
+                    return;
+                }
                 this.select(playerData, kit);
 
-                playerData.setCoins(coins - price);
                 playerData.sendMessage(Lang.get("Kit", "You bought the kit, %s.", kit.getName()));
                 SoundUtil.send(playerData, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
                 menu.close();

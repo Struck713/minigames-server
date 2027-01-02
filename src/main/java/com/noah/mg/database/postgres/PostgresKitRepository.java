@@ -41,6 +41,31 @@ class PostgresKitRepository implements KitRepository {
     }
 
     @Override
+    public boolean purchase(UUID uuid, String game, String kit, int balance, int price) {
+        return Db.write(this.dataSource, connection -> {
+            try (var charge = connection.prepareStatement("UPDATE players SET coins = ? - ? WHERE uuid = ? AND ? >= ?");
+                 var add = connection.prepareStatement(
+                         "INSERT INTO player_kits (player, game, kit) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")) {
+                charge.setInt(1, balance);
+                charge.setInt(2, price);
+                charge.setObject(3, uuid);
+                charge.setInt(4, balance);
+                charge.setInt(5, price);
+                if (charge.executeUpdate() == 0) return false;
+
+                add.setObject(1, uuid);
+                add.setString(2, game);
+                add.setString(3, kit);
+                if (add.executeUpdate() == 0) {
+                    connection.rollback(); // already owned, so undo the charge
+                    return false;
+                }
+                return true;
+            }
+        });
+    }
+
+    @Override
     public void addOwned(UUID uuid, String game, String kit) {
         Db.write(this.dataSource, connection -> {
             try (var statement = connection.prepareStatement(
