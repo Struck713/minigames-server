@@ -1,24 +1,17 @@
 package com.noah.mg.player.log;
 
 import com.noah.mg.Hub;
-import com.noah.mg.ServerConstants;
 import com.noah.mg.database.repository.LogRepository;
 import com.noah.mg.database.repository.LogRepository.LogQuery;
 import com.noah.mg.util.TimeUtil;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
-import java.util.regex.Pattern;
 
 public class LogManager {
-
-    private static final Pattern DATE_PATTERN = Pattern.compile("^\\d{2}-\\d{2}-\\d{4}$");
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM-dd-yyyy", ServerConstants.LOCALE);
 
     private Logger logger = Logger.getLogger("Log");
     private Hub plugin;
@@ -85,18 +78,8 @@ public class LogManager {
         this.queue.add(logData);
     }
 
-    public void search(UUID uuid, Map<String, String> flags, Consumer<List<LogData>> callback) {
-        int limit = 20;
-        if (flags.containsKey("limit")) limit = Integer.parseInt(flags.get("limit"));
-
-        String message = flags.containsKey("message") ? flags.get("message") : null;
-
-        LocalDate date = null;
-        if (flags.containsKey("date") && DATE_PATTERN.matcher(flags.get("date")).matches()) {
-            date = LocalDate.parse(flags.get("date"), DATE_FORMAT);
-        }
-
-        callback.accept(this.repository.search(new LogQuery(uuid, message, date, limit)));
+    public void search(LogQuery query, Consumer<List<LogData>> callback) {
+        callback.accept(this.repository.search(query));
     }
 
     public Queue<LogData> getQueue() {
