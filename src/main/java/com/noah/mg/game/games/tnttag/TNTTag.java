@@ -2,8 +2,6 @@ package com.noah.mg.game.games.tnttag;
 
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
@@ -14,7 +12,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Skull;
@@ -31,8 +28,6 @@ import com.noah.mg.game.games.tnttag.kit.JumperKit;
 import com.noah.mg.game.games.tnttag.kit.SpeedDemonKit;
 import com.noah.mg.game.kit.Kit;
 import com.noah.mg.game.kit.KitManager;
-import com.noah.mg.game.map.Map;
-import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.RandomUtil;
@@ -80,15 +75,7 @@ public class TNTTag extends Game {
     @Override
     public void start() {
 
-        Map map = this.getMap();
-        World world = map.getWorld();
-        List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
-
-        for (SlimePlayer player : this.getAlive()) {
-            MapPoint point = RandomUtil.random(filePoints);
-            player.teleport(point.toLocation(world));
-            filePoints.remove(point);
-        }
+        this.teleportAliveToSpawns();
 
         this.tagged = null;
         this.tagTime = TAG_DELAY;

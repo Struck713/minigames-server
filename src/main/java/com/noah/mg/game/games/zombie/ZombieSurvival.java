@@ -65,18 +65,11 @@ public class ZombieSurvival extends Game {
 
         this.setTimeMode(true);
 
-        Map map = this.getMap();
-        World world = map.getWorld();
-        List<MapPoint> filePoints = new ArrayList<>(map.getPoints());
-
         this.wave = 1;
         this.gems = new HashMap<>();
 
+        this.teleportAliveToSpawns();
         for (SlimePlayer player : this.getAlive()) {
-            MapPoint point = RandomUtil.random(filePoints);
-            player.teleport(point.toLocation(world));
-            filePoints.remove(point);
-
             this.gems.put(player, 0);
             this.bossBar.addPlayer(player.toBukkit());
             this.gunManager.give(player, GunSingleShot.INSTANCE);

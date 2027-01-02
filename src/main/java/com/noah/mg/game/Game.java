@@ -3,6 +3,7 @@ package com.noah.mg.game;
 import com.noah.mg.Hub;
 import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
+import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.payout.Payout;
 import com.noah.mg.game.payout.PayoutItem;
 import com.noah.mg.game.payout.PayoutMultiplier;
@@ -182,6 +183,15 @@ public abstract class Game {
         if (reason != null) this.sendGameMessage(ChatColor.WHITE + bukkitPlayer.getName() + " " + ChatColor.GRAY + reason);
 
         this.alive.remove(player);
+    }
+
+    /** Teleports every living player to one of the map's spawns. */
+    public void teleportAliveToSpawns() {
+        List<MapPoint> spawns = SpawnAssignment.assign(
+                this.map.getPoints(), this.alive.size(), RandomUtil.RANDOM, this.map.getInformation().getName());
+        for (int i = 0; i < this.alive.size(); i++) {
+            this.alive.get(i).teleport(spawns.get(i).toLocation(this.map.getWorld()));
+        }
     }
 
     public void setWinners(SlimePlayer... winners) { this.setWinners(Arrays.asList(winners)); }
