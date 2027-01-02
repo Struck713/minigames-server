@@ -35,7 +35,6 @@ import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.statistics.StatisticsManager;
 import com.noah.mg.scoreboard.ScoreboardWrapper;
-import com.noah.mg.util.Events;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemId;
@@ -328,7 +327,7 @@ public class GameLobby {
         this.giveLobbyHotbar(bukkitPlayer);
 
         this.broadcastFormatted("%s joined the lobby.", player.getDisplayName());
-        Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
+        Bukkit.getPluginManager().callEvent(new PlayerDataEvent(player, PlayerDataEvent.Status.JOIN_GAME));
     }
 
     public void leave(SlimePlayer player) {
@@ -351,7 +350,7 @@ public class GameLobby {
         this.broadcastFormatted("%s left the lobby.", player.getDisplayName());
 
         player.setGame(null);
-        Events.call(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
+        Bukkit.getPluginManager().callEvent(new PlayerDataEvent(player, PlayerDataEvent.Status.QUIT_GAME));
     }
 
     public void reset() {

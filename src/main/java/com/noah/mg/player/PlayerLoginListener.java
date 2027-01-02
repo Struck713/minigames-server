@@ -32,7 +32,6 @@ import com.noah.mg.player.log.LogManager;
 import com.noah.mg.player.punish.Punishment;
 import com.noah.mg.player.punish.PunishmentManager;
 import com.noah.mg.player.statistics.StatisticsManager;
-import com.noah.mg.util.Events;
 import com.noah.mg.util.player.PlayerUtil;
 import com.noah.mg.util.player.TitleUtil;
 
@@ -151,7 +150,7 @@ public class PlayerLoginListener implements Listener {
         this.pendingLogins.discard(player.getUniqueId());
         SlimePlayer playerData = this.playerManager.getByPlayer(player);
         if (playerData == null) return;
-        Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.QUIT_SERVER));
+        Bukkit.getPluginManager().callEvent(new PlayerDataEvent(playerData, PlayerDataEvent.Status.QUIT_SERVER));
     }
 
     @EventHandler
@@ -208,7 +207,7 @@ public class PlayerLoginListener implements Listener {
         if (status == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
             SlimePlayer playerData = this.playerManager.getByPlayer(player);
             if (playerData == null) return;
-            Events.call(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
+            Bukkit.getPluginManager().callEvent(new PlayerDataEvent(playerData, PlayerDataEvent.Status.JOIN_SERVER));
             return;
         }
 

@@ -9,11 +9,11 @@ import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.player.SlimePlayer;
+import com.noah.mg.util.RandomUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import com.noah.mg.util.item.ItemId;
 import com.noah.mg.util.item.ItemUtil;
 import com.noah.mg.util.world.BlockUtil;
-import com.noah.mg.util.world.Cuboid;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -78,14 +78,24 @@ public class IceBall extends Game {
         MapPoint a = filePoints.get(0);
         MapPoint b = filePoints.get(1);
 
-        Cuboid region = new Cuboid(a.toLocation(world), b.toLocation(world));
         for (SlimePlayer player : this.getAlive()) {
-            Location location = region.getRandom();
+            Location location = randomFloorLocation(world, a, b);
             player.teleport(location);
             player.getInventory().setItem(0, BOW);
         }
 
         this.getKitManager().applyAll();
+    }
+
+    /** A block on the floor of the box between two corners. */
+    private static Location randomFloorLocation(World world, MapPoint a, MapPoint b) {
+        return new Location(world, randomBetween(a.x(), b.x()), Math.min(a.y(), b.y()), randomBetween(a.z(), b.z()));
+    }
+
+    private static int randomBetween(double a, double b) {
+        int low = (int) Math.min(a, b);
+        int high = (int) Math.max(a, b);
+        return low == high ? low : RandomUtil.random(low, high);
     }
 
     private int arrows;

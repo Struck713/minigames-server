@@ -81,7 +81,7 @@ public class ZombieSurvival extends Game {
         for (SlimePlayer player : this.getAlive()) {
             this.gems.put(player, 0);
             this.bossBar.addPlayer(player.toBukkit());
-            this.gunManager.give(player, GunSingleShot.INSTANCE);
+            this.gunManager.give(player, Gun.SINGLE_SHOT);
         }
 
         this.zombies = new ArrayList<>();
