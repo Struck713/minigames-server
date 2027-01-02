@@ -3,20 +3,19 @@ package com.noah.mg.game;
 import com.noah.mg.ServerConstants;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
-import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import org.bukkit.entity.Player;
 
 public class GameJoinCommand extends Command {
 
-    private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private GameManager gameManager;
     private GameItems gameItem;
 
-    public GameJoinCommand(PlayerManager playerManager, GameManager gameManager, GameItems gameItem) {
+    public GameJoinCommand(PlayerTransport playerTransport, GameManager gameManager, GameItems gameItem) {
         super(gameItem.getName().replaceAll(" ", "").toLowerCase(ServerConstants.LOCALE));
-        this.playerManager = playerManager;
+        this.playerTransport = playerTransport;
         this.gameManager = gameManager;
         this.gameItem = gameItem;
     }
@@ -30,7 +29,7 @@ public class GameJoinCommand extends Command {
             return CommandReturn.EXIT;
         }
         GameLobby first = found.get(0);
-        this.playerManager.transport(player, first);
+        this.playerTransport.sendToLobby(player, first);
         return CommandReturn.EXIT;
     }
 }

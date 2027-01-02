@@ -1,6 +1,7 @@
 package com.noah.mg.player.friends;
 
 import com.noah.mg.ServerConstants;
+import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.menu.Menu;
 import com.noah.mg.menu.Page;
 import com.noah.mg.player.PlayerHead;
@@ -55,6 +56,7 @@ public class FriendMenu extends Menu {
             .build();
 
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
@@ -65,11 +67,13 @@ public class FriendMenu extends Menu {
 
     public FriendMenu(SlimePlayer playerData,
                       PlayerManager playerManager,
+                      PlayerTransport playerTransport,
                       UUIDManager uuidManager,
                       FriendManager friendManager,
                       StatisticsManager statisticsManager) {
         super(playerData, "Friends", 36);
         this.playerManager = playerManager;
+        this.playerTransport = playerTransport;
         this.uuidManager = uuidManager;
         this.friendManager = friendManager;
         this.statisticsManager = statisticsManager;
@@ -202,7 +206,7 @@ public class FriendMenu extends Menu {
                         this.playerData.sendMessage(Lang.wrong("Friend", "%s is not online!", friend.name()));
                         return;
                     }
-                    this.playerManager.transport(this.playerData, player);
+                    this.playerTransport.sendToPlayer(this.playerData, player);
                     this.close();
                 });
     }

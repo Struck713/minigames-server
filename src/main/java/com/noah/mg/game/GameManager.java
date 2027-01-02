@@ -28,13 +28,15 @@ public class GameManager {
     private final ExecutorService mapCopyExecutor = Executors.newSingleThreadExecutor(task -> new Thread(task, "map-copy"));
     private Hub plugin;
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private StatisticsManager statisticsManager;
     private java.util.Map<GameItems, GameLobbyCollection> lobbies;
     private BukkitTask boosterRotator;
 
-    public GameManager(Hub plugin, PlayerManager playerManager, StatisticsManager statisticsManager) {
+    public GameManager(Hub plugin, PlayerManager playerManager, PlayerTransport playerTransport, StatisticsManager statisticsManager) {
         this.plugin = plugin;
         this.playerManager = playerManager;
+        this.playerTransport = playerTransport;
         this.statisticsManager = statisticsManager;
         this.lobbies = new HashMap<>();
         this.plugin.registerEvents(new PlayerGameListener(this.playerManager));
@@ -86,7 +88,7 @@ public class GameManager {
             return;
         }
 
-        this.playerManager.transport(player, lobby);
+        this.playerTransport.sendToLobby(player, lobby);
     }
 
     public GameLobby find(GameItems gameItem, int id) {

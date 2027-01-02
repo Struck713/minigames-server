@@ -37,7 +37,7 @@ class PunishmentManagerTest {
     private final Map<UUID, SlimePlayer> onlinePlayers = new HashMap<>();
     // Callbacks run on the database thread here, so waiting for the queue waits for them too.
     private final DatabaseExecutor database = new DatabaseExecutor(Runnable::run, Logger.getLogger("PunishmentManagerTest"));
-    private final PlayerManager playerManager = new PlayerManager(null, null, null, null, null) {
+    private final PlayerManager playerManager = new PlayerManager(null, null, null) {
         @Override
         public SlimePlayer getByUUID(UUID uuid) { return onlinePlayers.get(uuid); }
     };
@@ -84,7 +84,7 @@ class PunishmentManagerTest {
             @Override
             public void setTimeStatistics(SlimePlayer player, TimeStatistics stats) { }
         };
-        PlayerManager joiningPlayers = new PlayerManager(null, null, null, statisticsManager, this.database);
+        PlayerManager joiningPlayers = new PlayerManager(null, statisticsManager, this.database);
         Punishment mute = new Punishment(this.staff.getUUID(), "Staff", Punishment.Type.MUTED, "spam",
                 Date.from(Instant.now().plusSeconds(60)), new Date());
 

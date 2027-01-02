@@ -3,6 +3,7 @@ package com.noah.mg.player.friends;
 import com.google.common.collect.ImmutableList;
 import com.noah.mg.command.Command;
 import com.noah.mg.command.CommandReturn;
+import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.player.PlayerManager;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.player.UUIDManager;
@@ -17,16 +18,19 @@ import java.util.UUID;
 public class FriendCommand extends Command {
 
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
 
     public FriendCommand(PlayerManager playerManager,
+                         PlayerTransport playerTransport,
                          UUIDManager uuidManager,
                          FriendManager friendManager,
                          StatisticsManager statisticsManager) {
         super("friend", Lang.helpMenu("Friend", "/friend list", "/friend add <name>", "/friend remove <name>"));
         this.playerManager = playerManager;
+        this.playerTransport = playerTransport;
         this.uuidManager = uuidManager;
         this.friendManager = friendManager;
         this.statisticsManager = statisticsManager;
@@ -37,7 +41,7 @@ public class FriendCommand extends Command {
 
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("list")) {
-                new FriendMenu(player, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager);
+                new FriendMenu(player, this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager);
                 return CommandReturn.EXIT;
             }
         }

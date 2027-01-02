@@ -42,6 +42,7 @@ import com.noah.mg.game.GameItems;
 import com.noah.mg.game.GameJoinCommand;
 import com.noah.mg.game.GameLobbyCollection;
 import com.noah.mg.game.GameManager;
+import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.game.map.MapCommand;
 import com.noah.mg.game.map.MapPoint;
@@ -95,6 +96,7 @@ public class Hub extends JavaPlugin {
     private static final long AUTOSAVE_TICKS = 20L * 60 * 5;
 
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private CommandManager commandManager;
     private StatisticsManager statisticsManager;
     private FriendManager friendManager;
@@ -141,11 +143,10 @@ public class Hub extends JavaPlugin {
         this.logManager = new LogManager(this, this.dataStore.logs(), this.database);
         this.messageManager = new MessageManager(this.dataStore.messages());
 
-        this.playerManager = new PlayerManager(this,
-                this.dataStore.players(),
-                this.logManager,
+        this.playerManager = new PlayerManager(this.dataStore.players(),
                 this.statisticsManager = new StatisticsManager(this.dataStore.statistics(), transactions),
                 this.database);
+        this.playerTransport = new PlayerTransport(this, this.playerManager, this.logManager);
         this.friendManager = new FriendManager(this.dataStore.friends(), this.playerManager, this.database);
         this.punishmentManager = new PunishmentManager(this.dataStore.punishments(), this.playerManager, this.database);
         this.uuidManager = new UUIDManager(this.dataStore.names());
@@ -153,8 +154,8 @@ public class Hub extends JavaPlugin {
         this.cosmeticManager = new CosmeticManager(this.dataStore.cosmetics(), this.database);
         this.ownedKitManager = new OwnedKitManager(this.dataStore.kits(), transactions);
 
-        this.gameManager = new GameManager(this, this.playerManager, this.statisticsManager);
-        this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
+        this.gameManager = new GameManager(this, this.playerManager, this.playerTransport, this.statisticsManager);
+        this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager, this.playerTransport);
 
         new ScoreboardUpdater(this.playerManager).runTaskTimer(this, 0L, 20L);
         // Puts the experience bar back after something has reset the player.
@@ -236,7 +237,7 @@ public class Hub extends JavaPlugin {
         this.commandManager.register(new StaffChatCommand(this.playerManager));
         this.commandManager.register(new AnnounceCommand());
         this.commandManager.register(new ServerCommand());
-        this.commandManager.register(new SendCommand(this.playerManager));
+        this.commandManager.register(new SendCommand(this.playerManager, this.playerTransport));
         this.commandManager.register(new ListCommand());
 
         // punishment
@@ -248,14 +249,14 @@ public class Hub extends JavaPlugin {
 
         //player
         this.commandManager.register(new HelpCommand(this.playerManager));
-        this.commandManager.register(new HubCommand(this.playerManager));
+        this.commandManager.register(new HubCommand(this.playerTransport));
         this.commandManager.register(new HeyCommand());
         this.commandManager.register(new ParkourCommand(this.parkourManager));
         this.commandManager.register(new MessageCommand.Send(this.playerManager));
         this.commandManager.register(new MessageCommand.Reply(this.playerManager));
         this.commandManager.register(new CrateCommand(this.cosmeticManager));
-        this.commandManager.register(new FriendCommand(this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager));
-        GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerManager, this.gameManager, gameItem)));
+        this.commandManager.register(new FriendCommand(this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager));
+        GameItems.all(gameItem -> this.commandManager.register(new GameJoinCommand(this.playerTransport, this.gameManager, gameItem)));
 
         //test
         if (this.getConfig().getBoolean("test-commands")) {
@@ -266,9 +267,9 @@ public class Hub extends JavaPlugin {
     }
 
     public void registerListeners() {
-        this.registerEvents(new PlayerLoginListener(this.playerManager, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager, this.statisticsManager));
+        this.registerEvents(new PlayerLoginListener(this.playerManager, this.playerTransport, this.uuidManager, this.logManager, this.cosmeticManager, this.punishmentManager, this.statisticsManager));
         this.registerEvents(new PlayerChatListener(this.playerManager, this.logManager));
-        this.registerEvents(new PlayerStateListener(this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager, this.ownedKitManager, this.cosmeticManager, this.gameInventory));
+        this.registerEvents(new PlayerStateListener(this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager, this.ownedKitManager, this.cosmeticManager, this.gameInventory));
         this.registerEvents(new PlayerEditListener(this.playerManager));
 
         this.registerEvents(this.commandManager);
@@ -316,7 +317,7 @@ public class Hub extends JavaPlugin {
         this.gameManager.startBoostRotator(this.interactableManager);
 
         World gameLobby = Bukkit.getWorld(ServerConstants.GAMELOBBY_WORLD);
-        this.interactableManager.create(new GameLeavePortal(this, this.playerManager, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
+        this.interactableManager.create(new GameLeavePortal(this, this.playerTransport, new Location(gameLobby, 11.5, 62, -1.5, 90f, 0f)));
     }
 
     public void registerEvents(final Listener listener) {

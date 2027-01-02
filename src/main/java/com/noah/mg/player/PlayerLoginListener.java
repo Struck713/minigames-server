@@ -26,6 +26,7 @@ import com.noah.mg.cosmetics.Cosmetic;
 import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameItems;
+import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.hub.HubItems;
 import com.noah.mg.hub.LobbyScoreboard;
 import com.noah.mg.player.log.LogData;
@@ -39,6 +40,7 @@ import com.noah.mg.util.player.TitleUtil;
 public class PlayerLoginListener implements Listener {
 
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private UUIDManager uuidManager;
     private PunishmentManager punishmentManager;
     private CosmeticManager cosmeticManager;
@@ -51,12 +53,14 @@ public class PlayerLoginListener implements Listener {
     private final PendingLogins<LoginData> pendingLogins = new PendingLogins<>(TimeUnit.MINUTES.toMillis(5));
 
     public PlayerLoginListener(PlayerManager playerManager,
+                               PlayerTransport playerTransport,
                                UUIDManager uuidManager,
                                LogManager logManager,
                                CosmeticManager cosmeticManager,
                                PunishmentManager punishmentManager,
                                StatisticsManager statisticsManager) {
         this.playerManager = playerManager;
+        this.playerTransport = playerTransport;
         this.uuidManager = uuidManager;
         this.punishmentManager = punishmentManager;
         this.cosmeticManager = cosmeticManager;
@@ -139,7 +143,7 @@ public class PlayerLoginListener implements Listener {
 
         // resource pack!
         player.setResourcePack(ServerConstants.RESOURCE_PACK, ServerConstants.RESOURCE_PACK_HASH, "Please accept the resource pack.", true);
-        this.playerManager.updateVisibility(playerData);
+        this.playerTransport.updateVisibility(playerData);
     }
 
     @EventHandler

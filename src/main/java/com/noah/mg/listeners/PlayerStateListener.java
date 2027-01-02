@@ -5,6 +5,7 @@ import com.noah.mg.cosmetics.CosmeticManager;
 import com.noah.mg.cosmetics.CosmeticsMenu;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
+import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.game.kit.KitMenu;
 import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.game.menu.GameInventory;
@@ -38,6 +39,7 @@ import org.bukkit.inventory.ItemStack;
 public class PlayerStateListener implements Listener {
 
     private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
@@ -114,7 +116,7 @@ public class PlayerStateListener implements Listener {
             switch (id) {
                 case HUB_COSMETICS: new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
                 case HUB_GAME_SELECTOR: this.gameInventory.openInventory(player); break;
-                case HUB_FRIENDS: new FriendMenu(playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
+                case HUB_FRIENDS: new FriendMenu(playerData, this.playerManager, this.playerTransport, this.uuidManager, this.friendManager, this.statisticsManager); break;
                 case HUB_PROFILE: new StatisticsMenu(playerData, this.statisticsManager, this.ownedKitManager); break;
             }
         }

@@ -37,7 +37,7 @@ class FriendManagerTest {
         @Override public void denyRequest(UUID denier, UUID requester) { }
         @Override public void remove(UUID player, UUID other) { throw new IllegalStateException("the database is down"); }
     };
-    private final PlayerManager playerManager = new PlayerManager(null, null, null, null, null) {
+    private final PlayerManager playerManager = new PlayerManager(null, null, null) {
         @Override public SlimePlayer getByUUID(UUID uuid) { return uuid.equals(online.getUUID()) ? online : null; }
     };
     private final DatabaseExecutor database = new DatabaseExecutor(Runnable::run, Logger.getLogger("FriendManagerTest"));

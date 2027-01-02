@@ -11,21 +11,21 @@ import org.bukkit.entity.Villager;
 import org.bukkit.scheduler.BukkitTask;
 
 import com.noah.mg.Hub;
-import com.noah.mg.player.PlayerManager;
+import com.noah.mg.game.PlayerTransport;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.world.EntityUtil;
 
 public class GameLeavePortal extends Portal {
 
-    private PlayerManager playerManager;
+    private PlayerTransport playerTransport;
     private BukkitTask task;
 
     private ArmorStand header;
     private LivingEntity entity;
 
-    public GameLeavePortal(Hub plugin, PlayerManager playerManager, Location location) {
+    public GameLeavePortal(Hub plugin, PlayerTransport playerTransport, Location location) {
         super(plugin, location);
-        this.playerManager = playerManager;
+        this.playerTransport = playerTransport;
     }
 
     @Override
@@ -45,7 +45,7 @@ public class GameLeavePortal extends Portal {
 
     @Override
     public void activate(SlimePlayer playerData) {
-        this.playerManager.transport(playerData);
+        this.playerTransport.sendToHub(playerData);
     }
 
     @Override
