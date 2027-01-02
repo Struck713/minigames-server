@@ -122,15 +122,22 @@ public abstract class Game {
     public abstract void update();
     public abstract void stop();
 
+    // The hooks below that return a boolean answer one question: should the Bukkit event be cancelled?
+    // True stops what the player did, false lets it happen.
+
     /**
      * This event is executed when a player leaves mid-game
      * @param data the player who left
      */
     public void leave(SlimePlayer data) {}
 
+    /** @return true to cancel damage dealt by another player */
     public boolean playerDamage(SlimePlayer player, SlimePlayer attacker, double damage) { return !this.doDamage; }
+
+    /** @return true to cancel damage with no attacking player, such as a fall */
     public boolean playerDamage(SlimePlayer player, double damage) { return !this.doDamage; }
-    public boolean playerDeath(SlimePlayer playerData, SlimePlayer killer) { return !this.doDamage; }
+
+    /** @return true to cancel the movement */
     public boolean playerMove(SlimePlayer playerData) { return false; }
 
     /**
@@ -147,6 +154,7 @@ public abstract class Game {
     /** An alive player selected another hotbar slot. */
     public void playerChangeHeldItem(SlimePlayer playerData) {}
 
+    /** @return true to cancel the interaction with the block */
     public boolean playerInteractAtBlock(SlimePlayer playerData, Block block) { return false; }
 
     /**
@@ -155,15 +163,25 @@ public abstract class Game {
      */
     public boolean playerInteractAtBlock(SlimePlayer playerData, PlayerGameListener.ClickType type, Block block) { return this.playerInteractAtBlock(playerData, block); }
 
+    /** @return true to cancel using the held item */
     public boolean playerInteractWithItem(SlimePlayer playerData, PlayerGameListener.ClickType type, ItemStack itemStack) { return false; }
+
+    /** @return true to leave the item on the ground */
     public boolean playerPickupItem(SlimePlayer playerData, Item item) { return !this.canDropItems(); }
 
+    /** @return true to stop the projectile being launched */
     public boolean playerLaunchProjectile(SlimePlayer player, Projectile projectile) { return true; }
+
+    /** @return true to cancel the hit on {@code target} or {@code block}, whichever is not null */
     public boolean playerHitProjectile(SlimePlayer player, Projectile projectile, Entity target, Block block) { return true; }
 
+    /** @return true to cancel damage a player deals to a creature */
     public boolean entityDamage(SlimePlayer player, LivingEntity entity, double damage) { return !this.doDamage; }
+
+    /** @return true to cancel the hit that would kill a creature, keeping it alive */
     public boolean entityDeath(SlimePlayer player, LivingEntity entity) { return !this.doDamage; }
 
+    /** @return true to keep the player in the vehicle */
     public boolean vehicleExit(SlimePlayer playerData) {
         return true;
     }
