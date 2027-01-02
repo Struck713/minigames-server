@@ -2,6 +2,7 @@ package com.noah.mg.player.statistics;
 
 import com.noah.mg.Hub;
 import com.noah.mg.ServerConstants;
+import com.noah.mg.database.KitRepository.OwnedKits;
 import com.noah.mg.game.GameItems;
 import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.menu.Menu;
@@ -11,7 +12,6 @@ import com.noah.mg.util.Lang;
 import com.noah.mg.util.TimeUtil;
 import com.noah.mg.util.item.ItemBuilder;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 
@@ -23,7 +23,7 @@ public class StatisticsMenu extends Menu {
 
     private static final String SPACER = StringUtils.repeat(" ", 5);
 
-    public StatisticsMenu(Hub plugin, SlimePlayer playerData, StatisticsManager statisticsManager, OwnedKitManager playerKitManager) {
+    public StatisticsMenu(Hub plugin, SlimePlayer playerData, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager) {
         super(playerData, "My Profile", 45);
 
         AsyncUtil.runAsync(plugin,
@@ -32,7 +32,7 @@ public class StatisticsMenu extends Menu {
                                 .map(item -> new GameSummary(
                                         item,
                                         statisticsManager.getGameStatistic(playerData, item.getName()),
-                                        playerKitManager.load(playerData, item.getName())))
+                                        ownedKitManager.load(playerData, item.getName())))
                                 .toList(),
                         statisticsManager.getTimeStatistic(playerData)),
                 profile -> {
@@ -65,7 +65,7 @@ public class StatisticsMenu extends Menu {
     private void addGameButton(int position, GameSummary game) {
         GameItems item = game.game();
         StatisticsManager.GameStatistics stats = game.statistics();
-        Pair<String, List<String>> kits = game.kits();
+        OwnedKits kits = game.kits();
         // seven to a row, leaving the border empty
         this.addButton(10 + position / 7 * 9 + position % 7,
                 new ItemBuilder(item.getMaterial())
@@ -77,15 +77,15 @@ public class StatisticsMenu extends Menu {
                                 ChatColor.GRAY + "Losses: " + ChatColor.WHITE + stats.getLosses() + ChatColor.GRAY + " (" + Lang.NUMBER_FORMAT.format(stats.getLosePercentage()) + "%)",
                                 " ",
                                 " ",
-                                ChatColor.GRAY + "Default Kit: " + ChatColor.WHITE + (kits.getKey() == null ? "None" : kits.getKey()),
-                                ChatColor.GRAY + "Kits: " + ChatColor.WHITE + Lang.list(kits.getValue()),
+                                ChatColor.GRAY + "Default Kit: " + ChatColor.WHITE + (kits.defaultKit() == null ? "None" : kits.defaultKit()),
+                                ChatColor.GRAY + "Kits: " + ChatColor.WHITE + Lang.list(kits.owned()),
                                 " "
                         ).build(),
                 Menu.EMPTY
         );
     }
 
-    private record GameSummary(GameItems game, StatisticsManager.GameStatistics statistics, Pair<String, List<String>> kits) { }
+    private record GameSummary(GameItems game, StatisticsManager.GameStatistics statistics, OwnedKits kits) { }
 
     private record Profile(List<GameSummary> games, StatisticsManager.TimeStatistics timeStatistics) { }
 

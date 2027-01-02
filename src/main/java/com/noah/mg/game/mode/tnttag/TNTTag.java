@@ -66,7 +66,6 @@ public class TNTTag extends Game {
 
         this.setGameScoreboard(new TNTTagScoreboard(this));
         this.setKitManager(new KitManager(
-                this,
                 new DefaultKit(),
                 new SpeedDemonKit(),
                 new JumperKit()

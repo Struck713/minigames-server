@@ -57,7 +57,6 @@ public class IceBall extends Game {
         this.setGameScoreboard(new IceBallScoreboard(this));
 
         this.setKitManager(new KitManager(
-                this,
                 KitManager.DEFAULT_KIT,
                 new LeaperKit(),
                 new HotSwapKit(this)

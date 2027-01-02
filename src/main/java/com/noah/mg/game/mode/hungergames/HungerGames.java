@@ -8,7 +8,6 @@ import com.noah.mg.game.kit.KitManager;
 import com.noah.mg.game.map.Map;
 import com.noah.mg.game.map.MapPoint;
 import com.noah.mg.game.mode.hungergames.LootTable.LootItem;
-import com.noah.mg.game.mode.tnttag.DefaultKit;
 import com.noah.mg.player.SlimePlayer;
 import com.noah.mg.util.Lang;
 import com.noah.mg.util.world.BlockUtil;
@@ -161,9 +160,7 @@ public class HungerGames extends Game {
                 "Fight for victory in an ever-shrinking arena, form alliances, and emerge as the ultimate survivor.");
 
         this.setGameScoreboard(new HungerGamesScoreboard(this));
-        this.setKitManager(new KitManager(
-                this,
-                new DefaultKit()));
+        this.setKitManager(new KitManager(KitManager.DEFAULT_KIT));
     }
 
     @Override

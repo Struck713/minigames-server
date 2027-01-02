@@ -7,6 +7,7 @@ import com.noah.mg.cosmetics.CosmeticsMenu;
 import com.noah.mg.game.Game;
 import com.noah.mg.game.GameLobby;
 import com.noah.mg.game.PlayerGameListener;
+import com.noah.mg.game.kit.KitMenu;
 import com.noah.mg.game.kit.OwnedKitManager;
 import com.noah.mg.game.menu.GameInventory;
 import com.noah.mg.hub.parkour.Parkour;
@@ -43,7 +44,7 @@ public class PlayerStateListener implements Listener {
     private UUIDManager uuidManager;
     private FriendManager friendManager;
     private StatisticsManager statisticsManager;
-    private OwnedKitManager playerKitManager;
+    private OwnedKitManager ownedKitManager;
     private CosmeticManager cosmeticsManager;
     private GameInventory gameInventory;
 
@@ -78,8 +79,7 @@ public class PlayerStateListener implements Listener {
                             player.sendMessage(Lang.get("Kits", "There are no kits for this game."));
                             break;
                         }
-                        com.noah.mg.game.kit.KitManager kitManager = game.getKitManager();
-                        kitManager.open(playerData, this.playerKitManager);
+                        KitMenu.open(playerData, game, this.ownedKitManager);
                         break;
                     case LOBBY_HOW_TO_PLAY: game.showInformation(playerData); break;
                 }
@@ -118,7 +118,7 @@ public class PlayerStateListener implements Listener {
                 case HUB_COSMETICS: new CosmeticsMenu.Main(this.cosmeticsManager, playerData); break;
                 case HUB_GAME_SELECTOR: this.gameInventory.openInventory(player); break;
                 case HUB_FRIENDS: new FriendMenu(this.plugin, playerData, this.playerManager, this.uuidManager, this.friendManager, this.statisticsManager); break;
-                case HUB_PROFILE: new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.playerKitManager); break;
+                case HUB_PROFILE: new StatisticsMenu(this.plugin, playerData, this.statisticsManager, this.ownedKitManager); break;
             }
         }
 

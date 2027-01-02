@@ -1,16 +1,15 @@
 package com.noah.mg.game.kit;
 
 import com.noah.mg.database.DatabaseExecutor;
-import com.noah.mg.database.KitRepository.OwnedKits;
 import com.noah.mg.database.KitRepository;
+import com.noah.mg.database.KitRepository.OwnedKits;
 import com.noah.mg.player.CoinTransactions;
 import com.noah.mg.player.SlimePlayer;
 import lombok.AllArgsConstructor;
-import org.apache.commons.lang3.tuple.Pair;
 
-import java.util.List;
 import java.util.UUID;
 
+/** The kits players own across games. {@link KitManager} holds what they picked for one. */
 @AllArgsConstructor
 public class OwnedKitManager {
 
@@ -27,9 +26,8 @@ public class OwnedKitManager {
 
     public DatabaseExecutor getDatabase() { return this.transactions.getDatabase(); }
 
-    public Pair<String, List<String>> load(SlimePlayer player, String gameName) {
-        OwnedKits owned = this.repository.find(player.getUUID(), gameName);
-        return Pair.of(owned.defaultKit(), owned.owned());
+    public OwnedKits load(SlimePlayer player, String gameName) {
+        return this.repository.find(player.getUUID(), gameName);
     }
 
 }

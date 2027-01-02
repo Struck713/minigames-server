@@ -119,7 +119,6 @@ public class BlockHunt extends Game {
 
         this.setGameScoreboard(new BlockHuntScoreboard(this));
         this.setKitManager(new KitManager(
-                this,
                 KitManager.DEFAULT_KIT,
                 new SprinterKit(),
                 new JesterKit()

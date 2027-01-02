@@ -33,17 +33,17 @@ public class ProfileCommand extends Command {
     private UUIDManager uuidManager;
     private PlayerManager playerManager;
     private StatisticsManager statisticsManager;
-    private OwnedKitManager playerKitManager;
+    private OwnedKitManager ownedKitManager;
     private FriendManager friendManager;
     private PunishmentManager punishmentManager;
     private CosmeticManager cosmeticManager;
 
-    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, OwnedKitManager playerKitManager, FriendManager friendManager, PunishmentManager punishmentManager, CosmeticManager cosmeticManager) {
+    public ProfileCommand(UUIDManager uuidManager, PlayerManager playerManager, StatisticsManager statisticsManager, OwnedKitManager ownedKitManager, FriendManager friendManager, PunishmentManager punishmentManager, CosmeticManager cosmeticManager) {
         super("profile", SlimeRank.ADMIN.getPower(), Lang.important("Profile", "/profile <uuid|name>"));
         this.uuidManager = uuidManager;
         this.playerManager = playerManager;
         this.statisticsManager = statisticsManager;
-        this.playerKitManager = playerKitManager;
+        this.ownedKitManager = ownedKitManager;
         this.friendManager = friendManager;
         this.punishmentManager = punishmentManager;
         this.cosmeticManager = cosmeticManager;
@@ -90,7 +90,7 @@ public class ProfileCommand extends Command {
         SlimePlayer target = this.playerManager.loadOfflinePlayer(uuid);
         Map<String, List<String>> kits = new HashMap<>();
         for (Pair<String, StatisticsManager.GameStatistics> game : games) {
-            kits.put(game.getKey(), this.playerKitManager.load(target, game.getKey()).getValue());
+            kits.put(game.getKey(), this.ownedKitManager.load(target, game.getKey()).owned());
         }
 
         Map<UUID, String> friends = new LinkedHashMap<>();
