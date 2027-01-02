@@ -85,11 +85,6 @@ public class Cuboid implements Cloneable, ConfigurationSerializable, Iterable<Bl
         return blockList;
     }
 
-    public int getHighestY(Location location) {
-        return getHighestY((int) location.getX(), (int) location.getY());
-    }
-
-
     public int getHighestY(int x, int z) {
         for (int i = this.minimumPoint.getBlockY(); i < this.maximumPoint.getBlockY(); i++) {
             Block block = getWorld().getBlockAt(x, i, z);

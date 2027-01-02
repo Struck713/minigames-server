@@ -142,9 +142,7 @@ public class Hub extends JavaPlugin {
         this.gameInventory = new GameInventory(this, this.gameManager, this.playerManager);
 
         new ScoreboardUpdater(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 20L);
-        //new ScoreboardAnimator(this.gameManager, this.playerManager).runTaskTimer(this, 0L, 3L);
         new LevelUpdater(this.playerManager).runTaskTimer(this, 0l, 100l);
-        //new AnnouncementUpdater(this.messageManager).runTaskTimer(this, 0l, 2400l);
 
         World hub = Bukkit.getWorld(ServerConstants.HUB_WORLD);
         EntityUtil.clearAll(hub);

@@ -55,24 +55,4 @@ public class FileUtil {
         return true;
     }
 
-    /**
-     * Recursively deletes a directory or a singular
-     * file.
-     *
-     * @param file the file or directory
-     * @param recursive if you are deleting a folder
-     *                  recursively, set this to true
-     */
-    public static void delete(File file, boolean recursive) {
-        if (file.isDirectory()) {
-            for (File files : file.listFiles()) {
-                if (files.isDirectory() && recursive) delete(file, true);
-                file.delete();
-            }
-            file.delete();
-            return;
-        }
-        file.delete();
-    }
-
 }
